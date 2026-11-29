@@ -10,7 +10,7 @@
 - Stable releases move from manual `v*` tags to Changesets: merging the "Version packages" PR on `main` publishes the version to npmjs (`latest`, with provenance) and mirrors the same tarball to GitHub Packages, then tags `v<version>` and creates a GitHub release.
 - After every push to `main` (promotion, stable release, hotfix), `main` is merged back into `next` so dev versions always sort above the latest stable version.
 - **BREAKING** (release process only): the `v*` tag trigger and `publishConfig.registry` are removed; maintainers release through the Version packages PR instead of pushing tags.
-- README documents both install paths: public npmjs (no `.npmrc`, no token) and the internal GitHub Packages channel for owner repositories.
+- README (the npmjs package page) documents only the public npmjs install, usage and documentation links; CONTRIBUTING.md documents the internal GitHub Packages channel and the release process.
 - Semver: the components' public API does not change, but the rename changes every import path, so the first release under the new name is a minor bump (`0.2.0`; the package is pre-1.0). It is the first version on npmjs.
 
 ## Capabilities
