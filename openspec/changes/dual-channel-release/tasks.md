@@ -33,7 +33,7 @@
 ## 6. Documentation
 
 - [x] 6.1 Rewrite the README title and Install section for the public npmjs path only and move the internal GitHub Packages channel and release process to CONTRIBUTING.md; verify the commands once the first release is out
-- [x] 6.2 Rewrite the README Releases section (changesets on PRs to `next`, merge-commit promotion, Version packages PR, hotfix and back-merge) and update AGENTS.md so agents target `next`, add a changeset and use the new package and repository names; verify `pnpm format:check`
+- [x] 6.2 Rewrite the Releases section (now in CONTRIBUTING.md) (changesets on PRs to `next`, merge-commit promotion, Version packages PR, hotfix and back-merge) and update AGENTS.md so agents target `next`, add a changeset and use the new package and repository names; verify `pnpm format:check`
 - [x] 6.3 Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm pack`
 
 ## 7. First releases (after merge)
