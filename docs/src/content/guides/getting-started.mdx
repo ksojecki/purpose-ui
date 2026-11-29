@@ -6,19 +6,7 @@ order: 1
 
 ## Install
 
-The package is published to GitHub Packages. Add the scope to your project's `.npmrc`:
-
-```ini
-@ksojecki:registry=https://npm.pkg.github.com
-```
-
-Add the token reference to your user `~/.npmrc` and set `NODE_AUTH_TOKEN` to a GitHub token with `read:packages`:
-
-```ini
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-```
-
-Then install the package and its peer dependencies:
+Stable releases are published to npmjs. Install the package and its peer dependencies:
 
 ```sh
 pnpm add @ksojecki/purpose-ui react react-dom react-router daisyui tailwindcss
@@ -30,6 +18,8 @@ pnpm add @ksojecki/purpose-ui react react-dom react-router daisyui tailwindcss
 | `react-router`       | ^8      |
 | `daisyui`            | ^5.6.0  |
 | `tailwindcss`        | ^4      |
+
+Development builds from the `next` branch are published only to GitHub Packages; see the [README](https://github.com/ksojecki/purpose-ui#development-builds) for the registry setup.
 
 ## Load the styles
 
