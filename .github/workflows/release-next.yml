@@ -64,7 +64,14 @@ jobs:
         run: |
           export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/github-packages.npmrc"
           printf '%s\n' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
-          manifest=$(npm view "$PACKAGE@next" version gitHead --json --registry "$GITHUB_REGISTRY" 2>/dev/null) || manifest='{}'
+          # Only a missing package counts as unpublished; other registry errors stop the run.
+          if ! manifest=$(npm view "$PACKAGE@next" version gitHead --json --registry "$GITHUB_REGISTRY" 2>/dev/null); then
+            if ! printf '%s' "$manifest" | grep -q '"E404"'; then
+              echo "::error::Could not read $PACKAGE@next: $manifest"
+              exit 1
+            fi
+            manifest='{}'
+          fi
           [ -n "$manifest" ] || manifest='{}'
           current=$(node -p 'const m = JSON.parse(process.argv[1]); m.version ?? ""' "$manifest")
           head=$(node -p 'const m = JSON.parse(process.argv[1]); m.gitHead ?? ""' "$manifest")
