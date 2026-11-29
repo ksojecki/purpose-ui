@@ -94,7 +94,7 @@ Remove `publishConfig.registry`; set `publishConfig.access: public`. Each publis
 ## Risks / Trade-offs
 
 - [The Version packages PR is opened with `GITHUB_TOKEN`, so CI does not run on it] → `publish-npm` runs lint, typecheck, test and build before publishing; if branch protection requires CI on that PR, swap in a GitHub App token for `changesets/action` later without changing the flow.
-- [Squash-merging a promotion PR splits history and breaks the ancestor check] → document merge-commit promotion in README and AGENTS.md; the dev publish job fails loudly rather than publishing a mis-ordered version.
+- [Squash-merging a promotion PR splits history and breaks the ancestor check] → document merge-commit promotion in CONTRIBUTING.md and AGENTS.md; the dev publish job fails loudly rather than publishing a mis-ordered version.
 - [Dev and stable share one name, so a missing scope mapping silently installs the public build] → web-projects pins exact `-next.` versions, which exist only on GitHub Packages, so a lost mapping fails the install instead of switching channels.
 - [The rename touches about 140 files in web-projects] → mechanical find-and-replace in one follow-up PR, gated by its existing typecheck, `check:ui` and Budget E2E.
 - [Dev source is public on `next`] → accepted; stated as a non-goal. Private dev work would need a private repository.
