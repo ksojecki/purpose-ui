@@ -1,4 +1,4 @@
-import { Button, ButtonSizeProvider } from '@ksojecki/ui/actions';
+import { Button, ButtonSizeProvider } from '@ksojecki/purpose-ui/actions';
 
 export default function ButtonSizeProviderExample() {
   return (

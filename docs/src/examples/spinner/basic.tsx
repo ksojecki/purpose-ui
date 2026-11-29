@@ -1,4 +1,4 @@
-import { Spinner } from '@ksojecki/ui/feedback';
+import { Spinner } from '@ksojecki/purpose-ui/feedback';
 
 export default function SpinnerBasic() {
   return (

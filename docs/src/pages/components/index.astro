@@ -16,7 +16,7 @@ const headings = groups.map((group) => ({ depth: 2, slug: group.id, text: group.
 ---
 
 <DocsLayout
-  description="Every @ksojecki/ui component, grouped by import subpath."
+  description="Every @ksojecki/purpose-ui component, grouped by import subpath."
   headings={headings}
   title="Components"
 >
@@ -32,7 +32,7 @@ const headings = groups.map((group) => ({ depth: 2, slug: group.id, text: group.
           {group.label}
         </h2>
         <p class="mt-1 text-(--ink-muted)">
-          {group.description} <code class="text-sm">@ksojecki/ui/{group.id}</code>
+          {group.description} <code class="text-sm">@ksojecki/purpose-ui/{group.id}</code>
         </p>
         <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {group.pages.map((page) => (

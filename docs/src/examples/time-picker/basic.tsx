@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TimePicker } from '@ksojecki/ui/forms';
+import { TimePicker } from '@ksojecki/purpose-ui/forms';
 
 export default function TimePickerBasic() {
   const [time, setTime] = useState('08:30');

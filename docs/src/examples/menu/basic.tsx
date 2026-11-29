@@ -1,4 +1,4 @@
-import { Menu, MenuButton, MenuItem, MenuNavLink, MenuTitle } from '@ksojecki/ui/navigation';
+import { Menu, MenuButton, MenuItem, MenuNavLink, MenuTitle } from '@ksojecki/purpose-ui/navigation';
 
 export default function MenuBasic() {
   return (

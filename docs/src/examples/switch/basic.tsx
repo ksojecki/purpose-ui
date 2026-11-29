@@ -1,4 +1,4 @@
-import { Switch } from '@ksojecki/ui/forms';
+import { Switch } from '@ksojecki/purpose-ui/forms';
 
 export default function SwitchBasic() {
   return (

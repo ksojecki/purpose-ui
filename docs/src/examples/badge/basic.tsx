@@ -1,4 +1,4 @@
-import { Badge } from '@ksojecki/ui/feedback';
+import { Badge } from '@ksojecki/purpose-ui/feedback';
 
 export default function BadgeBasic() {
   return (

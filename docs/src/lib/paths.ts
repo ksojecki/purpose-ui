@@ -10,4 +10,4 @@ export function isCurrent(path: string, pathname: string) {
   return docsHref(path) === pathname || `${docsHref(path)}/` === pathname;
 }
 
-export const REPOSITORY_URL = 'https://github.com/ksojecki/ui';
+export const REPOSITORY_URL = 'https://github.com/ksojecki/purpose-ui';

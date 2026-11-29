@@ -1,6 +1,6 @@
-import { IconButton } from '@ksojecki/ui/actions';
-import { Tooltip } from '@ksojecki/ui/feedback';
-import { TbInfoCircle } from '@ksojecki/ui/icons';
+import { IconButton } from '@ksojecki/purpose-ui/actions';
+import { Tooltip } from '@ksojecki/purpose-ui/feedback';
+import { TbInfoCircle } from '@ksojecki/purpose-ui/icons';
 
 export default function TooltipBasic() {
   return (

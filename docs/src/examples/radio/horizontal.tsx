@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Radio, RadioGroup } from '@ksojecki/ui/forms';
+import { Radio, RadioGroup } from '@ksojecki/purpose-ui/forms';
 
 export default function RadioHorizontal() {
   const [size, setSize] = useState('m');

@@ -1,4 +1,4 @@
-import { Metric, MetricGroup } from '@ksojecki/ui/data';
+import { Metric, MetricGroup } from '@ksojecki/purpose-ui/data';
 
 export default function MetricBasic() {
   return (

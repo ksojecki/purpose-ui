@@ -1,4 +1,4 @@
-import { Skeleton } from '@ksojecki/ui/feedback';
+import { Skeleton } from '@ksojecki/purpose-ui/feedback';
 
 export default function SkeletonBasic() {
   return (

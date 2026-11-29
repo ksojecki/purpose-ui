@@ -21,7 +21,7 @@ export default defineConfig({
       // Examples import the library by its public subpaths; serve them from source.
       alias: [
         {
-          find: /^@ksojecki\/ui\/(actions|data|feedback|forms|icons|layout|navigation|overlays|typography)$/,
+          find: /^@ksojecki\/purpose-ui\/(actions|data|feedback|forms|icons|layout|navigation|overlays|typography)$/,
           replacement: `${librarySource}/$1/index.ts`,
         },
       ],

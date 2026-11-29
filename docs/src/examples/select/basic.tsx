@@ -1,4 +1,4 @@
-import { Select } from '@ksojecki/ui/forms';
+import { Select } from '@ksojecki/purpose-ui/forms';
 
 export default function SelectBasic() {
   return (

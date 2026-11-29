@@ -1,5 +1,5 @@
-import { Disclosure } from '@ksojecki/ui/layout';
-import { Paragraph } from '@ksojecki/ui/typography';
+import { Disclosure } from '@ksojecki/purpose-ui/layout';
+import { Paragraph } from '@ksojecki/purpose-ui/typography';
 
 export default function DisclosureBasic() {
   return (

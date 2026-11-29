@@ -1,4 +1,4 @@
-import { Textarea } from '@ksojecki/ui/forms';
+import { Textarea } from '@ksojecki/purpose-ui/forms';
 
 export default function TextareaBasic() {
   return (

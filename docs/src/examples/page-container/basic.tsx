@@ -1,4 +1,4 @@
-import { PageContainer } from '@ksojecki/ui/layout';
+import { PageContainer } from '@ksojecki/purpose-ui/layout';
 
 export default function PageContainerBasic() {
   return (

@@ -1,4 +1,4 @@
-import { Alert } from '@ksojecki/ui/feedback';
+import { Alert } from '@ksojecki/purpose-ui/feedback';
 
 export default function AlertSoft() {
   return (

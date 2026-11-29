@@ -1,7 +1,7 @@
 import { useRef } from 'react';
-import { Button } from '@ksojecki/ui/actions';
-import { ModalWindow, type ModalWindowApi } from '@ksojecki/ui/overlays';
-import { Paragraph } from '@ksojecki/ui/typography';
+import { Button } from '@ksojecki/purpose-ui/actions';
+import { ModalWindow, type ModalWindowApi } from '@ksojecki/purpose-ui/overlays';
+import { Paragraph } from '@ksojecki/purpose-ui/typography';
 
 export default function ModalWindowBasic() {
   const modal = useRef<ModalWindowApi>(null);

@@ -4,11 +4,11 @@
   themes: false;
 }
 
-@import '@ksojecki/ui/theme.css';
-@import '@ksojecki/ui/themes/generic.css';
-@import '@ksojecki/ui/themes/budget.css';
-@import '@ksojecki/ui/themes/traffic.css';
-@import '@ksojecki/ui/themes/roadsign.css';
+@import '@ksojecki/purpose-ui/theme.css';
+@import '@ksojecki/purpose-ui/themes/generic.css';
+@import '@ksojecki/purpose-ui/themes/budget.css';
+@import '@ksojecki/purpose-ui/themes/traffic.css';
+@import '@ksojecki/purpose-ui/themes/roadsign.css';
 
 @source '../../../src';
 

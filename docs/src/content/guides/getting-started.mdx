@@ -21,7 +21,7 @@ Add the token reference to your user `~/.npmrc` and set `NODE_AUTH_TOKEN` to a G
 Then install the package and its peer dependencies:
 
 ```sh
-pnpm add @ksojecki/ui react react-dom react-router daisyui tailwindcss
+pnpm add @ksojecki/purpose-ui react react-dom react-router daisyui tailwindcss
 ```
 
 | Peer dependency      | Version |
@@ -37,7 +37,7 @@ In your main stylesheet, import Tailwind and one palette entry:
 
 ```css
 @import 'tailwindcss';
-@import '@ksojecki/ui/styles/generic.css';
+@import '@ksojecki/purpose-ui/styles/generic.css';
 ```
 
 The entry loads daisyUI with its built-in themes off, the shared rules (including the Karla font and motion utilities), one palette, and a Tailwind `@source` for the built components. See [Theming](../theming/) for the other palettes.
@@ -47,8 +47,8 @@ The entry loads daisyUI with its built-in themes off, the shared rules (includin
 Import from a group subpath, never from the package root:
 
 ```tsx
-import { Button } from '@ksojecki/ui/actions';
-import { Alert } from '@ksojecki/ui/feedback';
+import { Button } from '@ksojecki/purpose-ui/actions';
+import { Alert } from '@ksojecki/purpose-ui/feedback';
 
 export function Example() {
   return (

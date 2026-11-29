@@ -2,45 +2,206 @@ name: Release
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
 
 permissions:
   contents: read
-  packages: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  PACKAGE: '@ksojecki/purpose-ui'
+  NPM_REGISTRY: https://registry.npmjs.org
+  GITHUB_REGISTRY: https://npm.pkg.github.com
 
 jobs:
-  publish:
+  version:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      has-changesets: ${{ steps.changesets.outputs.has-changesets }}
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-          persist-credentials: false
       - uses: pnpm/setup@v3
         with:
           runtime: node@26.13.1
           cache: true
           install: false
-      - name: Verify tag and branch
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          git merge-base --is-ancestor HEAD origin/main
-          expected_tag="v$(node -p 'require("./package.json").version')"
-          if [ "$TAG" != "$expected_tag" ]; then
-            printf 'Expected tag %s, got %s\n' "$expected_tag" "$TAG" >&2
-            exit 1
-          fi
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - name: Publish library
+      - name: Open or update the Version packages PR
+        id: changesets
+        uses: changesets/action@v2.1.2
+        with:
+          commit-message: Version packages
+          pr-title: Version packages
+
+  gate:
+    needs: version
+    if: needs.version.outputs.has-changesets == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      pull-requests: read
+    outputs:
+      release: ${{ steps.gate.outputs.release }}
+      version: ${{ steps.gate.outputs.version }}
+      on-npm: ${{ steps.gate.outputs.on-npm }}
+      on-github: ${{ steps.gate.outputs.on-github }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@26.13.1
+          install: false
+      - name: Release only commits from the Version packages PR
+        id: gate
         env:
+          GH_TOKEN: ${{ github.token }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.ref_name }}
         run: |
+          version=$(node -p 'require("./package.json").version')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '[.[] | select(.merged_at != null)][0].head.ref // ""')
+          if [ "$head" != changeset-release/main ]; then
+            echo "Commit came from '${head:-a direct push}', not the Version packages PR; nothing to release."
+            echo 'release=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo 'release=true' >> "$GITHUB_OUTPUT"
+          if npm view "$PACKAGE@$version" version --registry "$NPM_REGISTRY" > /dev/null 2>&1; then
+            echo 'on-npm=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'on-npm=false' >> "$GITHUB_OUTPUT"
+          fi
           export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/github-packages.npmrc"
           printf '%s\n' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
-          case "${TAG%%+*}" in
-            *-*) npm publish --tag next ;;
-            *) npm publish ;;
+          if npm view "$PACKAGE@$version" version --registry "$GITHUB_REGISTRY" > /dev/null 2>&1; then
+            echo 'on-github=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'on-github=false' >> "$GITHUB_OUTPUT"
+          fi
+
+  publish-npm:
+    needs: gate
+    if: needs.gate.outputs.release == 'true' && needs.gate.outputs.on-npm == 'false'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Reject prerelease versions
+        env:
+          VERSION: ${{ needs.gate.outputs.version }}
+        run: |
+          case "$VERSION" in
+            *-*)
+              echo "::error::$VERSION is a prerelease; npmjs only receives stable versions."
+              exit 1
+              ;;
           esac
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@26.13.1
+          cache: true
+          install: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Publish to npmjs
+        env:
+          # Only for the first publish, before the trusted publisher exists; OIDC otherwise.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/npmjs.npmrc"
+          : > "$NPM_CONFIG_USERCONFIG"
+          if [ -n "$NODE_AUTH_TOKEN" ]; then
+            printf '%s\n' '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          fi
+          npm publish --provenance --access public --registry "$NPM_REGISTRY"
+
+  publish-github:
+    needs: [gate, publish-npm]
+    if: >-
+      always() && needs.gate.outputs.release == 'true' && needs.gate.outputs.on-github == 'false' &&
+      (needs.publish-npm.result == 'success' || needs.publish-npm.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment: github-packages
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@26.13.1
+          install: false
+      - name: Mirror the npmjs tarball to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.gate.outputs.version }}
+        run: |
+          tarball=$(npm pack "$PACKAGE@$VERSION" --registry "$NPM_REGISTRY" --pack-destination "$RUNNER_TEMP" | tail -n 1)
+          export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/github-packages.npmrc"
+          printf '%s\n' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          npm publish "$RUNNER_TEMP/$tarball" --tag latest --registry "$GITHUB_REGISTRY"
+
+  tag:
+    needs: [gate, publish-npm, publish-github]
+    if: >-
+      always() && needs.gate.outputs.release == 'true' &&
+      (needs.publish-npm.result == 'success' || needs.publish-npm.result == 'skipped') &&
+      (needs.publish-github.result == 'success' || needs.publish-github.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.gate.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag already exists."
+            exit 0
+          fi
+          awk -v heading="## $VERSION" '$0 == heading { found = 1; next } found && /^## / { exit } found' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+      - name: Open the back-merge PR into next
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.gate.outputs.version }}
+        run: |
+          if ! git rev-parse --verify --quiet origin/next > /dev/null; then
+            echo 'No next branch; skipping the back-merge.'
+            exit 0
+          fi
+          if git merge-base --is-ancestor "$GITHUB_SHA" origin/next; then
+            echo 'next already contains this release.'
+            exit 0
+          fi
+          if [ "$(gh pr list --base next --head main --state open --json number --jq length)" != 0 ]; then
+            echo 'A back-merge PR is already open.'
+            exit 0
+          fi
+          gh pr create --base next --head main --title "Merge v$VERSION back into next" \
+            --body "Merge \`main\` into \`next\` with a merge commit (not squash) so the dev channel keeps publishing. Opened by the release workflow, so CI does not run until the PR is updated."

@@ -1,7 +1,7 @@
 import { useRef } from 'react';
-import { Button } from '@ksojecki/ui/actions';
-import { NativeDialog, type ModalWindowApi } from '@ksojecki/ui/overlays';
-import { Paragraph } from '@ksojecki/ui/typography';
+import { Button } from '@ksojecki/purpose-ui/actions';
+import { NativeDialog, type ModalWindowApi } from '@ksojecki/purpose-ui/overlays';
+import { Paragraph } from '@ksojecki/purpose-ui/typography';
 
 export default function NativeDialogExample() {
   const dialog = useRef<ModalWindowApi>(null);

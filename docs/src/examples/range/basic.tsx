@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Range } from '@ksojecki/ui/forms';
+import { Range } from '@ksojecki/purpose-ui/forms';
 
 export default function RangeBasic() {
   const [volume, setVolume] = useState(40);

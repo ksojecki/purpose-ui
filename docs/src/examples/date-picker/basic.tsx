@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DatePicker } from '@ksojecki/ui/forms';
+import { DatePicker } from '@ksojecki/purpose-ui/forms';
 
 export default function DatePickerBasic() {
   const [date, setDate] = useState('2026-03-14');

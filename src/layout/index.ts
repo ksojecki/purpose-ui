@@ -1,7 +1,7 @@
 /**
  * Page shells, headers, sections, cards and other containers.
  *
- * @module @ksojecki/ui/layout
+ * @module @ksojecki/purpose-ui/layout
  */
 export * from './BottomSheet';
 export * from './Card';

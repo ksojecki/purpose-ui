@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SegmentedControl } from '@ksojecki/ui/forms';
+import { SegmentedControl } from '@ksojecki/purpose-ui/forms';
 
 export default function SegmentedControlBasic() {
   const [period, setPeriod] = useState('month');

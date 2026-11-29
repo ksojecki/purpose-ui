@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Button } from '@ksojecki/ui/actions';
-import { ConsentSettings } from '@ksojecki/ui/overlays';
+import { Button } from '@ksojecki/purpose-ui/actions';
+import { ConsentSettings } from '@ksojecki/purpose-ui/overlays';
 
 export default function ConsentSettingsBasic() {
   const [open, setOpen] = useState(false);

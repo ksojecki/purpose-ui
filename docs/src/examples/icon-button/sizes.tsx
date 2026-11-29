@@ -1,5 +1,5 @@
-import { IconButton } from '@ksojecki/ui/actions';
-import { TbSearch } from '@ksojecki/ui/icons';
+import { IconButton } from '@ksojecki/purpose-ui/actions';
+import { TbSearch } from '@ksojecki/purpose-ui/icons';
 
 export default function IconButtonSizes() {
   return (

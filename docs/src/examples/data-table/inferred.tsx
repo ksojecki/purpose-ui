@@ -1,4 +1,4 @@
-import { DataTable } from '@ksojecki/ui/data';
+import { DataTable } from '@ksojecki/purpose-ui/data';
 
 export default function DataTableInferred() {
   return (

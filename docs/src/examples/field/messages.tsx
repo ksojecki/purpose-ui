@@ -1,4 +1,4 @@
-import { FieldMessage, FieldMessages } from '@ksojecki/ui/forms';
+import { FieldMessage, FieldMessages } from '@ksojecki/purpose-ui/forms';
 
 export default function FieldMessagesExample() {
   return (

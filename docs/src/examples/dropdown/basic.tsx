@@ -1,4 +1,4 @@
-import { Dropdown, Menu, MenuButton, MenuItem } from '@ksojecki/ui/navigation';
+import { Dropdown, Menu, MenuButton, MenuItem } from '@ksojecki/purpose-ui/navigation';
 
 export default function DropdownBasic() {
   return (

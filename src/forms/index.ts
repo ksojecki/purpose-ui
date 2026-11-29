@@ -1,7 +1,7 @@
 /**
  * Labelled form controls, date and time pickers, filter bars and form actions.
  *
- * @module @ksojecki/ui/forms
+ * @module @ksojecki/purpose-ui/forms
  */
 export * from './Field';
 export * from './FormField';

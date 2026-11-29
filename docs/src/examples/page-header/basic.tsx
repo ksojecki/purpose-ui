@@ -1,6 +1,6 @@
-import { Button } from '@ksojecki/ui/actions';
-import { Badge } from '@ksojecki/ui/feedback';
-import { PageHeader } from '@ksojecki/ui/layout';
+import { Button } from '@ksojecki/purpose-ui/actions';
+import { Badge } from '@ksojecki/purpose-ui/feedback';
+import { PageHeader } from '@ksojecki/purpose-ui/layout';
 
 export default function PageHeaderBasic() {
   return (

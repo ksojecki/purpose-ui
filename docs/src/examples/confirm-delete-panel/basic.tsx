@@ -1,4 +1,4 @@
-import { ConfirmDeletePanel } from '@ksojecki/ui/feedback';
+import { ConfirmDeletePanel } from '@ksojecki/purpose-ui/feedback';
 
 export default function ConfirmDeletePanelBasic() {
   return (

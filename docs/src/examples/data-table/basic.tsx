@@ -1,4 +1,4 @@
-import { DataTable } from '@ksojecki/ui/data';
+import { DataTable } from '@ksojecki/purpose-ui/data';
 
 const rows = [
   { id: 1, name: 'Desk lamp', category: 'Lighting', price: 129 },

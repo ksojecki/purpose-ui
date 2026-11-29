@@ -10,7 +10,7 @@
     "typecheck": "astro check"
   },
   "dependencies": {
-    "@ksojecki/ui": "workspace:*",
+    "@ksojecki/purpose-ui": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "7.92.0",

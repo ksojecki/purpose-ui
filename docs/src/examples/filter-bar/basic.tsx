@@ -1,5 +1,5 @@
-import { Button } from '@ksojecki/ui/actions';
-import { FilterBar, Input, Select } from '@ksojecki/ui/forms';
+import { Button } from '@ksojecki/purpose-ui/actions';
+import { FilterBar, Input, Select } from '@ksojecki/purpose-ui/forms';
 
 export default function FilterBarBasic() {
   return (

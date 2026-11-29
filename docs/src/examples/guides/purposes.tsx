@@ -1,5 +1,5 @@
-import { Button } from '@ksojecki/ui/actions';
-import { Alert, Badge } from '@ksojecki/ui/feedback';
+import { Button } from '@ksojecki/purpose-ui/actions';
+import { Alert, Badge } from '@ksojecki/purpose-ui/feedback';
 
 export default function PurposesExample() {
   return (

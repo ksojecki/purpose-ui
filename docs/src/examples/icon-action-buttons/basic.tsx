@@ -1,4 +1,4 @@
-import { DeleteButton, EditButton, NewButton } from '@ksojecki/ui/actions';
+import { DeleteButton, EditButton, NewButton } from '@ksojecki/purpose-ui/actions';
 
 export default function IconActionButtonsBasic() {
   return (

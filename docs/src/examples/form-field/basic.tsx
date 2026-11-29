@@ -1,5 +1,5 @@
 import { useForm } from 'react-hook-form';
-import { FormField } from '@ksojecki/ui/forms';
+import { FormField } from '@ksojecki/purpose-ui/forms';
 
 export default function FormFieldBasic() {
   const { register } = useForm<{ email: string; password: string }>();

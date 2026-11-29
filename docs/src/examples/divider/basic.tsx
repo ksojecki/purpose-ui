@@ -1,4 +1,4 @@
-import { Divider } from '@ksojecki/ui/layout';
+import { Divider } from '@ksojecki/purpose-ui/layout';
 
 export default function DividerBasic() {
   return (

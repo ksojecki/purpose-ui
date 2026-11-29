@@ -1,5 +1,5 @@
-import { Page } from '@ksojecki/ui/layout';
-import { Paragraph } from '@ksojecki/ui/typography';
+import { Page } from '@ksojecki/purpose-ui/layout';
+import { Paragraph } from '@ksojecki/purpose-ui/typography';
 
 export default function PageBasic() {
   return (

@@ -1,4 +1,4 @@
-import { FileInput } from '@ksojecki/ui/forms';
+import { FileInput } from '@ksojecki/purpose-ui/forms';
 
 export default function FileInputBasic() {
   return (

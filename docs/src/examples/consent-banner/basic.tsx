@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Button } from '@ksojecki/ui/actions';
-import { ConsentBanner } from '@ksojecki/ui/overlays';
+import { Button } from '@ksojecki/purpose-ui/actions';
+import { ConsentBanner } from '@ksojecki/purpose-ui/overlays';
 
 export default function ConsentBannerBasic() {
   const [shown, setShown] = useState(false);

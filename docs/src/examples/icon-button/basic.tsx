@@ -1,5 +1,5 @@
-import { IconButton } from '@ksojecki/ui/actions';
-import { TbPlus, TbSearch, TbTrash } from '@ksojecki/ui/icons';
+import { IconButton } from '@ksojecki/purpose-ui/actions';
+import { TbPlus, TbSearch, TbTrash } from '@ksojecki/purpose-ui/icons';
 
 export default function IconButtonBasic() {
   return (

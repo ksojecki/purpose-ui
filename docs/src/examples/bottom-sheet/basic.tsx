@@ -1,5 +1,5 @@
-import { BottomSheet } from '@ksojecki/ui/layout';
-import { Paragraph } from '@ksojecki/ui/typography';
+import { BottomSheet } from '@ksojecki/purpose-ui/layout';
+import { Paragraph } from '@ksojecki/purpose-ui/typography';
 
 export default function BottomSheetBasic() {
   return (
