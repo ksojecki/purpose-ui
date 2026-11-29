@@ -39,7 +39,7 @@
 ## 7. First releases (after merge)
 
 - [ ] 7.1 Merge the first Version packages PR; verify `npm view @ksojecki/purpose-ui dist-tags --registry https://registry.npmjs.org` shows `latest: 0.2.0`, the npmjs page shows provenance, and the same version installs from GitHub Packages with matching integrity
-- [ ] 7.2 Add the trusted publisher on npmjs (`ksojecki/purpose-ui`, `release.yml`, environment `npm`) and delete the `NPM_TOKEN` secret; verify the next stable release publishes without it
+- [ ] 7.2 Add the trusted publisher on npmjs (`ksojecki/purpose-ui`, `release.yml`, environment `npm`) and delete the `NPM_TOKEN` / `NPM_CI_PUBLISH` secret; verify the next stable release publishes without it
 - [ ] 7.3 Grant web-projects Actions read access on `@ksojecki/purpose-ui` and run `npm deprecate @ksojecki/ui "Renamed to @ksojecki/purpose-ui" --registry https://npm.pkg.github.com`; verify `npm view @ksojecki/ui deprecated` on GitHub Packages
 - [ ] 7.4 Merge a PR with a changeset into `next`; verify `npm view @ksojecki/purpose-ui dist-tags --registry https://npm.pkg.github.com` shows a `-next.` version under `next` and npmjs lists no prereleases
 

@@ -125,7 +125,7 @@ jobs:
       - name: Publish to npmjs
         env:
           # Only for the first publish, before the trusted publisher exists; OIDC otherwise.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN || secrets.NPM_CI_PUBLISH }}
         run: |
           export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/npmjs.npmrc"
           : > "$NPM_CONFIG_USERCONFIG"
