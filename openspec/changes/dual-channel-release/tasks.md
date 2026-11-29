@@ -21,7 +21,7 @@
 
 ## 4. Dev channel
 
-- [ ] 4.1 Add `.github/workflows/release-next.yml` per design.md (concurrency, ancestor check, changeset-file check, validation, snapshot version, ordering check against the `next` dist-tag, publish with `--tag next`); verify with `actionlint` and run its version and ordering steps locally with `npm publish --dry-run`
+- [ ] 4.1 Add `.github/workflows/release-next.yml` per design.md (concurrency, tip-of-`next` check, ancestor check, changeset-file check, validation, snapshot version, ordering check against the `next` dist-tag, publish with `--tag next`); verify with `actionlint` and run its version and ordering steps locally with `npm publish --dry-run`
 - [ ] 4.2 Run `ci.yml` on pushes and PRs for both `main` and `next`, keeping `deploy-preview` on `main` only; verify with `actionlint`
 
 ## 5. Stable channel

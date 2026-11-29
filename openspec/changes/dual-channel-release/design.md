@@ -72,7 +72,7 @@ Remove `publishConfig.registry`; set `publishConfig.access: public`. Each publis
 ### Workflows
 
 - `release-next.yml` (push to `next`), `concurrency: { group: release-next, cancel-in-progress: false }`. GitHub keeps one pending run per group, so a burst of pushes publishes the latest commit, which contains the rest; that is enough because `next` is cumulative.
-  1. Check out with full history; fail unless `git merge-base --is-ancestor origin/main HEAD`.
+  1. Check out with full history; exit unless `HEAD` is still the tip of `origin/next` (a re-run of an older push must not retag stale code), and fail unless `git merge-base --is-ancestor origin/main HEAD`.
   2. Exit when `.changeset/` has no `*.md` other than `README.md` (a file check, not `changeset status`, which compares against a local `main` the checkout does not have and enforces per-PR coverage we do not need here).
   3. Install, lint, typecheck, test, build; `changeset version --snapshot next`.
   4. Fail if the computed version does not sort above `npm view @ksojecki/purpose-ui@next version` on GitHub Packages (semver compare; a missing tag passes).

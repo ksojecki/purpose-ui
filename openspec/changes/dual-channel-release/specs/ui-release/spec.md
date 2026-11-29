@@ -91,6 +91,11 @@ Pushes to `next` that leave unreleased changesets SHALL publish a prerelease of 
 - **WHEN** three pushes reach `next` while a dev build is running
 - **THEN** after the running build, only the last push publishes, and that build contains the other two
 
+#### Scenario: Re-run of an older push
+
+- **WHEN** a `release-next` run is re-run after `next` has moved past its commit
+- **THEN** it publishes nothing and the `next` tag keeps pointing at the newer build
+
 #### Scenario: Push without changesets
 
 - **WHEN** a push to `next` leaves no changeset files
