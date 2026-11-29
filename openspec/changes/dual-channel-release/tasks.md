@@ -2,13 +2,14 @@
 
 ## 1. Owner prerequisites
 
+- [ ] 1.0 Rename the repository to `ksojecki/purpose-ui` (Settings → General) before any npmjs publish; verify `gh api repos/ksojecki/ui --jq .full_name` returns `ksojecki/purpose-ui`
 - [ ] 1.1 Claim the `@ksojecki` scope on npmjs (user or organisation `ksojecki`) and verify `npm access list packages @ksojecki` works for the owner
-- [ ] 1.2 Create `next` from `main`, protect it like `main`, set it as the default PR base and allow merge commits; verify with `gh api repos/ksojecki/ui --jq .default_branch,.allow_merge_commit`
+- [ ] 1.2 Create `next` from `main`, protect it like `main`, set it as the default PR base and allow merge commits; verify with `gh api repos/ksojecki/purpose-ui --jq .default_branch,.allow_merge_commit`
 - [ ] 1.3 Create environments `npm` (deployment branch `main`) and `github-packages` (branches `main`, `next`); add a one-off granular `NPM_TOKEN` secret to `npm` for the first publish
 
 ## 2. Rename to @ksojecki/purpose-ui
 
-- [ ] 2.1 Rename the package in `package.json`, `vite.config.mts`, the `@module` tags in `src/*/index.ts`, `src/ui.spec.tsx` and `styles/` comments; verify `grep -rn "@ksojecki/ui\b" src styles vite.config.mts package.json` finds nothing and `pnpm typecheck && pnpm test` pass
+- [ ] 2.1 Rename the package in `package.json` (and point `repository.url` at `ksojecki/purpose-ui`), `vite.config.mts`, the `@module` tags in `src/*/index.ts`, `src/ui.spec.tsx` and `styles/` comments; verify `grep -rn "@ksojecki/ui\b" src styles vite.config.mts package.json` finds nothing and `pnpm typecheck && pnpm test` pass
 - [ ] 2.2 Rename the docs workspace dependency and every example and guide import in `docs/`, and update `docs/AGENTS.md`; verify `pnpm --filter @ksojecki/ui-docs typecheck` and `DOCS_BASE=/ui/ pnpm build:docs` pass
 - [ ] 2.3 Install the packed tarball in a clean consumer and import one component from each subpath and `theme.css`; verify the consumer builds
 
@@ -27,23 +28,24 @@
 
 - [ ] 5.1 Rewrite `.github/workflows/release.yml` with the `version`, `gate`, `publish-npm`, `publish-github` and `tag` jobs from design.md; verify with `actionlint`
 - [ ] 5.2 Make `publish-npm` use OIDC (`id-token: write`, `--provenance`), fall back to `NPM_TOKEN` only when the secret is set, and fail on a prerelease version; verify the guard by running it locally with a `-next.` version
-- [ ] 5.3 Verify the `gate` logic locally against existing commits: `gh api repos/ksojecki/ui/commits/<sha>/pulls` returns a non-`changeset-release/main` head for the merge of PR #8, so it must output `release=false`
+- [ ] 5.3 Verify the `gate` logic locally against existing commits: `gh api repos/ksojecki/purpose-ui/commits/<sha>/pulls` returns a non-`changeset-release/main` head for the merge of PR #8, so it must output `release=false`
 
 ## 6. Documentation
 
 - [ ] 6.1 Rewrite the README title and Install section with the public npmjs path first and the internal GitHub Packages channel second; verify the commands once the first release is out
-- [ ] 6.2 Rewrite the README Releases section (changesets on PRs to `next`, merge-commit promotion, Version packages PR, hotfix and back-merge) and update AGENTS.md so agents target `next`, add a changeset and use the new name; verify `pnpm format:check`
+- [ ] 6.2 Rewrite the README Releases section (changesets on PRs to `next`, merge-commit promotion, Version packages PR, hotfix and back-merge) and update AGENTS.md so agents target `next`, add a changeset and use the new package and repository names; verify `pnpm format:check`
 - [ ] 6.3 Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm pack`
 
 ## 7. First releases (after merge)
 
 - [ ] 7.1 Merge the first Version packages PR; verify `npm view @ksojecki/purpose-ui dist-tags --registry https://registry.npmjs.org` shows `latest: 0.2.0`, the npmjs page shows provenance, and the same version installs from GitHub Packages with matching integrity
-- [ ] 7.2 Add the trusted publisher on npmjs (`ksojecki/ui`, `release.yml`, environment `npm`) and delete the `NPM_TOKEN` secret; verify the next stable release publishes without it
+- [ ] 7.2 Add the trusted publisher on npmjs (`ksojecki/purpose-ui`, `release.yml`, environment `npm`) and delete the `NPM_TOKEN` secret; verify the next stable release publishes without it
 - [ ] 7.3 Grant web-projects Actions read access on `@ksojecki/purpose-ui` and run `npm deprecate @ksojecki/ui "Renamed to @ksojecki/purpose-ui" --registry https://npm.pkg.github.com`; verify `npm view @ksojecki/ui deprecated` on GitHub Packages
 - [ ] 7.4 Merge a PR with a changeset into `next`; verify `npm view @ksojecki/purpose-ui dist-tags --registry https://npm.pkg.github.com` shows a `-next.` version under `next` and npmjs lists no prereleases
 
 ## Workflow follow-up
 
 - In `ksojecki/web-projects`: replace `@ksojecki/ui` with `@ksojecki/purpose-ui` (dependencies pinned to the latest `-next.` build, imports, `minimumReleaseAgeExclude`, `check:ui`, UI skills), add the package to the Dependabot cooldown `exclude`, update `docs/operations/shared-package-cutover.md` with the two channels, and run the Budget E2E suite as that repo requires.
-- In `ksojecki/sojecki.pl`: update the package name in `src/content/projects/ui-kit.md`, `scripts/build-ui.sh` and `CLAUDE.md`.
+- In `ksojecki/sojecki.pl`: update the package name and clone URL in `src/content/projects/ui-kit.md`, `scripts/build-ui.sh` and `CLAUDE.md`.
+- Update `ksojecki/ui` links in `ksojecki/openspec`, web-projects docs and the Devin repository settings to `ksojecki/purpose-ui`.
 - Archive this change in the PR that implements it.

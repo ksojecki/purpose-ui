@@ -37,7 +37,7 @@ Every stable version SHALL be published to the public npmjs registry under the `
 #### Scenario: Provenance is attached
 
 - **WHEN** a stable version is published to npmjs
-- **THEN** its npmjs page shows a provenance statement linking the `ksojecki/ui` commit and workflow run that built it
+- **THEN** its npmjs page shows a provenance statement linking the `ksojecki/purpose-ui` commit and workflow run that built it
 
 ### Requirement: Stable releases come only from a merged Version packages PR
 

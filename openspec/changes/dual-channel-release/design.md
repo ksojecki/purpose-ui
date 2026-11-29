@@ -102,10 +102,10 @@ Remove `publishConfig.registry`; set `publishConfig.access: public`. Each publis
 
 ## Migration Plan
 
-1. Owner: create the npm user or organisation `ksojecki`. npm trusted publishing needs the package to exist, so the first npmjs publish uses a one-off granular token stored as the `npm` environment secret `NPM_TOKEN`; after it, add the trusted publisher (`ksojecki/ui`, `release.yml`, environment `npm`) and delete the secret.
+1. Owner: rename the repository to `ksojecki/purpose-ui` and create the npm user or organisation `ksojecki`. npm trusted publishing needs the package to exist, so the first npmjs publish uses a one-off granular token stored as the `npm` environment secret `NPM_TOKEN`; after it, add the trusted publisher (`ksojecki/purpose-ui`, `release.yml`, environment `npm`) and delete the secret.
 2. Owner: create `next` from `main`, protect it like `main`, make it the default PR base, allow merge commits, and create environments `npm` (branch `main`) and `github-packages` (branches `main`, `next`).
 3. Land this change on `main` with a `minor` changeset for `@ksojecki/purpose-ui` (it is the last PR before the branch model applies).
 4. Merge the first Version packages PR (`0.2.0`); verify the npmjs and GitHub Packages installs; grant web-projects Actions read access on the new package; deprecate `@ksojecki/ui` on GitHub Packages.
 5. Switch web-projects to `@ksojecki/purpose-ui` in a follow-up PR there, and update the name in sojecki.pl.
 
-Rollback: restore the tag-triggered `release.yml`, the old name and `publishConfig.registry`; published versions stay valid on both registries.
+Rollback: restore the tag-triggered `release.yml`, the old package name and `publishConfig.registry`; published versions stay valid on both registries.
