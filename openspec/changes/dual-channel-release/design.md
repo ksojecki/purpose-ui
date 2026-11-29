@@ -19,7 +19,7 @@
 **Non-Goals:**
 
 - Hiding dev source code. `next` lives in the public repository; only the built dev packages are private.
-- Renaming the `ksojecki/ui` repository or the sojecki.pl `/ui/` path.
+- Renaming the sojecki.pl `/ui/` path.
 - A preview of the `next` docs on sojecki.pl.
 - Automatic dependency bump PRs from ui into web-projects (Dependabot covers it).
 - Moving the package into `ksojecki/web-platform`; the same workflows move with it.
@@ -29,6 +29,8 @@
 ### Name: `@ksojecki/purpose-ui`
 
 Chosen by the owner over keeping `@ksojecki/ui` (generic) and an unscoped `purpose-ui` (would need a different internal name, because GitHub Packages requires the `@ksojecki` scope, and an npm alias in web-projects). The scoped name keeps one name on both channels. The rename ships in the same release as the npmjs launch so the public registry never carries the old name. On GitHub Packages, `npm deprecate @ksojecki/ui "Renamed to @ksojecki/purpose-ui"` marks the old package; existing `0.1.1` installs keep working.
+
+The repository is renamed to `ksojecki/purpose-ui` by the owner (Devin's token has no admin rights) before the first npmjs publish, so provenance and the trusted publisher record the final repository name. GitHub redirects git and web URLs from `ksojecki/ui`, so sojecki.pl builds and existing links keep working until they are updated.
 
 ### Branch model: `next` integration branch, `main` stable
 
