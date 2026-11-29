@@ -5,7 +5,7 @@
 - [ ] 1.0 Rename the repository to `ksojecki/purpose-ui` (Settings → General) before any npmjs publish; verify `gh api repos/ksojecki/ui --jq .full_name` returns `ksojecki/purpose-ui`
 - [ ] 1.1 Claim the `@ksojecki` scope on npmjs (user or organisation `ksojecki`) and verify `npm access list packages @ksojecki` works for the owner
 - [ ] 1.2 Create `next` from `main`, protect it like `main`, set it as the default PR base and allow merge commits; verify with `gh api repos/ksojecki/purpose-ui --jq .default_branch,.allow_merge_commit`
-- [ ] 1.3 Create environments `npm` (deployment branch `main`) and `github-packages` (branches `main`, `next`); add a one-off granular `NPM_TOKEN` secret to `npm` for the first publish
+- [ ] 1.3 Create environments `npm` (deployment branch `main`) and `github-packages` (branches `main`, `next`); add a one-off granular `NPM_TOKEN` secret to `npm` (or the repository secret `NPM_CI_PUBLISH`) for the first publish
 
 ## 2. Rename to @ksojecki/purpose-ui
 
