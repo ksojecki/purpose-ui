@@ -75,7 +75,7 @@ Remove `publishConfig.registry`; set `publishConfig.access: public`. Each publis
   1. Check out with full history; run `git fetch origin next && git checkout FETCH_HEAD` to build the live tip rather than the triggering commit (so a re-run of an older push, which can displace the queued run of the newest push, still publishes the newest code), and fail unless `git merge-base --is-ancestor origin/main HEAD`.
   2. Exit when `.changeset/` has no `*.md` other than `README.md` (a file check, not `changeset status`, which compares against a local `main` the checkout does not have and enforces per-PR coverage we do not need here).
   3. Install, lint, typecheck, test, build; `changeset version --snapshot next`.
-  4. Fail if the computed version does not sort above `npm view @ksojecki/purpose-ui@next version` on GitHub Packages (semver compare; a missing tag passes).
+  4. Exit when `npm view @ksojecki/purpose-ui@next gitHead` equals the checked-out commit (that tip is already published). Fail if the computed version does not sort above `npm view @ksojecki/purpose-ui@next version` on GitHub Packages (semver compare; a missing tag passes).
   5. `npm publish --tag next --registry https://npm.pkg.github.com`.
 - `release.yml` (push to `main`):
   1. `version` job: `changesets/action` with no publish command opens or updates the Version packages PR and outputs whether changesets are pending.

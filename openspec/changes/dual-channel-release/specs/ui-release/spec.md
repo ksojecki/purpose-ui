@@ -94,7 +94,7 @@ Pushes to `next` that leave unreleased changesets SHALL publish a prerelease of 
 #### Scenario: Re-run of an older push
 
 - **WHEN** a `release-next` run is re-run after `next` has moved past its commit
-- **THEN** it builds the current tip of `next`, so the `next` tag never moves back to older code
+- **THEN** it builds the current tip of `next`, so the `next` tag never moves back to older code, and publishes nothing when that tip is already the published `next` build
 
 #### Scenario: Push without changesets
 
