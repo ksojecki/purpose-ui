@@ -5,7 +5,7 @@
 - [ ] 1.0 Rename the repository to `ksojecki/purpose-ui` (Settings → General) before any npmjs publish; verify `gh api repos/ksojecki/ui --jq .full_name` returns `ksojecki/purpose-ui`
 - [ ] 1.1 Claim the `@ksojecki` scope on npmjs (user or organisation `ksojecki`) and verify `npm access list packages @ksojecki` works for the owner
 - [ ] 1.2 Create `next` from `main`, protect it like `main`, set it as the default PR base and allow merge commits; verify with `gh api repos/ksojecki/purpose-ui --jq .default_branch,.allow_merge_commit`
-- [ ] 1.3 Create environments `npm` (deployment branch `main`) and `github-packages` (branches `main`, `next`); add a one-off granular `NPM_TOKEN` secret to `npm` for the first publish
+- [ ] 1.3 Create environments `npm` (deployment branch `main`) and `github-packages` (branches `main`, `next`); add a one-off granular `NPM_TOKEN` secret to `npm` (or the repository secret `NPM_CI_PUBLISH`) for the first publish
 
 ## 2. Rename to @ksojecki/purpose-ui
 
@@ -39,7 +39,7 @@
 ## 7. First releases (after merge)
 
 - [ ] 7.1 Merge the first Version packages PR; verify `npm view @ksojecki/purpose-ui dist-tags --registry https://registry.npmjs.org` shows `latest: 0.2.0`, the npmjs page shows provenance, and the same version installs from GitHub Packages with matching integrity
-- [ ] 7.2 Add the trusted publisher on npmjs (`ksojecki/purpose-ui`, `release.yml`, environment `npm`) and delete the `NPM_TOKEN` secret; verify the next stable release publishes without it
+- [ ] 7.2 Add the trusted publisher on npmjs (`ksojecki/purpose-ui`, `release.yml`, environment `npm`) and delete the `NPM_TOKEN` / `NPM_CI_PUBLISH` secret; verify the next stable release publishes without it
 - [ ] 7.3 Grant web-projects Actions read access on `@ksojecki/purpose-ui` and run `npm deprecate @ksojecki/ui "Renamed to @ksojecki/purpose-ui" --registry https://npm.pkg.github.com`; verify `npm view @ksojecki/ui deprecated` on GitHub Packages
 - [ ] 7.4 Merge a PR with a changeset into `next`; verify `npm view @ksojecki/purpose-ui dist-tags --registry https://npm.pkg.github.com` shows a `-next.` version under `next` and npmjs lists no prereleases
 
