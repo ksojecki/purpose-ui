@@ -6,25 +6,31 @@ Documentation, with live examples and props for every component: [sojecki.pl/ui]
 
 ## Install
 
-The package is distributed through GitHub Packages. Add the scope to your project's `.npmrc`:
-
-```ini
-@ksojecki:registry=https://npm.pkg.github.com
-```
-
-Add the token reference to your user `~/.npmrc`:
-
-```ini
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-```
-
-Set `NODE_AUTH_TOKEN` to a GitHub personal access token (classic) with `read:packages` and access to the package. In GitHub Actions, you can use `GITHUB_TOKEN` with `packages: read` if the package grants the workflow repository access.
+Stable releases are on npmjs:
 
 ```sh
 pnpm add @ksojecki/purpose-ui react react-dom react-router daisyui tailwindcss
 ```
 
 Peer dependencies: `react` and `react-dom` ^19, `react-router` ^8, `daisyui` ^5.6.0, `tailwindcss` ^4. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
+
+### Development builds
+
+Builds from the `next` branch are published to GitHub Packages only, as `<next version>-next.<UTC timestamp>` under the `next` dist-tag. To use them, add the scope to your project's `.npmrc`:
+
+```ini
+@ksojecki:registry=https://npm.pkg.github.com
+```
+
+and the token reference to your user `~/.npmrc`:
+
+```ini
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+Set `NODE_AUTH_TOKEN` to a GitHub personal access token (classic) with `read:packages`. In GitHub Actions, use `GITHUB_TOKEN` with `packages: read` after granting the workflow repository access in the package settings. Pin an exact version (`pnpm add @ksojecki/purpose-ui@next` records it); dev versions exist only on GitHub Packages, so a missing scope mapping fails the install instead of silently installing a stable build. Stable versions are mirrored there too.
+
+Before `0.2.0` the package was `@ksojecki/ui` on GitHub Packages. Replace the dependency and change imports from `@ksojecki/ui/<group>` to `@ksojecki/purpose-ui/<group>`; exports, components and props are unchanged.
 
 ## Set up styles
 
@@ -107,6 +113,11 @@ Vite builds the ESM entry points, and TypeScript emits the declarations alongsid
 
 ## Releases
 
-Update the version in `package.json` through a PR. After it merges, tag the versioned commit on `main` as `v<version>` and push that tag. The release workflow rejects a mismatched tag or a commit outside `main`, builds the library, and publishes to GitHub Packages. Pushing to `main` alone does not publish.
+Work lands on `next`, the default PR branch. A PR that changes the published library includes a changeset (`pnpm changeset`).
 
-Grant consuming repositories Actions read access in the `@ksojecki/purpose-ui` package settings before switching their dependencies.
+- **Dev build:** each push to `next` with pending changesets publishes `<version>-next.<timestamp>` to GitHub Packages under `next`. The version is calculated from the pending changesets and is not committed. Publishing fails if `main` is not merged into `next`, or if the new version would sort below the current `next` build (for example after reverting the only `minor` changeset); add a changeset with a bump at least as large.
+- **Promotion:** open a PR from `next` to `main` and merge it with a merge commit, not squash, so `main` stays an ancestor of `next`.
+- **Stable release:** on `main`, the release workflow opens a Version packages PR that bumps the version and writes `CHANGELOG.md`. Merging it publishes the version to npmjs with provenance, mirrors the same tarball to GitHub Packages, creates the `v<version>` GitHub release and opens a PR merging `main` back into `next`. Re-running a failed release publishes only what is missing. Other pushes to `main` publish nothing.
+- **Hotfix:** branch from `main`, add a changeset, merge into `main`, then merge the Version packages PR. The back-merge PR brings the fix to `next`.
+
+Owner setup: the `npm` environment (branch `main`) and the `github-packages` environment (branches `main`, `next`), the npmjs trusted publisher for `ksojecki/purpose-ui` and `release.yml` with environment `npm`, and "Allow GitHub Actions to create and approve pull requests" in Actions settings. Grant consuming repositories Actions read access in the GitHub Packages settings of `@ksojecki/purpose-ui`.

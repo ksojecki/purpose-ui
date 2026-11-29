@@ -1,4 +1,10 @@
-import { MenuButton, MenuItem, NavMenu, NavMenuColumn, NavMenuItem } from '@ksojecki/purpose-ui/navigation';
+import {
+  MenuButton,
+  MenuItem,
+  NavMenu,
+  NavMenuColumn,
+  NavMenuItem,
+} from '@ksojecki/purpose-ui/navigation';
 
 export default function NavMenuBasic() {
   return (

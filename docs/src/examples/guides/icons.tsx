@@ -1,5 +1,12 @@
 import { Button } from '@ksojecki/purpose-ui/actions';
-import { TbCalendar, TbDownload, TbPlus, TbSearch, TbSettings, TbTrash } from '@ksojecki/purpose-ui/icons';
+import {
+  TbCalendar,
+  TbDownload,
+  TbPlus,
+  TbSearch,
+  TbSettings,
+  TbTrash,
+} from '@ksojecki/purpose-ui/icons';
 
 export default function IconsExample() {
   return (
