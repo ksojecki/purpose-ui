@@ -171,11 +171,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pull-requests: write
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
           persist-credentials: false
       - name: Create the GitHub release
         env:
@@ -189,22 +187,34 @@ jobs:
           fi
           awk -v heading="## $VERSION" '$0 == heading { found = 1; next } found && /^## / { exit } found' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+
+  back-merge:
+    # Every push to main (promotion, Version packages, hotfix) leaves next without
+    # main's tip, and release-next refuses to publish until main is merged back.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: Open the back-merge PR into next
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.gate.outputs.version }}
         run: |
           if ! git rev-parse --verify --quiet origin/next > /dev/null; then
             echo 'No next branch; skipping the back-merge.'
             exit 0
           fi
           if git merge-base --is-ancestor "$GITHUB_SHA" origin/next; then
-            echo 'next already contains this release.'
+            echo 'next already contains main.'
             exit 0
           fi
           if [ "$(gh pr list --base next --head main --state open --json number --jq length)" != 0 ]; then
             echo 'A back-merge PR is already open.'
             exit 0
           fi
-          gh pr create --base next --head main --title "Merge v$VERSION back into next" \
+          gh pr create --base next --head main --title "Merge main back into next" \
             --body "Merge \`main\` into \`next\` with a merge commit (not squash) so the dev channel keeps publishing. Opened by the release workflow, so CI does not run until the PR is updated."

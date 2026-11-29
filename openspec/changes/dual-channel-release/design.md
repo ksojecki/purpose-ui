@@ -82,7 +82,8 @@ Remove `publishConfig.registry`; set `publishConfig.access: public`. Each publis
   2. `gate` job (nothing pending): reads the PR that produced the commit with `gh api repos/{owner}/{repo}/commits/{sha}/pulls`, and outputs `release=true` only when its head branch is `changeset-release/main`. It also outputs the version and whether it already exists on npmjs and on GitHub Packages.
   3. `publish-npm` job (`release` and not on npmjs): environment `npm`, `id-token: write`; fail on a prerelease version; lint, typecheck, test, build, `npm publish --provenance --access public --registry https://registry.npmjs.org`.
   4. `publish-github` job (`release` and not on GitHub Packages; runs after `publish-npm` succeeds or is skipped): `npm pack @ksojecki/purpose-ui@<version> --registry https://registry.npmjs.org` and publish that tarball to GitHub Packages, so both registries carry identical bytes and a re-run can finish a missing mirror.
-  5. `tag` job (after both, when `release`): push `v<version>` if missing, create the GitHub release from the `CHANGELOG.md` entry, and open the `main` → `next` back-merge PR with `gh pr create`.
+  5. `tag` job (after both, when `release`): push `v<version>` if missing, create the GitHub release from the `CHANGELOG.md` entry.
+  6. `back-merge` job (every push to `main`): when `main` is not an ancestor of `next`, open (or keep) a `main` → `next` PR with `gh pr create`. Promotion merge commits, Version packages commits and hotfixes all need it, or `release-next` stops publishing.
 - `ci.yml` validates pushes to `main` and `next` and PRs into both. `deploy-preview` stays on `main` only.
 
 ### Consumers
