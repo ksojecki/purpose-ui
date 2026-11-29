@@ -9,32 +9,32 @@
 
 ## 2. Rename to @ksojecki/purpose-ui
 
-- [ ] 2.1 Rename the package in `package.json` (and point `repository.url` at `ksojecki/purpose-ui`), `vite.config.mts`, the `@module` tags in `src/*/index.ts`, `src/ui.spec.tsx` and `styles/` comments; verify `grep -rnE "@ksojecki/ui([^-]|$)" src styles vite.config.mts package.json` finds nothing and `pnpm typecheck && pnpm test` pass
-- [ ] 2.2 Rename the docs workspace dependency and every example and guide import in `docs/`, the source alias in `docs/astro.config.mjs`, `docs/tsconfig.json` paths, `docs/src/lib/groups.ts` and the theme imports in `docs/src/styles/docs.css`, and update `docs/AGENTS.md`; verify `grep -rnE "@ksojecki/ui([^-]|$)" docs --exclude-dir=node_modules` (the `@ksojecki/ui-docs` workspace name stays) finds nothing and `pnpm --filter @ksojecki/ui-docs typecheck` and `DOCS_BASE=/ui/ pnpm build:docs` pass
-- [ ] 2.3 Install the packed tarball in a clean consumer and import one component from each subpath and `theme.css`; verify the consumer builds
+- [x] 2.1 Rename the package in `package.json` (and point `repository.url` at `ksojecki/purpose-ui`), `vite.config.mts`, the `@module` tags in `src/*/index.ts`, `src/ui.spec.tsx` and `styles/` comments; verify `grep -rnE "@ksojecki/ui([^-]|$)" src styles vite.config.mts package.json` finds nothing and `pnpm typecheck && pnpm test` pass
+- [x] 2.2 Rename the docs workspace dependency and every example and guide import in `docs/`, the source alias in `docs/astro.config.mjs`, `docs/tsconfig.json` paths, `docs/src/lib/groups.ts` and the theme imports in `docs/src/styles/docs.css`, and update `docs/AGENTS.md`; verify `grep -rnE "@ksojecki/ui([^-]|$)" docs --exclude-dir=node_modules` (the `@ksojecki/ui-docs` workspace name stays) finds nothing and `pnpm --filter @ksojecki/ui-docs typecheck` and `DOCS_BASE=/ui/ pnpm build:docs` pass
+- [x] 2.3 Install the packed tarball in a clean consumer and import one component from each subpath and `theme.css`; verify the consumer builds
 
 ## 3. Versioning setup
 
-- [ ] 3.1 Add `.` to `pnpm-workspace.yaml` packages, add `@changesets/cli` as a devDependency, a `changeset` script and `.changeset/config.json` from design.md; verify a scratch changeset for `@ksojecki/purpose-ui` makes `pnpm changeset version --snapshot next` produce `0.2.0-next.<timestamp>` without touching `docs/package.json` (then discard)
-- [ ] 3.2 Replace `publishConfig.registry` with `publishConfig.access: public`; verify `pnpm pack` lists the same files as before
-- [ ] 3.3 Add a `minor` changeset for `@ksojecki/purpose-ui` describing the rename and the npmjs launch; verify `pnpm changeset status` reports a minor bump
+- [x] 3.1 Add `.` to `pnpm-workspace.yaml` packages, add `@changesets/cli` as a devDependency, a `changeset` script and `.changeset/config.json` from design.md; verify a scratch changeset for `@ksojecki/purpose-ui` makes `pnpm changeset version --snapshot next` produce `0.2.0-next.<timestamp>` without touching `docs/package.json` (then discard)
+- [x] 3.2 Replace `publishConfig.registry` with `publishConfig.access: public`; verify `pnpm pack` lists the same files as before
+- [x] 3.3 Add a `minor` changeset for `@ksojecki/purpose-ui` describing the rename and the npmjs launch; verify `pnpm changeset status` reports a minor bump
 
 ## 4. Dev channel
 
-- [ ] 4.1 Add `.github/workflows/release-next.yml` per design.md (concurrency, build the `origin/next` tip, ancestor check, changeset-file check, validation, snapshot version, ordering check against the `next` dist-tag, publish with `--tag next`); verify with `actionlint` and run its version and ordering steps locally with `npm publish --dry-run`
-- [ ] 4.2 Run `ci.yml` on pushes and PRs for both `main` and `next`, keeping `deploy-preview` on `main` only; verify with `actionlint`
+- [x] 4.1 Add `.github/workflows/release-next.yml` per design.md (concurrency, build the `origin/next` tip, ancestor check, changeset-file check, validation, snapshot version, ordering check against the `next` dist-tag, publish with `--tag next`); verify with `actionlint` and run its version and ordering steps locally with `npm publish --dry-run`
+- [x] 4.2 Run `ci.yml` on pushes and PRs for both `main` and `next`, keeping `deploy-preview` on `main` only; verify with `actionlint`
 
 ## 5. Stable channel
 
-- [ ] 5.1 Rewrite `.github/workflows/release.yml` with the `version`, `gate`, `publish-npm`, `publish-github` and `tag` jobs from design.md; verify with `actionlint`
-- [ ] 5.2 Make `publish-npm` use OIDC (`id-token: write`, `--provenance`), fall back to `NPM_TOKEN` only when the secret is set, and fail on a prerelease version; verify the guard by running it locally with a `-next.` version
-- [ ] 5.3 Verify the `gate` logic locally against existing commits: `gh api repos/ksojecki/purpose-ui/commits/<sha>/pulls` returns a non-`changeset-release/main` head for the merge of PR #8, so it must output `release=false`
+- [x] 5.1 Rewrite `.github/workflows/release.yml` with the `version`, `gate`, `publish-npm`, `publish-github` and `tag` jobs from design.md; verify with `actionlint`
+- [x] 5.2 Make `publish-npm` use OIDC (`id-token: write`, `--provenance`), fall back to `NPM_TOKEN` only when the secret is set, and fail on a prerelease version; verify the guard by running it locally with a `-next.` version
+- [x] 5.3 Verify the `gate` logic locally against existing commits: `gh api repos/ksojecki/purpose-ui/commits/<sha>/pulls` returns a non-`changeset-release/main` head for the merge of PR #8, so it must output `release=false`
 
 ## 6. Documentation
 
 - [ ] 6.1 Rewrite the README title and Install section with the public npmjs path first and the internal GitHub Packages channel second; verify the commands once the first release is out
-- [ ] 6.2 Rewrite the README Releases section (changesets on PRs to `next`, merge-commit promotion, Version packages PR, hotfix and back-merge) and update AGENTS.md so agents target `next`, add a changeset and use the new package and repository names; verify `pnpm format:check`
-- [ ] 6.3 Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm pack`
+- [x] 6.2 Rewrite the README Releases section (changesets on PRs to `next`, merge-commit promotion, Version packages PR, hotfix and back-merge) and update AGENTS.md so agents target `next`, add a changeset and use the new package and repository names; verify `pnpm format:check`
+- [x] 6.3 Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm pack`
 
 ## 7. First releases (after merge)
 

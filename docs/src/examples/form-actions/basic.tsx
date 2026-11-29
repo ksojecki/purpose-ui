@@ -1,4 +1,4 @@
-import { FormActions } from '@ksojecki/ui/forms';
+import { FormActions } from '@ksojecki/purpose-ui/forms';
 
 export default function FormActionsBasic() {
   return (

@@ -1,4 +1,4 @@
-import { Link } from '@ksojecki/ui/navigation';
+import { Link } from '@ksojecki/purpose-ui/navigation';
 
 export default function LinkBasic() {
   return (

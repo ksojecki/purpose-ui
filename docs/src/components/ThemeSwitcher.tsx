@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Select } from '@ksojecki/ui/forms';
+import { Select } from '@ksojecki/purpose-ui/forms';
 import {
   PALETTES,
   SCHEMES,

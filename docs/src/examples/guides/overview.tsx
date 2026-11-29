@@ -1,6 +1,6 @@
-import { Button } from '@ksojecki/ui/actions';
-import { Alert, Badge } from '@ksojecki/ui/feedback';
-import { Card } from '@ksojecki/ui/layout';
+import { Button } from '@ksojecki/purpose-ui/actions';
+import { Alert, Badge } from '@ksojecki/purpose-ui/feedback';
+import { Card } from '@ksojecki/purpose-ui/layout';
 
 export default function OverviewExample() {
   return (

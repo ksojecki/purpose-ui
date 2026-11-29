@@ -1,4 +1,4 @@
-/** Component groups, in sidebar order. Each id is a public subpath: `@ksojecki/ui/<id>`. */
+/** Component groups, in sidebar order. Each id is a public subpath: `@ksojecki/purpose-ui/<id>`. */
 export const GROUPS = [
   {
     id: 'actions',

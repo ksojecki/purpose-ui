@@ -1,4 +1,4 @@
-import { Progress } from '@ksojecki/ui/feedback';
+import { Progress } from '@ksojecki/purpose-ui/feedback';
 
 export default function ProgressBasic() {
   return (

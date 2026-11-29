@@ -1,6 +1,6 @@
-import { Button } from '@ksojecki/ui/actions';
-import { Section } from '@ksojecki/ui/layout';
-import { Paragraph } from '@ksojecki/ui/typography';
+import { Button } from '@ksojecki/purpose-ui/actions';
+import { Section } from '@ksojecki/purpose-ui/layout';
+import { Paragraph } from '@ksojecki/purpose-ui/typography';
 
 export default function SectionBasic() {
   return (

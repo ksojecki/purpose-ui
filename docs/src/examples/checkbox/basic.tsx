@@ -1,4 +1,4 @@
-import { Checkbox } from '@ksojecki/ui/forms';
+import { Checkbox } from '@ksojecki/purpose-ui/forms';
 
 export default function CheckboxBasic() {
   return (

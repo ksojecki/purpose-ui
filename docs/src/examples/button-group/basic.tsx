@@ -1,4 +1,4 @@
-import { Button, ButtonGroup } from '@ksojecki/ui/actions';
+import { Button, ButtonGroup } from '@ksojecki/purpose-ui/actions';
 
 export default function ButtonGroupBasic() {
   return (

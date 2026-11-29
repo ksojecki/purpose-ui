@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RadioGroup } from '@ksojecki/ui/forms';
+import { RadioGroup } from '@ksojecki/purpose-ui/forms';
 
 export default function RadioGroupExample() {
   const [frequency, setFrequency] = useState('weekly');

@@ -1,7 +1,7 @@
 /**
  * Links, menus, dropdowns and the navigation megamenu.
  *
- * @module @ksojecki/ui/navigation
+ * @module @ksojecki/purpose-ui/navigation
  */
 export * from './Link';
 export * from './Menu';

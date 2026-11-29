@@ -21,7 +21,7 @@ const { page } = Astro.props;
 const { title, description, group, components } = page.data;
 const { Content, headings } = await render(page);
 const groupLabel = GROUPS.find((entry) => entry.id === group)?.label;
-const importCode = `import { ${components.join(', ')} } from '@ksojecki/ui/${group}';`;
+const importCode = `import { ${components.join(', ')} } from '@ksojecki/purpose-ui/${group}';`;
 const propsHeadings = [
   { depth: 2, slug: 'props', text: 'Props' },
   ...(components.length > 1

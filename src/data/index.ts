@@ -1,7 +1,7 @@
 /**
  * Tables and metrics.
  *
- * @module @ksojecki/ui/data
+ * @module @ksojecki/purpose-ui/data
  */
 export * from './Table';
 export * from './DataTable';

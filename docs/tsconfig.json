@@ -4,7 +4,7 @@
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     "paths": {
-      "@ksojecki/ui/*": ["../src/*/index.ts"]
+      "@ksojecki/purpose-ui/*": ["../src/*/index.ts"]
     }
   },
   "include": [".astro/types.d.ts", "**/*"],

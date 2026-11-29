@@ -1,7 +1,7 @@
 /**
  * Buttons, icon buttons and button groups.
  *
- * @module @ksojecki/ui/actions
+ * @module @ksojecki/purpose-ui/actions
  */
 export * from './Button';
 export * from './ButtonGroup';

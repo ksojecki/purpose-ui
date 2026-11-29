@@ -1,4 +1,4 @@
-import { Input } from '@ksojecki/ui/forms';
+import { Input } from '@ksojecki/purpose-ui/forms';
 
 export default function InputBasic() {
   return (

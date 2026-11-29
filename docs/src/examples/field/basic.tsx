@@ -1,4 +1,4 @@
-import { Field, Input } from '@ksojecki/ui/forms';
+import { Field, Input } from '@ksojecki/purpose-ui/forms';
 
 export default function FieldBasic() {
   return (

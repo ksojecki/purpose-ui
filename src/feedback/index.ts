@@ -1,7 +1,7 @@
 /**
  * Alerts, badges, toasts, progress, loading placeholders and empty states.
  *
- * @module @ksojecki/ui/feedback
+ * @module @ksojecki/purpose-ui/feedback
  */
 export * from './Alert';
 export * from './Badge';

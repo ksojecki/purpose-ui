@@ -1,7 +1,7 @@
 /**
  * Headings, paragraphs and long-form prose.
  *
- * @module @ksojecki/ui/typography
+ * @module @ksojecki/purpose-ui/typography
  */
 export * from './Heading';
 export * from './Paragraph';

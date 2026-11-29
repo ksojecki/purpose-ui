@@ -1,4 +1,4 @@
-import { FilterRow, Input, Select } from '@ksojecki/ui/forms';
+import { FilterRow, Input, Select } from '@ksojecki/purpose-ui/forms';
 
 export default function FilterRowBasic() {
   return (

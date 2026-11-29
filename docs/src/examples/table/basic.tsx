@@ -1,4 +1,4 @@
-import { Table } from '@ksojecki/ui/data';
+import { Table } from '@ksojecki/purpose-ui/data';
 
 export default function TableBasic() {
   return (

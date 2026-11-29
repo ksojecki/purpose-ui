@@ -1,4 +1,4 @@
-import { Prose } from '@ksojecki/ui/typography';
+import { Prose } from '@ksojecki/purpose-ui/typography';
 
 export default function ProseBasic() {
   return (

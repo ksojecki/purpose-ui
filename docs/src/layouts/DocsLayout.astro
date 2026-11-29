@@ -26,7 +26,7 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
     <link href="data:," rel="icon" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <title>{title === '@ksojecki/ui' ? title : `${title} · @ksojecki/ui`}</title>
+    <title>{title === '@ksojecki/purpose-ui' ? title : `${title} · @ksojecki/purpose-ui`}</title>
     <script is:inline define:vars={{ storageKey: STORAGE_KEY }}>
       let choice = null;
       try {
@@ -48,7 +48,7 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
     >
     <header class="navbar paper-navbar sticky top-0 z-30 min-h-14 gap-2 px-3 sm:gap-4 sm:px-4">
       <a class="flex items-baseline gap-2 font-bold" href={docsHref('/')}>
-        <span class="text-lg">@ksojecki/ui</span>
+        <span class="text-lg">@ksojecki/purpose-ui</span>
         <span class="hidden text-xs font-normal opacity-80 sm:inline">v{pkg.version}</span>
       </a>
       <nav aria-label="Site" class="hidden gap-4 text-sm sm:flex">

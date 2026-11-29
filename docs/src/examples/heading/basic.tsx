@@ -1,4 +1,4 @@
-import { Heading } from '@ksojecki/ui/typography';
+import { Heading } from '@ksojecki/purpose-ui/typography';
 
 export default function HeadingBasic() {
   return (

@@ -1,5 +1,5 @@
-import { Button } from '@ksojecki/ui/actions';
-import { TbPlus } from '@ksojecki/ui/icons';
+import { Button } from '@ksojecki/purpose-ui/actions';
+import { TbPlus } from '@ksojecki/purpose-ui/icons';
 
 export default function ButtonStates() {
   return (

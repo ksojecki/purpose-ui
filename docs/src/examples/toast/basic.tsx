@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Button } from '@ksojecki/ui/actions';
-import { Toast, ToastRegion } from '@ksojecki/ui/feedback';
+import { Button } from '@ksojecki/purpose-ui/actions';
+import { Toast, ToastRegion } from '@ksojecki/purpose-ui/feedback';
 
 export default function ToastBasic() {
   const [shown, setShown] = useState(false);

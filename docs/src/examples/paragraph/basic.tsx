@@ -1,4 +1,4 @@
-import { Paragraph } from '@ksojecki/ui/typography';
+import { Paragraph } from '@ksojecki/purpose-ui/typography';
 
 export default function ParagraphBasic() {
   return (
