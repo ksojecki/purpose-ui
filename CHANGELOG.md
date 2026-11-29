@@ -1,0 +1,7 @@
+# @ksojecki/purpose-ui
+
+## 0.2.0
+
+### Minor Changes
+
+- 7fc22d1: Rename the package from `@ksojecki/ui` to `@ksojecki/purpose-ui` and publish stable releases to npmjs. Update imports (`@ksojecki/ui/forms` → `@ksojecki/purpose-ui/forms`); exports, components and props are unchanged.
