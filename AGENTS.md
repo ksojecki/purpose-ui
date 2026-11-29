@@ -1,5 +1,7 @@
 # Platform UI agent guide
 
+Devin loads shared skills from the `ksojecki-workflow` org plugin. The repo keeps shared skill copies for Claude Code and Codex; `openspec update` generates the `openspec*` copies.
+
 - Keep `src/` free of app-specific behavior. Export components through their group’s `index.ts` and keep implementation details in `src/internal/`.
 - Keep component names free of the `Ui` prefix. Keep props simple, prefer composition, and reuse existing patterns.
 - Use semantic `purpose` props and theme tokens instead of fixed colors. Check palette changes in both light and dark modes.
