@@ -64,7 +64,7 @@ jobs:
         run: |
           export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/github-packages.npmrc"
           printf '%s\n' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
-          manifest=$(npm view "$PACKAGE@next" version gitHead --json --registry "$GITHUB_REGISTRY" 2>/dev/null || echo '{}')
+          manifest=$(npm view "$PACKAGE@next" version gitHead --json --registry "$GITHUB_REGISTRY" 2>/dev/null) || manifest='{}'
           current=$(node -p 'const m = JSON.parse(process.argv[1]); m.version ?? ""' "$manifest")
           head=$(node -p 'const m = JSON.parse(process.argv[1]); m.gitHead ?? ""' "$manifest")
           echo "current=$current" >> "$GITHUB_OUTPUT"
