@@ -10,7 +10,7 @@
 ## 2. Rename to @ksojecki/purpose-ui
 
 - [ ] 2.1 Rename the package in `package.json` (and point `repository.url` at `ksojecki/purpose-ui`), `vite.config.mts`, the `@module` tags in `src/*/index.ts`, `src/ui.spec.tsx` and `styles/` comments; verify `grep -rn "@ksojecki/ui\b" src styles vite.config.mts package.json` finds nothing and `pnpm typecheck && pnpm test` pass
-- [ ] 2.2 Rename the docs workspace dependency and every example and guide import in `docs/`, and update `docs/AGENTS.md`; verify `pnpm --filter @ksojecki/ui-docs typecheck` and `DOCS_BASE=/ui/ pnpm build:docs` pass
+- [ ] 2.2 Rename the docs workspace dependency and every example and guide import in `docs/`, the source alias in `docs/astro.config.mjs`, `docs/tsconfig.json` paths, `docs/src/lib/groups.ts` and the theme imports in `docs/src/styles/docs.css`, and update `docs/AGENTS.md`; verify `grep -rn "@ksojecki/ui\b" docs --exclude-dir=node_modules` finds nothing and `pnpm --filter @ksojecki/ui-docs typecheck` and `DOCS_BASE=/ui/ pnpm build:docs` pass
 - [ ] 2.3 Install the packed tarball in a clean consumer and import one component from each subpath and `theme.css`; verify the consumer builds
 
 ## 3. Versioning setup
