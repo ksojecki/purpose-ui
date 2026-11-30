@@ -34,7 +34,7 @@ The repository is renamed to `ksojecki/purpose-ui` by the owner (Devin's token h
 
 ### Branch model: `next` integration branch, `main` stable
 
-Feature PRs target `next` (set as the default PR base). Promotion is a PR from `next` to `main` merged with a **merge commit**, never squash, so `main` stays an ancestor of `next` and back-merges stay conflict free. Hotfixes go straight to `main` with a changeset; after the stable release a `main` → `next` PR brings them back.
+Feature PRs target `next` (set as the default PR base). Promotion is a PR from `next` to `main`, **squash-merged** because the `main` ruleset requires linear history. The squash commit is not on `next`, so the `main` → `next` back-merge PR, merged with a merge commit, restores ancestry; until it lands, dev builds fail the ancestor check. Hotfixes go straight to `main` with a changeset; after the stable release a `main` → `next` PR brings them back.
 
 Alternative: trunk on `main` with prerelease tags (the current `--tag next` path). Rejected: unreleased work would sit on `main`, which also feeds sojecki.pl docs and every stable release.
 
@@ -94,7 +94,7 @@ Remove `publishConfig.registry`; set `publishConfig.access: public`. Each publis
 ## Risks / Trade-offs
 
 - [The Version packages PR is opened with `GITHUB_TOKEN`, so CI does not run on it] → `publish-npm` runs lint, typecheck, test and build before publishing; if branch protection requires CI on that PR, swap in a GitHub App token for `changesets/action` later without changing the flow.
-- [Squash-merging a promotion PR splits history and breaks the ancestor check] → document merge-commit promotion in CONTRIBUTING.md and AGENTS.md; the dev publish job fails loudly rather than publishing a mis-ordered version.
+- [The promotion squash commit is not on `next`, so dev builds fail the ancestor check until the back-merge lands] → the `back-merge` job opens the `main` → `next` PR on every push to `main`, and CONTRIBUTING.md and AGENTS.md say to merge it with a merge commit right after promotion; the dev publish job fails loudly rather than publishing a mis-ordered version.
 - [Dev and stable share one name, so a missing scope mapping silently installs the public build] → web-projects pins exact `-next.` versions, which exist only on GitHub Packages, so a lost mapping fails the install instead of switching channels.
 - [The rename touches about 140 files in web-projects] → mechanical find-and-replace in one follow-up PR, gated by its existing typecheck, `check:ui` and Budget E2E.
 - [Dev source is public on `next`] → accepted; stated as a non-goal. Private dev work would need a private repository.
