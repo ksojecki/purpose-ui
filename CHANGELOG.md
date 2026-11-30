@@ -1,5 +1,11 @@
 # @ksojecki/purpose-ui
 
+## 0.3.2
+
+### Patch Changes
+
+- b935643: Document prop defaults with `@default` JSDoc tags, so editors and generated docs show them from the published type declarations.
+
 ## 0.3.1
 
 ### Patch Changes
