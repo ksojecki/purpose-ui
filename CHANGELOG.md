@@ -1,5 +1,11 @@
 # @ksojecki/purpose-ui
 
+## 0.3.0
+
+### Minor Changes
+
+- 5c1ce9c: Add Avatar to @ksojecki/purpose-ui/data with image, initials, and person-icon fallbacks.
+
 ## 0.2.1
 
 ### Patch Changes
