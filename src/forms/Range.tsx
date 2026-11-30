@@ -14,7 +14,9 @@ export interface RangeProps extends Pick<
   max: number;
   min: number;
   onChange: (value: number) => void;
+  /** @default 'primary' */
   purpose?: RangePurpose;
+  /** @default 'md' */
   size?: ControlSize;
   step?: number;
   value: number;

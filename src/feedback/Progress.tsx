@@ -7,11 +7,19 @@ export type ProgressPurpose = StatusPurpose | 'neutral';
 export interface ProgressProps extends Omit<ComponentPropsWithoutRef<'progress'>, 'value' | 'max'> {
   /** Accessible name announced with the value. Required. */
   label: string;
-  /** Upper bound of the meter. Defaults to 100. */
+  /**
+   * Upper bound of the meter.
+   *
+   * @default 100
+   */
   max?: number;
   /** Position of a thin tick over the bar, in the same unit as `max`. Clamped into [0, max]. */
   marker?: number;
-  /** Semantic meaning of the meter. Colour is derived from it. */
+  /**
+   * Semantic meaning of the meter. Colour is derived from it.
+   *
+   * @default 'neutral'
+   */
   purpose?: ProgressPurpose;
   /** Current amount. Clamped into [0, max]. */
   value: number;

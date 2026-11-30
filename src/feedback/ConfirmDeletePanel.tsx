@@ -12,7 +12,11 @@ export interface ConfirmDeletePanelProps {
   warning?: ReactNode;
   /** Error from the last attempt, announced as an alert. */
   error?: ReactNode;
-  /** Disables both buttons while the delete request runs. */
+  /**
+   * Disables both buttons while the delete request runs.
+   *
+   * @default false
+   */
   saving?: boolean;
   cancelLabel: string;
   confirmLabel: string;

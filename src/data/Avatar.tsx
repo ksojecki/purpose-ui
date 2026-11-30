@@ -10,9 +10,17 @@ export interface AvatarProps {
   name: string;
   /** An optional image URL. Missing or failed images fall back to initials or a person icon. */
   src?: string;
-  /** Frame size, from 24px (xs) to 96px (xl). Defaults to md (40px). */
+  /**
+   * Frame size, from 24px (xs) to 96px (xl). Defaults to md (40px).
+   *
+   * @default 'md'
+   */
   size?: AvatarSize;
-  /** Hide the avatar from assistive technology when nearby text already names the person. */
+  /**
+   * Hide the avatar from assistive technology when nearby text already names the person.
+   *
+   * @default false
+   */
   decorative?: boolean;
   /** Additional classes for the avatar frame. */
   className?: string;

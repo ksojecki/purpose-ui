@@ -26,7 +26,11 @@ export type ModalWindowProps = {
   title: string;
   onClose?: () => void;
   closeLabel?: string;
-  /** Dialog width. Default `lg`. */
+  /**
+   * Dialog width. Default `lg`.
+   *
+   * @default 'lg'
+   */
   size?: DialogSize;
 };
 
@@ -34,9 +38,11 @@ export type NativeDialogProps = {
   children: ReactNode;
   api?: RefObject<ModalWindowApi | null>;
   open?: boolean;
+  /** @default false */
   saving?: boolean;
   onClose?: () => void;
   backdropLabel?: string;
+  /** @default 'modal-box' */
   boxClassName?: string;
   labelledBy?: string;
   /** Dialog width. Omit to keep the daisyUI default width of `boxClassName`. */

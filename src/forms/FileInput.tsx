@@ -6,8 +6,13 @@ export interface FileInputProps extends Omit<ComponentPropsWithRef<'input'>, 'si
   label?: string;
   hint?: string;
   error?: string;
+  /** @default 'md' */
   controlSize?: ControlSize;
-  /** Stretches to the container width. Defaults to true. */
+  /**
+   * Stretches to the container width.
+   *
+   * @default true
+   */
   fullWidth?: boolean;
 }
 

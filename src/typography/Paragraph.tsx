@@ -6,6 +6,7 @@ export type ParagraphTone = 'default' | 'muted';
 export interface ParagraphProps {
   children: ReactNode;
   className?: string;
+  /** @default 'default' */
   tone?: ParagraphTone;
 }
 

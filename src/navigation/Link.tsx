@@ -16,13 +16,19 @@ export type LinkTone = ButtonTone;
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   children: ReactNode;
   to: To;
+  /** @default false */
   asButton?: boolean;
+  /** @default false */
   fullWidth?: boolean;
   /** Semantic action meaning. Colour comes from it unless `tone` is set. */
   purpose?: ActionPurpose;
   /** Button size; only applies with `asButton`. */
   size?: ButtonSize;
-  /** Square icon-only button; only applies with `asButton`. */
+  /**
+   * Square icon-only button; only applies with `asButton`.
+   *
+   * @default false
+   */
   square?: boolean;
   tone?: LinkTone;
   variant?: ButtonVariant;

@@ -8,9 +8,15 @@ export type BadgeVariant = 'solid' | 'soft' | 'outline';
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   children: ReactNode;
-  /** Semantic meaning of the badge. Colour is derived from it. */
+  /**
+   * Semantic meaning of the badge. Colour is derived from it.
+   *
+   * @default 'neutral'
+   */
   purpose?: BadgePurpose;
+  /** @default 'md' */
   size?: BadgeSize;
+  /** @default 'soft' */
   variant?: BadgeVariant;
 }
 

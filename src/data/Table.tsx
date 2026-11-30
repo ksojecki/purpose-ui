@@ -4,8 +4,13 @@ import { joinClassNames } from '../internal/classNames';
 export type TableSize = 'xs' | 'sm' | 'md' | 'lg';
 
 export interface TableProps extends ComponentPropsWithRef<'table'> {
-  /** Density of rows and cells. Defaults to `sm`. */
+  /**
+   * Density of rows and cells.
+   *
+   * @default 'sm'
+   */
   tableSize?: TableSize;
+  /** @default false */
   zebra?: boolean;
   /** Classes for the scrolling wrapper `div`. */
   wrapperClassName?: string;

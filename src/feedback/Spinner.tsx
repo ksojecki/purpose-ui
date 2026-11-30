@@ -6,6 +6,7 @@ export type SpinnerSize = 'xs' | 'sm' | 'md' | 'lg';
 export interface SpinnerProps extends ComponentPropsWithoutRef<'span'> {
   /** Announced text. Without it the spinner is decorative and hidden from assistive tech. */
   label?: string;
+  /** @default 'md' */
   size?: SpinnerSize;
 }
 

@@ -6,6 +6,7 @@ import { joinClassNames } from '../internal/classNames';
 export interface FilterRowProps extends ComponentPropsWithoutRef<'div'> {
   children: ReactNode;
   onRemove?: () => void;
+  /** @default 'Remove' */
   removeLabel?: string;
 }
 

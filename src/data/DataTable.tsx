@@ -25,7 +25,11 @@ export interface DataTableProps<T extends object> extends Omit<TableProps, 'chil
   rows: readonly T[];
   /** One column per property of the first row when omitted. */
   columns?: ReadonlyArray<DataTableColumn<T>>;
-  /** Defaults to `row.id`, then the row index. */
+  /**
+   * Defaults to `row.id`, then the row index.
+   *
+   * @default (row, index) => row.id ?? index
+   */
   getRowKey?: (row: T, index: number) => Key;
   /** Rendered instead of the table when there are no rows. */
   empty?: ReactNode;

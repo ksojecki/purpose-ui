@@ -3,8 +3,13 @@ import { joinClassNames } from '../internal/classNames';
 
 export interface DividerProps extends ComponentPropsWithoutRef<'div'> {
   children?: ReactNode;
+  /** @default false */
   vertical?: boolean;
-  /** For a flex-row parent: draws a vertical separator between items. */
+  /**
+   * For a flex-row parent: draws a vertical separator between items.
+   *
+   * @default false
+   */
   row?: boolean;
 }
 

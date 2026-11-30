@@ -4,7 +4,11 @@ import { joinClassNames } from '../internal/classNames';
 
 export interface BottomSheetProps extends Omit<ComponentPropsWithoutRef<'section'>, 'title'> {
   children: ReactNode;
-  /** Uncontrolled initial state. Ignored when `open` is set. */
+  /**
+   * Uncontrolled initial state. Ignored when `open` is set.
+   *
+   * @default true
+   */
   defaultOpen?: boolean;
   className?: string;
   /** Controlled open state. */
