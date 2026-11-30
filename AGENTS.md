@@ -4,6 +4,7 @@ Devin loads shared skills from the `ksojecki-workflow` org plugin. The repo keep
 
 - Keep `src/` free of app-specific behavior. Export components through their group’s `index.ts` and keep implementation details in `src/internal/`.
 - Keep component names free of the `Ui` prefix. Keep props simple, prefer composition, and reuse existing patterns.
+- Default layout blocks to unboxed presentation. Frame a component (border, background, shadow) only when the box carries meaning, such as a repeated item, a dialog, or a group that must stand apart; document `appearance="plain"` as the usual page-flow choice.
 - Use semantic `purpose` props and theme tokens instead of fixed colors. Check palette changes in both light and dark modes.
 - Do not add lint suppression comments or directories or files named `utils`, `common`, `helpers`, or `misc`.
 - Add tests alongside changed components and check keyboard and screen reader behavior.
