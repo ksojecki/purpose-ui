@@ -69,7 +69,7 @@ The initials fallback SHALL use theme tokens for its background and text, never 
 
 ### Requirement: Avatar has an accessible name
 
-By default `Avatar` SHALL expose one image to assistive technology, named by `name`, for both the image and the initials. With `decorative`, `Avatar` SHALL be hidden from assistive technology.
+By default `Avatar` SHALL expose one image to assistive technology, named by `name`, for both the image and the initials. With `decorative`, or when `name` has no letters, `Avatar` SHALL be hidden from assistive technology.
 
 #### Scenario: Screen reader reads an avatar
 
@@ -80,6 +80,11 @@ By default `Avatar` SHALL expose one image to assistive technology, named by `na
 
 - **WHEN** `Avatar` gets `decorative` and sits next to visible text "Kamil Sojecki"
 - **THEN** a screen reader announces only the text
+
+#### Scenario: Blank name
+
+- **WHEN** `Avatar` gets `name=""` and shows the person icon
+- **THEN** a screen reader skips it instead of announcing an unnamed image
 
 #### Scenario: Not focusable
 
