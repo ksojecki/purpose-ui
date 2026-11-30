@@ -5,7 +5,11 @@ import { Paragraph } from '../typography/Paragraph';
 
 export interface SectionProps extends Omit<ComponentPropsWithoutRef<'section'>, 'title'> {
   actions?: ReactNode;
-  /** Use a compact, unboxed presentation when the section is part of the page flow. */
+  /**
+   * Use a compact, unboxed presentation when the section is part of the page flow.
+   *
+   * @default 'default'
+   */
   appearance?: 'default' | 'plain';
   children: ReactNode;
   className?: string;

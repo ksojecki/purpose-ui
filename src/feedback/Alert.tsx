@@ -5,11 +5,20 @@ import { joinClassNames } from '../internal/classNames';
 export type AlertVariant = 'solid' | 'soft';
 
 export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
-  /** Set to false for static notices: no live region is rendered and no role is set. */
+  /**
+   * Set to false for static notices: no live region is rendered and no role is set.
+   *
+   * @default true
+   */
   announce?: boolean;
   children: ReactNode;
-  /** Semantic meaning of the alert. Colour and default live region role are derived from it. */
+  /**
+   * Semantic meaning of the alert. Colour and default live region role are derived from it.
+   *
+   * @default 'info'
+   */
   purpose?: StatusPurpose;
+  /** @default 'solid' */
   variant?: AlertVariant;
 }
 

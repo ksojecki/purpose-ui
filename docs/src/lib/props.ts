@@ -58,7 +58,7 @@ function toDoc(doc: Documentation, file: string, source: string): ComponentDoc |
       type: typeOf(prop),
       defaultValue: prop.defaultValue ? String(prop.defaultValue.value) : undefined,
       required: Boolean(prop.required),
-      description: prop.description ?? '',
+      description: summaryOf(prop.description),
     })),
     extendsTypes: doc.composes ?? [],
     omitBases: omitBasesOf(doc.displayName, source),

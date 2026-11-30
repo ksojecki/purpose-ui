@@ -5,6 +5,7 @@ import { joinClassNames } from '../internal/classNames';
 export interface CheckboxProps extends Omit<ComponentPropsWithRef<'input'>, 'size' | 'type'> {
   label: string;
   error?: string;
+  /** @default 'md' */
   controlSize?: ControlSize;
 }
 

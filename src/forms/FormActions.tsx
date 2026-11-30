@@ -5,7 +5,11 @@ import { Alert } from '../feedback/Alert';
 export interface FormActionsProps {
   /** Shown above the buttons as an assertive error alert. */
   error?: ReactNode;
-  /** Disables both buttons and switches the save label to `savingLabel`. */
+  /**
+   * Disables both buttons and switches the save label to `savingLabel`.
+   *
+   * @default false
+   */
   saving?: boolean;
   saveLabel: ReactNode;
   savingLabel?: ReactNode;

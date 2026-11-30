@@ -18,7 +18,9 @@ export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
+  /** @default false */
   fullWidth?: boolean;
+  /** @default false */
   isLoading?: boolean;
   /** Semantic action meaning. Apps should prefer `purpose` over `tone`. */
   purpose?: ActionPurpose;

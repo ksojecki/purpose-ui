@@ -5,9 +5,17 @@ import { joinClassNames } from '../internal/classNames';
 export interface MetricGroupProps {
   children: ReactNode;
   className?: string;
-  /** Stacks the stats vertically. Default is horizontal, as daisyUI does. */
+  /**
+   * Stacks the stats vertically. Default is horizontal, as daisyUI does.
+   *
+   * @default false
+   */
   vertical?: boolean;
-  /** Stacks the stats below the `sm` breakpoint and lays them out in a row from `sm` up. Wins over `vertical`. */
+  /**
+   * Stacks the stats below the `sm` breakpoint and lays them out in a row from `sm` up. Wins over `vertical`.
+   *
+   * @default false
+   */
   responsive?: boolean;
 }
 
@@ -18,7 +26,11 @@ export interface MetricProps extends ComponentPropsWithoutRef<'div'> {
   value: ReactNode;
   description?: ReactNode;
   figure?: ReactNode;
-  /** `boxed` draws a bordered card around the figure. Default has no frame. */
+  /**
+   * `boxed` draws a bordered card around the figure. Default has no frame.
+   *
+   * @default 'default'
+   */
   appearance?: MetricAppearance;
   /** Colour of the value. Omit for the default text colour. */
   tone?: StatusPurpose;

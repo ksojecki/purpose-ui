@@ -6,7 +6,11 @@ import { Paragraph } from '../typography/Paragraph';
 export interface PageHeaderProps extends Omit<ComponentPropsWithoutRef<'header'>, 'title'> {
   actions?: ReactNode;
   className?: string;
-  /** Use a compact, unboxed presentation when the header sits directly on the page. */
+  /**
+   * Use a compact, unboxed presentation when the header sits directly on the page.
+   *
+   * @default 'default'
+   */
   appearance?: 'default' | 'plain';
   description?: ReactNode;
   eyebrow?: ReactNode;

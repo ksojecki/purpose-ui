@@ -7,7 +7,11 @@ export interface HeadingProps {
   children?: ReactNode;
   className?: string;
   level: HeadingLevel;
-  /** Visual size when it differs from the level, so the tag can keep the document outline. `label` is a small bold section label. Defaults to `level`. */
+  /**
+   * Visual size when it differs from the level, so the tag can keep the document outline. `label` is a small bold section label.
+   *
+   * @default level
+   */
   size?: HeadingLevel | 'label';
   id?: string;
   /** Full text shown on hover, for truncated headings. */
