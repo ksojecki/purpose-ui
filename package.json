@@ -88,12 +88,10 @@
   },
   "scripts": {
     "build": "vite build && tsc -p tsconfig.lib.json",
-    "build:docs": "pnpm --filter @ksojecki/ui-docs build",
     "changeset": "changeset",
-    "dev:docs": "pnpm --filter @ksojecki/ui-docs dev",
     "format": "oxfmt --write",
     "format:check": "oxfmt --check",
-    "lint": "oxlint src tests vite.config.mts docs/src docs/astro.config.mjs",
+    "lint": "oxlint src tests vite.config.mts",
     "test": "vitest run --config vite.config.mts",
     "typecheck": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.spec.json"
   },
