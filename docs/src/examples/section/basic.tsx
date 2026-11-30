@@ -6,14 +6,15 @@ export default function SectionBasic() {
   return (
     <div className="flex flex-col gap-4">
       <Section
+        appearance="plain"
         actions={<Button purpose="create">Add</Button>}
         description="Everything you buy every week."
         title="Groceries"
       >
         <Paragraph>Section content.</Paragraph>
       </Section>
-      <Section appearance="plain" title="Plain section">
-        <Paragraph>No frame.</Paragraph>
+      <Section title="Framed section">
+        <Paragraph>Framed only when the box carries meaning.</Paragraph>
       </Section>
     </div>
   );
