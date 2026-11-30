@@ -3,7 +3,9 @@ import { TbPencil, TbPlus, TbTrash } from '../icons';
 import type { ButtonTone } from './Button';
 
 type IconActionButtonProps = Omit<IconButtonProps, 'icon' | 'tone' | 'variant'> & {
+  /** @default 'neutral' for EditButton, 'error' for DeleteButton, 'primary' for NewButton */
   tone?: ButtonTone;
+  /** @default 'soft', or 'solid' when tone is 'ghost' */
   variant?: IconButtonProps['variant'];
 };
 

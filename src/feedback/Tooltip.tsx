@@ -6,6 +6,7 @@ export type TooltipPosition = 'top' | 'bottom' | 'left' | 'right';
 export interface TooltipProps extends ComponentPropsWithoutRef<'span'> {
   /** A single focusable element. The tip shows on hover and, in daisyUI, on focus. */
   children: ReactElement<{ 'aria-describedby'?: string }>;
+  /** @default 'top' */
   position?: TooltipPosition;
   text: string;
 }

@@ -6,6 +6,7 @@ export interface RadioProps extends Omit<ComponentPropsWithRef<'input'>, 'size' 
   label: string;
   hint?: string;
   error?: string;
+  /** @default 'md' */
   controlSize?: ControlSize;
 }
 
@@ -20,6 +21,7 @@ export interface RadioGroupProps {
   name: string;
   onChange: (value: string) => void;
   options: RadioOption[];
+  /** @default 'vertical' */
   orientation?: 'vertical' | 'horizontal';
   value: string;
   hint?: string;

@@ -5,6 +5,7 @@ import { Dropdown } from '../navigation/Dropdown';
 interface TimePickerProps {
   id: string;
   value: string;
+  /** @default '23:59' */
   max?: string;
   disabled?: boolean;
   label: string;

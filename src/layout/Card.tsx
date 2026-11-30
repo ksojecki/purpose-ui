@@ -5,10 +5,15 @@ export type CardSize = 'sm' | 'md' | 'lg';
 
 export interface CardProps extends Omit<ComponentPropsWithoutRef<'section'>, 'title'> {
   actions?: ReactNode;
-  /** Use `article` for a self-contained item in a list, such as an account. */
+  /**
+   * Use `article` for a self-contained item in a list, such as an account.
+   *
+   * @default 'section'
+   */
   as?: 'section' | 'article';
   children: ReactNode;
   className?: string;
+  /** @default 'md' */
   size?: CardSize;
   title?: ReactNode;
 }

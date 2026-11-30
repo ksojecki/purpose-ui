@@ -9,7 +9,11 @@ export interface SegmentedOption {
 export interface SegmentedControlProps {
   /** Accessible name of the group. */
   label: string;
-  /** Stretch to the container width and share it equally between options. */
+  /**
+   * Stretch to the container width and share it equally between options.
+   *
+   * @default false
+   */
   fullWidth?: boolean;
   onChange: (value: string) => void;
   options: SegmentedOption[];

@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { joinClassNames } from '../internal/classNames';
 
 export interface DisclosureProps extends ComponentPropsWithoutRef<'details'> {
+  /** @default false */
   bordered?: boolean;
   children: ReactNode;
   open?: boolean;

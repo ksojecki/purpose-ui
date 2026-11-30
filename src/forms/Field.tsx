@@ -52,6 +52,7 @@ export function FieldMessage({
 }: {
   children: ReactNode;
   id?: string;
+  /** @default 'hint' */
   tone?: 'hint' | 'error';
 }) {
   return tone === 'error' ? (

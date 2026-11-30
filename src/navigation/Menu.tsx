@@ -15,20 +15,28 @@ export type MenuSize = ButtonSize;
 export interface MenuProps {
   children: ReactNode;
   className?: string;
+  /** @default false */
   horizontal?: boolean;
+  /** @default 'md' */
   size?: MenuSize;
 }
 
 export interface MenuItemProps {
   /** A single link or button. The state classes are added to it. */
   children: ReactElement<AnchorHTMLAttributes<HTMLAnchorElement> & { disabled?: boolean; to?: To }>;
+  /** @default false */
   active?: boolean;
+  /** @default false */
   disabled?: boolean;
 }
 
 export interface MenuNavLinkProps {
   children: ReactNode;
-  /** Match the route only when it is exactly `to`. */
+  /**
+   * Match the route only when it is exactly `to`.
+   *
+   * @default false
+   */
   end?: boolean;
   to: To;
 }

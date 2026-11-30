@@ -10,12 +10,21 @@ export interface DropdownProps {
   children: ReactNode;
   /** Extra panel classes, such as a width. */
   contentClassName?: string;
-  /** Hide the panel after a click on a link or button inside it. */
+  /**
+   * Hide the panel after a click on a link or button inside it.
+   *
+   * @default false
+   */
   closeOnSelect?: boolean;
-  /** Disables the trigger. */
+  /**
+   * Disables the trigger.
+   *
+   * @default false
+   */
   disabled?: boolean;
   /** Alias of `triggerClassName`: both are joined onto the trigger. `ButtonGroup` adds `join-item` through it. */
   className?: string;
+  /** @default 'start' */
   align?: DropdownAlign;
   /** Fires from the popover `toggle` event with the new open state. */
   onOpenChange?: (open: boolean) => void;
@@ -28,10 +37,12 @@ export interface DropdownProps {
   triggerLabel?: string;
   /** Id of the trigger button, for a `<label htmlFor>`. */
   triggerId?: string;
+  /** @default 'neutral' */
   triggerPurpose?: ActionPurpose;
   /** Explicit trigger tone; wins over the tone of `triggerPurpose`. */
   triggerTone?: ButtonTone;
   triggerSize?: ButtonSize;
+  /** @default false */
   triggerSquare?: boolean;
 }
 

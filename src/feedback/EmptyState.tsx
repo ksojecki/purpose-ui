@@ -8,7 +8,11 @@ export interface EmptyStateProps {
   title?: ReactNode;
   /** Optional call to action rendered below the message. */
   action?: ReactNode;
-  /** `sm` for small inline lists and charts. */
+  /**
+   * `sm` for small inline lists and charts.
+   *
+   * @default 'md'
+   */
   size?: 'sm' | 'md';
   className?: string;
 }

@@ -10,12 +10,17 @@ export type ToastPosition = 'top-end' | 'bottom-end' | 'bottom-center';
 export interface ToastRegionProps {
   children: ReactNode;
   className?: string;
-  /** Corner or edge the toasts stack in. Defaults to bottom-end. */
+  /**
+   * Corner or edge the toasts stack in.
+   *
+   * @default 'bottom-end'
+   */
   position?: ToastPosition;
 }
 
 interface ToastBaseProps {
   children: ReactNode;
+  /** @default 'info' */
   purpose?: StatusPurpose;
 }
 

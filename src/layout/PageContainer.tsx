@@ -6,6 +6,7 @@ export type PageContainerWidth = 'standard' | 'wide' | 'full';
 export interface PageContainerProps extends ComponentPropsWithoutRef<'div'> {
   children: ReactNode;
   className?: string;
+  /** @default 'standard' */
   width?: PageContainerWidth;
 }
 
