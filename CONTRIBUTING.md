@@ -4,7 +4,7 @@
 
 Use Node 26 and pnpm 12. The repository pins their versions in `.node-version` and `package.json`.
 
-Run `pnpm install --frozen-lockfile && pnpm dev:docs`, then open [localhost:4400](http://localhost:4400). The docs site in `docs/` is built with Astro, loads components from source and previews all four palettes in light and dark. It is not included in the package tarball. `pnpm build:docs` builds it; set `DOCS_BASE=/ui/` to serve it under a path.
+The docs at [sojecki.pl/ui](https://sojecki.pl/ui/) live in [ksojecki/web-projects](https://github.com/ksojecki/web-projects) under `apps/ui-docs/web`. They document the release that web-projects installs, so a new or changed component gets its docs page in web-projects together with the version bump there.
 
 ```sh
 pnpm install --frozen-lockfile
