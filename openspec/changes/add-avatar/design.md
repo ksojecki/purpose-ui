@@ -25,5 +25,5 @@ daisyUI 5 ships `avatar` and `avatar-placeholder` classes, and `react-icons/tb` 
 
 ## Risks / Trade-offs
 
-- [`neutral` looks heavy next to soft UI] → Check it in the budget, generic and roadsign palettes, light and dark, during the docs check. If it does not fit, switch to `bg-base-300 text-base-content` before release.
+- [`neutral` looks heavy next to soft UI] → Check it in the budget, generic, roadsign and traffic palettes, light and dark, during the docs check. If it does not fit, switch to `bg-base-300 text-base-content` before release.
 - [Cached images may fire `load` before React attaches the handler] → On mount, check `img.complete && img.naturalWidth > 0`.

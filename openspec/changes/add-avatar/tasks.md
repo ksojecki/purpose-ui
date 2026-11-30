@@ -13,7 +13,7 @@
 ## 3. Docs
 
 - [ ] 3.1 Add `docs/src/content/components/avatar.mdx` and examples in `docs/src/examples/avatar/` (image, initials, sizes, decorative next to a name). Verify that `tests/docs-coverage.spec.ts` passes.
-- [ ] 3.2 Check the page in the budget, generic and roadsign palettes, light and dark, and on a narrow screen. Confirm the initials contrast is at least 4.5:1 and attach screenshots to the PR.
+- [ ] 3.2 Check the page in the budget, generic, roadsign and traffic palettes, light and dark, and on a narrow screen. Confirm the initials contrast is at least 4.5:1 and attach screenshots to the PR.
 
 ## 4. Release
 
