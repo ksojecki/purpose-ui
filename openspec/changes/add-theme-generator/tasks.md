@@ -3,10 +3,10 @@
 ## 1. Config and generator core
 
 - [ ] 1.1 Add `culori` 4.0.2 (exact) and `@types/culori`, plus the `theme-generator/index` Vite entry and `./theme-generator` export, and verify `pnpm build` emits `dist/theme-generator/index.js` and component chunks do not import `culori`
-- [ ] 1.2 Implement `parseThemeConfig` with located `ThemeConfigError` issues and `defaultThemeConfig` (generic seeds), and verify `config.spec.ts` covers the minimal config, every optional field, bad colour, bad name, unknown version and unknown override token
+- [ ] 1.2 Implement `parseThemeConfig` in `src/internal/theme-generator/` with located `ThemeConfigError` issues and `defaultThemeConfig` (generic seeds), and verify `config.spec.ts` covers the minimal config, every optional field, bad colour, bad name, unknown version and unknown override token
 - [ ] 1.3 Write `theme-config.schema.json`, export it, add it to `files`, and verify a spec validates the same valid/invalid fixture table against the schema and the parser with identical outcomes
 - [ ] 1.4 Implement OKLCH derivation for role fills, content colours, base ramp and shared tokens (design: Derivation in OKLCH), and verify specs for hue held within 3°, token parity with `themes/generic.css` blocks, and the `generic` seeds producing values within ΔE 0.05 (OKLab) of the hand-written `generic` palette
-- [ ] 1.5 Implement the contrast report and adjustment loop for `AA`/`AAA`, focus ring and boundary pairs, and overrides applied verbatim, and verify specs for the light-yellow warning seed, `AAA`, an override that fails, and 200 random seed sets that all pass `AA`
+- [ ] 1.5 Implement the contrast report and adjustment loop for `AA`/`AAA`, focus ring and boundary pairs, and overrides applied verbatim, and verify specs for the light-yellow warning seed, `#888888` as primary (text pair and focus ring both pass), `--ink-muted` on both bases in dark, `AAA`, an override that fails, and 200 random seed sets that all pass `AA`
 - [ ] 1.6 Implement `themeCss` in the `themes/*.css` layout with the generated header, and verify a spec that output is byte-identical across runs and that a Tailwind build of `@plugin 'daisyui' { themes: false; }` + `theme.css` + the output compiles
 
 ## 2. CLI
@@ -23,7 +23,7 @@
 ## 4. Docs theme generator page
 
 - [ ] 4.1 Add `docs/src/pages/theme-generator.astro`, the `ThemeGenerator` island and a "Tools" nav section, and verify `pnpm build:docs` emits `theme-generator/index.html` and the sidebar links to it
-- [ ] 4.2 Build controls for every config field and the scoped light/dark previews (side by side on wide screens, switch on narrow), and verify in the browser that changing primary updates both previews and the site theme stays as chosen in the header
+- [ ] 4.2 Build controls for every config field and the scoped light/dark previews (side by side on wide screens, switch on narrow), and verify in the browser that changing primary updates both previews, including the focus ring of a focused control, and that the site theme stays as chosen in the header
 - [ ] 4.3 Add the contrast report with text pass/fail labels, and verify an override that fails shows the failing pair, its ratio and the CLI note
 - [ ] 4.4 Add export and restore: download JSON and CSS, load file with located errors, copy share link, storage restore (hash before storage), and the CLI command and imports for the current name. Verify in the browser the file round trip, a share link in a fresh profile, and an invalid file leaving the setup unchanged
 - [ ] 4.5 Copy `theme-config.schema.json` into `docs/public/` at build, and verify a spec that the two files are identical and that the built site serves `/theme-config.schema.json`
