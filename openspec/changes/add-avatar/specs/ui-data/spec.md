@@ -17,7 +17,7 @@ Defines the display components in the `@ksojecki/purpose-ui/data` export group a
 
 ### Requirement: Avatar falls back to initials
 
-When `src` is missing or fails to load, `Avatar` SHALL show up to two uppercase initials taken from the first letters of the first and last words of `name`. It SHALL show a person icon instead when `name` has no letters.
+When `src` is missing or fails to load, `Avatar` SHALL show up to two initials, one character each, taken from the first letters of the first and last words of `name` and uppercased when the uppercase form is a single character. It SHALL show a person icon instead when `name` has no letters.
 
 #### Scenario: No image
 
@@ -33,6 +33,11 @@ When `src` is missing or fails to load, `Avatar` SHALL show up to two uppercase 
 
 - **WHEN** `name` is `"kamil"` or `"Anna Maria Nowak"`
 - **THEN** it shows `K` or `AN`
+
+#### Scenario: Letter with a multi-character uppercase form
+
+- **WHEN** `name` is `"ßara Głowacka"`
+- **THEN** it shows `ßG`
 
 #### Scenario: Name with no letters
 
