@@ -1,0 +1,87 @@
+# Spec Delta
+
+## Purpose
+
+Defines the display components in the `@ksojecki/purpose-ui/data` export group and how they present people and values to sighted and assistive-technology users.
+
+## ADDED Requirements
+
+### Requirement: Avatar shows the person's image
+
+`Avatar` SHALL render the image at `src` inside a round frame and crop it to cover the frame without distortion.
+
+#### Scenario: Image loads
+
+- **WHEN** `Avatar` gets `name="Kamil Sojecki"` and a `src` that loads
+- **THEN** it shows the image in a circle, and no initials are visible
+
+### Requirement: Avatar falls back to initials
+
+When `src` is missing or fails to load, `Avatar` SHALL show up to two uppercase initials taken from the first letters of the first and last words of `name`. It SHALL show a person icon instead when `name` has no letters.
+
+#### Scenario: No image
+
+- **WHEN** `Avatar` gets `name="Kamil Sojecki"` and no `src`
+- **THEN** it shows `KS`
+
+#### Scenario: Image fails to load
+
+- **WHEN** `Avatar` gets `name="Kamil Sojecki"` and a `src` that returns an error
+- **THEN** it shows `KS` and no broken-image marker
+
+#### Scenario: Single word and extra words
+
+- **WHEN** `name` is `"kamil"` or `"Anna Maria Nowak"`
+- **THEN** it shows `K` or `AN`
+
+#### Scenario: Name with no letters
+
+- **WHEN** `name` is empty or only whitespace
+- **THEN** it shows a person icon
+
+#### Scenario: Source changes after a failure
+
+- **WHEN** `src` failed to load and the consumer passes a different `src` that loads
+- **THEN** it shows the new image
+
+### Requirement: Avatar sizes
+
+`Avatar` SHALL support the sizes `xs` (24px), `sm` (32px), `md` (40px, the default), `lg` (64px) and `xl` (96px), and SHALL scale its initials and icon with the size.
+
+#### Scenario: Default size
+
+- **WHEN** `Avatar` gets no `size`
+- **THEN** it renders 40px wide and 40px high
+
+#### Scenario: Large size
+
+- **WHEN** `Avatar` gets `size="xl"`
+- **THEN** it renders 96px wide and 96px high, with larger initials
+
+### Requirement: Avatar uses theme tokens
+
+The initials fallback SHALL use theme tokens for its background and text, never fixed colours, and SHALL keep the WCAG AA text contrast ratio of 4.5:1 in every shipped palette, light and dark.
+
+#### Scenario: Dark theme
+
+- **WHEN** a page with an initials `Avatar` switches between a light and a dark palette
+- **THEN** the fallback colours follow the theme and the initials stay readable
+
+### Requirement: Avatar has an accessible name
+
+By default `Avatar` SHALL expose one image to assistive technology, named by `name`, for both the image and the initials. With `decorative`, `Avatar` SHALL be hidden from assistive technology.
+
+#### Scenario: Screen reader reads an avatar
+
+- **WHEN** a screen reader reaches `<Avatar name="Kamil Sojecki" />` with or without an image
+- **THEN** it announces one image named "Kamil Sojecki" and does not read the initials as text
+
+#### Scenario: Name already shown next to it
+
+- **WHEN** `Avatar` gets `decorative` and sits next to visible text "Kamil Sojecki"
+- **THEN** a screen reader announces only the text
+
+#### Scenario: Not focusable
+
+- **WHEN** a keyboard user tabs through a page with an `Avatar`
+- **THEN** focus never stops on the avatar itself
