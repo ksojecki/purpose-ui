@@ -1,0 +1,14 @@
+---
+title: Color input
+description: A colour swatch and a hex text field that edit the same colour.
+group: forms
+components: [ColorInput]
+---
+
+`ColorInput` is controlled. The swatch opens the platform colour picker; the text field takes `#rgb` or `#rrggbb`, with or without `#`. `onChange` receives a lowercase `#rrggbb` whenever either control holds a valid colour. While the text is not a colour, the field is marked invalid and the swatch keeps the last valid colour.
+
+The text field is named by `label` (or `aria-label`), and the swatch by the same name plus "colour picker".
+
+## Usage
+
+<Example name="color-input/basic" />

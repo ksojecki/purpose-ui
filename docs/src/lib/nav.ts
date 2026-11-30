@@ -31,6 +31,7 @@ export async function navigation(): Promise<NavSection[]> {
       label: 'Get started',
       items: guides.map((guide) => ({ label: guide.data.title, path: guidePath(guide.id) })),
     },
+    { label: 'Tools', items: [{ label: 'Theme generator', path: '/theme-generator/' }] },
     { label: 'Components', items: [{ label: 'All components', path: '/components/' }] },
     ...GROUPS.map((group) => ({
       label: group.label,

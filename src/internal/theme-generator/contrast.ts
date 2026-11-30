@@ -1,0 +1,104 @@
+import { contrastRatio, mixOver, oklchOf } from './color';
+import type { ContrastTarget, Scheme, ThemeConfig } from './config';
+import { SEED_ROLES, STATUS_ROLES } from './roles';
+import type { ThemeTokens } from './tokens';
+
+export const TEXT_THRESHOLD: Record<ContrastTarget, number> = { AA: 4.5, AAA: 7 };
+export const BOUNDARY_THRESHOLD = 3;
+/** Share of primary in `--focus-ring-color` (see `theme.css`). */
+export const FOCUS_RING_SHARE = 0.7;
+
+export interface ContrastPair {
+  scheme: Scheme;
+  /** Readable pair name, such as `primary-content on primary`. */
+  name: string;
+  foreground: string;
+  background: string;
+  ratio: number;
+  threshold: number;
+  pass: boolean;
+  kind: 'text' | 'boundary';
+}
+
+function isOpaqueColor(value: string | undefined): value is string {
+  if (!value) {
+    return false;
+  }
+  try {
+    const color = oklchOf(value);
+    return color.alpha === undefined || color.alpha === 1;
+  } catch {
+    return false;
+  }
+}
+
+type PairSpec = [
+  name: string,
+  foreground: string | undefined,
+  background: string | undefined,
+  threshold: number,
+  kind: ContrastPair['kind'],
+];
+
+function requiredPairs(tokens: ThemeTokens, threshold: number): PairSpec[] {
+  return [
+    ...[...SEED_ROLES, ...STATUS_ROLES].map((role): PairSpec => [
+      `${role}-content on ${role}`,
+      tokens[`color-${role}-content`],
+      tokens[`color-${role}`],
+      threshold,
+      'text',
+    ]),
+    ...(['100', '200', '300'] as const).map((step): PairSpec => [
+      `base-content on base-${step}`,
+      tokens['color-base-content'],
+      tokens[`color-base-${step}`],
+      threshold,
+      'text',
+    ]),
+    ['ink-muted on base-100', tokens['ink-muted'], tokens['color-base-100'], threshold, 'text'],
+    ['ink-muted on base-200', tokens['ink-muted'], tokens['color-base-200'], threshold, 'text'],
+    [
+      'control-border on base-100',
+      tokens['control-border'],
+      tokens['color-base-100'],
+      BOUNDARY_THRESHOLD,
+      'boundary',
+    ],
+  ];
+}
+
+/** A pair whose colours are not opaque cannot be measured, so it is reported as failing with ratio 0. */
+function measure(
+  scheme: Scheme,
+  [name, foreground, background, threshold, kind]: PairSpec,
+): ContrastPair {
+  const measurable = isOpaqueColor(foreground) && isOpaqueColor(background);
+  const ratio = measurable ? contrastRatio(foreground, background) : 0;
+  return {
+    scheme,
+    name,
+    foreground: foreground ?? '',
+    background: background ?? '',
+    ratio,
+    threshold,
+    pass: ratio >= threshold,
+    kind,
+  };
+}
+
+export function contrastReport(
+  config: ThemeConfig,
+  scheme: Scheme,
+  tokens: ThemeTokens,
+): ContrastPair[] {
+  const pairs = requiredPairs(tokens, TEXT_THRESHOLD[config.contrast ?? 'AA']);
+  const primary = tokens['color-primary'];
+  const base100 = tokens['color-base-100'];
+  const ring =
+    isOpaqueColor(primary) && isOpaqueColor(base100)
+      ? mixOver(primary, FOCUS_RING_SHARE, base100)
+      : undefined;
+  pairs.push(['focus ring on base-100', ring, base100, BOUNDARY_THRESHOLD, 'boundary']);
+  return pairs.map((pair) => measure(scheme, pair));
+}

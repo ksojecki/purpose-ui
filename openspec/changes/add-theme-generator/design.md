@@ -134,7 +134,7 @@ Alternative: HSL. Rejected: equal HSL lightness steps are not equal perceived st
   - Restore order: hash, then storage, then `defaultThemeConfig`.
   - The hash is not rewritten on every edit, only by "Copy share link", so the browser history stays clean.
 - Downloads are Blob URLs. Load file uses a `FileInput`, passes the content through `parseThemeConfig` and shows issues in an `Alert`.
-- `docs/public/theme-config.schema.json` is copied from the root by a small prebuild step in `docs/package.json`. A test checks the two files are equal.
+- `docs/public/theme-config.schema.json` is a committed copy of the root schema. A test checks the two files are equal.
 - The theming guide gets a "Your own palette" section: the config, CLI, imports and a link to the page.
 
 ### ColorInput

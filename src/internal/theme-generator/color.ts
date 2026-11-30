@@ -1,0 +1,64 @@
+import { converter, formatHex, parse, toGamut, wcagContrast, type Oklch } from 'culori';
+
+const toOklch = converter('oklch');
+const toRgb = converter('rgb');
+const clampToSrgb = toGamut('rgb', 'oklch');
+
+export type { Oklch };
+
+export function oklchOf(color: string): Oklch {
+  const parsed = toOklch(parse(color));
+  if (!parsed) {
+    throw new Error(`Not a colour: ${color}`);
+  }
+  return parsed;
+}
+
+/** Hex of an OKLCH colour, gamut-mapped to sRGB by reducing chroma (CSS Color 4). */
+export function hexOf(l: number, c: number, h: number | undefined) {
+  return formatHex(clampToSrgb({ mode: 'oklch', l, c, h }));
+}
+
+/** WCAG 2 contrast ratio of two opaque colours. */
+export function contrastRatio(a: string, b: string) {
+  return wcagContrast(a, b);
+}
+
+/** `color-mix(in srgb, top share%, transparent)` painted over an opaque `bottom`. */
+export function mixOver(top: string, share: number, bottom: string) {
+  const a = toRgb(parse(top));
+  const b = toRgb(parse(bottom));
+  if (!a || !b) {
+    throw new Error(`Not a colour: ${top} or ${bottom}`);
+  }
+  return formatHex({
+    mode: 'rgb',
+    r: a.r * share + b.r * (1 - share),
+    g: a.g * share + b.g * (1 - share),
+    b: a.b * share + b.b * (1 - share),
+  });
+}
+
+function channel(value: number) {
+  return Math.round(Math.min(1, Math.max(0, value)) * 255);
+}
+
+/** `rgb(r g b / alpha)` with 0–255 channels, the notation the built-in palettes use for shadows. */
+export function rgbAlpha(color: string, alpha: number) {
+  const rgb = toRgb(parse(color));
+  if (!rgb) {
+    throw new Error(`Not a colour: ${color}`);
+  }
+  return `rgb(${channel(rgb.r)} ${channel(rgb.g)} ${channel(rgb.b)} / ${alpha})`;
+}
+
+/** OKLab distance between two colours. */
+export function deltaOklab(a: string, b: string) {
+  const lab = converter('oklab');
+  const x = lab(parse(a));
+  const y = lab(parse(b));
+  if (!x || !y) {
+    throw new Error(`Not a colour: ${a} or ${b}`);
+  }
+  return Math.hypot(x.l - y.l, x.a - y.a, x.b - y.b);
+}

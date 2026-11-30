@@ -11,6 +11,7 @@ export * from './Textarea';
 export * from './Checkbox';
 export * from './Radio';
 export * from './Range';
+export * from './ColorInput';
 export * from './FileInput';
 export * from './Switch';
 export * from './SegmentedControl';

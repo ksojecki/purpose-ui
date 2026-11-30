@@ -58,3 +58,47 @@ Never use hex values or palette classes in apps. If a colour is missing, add a t
 ## Motion
 
 `animate-fade-in`, `animate-slide-up` and `animate-scale-in` come from `theme.css` and switch off under `prefers-reduced-motion`.
+
+## Your own palette
+
+The [theme generator](../theme-generator/) builds a palette from a few seed colours. It derives every token for a light and a dark theme, keeps text at WCAG AA (or AAA) contrast, and shows the result on the components. Its setup is one JSON file:
+
+```json
+{
+  "$schema": "https://sojecki.pl/ui/theme-config.schema.json",
+  "version": 1,
+  "name": "acme",
+  "colors": {
+    "primary": "#2f6b7a",
+    "secondary": "#5a5f9a",
+    "accent": "#a65f33",
+    "neutral": "#2f3742"
+  },
+  "contrast": "AA",
+  "shape": { "radius": "soft", "border": 1 }
+}
+```
+
+Optional fields are `colors.info`, `colors.success`, `colors.warning` and `colors.error`, plus `overrides.light` and `overrides.dark`, which set a token exactly (for example `"navbar-bg": "#1e3a45"`).
+
+Keep the file in your repository and build the CSS with the package's CLI:
+
+```sh
+npx purpose-ui-theme init                       # writes purpose-ui.theme.json
+npx purpose-ui-theme build purpose-ui.theme.json -o src/acme.theme.css
+npx purpose-ui-theme check purpose-ui.theme.json -o src/acme.theme.css   # in CI
+```
+
+`build` refuses to write when a required pair fails, unless you pass `--allow-contrast-failures`. `check` fails when the CSS is out of date. Load the result in place of a built-in palette:
+
+```css
+@import 'tailwindcss';
+@plugin 'daisyui' {
+  themes: false;
+}
+@import '@ksojecki/purpose-ui/theme.css';
+@import './acme.theme.css';
+@source '../node_modules/@ksojecki/purpose-ui/dist';
+```
+
+The same generator is available in code from `@ksojecki/purpose-ui/theme-generator` (`parseThemeConfig`, `generateTheme`, `themeCss`).
