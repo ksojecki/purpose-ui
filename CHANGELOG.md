@@ -1,5 +1,11 @@
 # @ksojecki/purpose-ui
 
+## 0.3.1
+
+### Patch Changes
+
+- 4bcd116: Add `homepage`, `bugs` and `keywords` to the package metadata, so the npm page links to the documentation and issue tracker.
+
 ## 0.3.0
 
 ### Minor Changes
