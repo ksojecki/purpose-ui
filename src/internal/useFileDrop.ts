@@ -45,6 +45,9 @@ export function useFileDrop({ input, accept, multiple, disabled, onReject }: Fil
   const handleDrop = (event: DragEvent) => {
     depth.current = 0;
     setDragging(false);
+    if (event.defaultPrevented) {
+      return;
+    }
     const files = Array.from(event.dataTransfer?.files ?? []);
     const outcome = dropOutcome(files, { accept, multiple, disabled });
     event.preventDefault();

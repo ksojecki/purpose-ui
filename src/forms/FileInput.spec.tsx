@@ -92,6 +92,24 @@ describe('FileInput', () => {
     expect(input.files).toEqual([csv]);
   });
 
+  it('keeps the selection when the caller cancels the drop', () => {
+    const onChange = vi.fn<() => void>();
+    render(
+      <FileInput
+        aria-label="Statement"
+        onChange={onChange}
+        onDrop={(event) => event.preventDefault()}
+      />,
+    );
+    const input = screen.getByLabelText<HTMLInputElement>('Statement');
+    fakeFiles(input, []);
+
+    dropOn(input, [csv]);
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(input.files).toEqual([]);
+  });
+
   it('ignores a drop without files and keeps the selection', () => {
     const onChange = vi.fn<() => void>();
     render(<FileInput aria-label="Statement" onChange={onChange} />);
