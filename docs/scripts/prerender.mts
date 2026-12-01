@@ -1,5 +1,5 @@
-// Writes dist/client/<route>/index.html for every docs page and dist/client/version.json, and checks that internal links resolve.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Writes dist/client/<route>/index.html for every docs page, version.json and theme-config.schema.json, and checks that internal links resolve.
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
@@ -53,4 +53,9 @@ if (broken.length > 0) {
   throw new Error(`Internal links without a page or asset:\n${[...new Set(broken)].join('\n')}`);
 }
 writeFileSync(resolve(client, 'version.json'), versionJson(entry.PACKAGE_VERSION));
+// THEME_CONFIG_SCHEMA_URL points editors at the stable docs, so the site serves the library's schema.
+copyFileSync(
+  resolve(import.meta.dirname, '../../theme-config.schema.json'),
+  resolve(client, 'theme-config.schema.json'),
+);
 process.stdout.write(`Pre-rendered ${String(pages.length)} pages into dist/client\n`);
