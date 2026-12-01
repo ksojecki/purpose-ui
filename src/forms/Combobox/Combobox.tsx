@@ -85,10 +85,17 @@ function attachInputRef(
   return (node: HTMLInputElement | null) => {
     localRef.current = node;
     if (typeof callerRef === 'function') {
-      callerRef(node);
+      const cleanup = callerRef(node);
+      if (typeof cleanup === 'function') {
+        return () => {
+          localRef.current = null;
+          cleanup();
+        };
+      }
     } else if (callerRef) {
       callerRef.current = node;
     }
+    return undefined;
   };
 }
 

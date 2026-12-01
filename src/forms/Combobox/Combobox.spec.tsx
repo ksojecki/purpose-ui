@@ -261,4 +261,21 @@ describe('Combobox', () => {
     expect(input).toHaveFocus();
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
+
+  it('runs a React 19 callback ref cleanup on unmount', () => {
+    const cleanup = vi.fn();
+    const { unmount } = render(
+      <Combobox
+        inputValue=""
+        label="City"
+        onInputChange={vi.fn()}
+        onSelect={vi.fn()}
+        options={cities}
+        ref={() => cleanup}
+      />,
+    );
+
+    unmount();
+    expect(cleanup).toHaveBeenCalledTimes(1);
+  });
 });
