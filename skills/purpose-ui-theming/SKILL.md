@@ -49,6 +49,6 @@ A config can name one colour and a harmony instead of every seed: `"harmony": { 
 
 For a per-user theme in app settings, use `@ksojecki/purpose-ui/theming` instead of a build step:
 
-- `useStoredTheme({ storageKey })` returns the stored `config` and `scheme`, applies the CSS and sets `data-theme`; render `ThemeSettings` with its `config` and `setConfig`.
+- `useStoredTheme({ storageKey })` returns the stored `config` and `scheme`, applies the CSS and sets `data-theme`. `config` is `null` until the first save, so render `ThemeSettings` with `value={theme.config ?? starter}` (a starter such as `{ version: 1, name: 'app', harmony: { base, scheme } }`), `onChange={theme.setConfig}` and every label from `labels` in the app's language.
 - Add `<script src="/theme-init.js" data-storage-key="<key>" data-apply-theme></script>` (copy of `@ksojecki/purpose-ui/theme-init.js`) to `<head>` to apply the stored theme before first paint; it needs no `'unsafe-inline'`. Still mount the hook so CSS from an older package version is regenerated.
 - Built-in palette names (`generic`, `budget`, `traffic`, `roadsign`) are refused as theme names.
