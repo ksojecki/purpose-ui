@@ -64,8 +64,15 @@ export function useCustomTheme() {
   const customName = config?.name;
 
   useEffect(() => {
-    if (hydrated && customName === undefined && !isBuiltInTheme(theme)) {
-      applyThemeChoice({ palette: 'generic', scheme: theme.endsWith('-dark') ? 'dark' : 'light' });
+    if (!hydrated || isBuiltInTheme(theme)) {
+      return;
+    }
+    const scheme = theme.endsWith('-dark') ? 'dark' : 'light';
+    if (customName === undefined) {
+      applyThemeChoice({ palette: 'generic', scheme });
+    } else if (theme !== customName && theme !== `${customName}-dark`) {
+      // Another tab saved Custom under a new name.
+      applyThemeChoice({ palette: 'custom', scheme }, customName);
     }
   }, [customName, hydrated, theme]);
 
