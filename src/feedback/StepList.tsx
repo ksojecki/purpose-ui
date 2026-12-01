@@ -97,16 +97,16 @@ export function StepList({ items, label, labels, className }: StepListProps) {
       {items.map((item, index) => (
         <li
           aria-current={item.status === 'active' ? 'step' : undefined}
-          className="flex items-center gap-3 py-2"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2"
           key={item.key ?? index}
         >
           <StatusIcon status={item.status} />
-          <span className="min-w-0 flex-1 truncate font-medium">{item.label}</span>
+          <span className="min-w-0 flex-1 basis-24 truncate font-medium">{item.label}</span>
           <span className="sr-only">{statusLabels[item.status]}</span>
           {item.detail === undefined ? null : (
             <span
               className={joinClassNames(
-                'shrink-0 text-sm',
+                'ms-auto min-w-0 text-sm',
                 item.status === 'failed' ? 'text-error' : 'text-base-content/70',
               )}
             >
