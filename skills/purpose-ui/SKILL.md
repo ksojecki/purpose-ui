@@ -90,6 +90,10 @@ Each line starts with the components it describes.
 - `ModalWindow`, `NativeDialog`: dialogs (`size`: `sm`, `md`, `lg`).
 - `ConsentBanner`, `ConsentSettings`: cookie consent.
 
+### theming
+
+- `ThemeSettings`: controlled form for a user's own theme (base colour, harmony, radius, contrast); pair it with `useStoredTheme`, see `purpose-ui-theming`.
+
 ### typography
 
 - `Heading`: headings; use it instead of `<h1>`-`<h4>`.
@@ -100,6 +104,7 @@ Each line starts with the components it describes.
 
 - `icons`: the Tabler icon set from `react-icons/tb` (`TbPlus`, `TbTrash`, ...) and `IconType`. Import icons by name, never `import * as`.
 - `theme-generator`: the theme config schema and `themeCss` for building palettes in code; see `purpose-ui-theming`.
+- `theming`: `useStoredTheme`, `applyTheme` and stored themes for palettes users pick at runtime; see `purpose-ui-theming`.
 
 ## Missing component
 
