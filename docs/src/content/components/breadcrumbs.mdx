@@ -1,0 +1,18 @@
+---
+title: Breadcrumbs
+description: A trail of links from the top level to the current page.
+group: navigation
+components: [Breadcrumbs]
+---
+
+Pass the path as `items`, from the top level to the current page. Items with `to` render as router links, so mount `Breadcrumbs` inside a router. The last item is the current page: it renders as text with `aria-current="page"`, even when it has `to`. Put the trail above the page heading, for example in `PageFrame`'s `breadcrumbs` slot.
+
+## Usage
+
+<Example name="breadcrumbs/basic" />
+
+## Translated landmark
+
+The trail sits in a navigation landmark named "Breadcrumb". Pass a translated `label`. The separators are drawn with CSS, so screen readers skip them. On narrow screens a long trail scrolls sideways.
+
+<Example name="breadcrumbs/translated" />
