@@ -3,10 +3,16 @@ import { isHexColor, normalizeHex } from './hex';
 
 /**
  * Text state for a hex field bound to a controlled colour: keeps what the user types until it is a colour,
- * reports valid colours as lowercase `#rrggbb`, and falls back to the controlled value otherwise.
+ * reports valid colours as lowercase `#rrggbb`, and returns to the controlled value on blur or when it changes.
  */
 export function useHexDraft(value: string, onChange: (value: string) => void) {
   const [draft, setDraft] = useState<string>();
+  const [source, setSource] = useState(value);
+  if (source !== value) {
+    // The parent replaced the colour: drop any unfinished text.
+    setSource(value);
+    setDraft(undefined);
+  }
   const color = isHexColor(value) ? normalizeHex(value) : '#000000';
   const text = draft ?? color;
 
@@ -24,10 +30,6 @@ export function useHexDraft(value: string, onChange: (value: string) => void) {
         onChange(normalizeHex(next));
       }
     },
-    settle: () => {
-      if (isHexColor(text)) {
-        setDraft(undefined);
-      }
-    },
+    settle: () => setDraft(undefined),
   };
 }

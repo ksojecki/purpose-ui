@@ -58,6 +58,22 @@ describe('ColorInput', () => {
     expect(screen.getByLabelText('Primary colour picker')).toHaveValue('#2f6b7a');
   });
 
+  it('drops unfinished text when the parent replaces the colour', () => {
+    const { rerender } = render(<ColorInput label="Primary" onChange={() => {}} value="#2f6b7a" />);
+    fireEvent.change(screen.getByLabelText('Primary'), { target: { value: '#a6' } });
+    rerender(<ColorInput label="Primary" onChange={() => {}} value="#000000" />);
+    expect(screen.getByLabelText('Primary')).toHaveValue('#000000');
+    expect(screen.getByLabelText('Primary')).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('returns to the last colour on blur after partial text', () => {
+    render(<ColorInput label="Primary" onChange={() => {}} value="#2f6b7a" />);
+    const text = screen.getByLabelText('Primary');
+    fireEvent.change(text, { target: { value: '#a6' } });
+    fireEvent.blur(text);
+    expect(text).toHaveValue('#2f6b7a');
+  });
+
   it('takes an aria-label when there is no visible label', () => {
     render(<ColorInput aria-label="Accent" onChange={() => {}} value="#a65f33" />);
     expect(screen.getByLabelText('Accent')).toHaveValue('#a65f33');
