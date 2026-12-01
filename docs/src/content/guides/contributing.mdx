@@ -65,7 +65,7 @@ pnpm build
 pnpm docs:dev
 ```
 
-Then open [localhost:4600](http://localhost:4600). The site documents the library in the same checkout: its props tables come from the type declarations that `pnpm build` writes to `dist/`, so run it again after changing props.
+Then open [localhost:4600](http://localhost:4600). The site documents the library in the same checkout: its props tables come from the type declarations that `pnpm build` writes to `dist/`, so after changing props run `pnpm build` again and restart `pnpm docs:dev`, which regenerates the tables on start.
 
 ## Checks
 
