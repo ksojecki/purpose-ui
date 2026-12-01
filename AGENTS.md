@@ -2,7 +2,8 @@
 
 Devin loads shared skills from the `ksojecki-workflow` org plugin. The repo keeps shared skill copies for Claude Code and Codex; `openspec update` generates the `openspec*` copies.
 
-- Keep `src/` free of app-specific behavior. Export components through their group’s `index.ts` and keep implementation details in `src/internal/`.
+- Keep `src/` free of app-specific behavior. Export components through their group’s `index.ts`. Put cross-group shared modules in `src/internal/` and keep a multi-file component’s private files in its own folder (e.g. `src/forms/Combobox/`).
+- Write for readability: prefer explicit `if`/`switch` and early returns over nested ternaries, modulo tricks, or inline dispatch maps; use descriptive names (no one-letter identifiers outside coordinates or color channels); extract helpers for cohesive responsibilities rather than artificial wrapper components; derive render state instead of calling `setState` during render; pass refs or callbacks instead of querying the DOM by id; structure Node scripts around a `main()` entry point and named helpers.
 - Keep component names free of the `Ui` prefix. Keep props simple, prefer composition, and reuse existing patterns.
 - Default layout blocks to unboxed presentation. Frame a component (border, background, shadow) only when the box carries meaning, such as a repeated item, a dialog, or a group that must stand apart; document `appearance="plain"` as the usual page-flow choice.
 - Use semantic `purpose` props and theme tokens instead of fixed colors. Check palette changes in both light and dark modes.

@@ -66,27 +66,35 @@ function sync(source: string, target: string, version: string, io: SkillsCliIo) 
   return EXIT.ok;
 }
 
-type Command = { help: true } | { help: false; target: string; check: boolean };
+type ParsedCommand =
+  | { kind: 'help' }
+  | { kind: 'sync'; target: string; check: boolean }
+  | { kind: 'error'; message?: string };
 
-function command(args: string[], io: SkillsCliIo): Command | undefined {
+function parseCommand(args: string[]): ParsedCommand {
   const parsed = parse(args);
   if (parsed instanceof Error) {
-    io.stderr(parsed.message);
-  } else if (parsed.values.help) {
-    return { help: true };
-  } else if (parsed.positionals.length === 1 && parsed.positionals[0] === 'sync') {
-    return { help: false, target: parsed.values.target, check: parsed.values.check };
+    return { kind: 'error', message: parsed.message };
   }
-  io.stderr(USAGE);
-  return undefined;
+  if (parsed.values.help) {
+    return { kind: 'help' };
+  }
+  if (parsed.positionals.length === 1 && parsed.positionals[0] === 'sync') {
+    return { kind: 'sync', target: parsed.values.target, check: parsed.values.check };
+  }
+  return { kind: 'error' };
 }
 
 export function runSkillsCli(args: string[], installed: InstalledPackage, io: SkillsCliIo) {
-  const parsed = command(args, io);
-  if (!parsed) {
+  const parsed = parseCommand(args);
+  if (parsed.kind === 'error') {
+    if (parsed.message) {
+      io.stderr(parsed.message);
+    }
+    io.stderr(USAGE);
     return EXIT.invalid;
   }
-  if (parsed.help) {
+  if (parsed.kind === 'help') {
     io.stdout(USAGE);
     return EXIT.ok;
   }

@@ -7,16 +7,20 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { formatHex, interpolate, parse, wcagContrast } from 'culori';
 
-const root = resolve(import.meta.dirname, '../../../..');
-const files = process.argv.slice(2).length
-  ? process.argv.slice(2).map((file) => resolve(file))
-  : readdirSync(join(root, 'themes'))
-      .filter((file) => file.endsWith('.css'))
-      .map((file) => join(root, 'themes', file));
-const themingGuide = readFileSync(join(root, 'docs/src/content/guides/theming.mdx'), 'utf8');
-const sharedCss = readFileSync(join(root, 'theme.css'), 'utf8');
+const ROOT = resolve(import.meta.dirname, '../../../..');
+const DAISY_TOKENS = /^--(color-|radius-|size-|border$|depth$|noise$)/;
+const COLOR_ROLES = [
+  'primary',
+  'secondary',
+  'accent',
+  'neutral',
+  'info',
+  'success',
+  'warning',
+  'error',
+];
 
-function sourceFiles(dir) {
+function listSourceFiles(dir) {
   return readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter(
       (entry) =>
@@ -25,7 +29,7 @@ function sourceFiles(dir) {
     .map((entry) => join(entry.parentPath, entry.name));
 }
 
-function themesIn(css) {
+function parseThemes(css) {
   const blocks = css.matchAll(/@plugin\s+["']daisyui\/theme["']\s*{([^}]*)}/g);
   return [...blocks].map(([, body]) => {
     const tokens = {};
@@ -38,142 +42,165 @@ function themesIn(css) {
   });
 }
 
-// `color-mix(in srgb, a share%, b)` as theme.css writes it.
-const mix = (a, share, b) => formatHex(interpolate([b, a], 'rgb')(share));
-const over = (color, alpha, below) => mix(color, alpha, below);
+// `color-mix(in srgb, foreground share%, background)` as theme.css writes it.
+function mixColors(foreground, share, background) {
+  return formatHex(interpolate([background, foreground], 'rgb')(share));
+}
 
-function pairs(t) {
-  const c = (name) => t[`--color-${name}`];
-  const soft = Number.parseFloat(t['--soft-ink-share'] ?? '100') / 100;
-  const roles = [
-    'primary',
-    'secondary',
-    'accent',
-    'neutral',
-    'info',
-    'success',
-    'warning',
-    'error',
-  ];
+function contrastPairs(theme) {
+  const color = (name) => theme[`--color-${name}`];
+  const softShare = Number.parseFloat(theme['--soft-ink-share'] ?? '100') / 100;
   return [
     ...['100', '200', '300'].map((step) => [
       `base-content on base-${step}`,
-      c('base-content'),
-      c(`base-${step}`),
+      color('base-content'),
+      color(`base-${step}`),
       4.5,
     ]),
-    ['ink-muted on base-100', t['--ink-muted'], c('base-100'), 4.5],
-    ['ink-muted on base-200', t['--ink-muted'], c('base-200'), 4.5],
+    ['ink-muted on base-100', theme['--ink-muted'], color('base-100'), 4.5],
+    ['ink-muted on base-200', theme['--ink-muted'], color('base-200'), 4.5],
     [
       'base-content/60 on base-100 (daisyUI table header)',
-      over(c('base-content'), 0.6, c('base-100')),
-      c('base-100'),
+      mixColors(color('base-content'), 0.6, color('base-100')),
+      color('base-100'),
       4.5,
     ],
     [
       'base-content/70 on base-100 (muted body copy)',
-      over(c('base-content'), 0.7, c('base-100')),
-      c('base-100'),
+      mixColors(color('base-content'), 0.7, color('base-100')),
+      color('base-100'),
       4.5,
     ],
-    ['navbar-content on navbar-bg', t['--navbar-content'], t['--navbar-bg'], 4.5],
-    ...roles.map((role) => [
+    ['navbar-content on navbar-bg', theme['--navbar-content'], theme['--navbar-bg'], 4.5],
+    ...COLOR_ROLES.map((role) => [
       `${role}-content on ${role} (solid)`,
-      c(`${role}-content`),
-      c(role),
+      color(`${role}-content`),
+      color(role),
       4.5,
     ]),
-    ...roles.map((role) => [
+    ...COLOR_ROLES.map((role) => [
       `${role} soft button label`,
-      mix(c(role), soft, c('base-content')),
-      mix(c(role), 0.15, c('base-100')),
+      mixColors(color(role), softShare, color('base-content')),
+      mixColors(color(role), 0.15, color('base-100')),
       4.5,
     ]),
     ...['primary', 'error', 'success'].map((role) => [
       `${role} text/link on base-100`,
-      c(role),
-      c('base-100'),
+      color(role),
+      color('base-100'),
       4.5,
     ]),
-    ['control-border on base-100 (1.4.11)', t['--control-border'], c('base-100'), 3],
+    ['control-border on base-100 (1.4.11)', theme['--control-border'], color('base-100'), 3],
     [
       'focus ring (primary 70%) on base-100 (1.4.11)',
-      over(c('primary'), 0.7, c('base-100')),
-      c('base-100'),
+      mixColors(color('primary'), 0.7, color('base-100')),
+      color('base-100'),
       3,
     ],
   ];
 }
 
-const themes = files.flatMap((file) =>
-  themesIn(readFileSync(file, 'utf8')).map((t) => ({ file, t })),
-);
-// The shipped palettes are always the reference, so reviewing one file still finds its gaps.
-const reference = readdirSync(join(root, 'themes'))
-  .filter((file) => file.endsWith('.css'))
-  .flatMap((file) => themesIn(readFileSync(join(root, 'themes', file), 'utf8')));
-const allTokens = new Set(
-  [...reference, ...themes.map(({ t }) => t)].flatMap((t) =>
-    Object.keys(t).filter((k) => k.startsWith('--')),
-  ),
-);
-let failed = false;
-const lines = ['# Palette review', ''];
+function checkTokenCompleteness(themes, referenceThemes) {
+  const lines = ['## Token completeness', ''];
+  let failed = false;
+  const allThemes = [...referenceThemes, ...themes.map(({ theme }) => theme)];
 
-lines.push('## Token completeness', '');
-// Compare like with like: dark themes may set tokens (such as `--overlay-scrim`) that light ones leave to a fallback.
-for (const { t } of themes) {
-  const peers = [...reference, ...themes.map(({ t: other }) => other)].filter(
-    (other) => other['color-scheme'] === t['color-scheme'],
-  );
-  const expected = new Set(
-    peers.flatMap((other) => Object.keys(other).filter((k) => k.startsWith('--'))),
-  );
-  const missing = [...expected].filter((token) => !(token in t));
-  failed ||= missing.length > 0;
-  lines.push(`- ${t.name}: ${missing.length ? `missing ${missing.join(', ')}` : 'complete'}`);
+  // Compare like with like: dark themes may set tokens (such as `--overlay-scrim`) that light ones leave to a fallback.
+  for (const { theme } of themes) {
+    const peers = allThemes.filter((other) => other['color-scheme'] === theme['color-scheme']);
+    const expected = new Set(
+      peers.flatMap((other) => Object.keys(other).filter((key) => key.startsWith('--'))),
+    );
+    const missing = [...expected].filter((token) => !(token in theme));
+    failed ||= missing.length > 0;
+    const status = missing.length > 0 ? `missing ${missing.join(', ')}` : 'complete';
+    lines.push(`- ${theme.name}: ${status}`);
+  }
+  return { lines, failed };
 }
 
-const daisyTokens = /^--(color-|radius-|size-|border$|depth$|noise$)/;
-const custom = [...allTokens].filter((token) => !daisyTokens.test(token));
-const undocumented = custom.filter((token) => !themingGuide.includes(token));
-const readers = [
-  sharedCss,
-  ...sourceFiles(join(root, 'src')).map((file) => readFileSync(file, 'utf8')),
-];
-const unused = custom.filter(
-  (token) => !readers.some((text) => new RegExp(`var\\(\\s*${token}\\b|\\(${token}\\)`).test(text)),
-);
-lines.push(
-  '',
-  '## Custom tokens',
-  '',
-  `${custom.length} custom tokens per theme.`,
-  `- Not in docs/src/content/guides/theming.mdx: ${undocumented.join(', ') || 'none'}`,
-  `- Not read by theme.css or src/: ${unused.join(', ') || 'none'}`,
-  '',
-);
+function checkCustomTokens(allTokens) {
+  const themingGuide = readFileSync(join(ROOT, 'docs/src/content/guides/theming.mdx'), 'utf8');
+  const sharedCss = readFileSync(join(ROOT, 'theme.css'), 'utf8');
+  const customTokens = [...allTokens].filter((token) => !DAISY_TOKENS.test(token));
+  const undocumented = customTokens.filter((token) => !themingGuide.includes(token));
+  const readers = [
+    sharedCss,
+    ...listSourceFiles(join(ROOT, 'src')).map((file) => readFileSync(file, 'utf8')),
+  ];
+  const unused = customTokens.filter(
+    (token) =>
+      !readers.some((text) => new RegExp(`var\\(\\s*${token}\\b|\\(${token}\\)`).test(text)),
+  );
+  return [
+    '',
+    '## Custom tokens',
+    '',
+    `${customTokens.length} custom tokens per theme.`,
+    `- Not in docs/src/content/guides/theming.mdx: ${undocumented.join(', ') || 'none'}`,
+    `- Not read by theme.css or src/: ${unused.join(', ') || 'none'}`,
+    '',
+  ];
+}
 
-for (const { file, t } of themes) {
-  lines.push(
-    `## ${t.name} (${file.slice(root.length + 1)})`,
+function checkThemeContrast(file, theme) {
+  const lines = [
+    `## ${theme.name} (${file.slice(ROOT.length + 1)})`,
     '',
     '| Pair | Ratio | Needs | Result |',
     '| --- | --- | --- | --- |',
-  );
-  for (const [name, fg, bg, needs] of pairs(t)) {
-    if (!fg || !bg || !parse(fg) || !parse(bg)) {
-      lines.push(`| ${name} | – | ${needs} | **missing token** |`);
+  ];
+  let failed = false;
+  for (const [name, foreground, background, required] of contrastPairs(theme)) {
+    if (!foreground || !background || !parse(foreground) || !parse(background)) {
+      lines.push(`| ${name} | – | ${required} | **missing token** |`);
       failed = true;
       continue;
     }
-    const ratio = wcagContrast(fg, bg);
-    const pass = ratio >= needs;
+    const ratio = wcagContrast(foreground, background);
+    const pass = ratio >= required;
     failed ||= !pass;
-    lines.push(`| ${name} | ${ratio.toFixed(2)} | ${needs} | ${pass ? 'pass' : '**FAIL**'} |`);
+    lines.push(`| ${name} | ${ratio.toFixed(2)} | ${required} | ${pass ? 'pass' : '**FAIL**'} |`);
   }
   lines.push('');
+  return { lines, failed };
 }
 
-console.log(lines.join('\n'));
-process.exitCode = failed ? 1 : 0;
+function main() {
+  const cliArgs = process.argv.slice(2);
+  const files =
+    cliArgs.length > 0
+      ? cliArgs.map((file) => resolve(file))
+      : readdirSync(join(ROOT, 'themes'))
+          .filter((file) => file.endsWith('.css'))
+          .map((file) => join(ROOT, 'themes', file));
+
+  const themes = files.flatMap((file) =>
+    parseThemes(readFileSync(file, 'utf8')).map((theme) => ({ file, theme })),
+  );
+  // The shipped palettes are always the reference, so reviewing one file still finds its gaps.
+  const referenceThemes = readdirSync(join(ROOT, 'themes'))
+    .filter((file) => file.endsWith('.css'))
+    .flatMap((file) => parseThemes(readFileSync(join(ROOT, 'themes', file), 'utf8')));
+
+  const allTokens = new Set(
+    [...referenceThemes, ...themes.map(({ theme }) => theme)].flatMap((theme) =>
+      Object.keys(theme).filter((key) => key.startsWith('--')),
+    ),
+  );
+
+  const completeness = checkTokenCompleteness(themes, referenceThemes);
+  let failed = completeness.failed;
+  const lines = ['# Palette review', '', ...completeness.lines, ...checkCustomTokens(allTokens)];
+
+  for (const { file, theme } of themes) {
+    const report = checkThemeContrast(file, theme);
+    failed ||= report.failed;
+    lines.push(...report.lines);
+  }
+
+  console.log(lines.join('\n'));
+  process.exitCode = failed ? 1 : 0;
+}
+
+main();

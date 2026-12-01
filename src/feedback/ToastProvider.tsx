@@ -106,10 +106,8 @@ export function ToastProvider({
 }: ToastProviderProps) {
   const [toasts, setToasts] = useState<QueuedToast[]>([]);
   const nextId = useRef(0);
-  const visible = Math.max(1, max);
-  if (toasts.length > visible) {
-    setToasts(toasts.slice(-visible));
-  }
+  const visibleLimit = Math.max(1, max);
+  const visibleToasts = toasts.slice(-visibleLimit);
 
   const dismiss = useCallback((id: number) => {
     setToasts((current) => current.filter((item) => item.id !== id));
@@ -124,10 +122,10 @@ export function ToastProvider({
         message,
         purpose: options.purpose ?? 'info',
       };
-      setToasts((current) => [...current, item].slice(-visible));
+      setToasts((current) => [...current, item].slice(-visibleLimit));
       return item.id;
     },
-    [duration, visible],
+    [duration, visibleLimit],
   );
 
   const api = useMemo<ToastApi>(() => ({ dismiss, show }), [dismiss, show]);
@@ -136,7 +134,7 @@ export function ToastProvider({
     <ToastContext.Provider value={api}>
       {children}
       <ToastRegion className={className} position={position}>
-        {toasts.map((item) => (
+        {visibleToasts.map((item) => (
           <TimedToast dismissLabel={dismissLabel} item={item} key={item.id} onDismiss={dismiss} />
         ))}
       </ToastRegion>

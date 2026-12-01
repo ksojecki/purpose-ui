@@ -9,19 +9,7 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 
-const { values: args } = parseArgs({
-  options: {
-    base: { type: 'string', default: 'http://localhost:4600/' },
-    out: { type: 'string', default: 'review-output/component-states-gallery' },
-    palette: { type: 'string', default: 'generic' },
-    scheme: { type: 'string', default: 'light' },
-    pages: { type: 'string' },
-  },
-});
-const base = new URL(args.base.endsWith('/') ? args.base : `${args.base}/`);
-const out = resolve(args.out);
-mkdirSync(join(out, 'shots'), { recursive: true });
-const CONTROLS = [
+const CONTROL_SELECTORS = [
   'button',
   'a.btn',
   'input:not([type=hidden])',
@@ -30,60 +18,49 @@ const CONTROLS = [
   '[role=switch]',
   '[role=combobox]',
   '[role=tab]',
-].map((selector) => `[data-example-preview] ${selector}`);
+]
+  .map((selector) => `[data-example-preview] ${selector}`)
+  .join(',');
 
-const browser = await chromium.launch();
-const context = await browser.newContext({
-  viewport: { width: 1280, height: 900 },
-  colorScheme: args.scheme,
-});
-await context.addInitScript(
-  ([key, value]) => localStorage.setItem(key, value),
-  ['ui-docs-theme', JSON.stringify({ palette: args.palette, scheme: args.scheme })],
-);
-const page = await context.newPage();
-
-let paths = args.pages?.split(',').map((path) => path.trim());
-if (!paths) {
-  await page.goto(base.href, { waitUntil: 'networkidle' });
-  paths = await page.$$eval('a[href]', (links) =>
-    [...new Set(links.map((link) => new URL(link.href).pathname))].filter((path) =>
-      /\/components\//.test(path),
-    ),
-  );
-  paths = paths.map((path) => path.slice(base.pathname.length - 1));
+function parseCliArgs() {
+  const { values } = parseArgs({
+    options: {
+      base: { type: 'string', default: 'http://localhost:4600/' },
+      out: { type: 'string', default: 'review-output/component-states-gallery' },
+      palette: { type: 'string', default: 'generic' },
+      scheme: { type: 'string', default: 'light' },
+      pages: { type: 'string' },
+    },
+  });
+  const base = new URL(values.base.endsWith('/') ? values.base : `${values.base}/`);
+  return {
+    base,
+    outDir: resolve(values.out),
+    palette: values.palette,
+    scheme: values.scheme,
+    pages: values.pages?.split(',').map((path) => path.trim()),
+  };
 }
 
-const describe = () => (element) => {
-  // A transparent native control (such as the file picker) is drawn by the nearest visible ancestor.
+// Runs inside the browser via handle.evaluate(describeControl).
+function describeControl(element) {
   let drawn = element;
   while (Number(getComputedStyle(drawn).opacity) === 0 && drawn.parentElement) {
     drawn = drawn.parentElement;
   }
   const style = getComputedStyle(drawn);
+  const elementStyle = getComputedStyle(element);
   const rect = drawn.getBoundingClientRect();
-  const label =
-    element.getAttribute('aria-label') ??
-    element.labels?.[0]?.textContent ??
-    element.getAttribute('placeholder') ??
-    element.textContent;
-  // daisyUI sets `--size: calc(var(--size-field) * n)` per size class, including classes applied
-  // by an ancestor such as FilterBar, so it gives the effective size.
-  const selector = element.matches('input[type=checkbox], input[type=radio], .toggle');
-  const SIZE_STEPS = selector
-    ? { 4: 'xs', 5: 'sm', 6: 'md', 7: 'lg', 8: 'xl' }
-    : { 6: 'xs', 8: 'sm', 10: 'md', 12: 'lg', 14: 'xl' };
-  const step = style.getPropertyValue('--size').match(/\*\s*(\d+)\s*\)?\s*$/)?.[1];
-  const sizeClass =
-    SIZE_STEPS[step] ??
-    [...element.classList].find((name) => /-(xs|sm|md|lg|xl)$/.test(name))?.replace(/^.*-/, '') ??
-    'md';
   return {
     tag: element.tagName.toLowerCase(),
     type: element.getAttribute('type') ?? element.getAttribute('role') ?? '',
     classes: [...element.classList].join(' '),
-    label: (label ?? '').trim().replace(/\s+/g, ' ').slice(0, 40),
-    size: sizeClass,
+    ariaLabel: element.getAttribute('aria-label'),
+    labelText: element.labels?.[0]?.textContent ?? null,
+    placeholder: element.getAttribute('placeholder'),
+    textContent: element.textContent,
+    isSelector: element.matches('input[type=checkbox], input[type=radio], .toggle'),
+    cssSizeVar: style.getPropertyValue('--size'),
     disabled: element.matches(':disabled, [aria-disabled=true]'),
     busy: element.getAttribute('aria-busy') === 'true',
     invalid: element.getAttribute('aria-invalid') === 'true',
@@ -98,144 +75,253 @@ const describe = () => (element) => {
     background: style.backgroundColor,
     color: style.color,
     borderColor: style.borderTopColor,
-    cursor:
-      getComputedStyle(element).pointerEvents === 'none'
-        ? 'none'
-        : getComputedStyle(element).cursor,
+    cursor: elementStyle.pointerEvents === 'none' ? 'none' : elementStyle.cursor,
     transition: style.transitionProperty,
   };
-};
+}
 
-const controls = [];
-for (const path of paths) {
-  await page.goto(new URL(path.replace(/^\//, ''), base).href, { waitUntil: 'networkidle' });
-  const handles = await page.$$(CONTROLS.join(','));
-  for (const [index, handle] of handles.entries()) {
-    if (!(await handle.isVisible())) {
-      continue;
-    }
-    const info = await handle.evaluate(describe());
-    const key = `${path.replaceAll('/', '_').replace(/^_|_$/g, '')}-${index}`;
-    const shots = {};
-    await handle.scrollIntoViewIfNeeded();
-    const capture = async (state) => {
-      // Let state transitions finish so the capture shows the settled style.
-      await page.waitForTimeout(300);
-      const box = await handle.boundingBox();
-      if (box) {
-        shots[state] = `shots/${key}-${state}.png`;
-        await page.screenshot({
-          path: join(out, shots[state]),
-          clip: {
-            x: Math.max(box.x - 8, 0),
-            y: Math.max(box.y - 8, 0),
-            width: box.width + 16,
-            height: box.height + 16,
-          },
-        });
-      }
-    };
-    await page.mouse.move(0, 0);
-    await capture('rest');
-    if (!info.disabled) {
-      await handle.hover();
-      await capture('hover');
-      const hover = await handle.evaluate(describe());
-      await page.mouse.move(0, 0);
-      await page.keyboard.press('Escape');
-      await handle.focus();
-      await page.keyboard.press('Shift+Tab');
-      await page.keyboard.press('Tab');
-      const focus = await handle.evaluate(describe());
-      await capture('focus');
-      info.hoverChanges = Object.keys(hover).filter(
-        (k) => hover[k] !== info[k] && k !== 'transition',
-      );
-      info.focusVisible = focus.outline !== info.outline || focus.boxShadow !== info.boxShadow;
-      info.focusShift = focus.height !== info.height || focus.width !== info.width;
-      await page.keyboard.press('Escape');
-      await handle.evaluate((element) => element.blur());
-    }
-    controls.push({ path, key, shots, ...info });
+function normalizeControlInfo(raw) {
+  const rawLabel = raw.ariaLabel ?? raw.labelText ?? raw.placeholder ?? raw.textContent ?? '';
+  const sizeSteps = raw.isSelector
+    ? { 4: 'xs', 5: 'sm', 6: 'md', 7: 'lg', 8: 'xl' }
+    : { 6: 'xs', 8: 'sm', 10: 'md', 12: 'lg', 14: 'xl' };
+  const step = raw.cssSizeVar.match(/\*\s*(\d+)\s*\)?\s*$/)?.[1];
+  const classSize = raw.classes
+    .split(' ')
+    .find((name) => /-(xs|sm|md|lg|xl)$/.test(name))
+    ?.replace(/^.*-/, '');
+  return {
+    tag: raw.tag,
+    type: raw.type,
+    classes: raw.classes,
+    label: rawLabel.trim().replace(/\s+/g, ' ').slice(0, 40),
+    size: sizeSteps[step] ?? classSize ?? 'md',
+    disabled: raw.disabled,
+    busy: raw.busy,
+    invalid: raw.invalid,
+    height: raw.height,
+    width: raw.width,
+    radius: raw.radius,
+    paddingX: raw.paddingX,
+    fontSize: raw.fontSize,
+    fontWeight: raw.fontWeight,
+    outline: raw.outline,
+    boxShadow: raw.boxShadow,
+    background: raw.background,
+    color: raw.color,
+    borderColor: raw.borderColor,
+    cursor: raw.cursor,
+    transition: raw.transition,
+  };
+}
+
+async function discoverComponentPaths(page, base) {
+  await page.goto(base.href, { waitUntil: 'networkidle' });
+  const paths = await page.$$eval('a[href]', (links) =>
+    [...new Set(links.map((link) => new URL(link.href).pathname))].filter((path) =>
+      /\/components\//.test(path),
+    ),
+  );
+  return paths.map((path) => path.slice(base.pathname.length - 1));
+}
+
+async function captureClip(page, handle, filePath) {
+  // Let state transitions finish so the capture shows the settled style.
+  await page.waitForTimeout(300);
+  const box = await handle.boundingBox();
+  if (!box) {
+    return false;
   }
-  console.log(`${path}: ${handles.length} controls`);
+  await page.screenshot({
+    path: filePath,
+    clip: {
+      x: Math.max(box.x - 8, 0),
+      y: Math.max(box.y - 8, 0),
+      width: box.width + 16,
+      height: box.height + 16,
+    },
+  });
+  return true;
 }
-await browser.close();
 
-const findings = [];
-const groups = new Map();
-for (const c of controls) {
-  const group = `${c.size}`;
-  groups.set(group, [...(groups.get(group) ?? []), c]);
+async function measureInteractiveStates(page, handle, info, takeShot) {
+  await handle.hover();
+  await takeShot('hover');
+  const hover = normalizeControlInfo(await handle.evaluate(describeControl));
+  await page.mouse.move(0, 0);
+  await page.keyboard.press('Escape');
+  await handle.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  const focus = normalizeControlInfo(await handle.evaluate(describeControl));
+  await takeShot('focus');
+  await page.keyboard.press('Escape');
+  await handle.evaluate((element) => element.blur());
+  return {
+    hoverChanges: Object.keys(hover).filter(
+      (prop) => hover[prop] !== info[prop] && prop !== 'transition',
+    ),
+    focusVisible: focus.outline !== info.outline || focus.boxShadow !== info.boxShadow,
+    focusShift: focus.height !== info.height || focus.width !== info.width,
+  };
 }
-for (const [size, members] of groups) {
+
+async function inspectControl(page, handle, path, index, outDir) {
+  const info = normalizeControlInfo(await handle.evaluate(describeControl));
+  const key = `${path.replaceAll('/', '_').replace(/^_|_$/g, '')}-${index}`;
+  const shots = {};
+  await handle.scrollIntoViewIfNeeded();
+
+  const takeShot = async (state) => {
+    const relativePath = `shots/${key}-${state}.png`;
+    if (await captureClip(page, handle, join(outDir, relativePath))) {
+      shots[state] = relativePath;
+    }
+  };
+
+  await page.mouse.move(0, 0);
+  await takeShot('rest');
+  const interaction = info.disabled
+    ? {}
+    : await measureInteractiveStates(page, handle, info, takeShot);
+  return { path, key, shots, ...info, ...interaction };
+}
+
+function collectGroupSizeFindings(size, members) {
+  const findings = [];
   const inline = members.filter(
-    (c) =>
-      !/checkbox|radio|switch|range|color|file/.test(`${c.type} ${c.classes}`) &&
-      c.tag !== 'textarea',
+    (item) =>
+      !/checkbox|radio|switch|range|color|file/.test(`${item.type} ${item.classes}`) &&
+      item.tag !== 'textarea',
   );
   const heights = new Map();
-  for (const c of inline) {
-    heights.set(c.height, [
-      ...(heights.get(c.height) ?? []),
-      `${c.tag}${c.type ? `[${c.type}]` : ''} "${c.label}" (${c.path})`,
-    ]);
+  for (const item of inline) {
+    const label = `${item.tag}${item.type ? `[${item.type}]` : ''} "${item.label}" (${item.path})`;
+    heights.set(item.height, [...(heights.get(item.height) ?? []), label]);
   }
   if (heights.size > 1) {
-    findings.push(
-      `Size ${size}: ${heights.size} different heights: ${[...heights].map(([h, list]) => `${h}px × ${list.length} e.g. ${list[0]}`).join('; ')}`,
-    );
+    const summary = [...heights]
+      .map(([height, list]) => `${height}px × ${list.length} e.g. ${list[0]}`)
+      .join('; ');
+    findings.push(`Size ${size}: ${heights.size} different heights: ${summary}`);
   }
   const radii = new Map();
-  for (const c of inline.filter((c) => !c.classes.includes('btn-circle'))) {
-    radii.set(c.radius, [...(radii.get(c.radius) ?? []), c.label]);
+  for (const item of inline.filter((member) => !member.classes.includes('btn-circle'))) {
+    radii.set(item.radius, [...(radii.get(item.radius) ?? []), item.label]);
   }
   if (radii.size > 1) {
-    findings.push(
-      `Size ${size}: ${radii.size} corner radii: ${[...radii].map(([r, list]) => `${r} × ${list.length}`).join(', ')}`,
-    );
+    const summary = [...radii].map(([radius, list]) => `${radius} × ${list.length}`).join(', ');
+    findings.push(`Size ${size}: ${radii.size} corner radii: ${summary}`);
   }
-}
-for (const c of controls.filter((c) => !c.disabled)) {
-  if (c.focusVisible === false) {
-    findings.push(`No visible focus change: ${c.tag} "${c.label}" (${c.path})`);
-  }
-  if (c.focusShift) {
-    findings.push(`Focus changes the size: ${c.tag} "${c.label}" (${c.path})`);
-  }
-  if (c.tag === 'button' && c.hoverChanges?.length === 0) {
-    findings.push(`No hover feedback: button "${c.label}" (${c.path})`);
-  }
-  if (/\ball\b/.test(c.transition)) {
-    findings.push(`transition: all on ${c.tag} "${c.label}" (${c.path})`);
-  }
-}
-for (const c of controls.filter((c) => c.disabled && c.cursor === 'pointer')) {
-  findings.push(`Disabled control keeps the pointer cursor: ${c.tag} "${c.label}" (${c.path})`);
+  return findings;
 }
 
-writeFileSync(join(out, 'controls.json'), `${JSON.stringify(controls, null, 2)}\n`);
-writeFileSync(
-  join(out, 'summary.md'),
-  [
-    `# Component states (${args.palette}-${args.scheme})`,
-    '',
-    `${controls.length} controls on ${paths.length} pages.`,
-    '',
-    ...[...new Set(findings)].map((f) => `- ${f}`),
-    '',
-  ].join('\n'),
-);
-const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
-const row = (c) =>
-  `<tr><td>${escapeHtml(c.path)}<br><b>${c.tag}${c.type ? `[${escapeHtml(c.type)}]` : ''}</b> ${escapeHtml(c.label)}<br><small>${c.size} · ${c.height}px · r ${escapeHtml(c.radius)} · ${c.fontSize}${c.disabled ? ' · disabled' : ''}${c.busy ? ' · busy' : ''}${c.invalid ? ' · invalid' : ''}</small></td>${['rest', 'hover', 'focus'].map((s) => `<td>${c.shots[s] ? `<img src="${c.shots[s]}">` : ''}</td>`).join('')}</tr>`;
-writeFileSync(
-  join(out, 'index.html'),
-  `<!doctype html><meta charset="utf-8"><title>Component states</title><style>body{font:13px system-ui;margin:24px}td{padding:6px 12px;border-bottom:1px solid #ddd;vertical-align:middle}img{display:block;max-width:360px}</style><h1>Component states</h1><table><tr><th>Control</th><th>Rest</th><th>Hover</th><th>Focus</th></tr>${[
-    ...controls,
-  ]
-    .sort((a, b) => a.size.localeCompare(b.size) || a.height - b.height)
-    .map(row)
-    .join('')}</table>`,
-);
-console.log(`Wrote ${join(out, 'summary.md')} and index.html`);
+function collectSizeFindings(controls) {
+  const bySize = new Map();
+  for (const control of controls) {
+    bySize.set(control.size, [...(bySize.get(control.size) ?? []), control]);
+  }
+  return [...bySize].flatMap(([size, members]) => collectGroupSizeFindings(size, members));
+}
+
+function collectInteractionFindings(controls) {
+  const findings = [];
+  for (const control of controls.filter((item) => !item.disabled)) {
+    if (control.focusVisible === false) {
+      findings.push(`No visible focus change: ${control.tag} "${control.label}" (${control.path})`);
+    }
+    if (control.focusShift) {
+      findings.push(`Focus changes the size: ${control.tag} "${control.label}" (${control.path})`);
+    }
+    if (control.tag === 'button' && control.hoverChanges?.length === 0) {
+      findings.push(`No hover feedback: button "${control.label}" (${control.path})`);
+    }
+    if (/\ball\b/.test(control.transition)) {
+      findings.push(`transition: all on ${control.tag} "${control.label}" (${control.path})`);
+    }
+  }
+  for (const control of controls.filter((item) => item.disabled && item.cursor === 'pointer')) {
+    findings.push(
+      `Disabled control keeps the pointer cursor: ${control.tag} "${control.label}" (${control.path})`,
+    );
+  }
+  return findings;
+}
+
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+}
+
+function renderGalleryRow(control) {
+  const typeTag = control.type ? `[${escapeHtml(control.type)}]` : '';
+  const badges = [
+    control.disabled ? ' · disabled' : '',
+    control.busy ? ' · busy' : '',
+    control.invalid ? ' · invalid' : '',
+  ].join('');
+  const shotCells = ['rest', 'hover', 'focus']
+    .map((state) => `<td>${control.shots[state] ? `<img src="${control.shots[state]}">` : ''}</td>`)
+    .join('');
+  return `<tr><td>${escapeHtml(control.path)}<br><b>${control.tag}${typeTag}</b> ${escapeHtml(control.label)}<br><small>${control.size} · ${control.height}px · r ${escapeHtml(control.radius)} · ${control.fontSize}${badges}</small></td>${shotCells}</tr>`;
+}
+
+function writeReports(outDir, config, paths, controls, findings) {
+  writeFileSync(join(outDir, 'controls.json'), `${JSON.stringify(controls, null, 2)}\n`);
+  writeFileSync(
+    join(outDir, 'summary.md'),
+    [
+      `# Component states (${config.palette}-${config.scheme})`,
+      '',
+      `${controls.length} controls on ${paths.length} pages.`,
+      '',
+      ...[...new Set(findings)].map((finding) => `- ${finding}`),
+      '',
+    ].join('\n'),
+  );
+  const sortedRows = controls
+    .toSorted((left, right) => left.size.localeCompare(right.size) || left.height - right.height)
+    .map(renderGalleryRow)
+    .join('');
+  writeFileSync(
+    join(outDir, 'index.html'),
+    `<!doctype html><meta charset="utf-8"><title>Component states</title><style>body{font:13px system-ui;margin:24px}td{padding:6px 12px;border-bottom:1px solid #ddd;vertical-align:middle}img{display:block;max-width:360px}</style><h1>Component states</h1><table><tr><th>Control</th><th>Rest</th><th>Hover</th><th>Focus</th></tr>${sortedRows}</table>`,
+  );
+}
+
+async function main() {
+  const config = parseCliArgs();
+  mkdirSync(join(config.outDir, 'shots'), { recursive: true });
+
+  const browser = await chromium.launch();
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    colorScheme: config.scheme,
+  });
+  await context.addInitScript(
+    ([key, value]) => localStorage.setItem(key, value),
+    ['ui-docs-theme', JSON.stringify({ palette: config.palette, scheme: config.scheme })],
+  );
+  const page = await context.newPage();
+  const paths = config.pages ?? (await discoverComponentPaths(page, config.base));
+
+  const controls = [];
+  for (const path of paths) {
+    await page.goto(new URL(path.replace(/^\//, ''), config.base).href, {
+      waitUntil: 'networkidle',
+    });
+    const handles = await page.$$(CONTROL_SELECTORS);
+    for (const [index, handle] of handles.entries()) {
+      if (await handle.isVisible()) {
+        controls.push(await inspectControl(page, handle, path, index, config.outDir));
+      }
+    }
+    console.log(`${path}: ${handles.length} controls`);
+  }
+  await browser.close();
+
+  const findings = [...collectSizeFindings(controls), ...collectInteractionFindings(controls)];
+  writeReports(config.outDir, config, paths, controls, findings);
+  console.log(`Wrote ${join(config.outDir, 'summary.md')} and index.html`);
+}
+
+await main();

@@ -103,7 +103,7 @@
     "changeset": "changeset",
     "format": "oxfmt --write",
     "format:check": "oxfmt --check",
-    "lint": "oxlint src tests vite.config.mts docs/src docs/scripts docs/vite docs/vite.config.mts",
+    "lint": "oxlint src tests vite.config.mts docs/src docs/scripts docs/vite docs/vite.config.mts .agents/skills",
     "test": "vitest run --config vite.config.mts",
     "typecheck": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.spec.json",
     "docs:build": "pnpm --filter @ksojecki/purpose-ui-docs build",
