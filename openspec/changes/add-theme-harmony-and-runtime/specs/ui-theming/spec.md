@@ -8,17 +8,22 @@ Applies generated themes in the browser at runtime, keeps a user's chosen theme 
 
 ### Requirement: Generated theme applies at runtime without a CSS build
 
-The `@ksojecki/purpose-ui/theming` entry SHALL turn a generated theme into plain CSS rules for `[data-theme="<name>"]` and `[data-theme="<name>-dark"]` that set every generated token and `color-scheme`. Applying a theme SHALL keep that CSS in one `<style>` element per document, replacing it on each apply; removing it SHALL delete the element.
+The `@ksojecki/purpose-ui/theming` entry SHALL turn a generated theme into plain CSS rules for `[data-theme="<name>"]` and `[data-theme="<name>-dark"]` that set every generated token, `color-scheme`, and the focus ring and overlay backdrop derived from them. Applying a theme SHALL keep that CSS in one stylesheet per document, replacing it on each apply, and SHALL work under a CSP whose `style-src` has no `'unsafe-inline'`; removing it SHALL take the stylesheet out of the document.
 
 #### Scenario: Components restyle
 
 - **WHEN** an app applies a generated theme named `mine` and sets `data-theme="mine"` on `<html>`
 - **THEN** the computed background of a primary `Button` equals the generated `color-primary`, and the focus ring uses 70% of it
 
+#### Scenario: Nested scope
+
+- **WHEN** `data-theme="mine"` is set on a section inside a page that uses `generic`
+- **THEN** a focused control in that section uses a focus ring of 70% of the generated primary
+
 #### Scenario: Apply twice
 
 - **WHEN** an app applies two themes one after the other
-- **THEN** the document has one theme `<style>` element and it holds the second theme
+- **THEN** the document has one theme stylesheet and it holds the second theme
 
 #### Scenario: Built-in name refused
 
@@ -46,12 +51,21 @@ The entry SHALL store a theme config, a scheme (`light`, `dark` or `system`) and
 
 ### Requirement: Stored theme applies before first paint
 
-The package SHALL ship a static `theme-init.js` that an app loads with a blocking `<script>` in `<head>`, configured by `data-storage-key`. It SHALL inject the stored CSS, and SHALL also set `data-theme` when the tag has `data-apply-theme`, following the system scheme for `system`. It SHALL do nothing when no valid entry exists. The script SHALL work under a CSP without `'unsafe-inline'`.
+The package SHALL ship a static `theme-init.js` that an app loads with a blocking `<script>` in `<head>`, configured by `data-storage-key`. It SHALL inject the stored CSS, and SHALL also set `data-theme` when the tag has `data-apply-theme`, following the system scheme for `system`. It SHALL do nothing when no valid entry exists. The script and the CSS it applies SHALL work under `script-src 'self'; style-src 'self'`.
 
 #### Scenario: No flash
 
 - **WHEN** a page with a stored dark custom theme loads with the script and `data-apply-theme`
 - **THEN** `data-theme` is `<name>-dark` and the theme CSS is present before the first paint
+
+### Requirement: Startup replaces stale stored CSS
+
+An app that loads `theme-init.js` SHALL also read the stored theme at startup, with the hook or the read function, so CSS stored by an older generator is regenerated and replaced on that load.
+
+#### Scenario: After an upgrade
+
+- **WHEN** the stored entry came from an older generator version and the app starts with `useStoredTheme`
+- **THEN** the entry holds freshly generated CSS and the page uses it before the user interacts
 
 ### Requirement: Hook keeps the stored theme applied
 
@@ -70,6 +84,11 @@ The package SHALL ship a static `theme-init.js` that an app loads with a blockin
 ### Requirement: ThemeSettings edits a theme with a colour harmony
 
 `ThemeSettings` SHALL be a controlled form for a theme config. It SHALL have a base colour, a harmony scheme, a corner radius and a contrast target, and SHALL show swatches of the derived primary, secondary, accent and neutral with their role names in text. Every visible and accessible label SHALL come from props.
+
+#### Scenario: Pinned seeds survive
+
+- **WHEN** the value has a harmony and only `colors.accent`, and the user changes the base colour
+- **THEN** `onChange` receives a config that still has only `colors.accent`, and the other swatches follow the new base
 
 #### Scenario: Change the scheme
 

@@ -10,11 +10,11 @@
 ## 2. Runtime theming entry
 
 - [ ] 2.1 Add the `theming` Vite entry, the `./theming` export and `src/theming/index.ts`, and verify `pnpm build` emits `dist/theming/index.js` and component chunks do not import `culori`
-- [ ] 2.2 Implement `themeStyleText`, `applyTheme` and `removeTheme` in `src/internal/theming/`, and verify specs for rule selectors, token order, `color-scheme`, a single replaced `<style>`, removal and the refused built-in names
+- [ ] 2.2 Implement `themeStyleText`, `applyTheme` and `removeTheme` in `src/internal/theming/`, and verify specs for rule selectors, token order, `color-scheme`, a single replaced adopted stylesheet, removal and the refused built-in names
 - [ ] 2.3 Implement `readStoredTheme`, `storeTheme`, `clearStoredTheme` and `themeName`, and verify specs for a round trip, a corrupt entry, a throwing `localStorage`, and CSS regenerated for another `generator` version
 - [ ] 2.4 Implement `useStoredTheme`, and verify `useStoredTheme.spec.tsx` covers setters applying CSS and `data-theme`, `system` following a mocked `matchMedia` change, a `storage` event from another tab, and `clear`
 - [ ] 2.5 Add `theme-init.js` at the package root with the `./theme-init.js` export and `files` entry, and verify a spec that runs it in jsdom with `data-storage-key` (with and without `data-apply-theme`, and with no or a corrupt entry) and checks it matches `storeTheme` and `applyTheme` output
-- [ ] 2.6 Verify the packed tarball in a clean Vite + Tailwind + daisyUI consumer: `useStoredTheme` restyles a `Button`, and `theme-init.js` served as a static file applies a stored theme before first paint under a `script-src 'self'` CSP
+- [ ] 2.6 Verify the packed tarball in a clean Vite + Tailwind + daisyUI consumer: `useStoredTheme` restyles a `Button`, and `theme-init.js` served as a static file applies a stored theme before first paint under a `script-src 'self'; style-src 'self'` CSP with no CSP violation reported
 
 ## 3. ThemeSettings
 
