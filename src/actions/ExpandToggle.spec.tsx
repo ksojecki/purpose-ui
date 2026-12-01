@@ -70,4 +70,21 @@ describe('ExpandToggle', () => {
       'Optional filters',
     );
   });
+
+  it('is a focusable native button', () => {
+    render(<Harness />);
+    const button = screen.getByRole('button', { name: 'Optional filters' });
+
+    button.focus();
+
+    expect(button.tagName).toBe('BUTTON');
+    expect(button).toHaveFocus();
+    expect(button).not.toHaveAttribute('tabindex');
+  });
+
+  it('applies the semantic purpose styling', () => {
+    render(<Harness purpose="delete" showLabel />);
+
+    expect(screen.getByRole('button')).toHaveClass('btn-error', 'btn-soft');
+  });
 });
