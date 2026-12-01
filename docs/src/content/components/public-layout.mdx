@@ -1,0 +1,36 @@
+---
+title: PublicLayout
+description: The app shell with a top bar, the routed page and a footer.
+group: layout
+components: [PublicLayout, Navbar, Footer]
+---
+
+`PublicLayout` is a route element. It renders a `Navbar`, then the matched child route in `<main>`, then a `Footer`. It needs no i18n setup. To set `<html lang>`, do it in the app.
+
+```tsx
+<Route
+  element={
+    <PublicLayout
+      brandLabel="Budget"
+      brandTo="/"
+      footerLinks={[{ label: 'Privacy', to: '/privacy/' }]}
+      items={[{ label: 'Accounts', to: '/accounts/' }]}
+      menuLabel="Menu"
+    />
+  }
+>
+  <Route element={<AccountsPage />} path="accounts" />
+</Route>
+```
+
+Set `fullScreen` for views that fill the viewport, such as a map. It hides the footer.
+
+## Navbar
+
+Below `md`, the items move behind the `menuLabel` button. Items that share a `group` become one megamenu entry.
+
+<Example name="public-layout/navbar" />
+
+## Footer
+
+<Example name="public-layout/footer" />

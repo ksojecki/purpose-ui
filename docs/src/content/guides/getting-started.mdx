@@ -1,0 +1,53 @@
+---
+title: Get started
+description: Install the package, load a palette and render your first component.
+order: 1
+---
+
+## Install
+
+Install the package and its peer dependencies:
+
+```sh
+pnpm add @ksojecki/purpose-ui react react-dom react-router daisyui tailwindcss
+```
+
+| Peer dependency      | Version |
+| -------------------- | ------- |
+| `react`, `react-dom` | ^19     |
+| `react-router`       | ^8      |
+| `daisyui`            | ^5.6.0  |
+| `tailwindcss`        | ^4      |
+
+## Load the styles
+
+In your main stylesheet, import Tailwind and one palette entry:
+
+```css
+@import 'tailwindcss';
+@import '@ksojecki/purpose-ui/styles/generic.css';
+```
+
+The entry loads daisyUI with its built-in themes off, the shared rules (including the Karla font and motion utilities), one palette, and a Tailwind `@source` for the built components. See [Theming](../theming/) for the other palettes.
+
+## Use a component
+
+Import from a group subpath, never from the package root:
+
+```tsx
+import { Button } from '@ksojecki/purpose-ui/actions';
+import { Alert } from '@ksojecki/purpose-ui/feedback';
+
+export function Example() {
+  return (
+    <>
+      <Alert purpose="success">Saved.</Alert>
+      <Button purpose="save" type="submit">
+        Save
+      </Button>
+    </>
+  );
+}
+```
+
+`Link`, `Menu`, `NavMenu` and the consent components render React Router links, so mount them inside a router.
