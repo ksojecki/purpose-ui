@@ -49,6 +49,25 @@ describe('CopyButton', () => {
     expect(screen.getByRole('status').textContent).toBe('');
   });
 
+  it('changes the status text on a repeated copy so it is announced again', async () => {
+    mockClipboard(() => Promise.resolve());
+    render(<CopyButton value="x" />);
+    const button = screen.getByRole('button', { name: 'Copy' });
+
+    await click(button);
+    const first = screen.getByRole('status').textContent;
+    await click(button);
+
+    expect(screen.getByRole('status').textContent).not.toBe(first);
+    expect(screen.getByRole('status').textContent?.trim()).toBe('Copied');
+  });
+
+  it('applies the purpose to the button', () => {
+    render(<CopyButton purpose="save" value="x" />);
+
+    expect(screen.getByRole('button', { name: 'Copy' }).classList).toContain('btn-primary');
+  });
+
   it('reports failure when the write is rejected', async () => {
     mockClipboard(() => Promise.reject(new Error('denied')));
     const onCopyResult = vi.fn<(result: CopyResult) => void>();
