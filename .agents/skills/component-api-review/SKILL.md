@@ -12,8 +12,10 @@ The repo rule is "keep props simple, prefer composition". This skill measures ho
 ```sh
 pnpm build
 pnpm --filter @ksojecki/purpose-ui-docs props
-node .agents/skills/component-api-review/scripts/props-report.mjs [--max 10]
+node .agents/skills/component-api-review/scripts/props-report.mjs
 ```
+
+Pass `--max 8` to change the prop-count threshold (default 10).
 
 `docs/src/generated/props.json` comes from the published `.d.ts` files, so the report shows what consumers see, after `Omit` and inherited HTML attributes are removed.
 

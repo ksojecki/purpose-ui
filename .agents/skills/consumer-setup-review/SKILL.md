@@ -11,6 +11,7 @@ Act as a new user who has only the published docs. Never read `src/` to work out
 
 ```sh
 pnpm build && pnpm pack                 # produces ksojecki-purpose-ui-<version>.tgz
+mkdir -p review-output
 node .agents/skills/consumer-setup-review/scripts/steps.mjs > review-output/setup-steps.md
 ```
 
