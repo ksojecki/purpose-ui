@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import Changelog, { headings as changelogHeadings } from 'virtual:changelog.md';
 import type { DocsHeading } from './docsHeading';
 import { GROUPS, type GroupId } from './groups';
 
@@ -46,11 +47,16 @@ export interface ComponentPage extends PageBase {
   kind: 'component';
 }
 
+export interface ChangelogPage extends PageBase {
+  Content: ComponentType;
+  kind: 'changelog';
+}
+
 export interface ComponentsIndexPage extends PageBase {
   kind: 'components';
 }
 
-export type DocsPage = GuidePage | ComponentPage | ComponentsIndexPage;
+export type DocsPage = GuidePage | ChangelogPage | ComponentPage | ComponentsIndexPage;
 
 const guideModules = import.meta.glob<MdxModule<GuideFrontmatter>>('../../content/guides/*.mdx', {
   eager: true,
@@ -106,6 +112,18 @@ export const componentPages: ComponentPage[] = Object.entries(componentModules)
   })
   .toSorted((a, b) => a.title.localeCompare(b.title));
 
+export const CHANGELOG_PATH = '/changelog/';
+
+/** Versions only in the contents list; every version repeats the same change-type headings. */
+const changelogPage: ChangelogPage = {
+  Content: Changelog,
+  description: 'What changed in each @ksojecki/purpose-ui release, newest first.',
+  headings: changelogHeadings.filter((heading) => heading.depth === 2),
+  kind: 'changelog',
+  path: CHANGELOG_PATH,
+  title: 'Changelog',
+};
+
 const componentsIndex: ComponentsIndexPage = {
   description: 'Every @ksojecki/purpose-ui component, grouped by import subpath.',
   headings: [],
@@ -115,7 +133,7 @@ const componentsIndex: ComponentsIndexPage = {
 };
 
 /** Every page: the routes, the navigation and the pre-render list all come from here. */
-export const docsPages: DocsPage[] = [...guides, componentsIndex, ...componentPages];
+export const docsPages: DocsPage[] = [...guides, changelogPage, componentsIndex, ...componentPages];
 
 export function findPage(path: string): DocsPage | undefined {
   const normalized = path.endsWith('/') ? path : `${path}/`;

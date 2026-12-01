@@ -21,7 +21,7 @@ export function Prose({ children, className }: ProseProps) {
   return (
     <div
       className={joinClassNames(
-        'flex max-w-prose flex-col gap-4',
+        'flex max-w-prose flex-col gap-4 [&>:first-child]:mt-0',
         '[&_h1]:font-bold [&_h1]:tracking-tight [&_h1]:text-balance',
         '[&_h2]:mt-6 [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-balance',
         '[&_h3]:mt-4 [&_h3]:font-semibold',
