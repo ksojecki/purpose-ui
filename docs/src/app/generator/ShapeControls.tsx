@@ -21,27 +21,25 @@ function radiusValues(config: ThemeConfigInput): RadiusValues {
   return typeof radius === 'string' ? RADIUS_PRESET_VALUES[radius] : radius;
 }
 
+// A multiline CSS value means the same on one line, so every override stays one editable line.
 export function formatOverrides(overrides: Overrides | undefined) {
   return Object.entries(overrides ?? {})
-    .map(([token, value]) => `${token}: ${value}`)
+    .map(([token, value]) => `${token}: ${value.replace(/\s+/g, ' ')}`)
     .join('\n');
 }
 
-/** `token: value` lines as overrides, or the number of the first line without a colon. */
-export function parseOverrideLines(text: string): { overrides: Overrides } | { badLine: number } {
-  const overrides: Overrides = {};
-  const lines = text.split('\n');
-  for (const [index, line] of lines.entries()) {
-    if (line.trim() === '') {
-      continue;
-    }
-    const colon = line.indexOf(':');
-    if (colon < 1) {
-      return { badLine: index + 1 };
-    }
-    overrides[line.slice(0, colon).trim()] = line.slice(colon + 1).trim();
-  }
-  return { overrides };
+/** `token: value` lines as overrides. A line without a colon is a token with no value, which the parser reports. */
+export function parseOverrideLines(text: string): Overrides {
+  const entries = text
+    .split('\n')
+    .filter((line) => line.trim() !== '')
+    .map((line) => {
+      const colon = line.indexOf(':');
+      return colon === -1
+        ? [line.trim(), '']
+        : [line.slice(0, colon).trim(), line.slice(colon + 1).trim()];
+    });
+  return Object.fromEntries(entries);
 }
 
 function withOverrides(
@@ -72,25 +70,51 @@ function OverridesField({
   // The text as typed, kept while it still matches the config (a loaded file replaces it).
   const [draft, setDraft] = useState({ text: formatOverrides(stored), emitted: stored });
   const text = draft.emitted === stored ? draft.text : formatOverrides(stored);
-  const parsed = parseOverrideLines(text);
 
   return (
     <Textarea
-      error={'badLine' in parsed ? `Line ${parsed.badLine}: expected token: value.` : undefined}
       hint="One token per line, such as color-primary: #1f5f6b. Names have no leading --."
       label={scheme === 'light' ? 'Light overrides' : 'Dark overrides'}
       onChange={(event) => {
-        const next = parseOverrideLines(event.target.value);
-        if ('overrides' in next) {
-          const updated = withOverrides(config, scheme, next.overrides);
-          setDraft({ text: event.target.value, emitted: updated.overrides?.[scheme] });
-          onChange(updated);
-        } else {
-          setDraft({ text: event.target.value, emitted: stored });
-        }
+        const updated = withOverrides(config, scheme, parseOverrideLines(event.target.value));
+        setDraft({ text: event.target.value, emitted: updated.overrides?.[scheme] });
+        onChange(updated);
       }}
       rows={3}
       spellCheck={false}
+      value={text}
+    />
+  );
+}
+
+function RadiusField({
+  label,
+  onChange,
+  value,
+}: {
+  label: string;
+  onChange: (rem: number) => void;
+  value: number;
+}) {
+  // The text as typed, so a cleared field stays empty until a new size is entered.
+  const [draft, setDraft] = useState({ text: String(value), emitted: value });
+  const text = draft.emitted === value ? draft.text : String(value);
+
+  return (
+    <Input
+      label={label}
+      max={4}
+      min={0}
+      onChange={(event) => {
+        const rem = Number(event.target.value);
+        const valid = event.target.value.trim() !== '' && rem >= 0 && rem <= 4;
+        setDraft({ text: event.target.value, emitted: valid ? rem : value });
+        if (valid) {
+          onChange(rem);
+        }
+      }}
+      step={0.125}
+      type="number"
       value={text}
     />
   );
@@ -105,12 +129,8 @@ export function ShapeControls({
   onChange: (config: ThemeConfigInput) => void;
 }) {
   const radii = radiusValues(config);
-  const setRadius = (key: keyof RadiusValues, value: string) => {
-    const rem = Number(value);
-    if (value !== '' && Number.isFinite(rem)) {
-      onChange({ ...config, shape: { ...config.shape, radius: { ...radii, [key]: rem } } });
-    }
-  };
+  const setRadius = (key: keyof RadiusValues, rem: number) =>
+    onChange({ ...config, shape: { ...config.shape, radius: { ...radii, [key]: rem } } });
 
   return (
     <Section
@@ -131,14 +151,10 @@ export function ShapeControls({
       />
       <div className="grid gap-4 sm:grid-cols-3">
         {RADIUS_FIELDS.map(({ key, label }) => (
-          <Input
+          <RadiusField
             key={key}
             label={label}
-            max={4}
-            min={0}
-            onChange={(event) => setRadius(key, event.target.value)}
-            step={0.125}
-            type="number"
+            onChange={(rem) => setRadius(key, rem)}
             value={radii[key]}
           />
         ))}
