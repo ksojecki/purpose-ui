@@ -77,13 +77,16 @@ function Generator({ restore }: { restore: boolean }) {
     saveDraft(next);
   };
   const { theme, css, errors, seeds } = generated(config);
+  // The name error shows on its field only, so it is announced once.
+  const nameError = errors.find((error) => error.startsWith('name:'));
+  const otherErrors = errors.filter((error) => error !== nameError);
   const contrast = config.contrast ?? 'AA';
 
   return (
     <div className="flex flex-col gap-10">
       <Section appearance="plain" title="Harmony">
         <Input
-          error={errors.find((error) => error.startsWith('name:'))}
+          error={nameError}
           hint="The dark theme is called <name>-dark."
           label="Theme name"
           onChange={(event) => setConfig({ ...config, name: event.target.value })}
@@ -92,7 +95,7 @@ function Generator({ restore }: { restore: boolean }) {
         <ThemeSettings labels={SETTINGS_LABELS} onChange={setConfig} value={config} />
       </Section>
       <SeedControls config={config} onChange={setConfig} seeds={seeds} />
-      {errors.length > 0 && <Alert purpose="error">{errors.join(' ')}</Alert>}
+      {otherErrors.length > 0 && <Alert purpose="error">{otherErrors.join(' ')}</Alert>}
       {theme && (
         <Section appearance="plain" title="Preview">
           <div className="grid gap-4 lg:grid-cols-2">
