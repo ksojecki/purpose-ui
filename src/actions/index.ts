@@ -8,4 +8,5 @@ export * from './ButtonGroup';
 export * from './IconButton';
 export * from './ExpandToggle';
 export * from './IconActionButtons';
+export * from './CopyButton';
 export * from '../internal/purpose';
