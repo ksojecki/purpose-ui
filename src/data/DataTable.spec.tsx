@@ -1,5 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
-import { DataTable } from './DataTable';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { DataTable, type DataTableColumn, type DataTableSort } from './DataTable';
 
 interface Row {
   id: number;
@@ -52,5 +52,78 @@ describe('DataTable', () => {
 
     expect(screen.getByText('Nothing here')).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull();
+  });
+
+  describe('sorting', () => {
+    const columns: Array<DataTableColumn<Row>> = [
+      { key: 'accountName', sortable: true },
+      { key: 'balance', kind: 'number', sortable: true },
+      { key: 'id' },
+    ];
+
+    it('reports ascending when an unsorted column header is activated', () => {
+      const onSortChange = vi.fn<(sort: DataTableSort) => void>();
+      render(
+        <DataTable
+          aria-label="Accounts"
+          columns={columns}
+          onSortChange={onSortChange}
+          rows={rows}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Balance' }));
+
+      expect(onSortChange).toHaveBeenCalledWith({ column: 'balance', direction: 'ascending' });
+    });
+
+    it('reverses the column sorted ascending', () => {
+      const onSortChange = vi.fn<(sort: DataTableSort) => void>();
+      render(
+        <DataTable
+          aria-label="Accounts"
+          columns={columns}
+          onSortChange={onSortChange}
+          rows={rows}
+          sort={{ column: 'balance', direction: 'ascending' }}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Balance' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Account name' }));
+
+      expect(onSortChange.mock.calls).toEqual([
+        [{ column: 'balance', direction: 'descending' }],
+        [{ column: 'accountName', direction: 'ascending' }],
+      ]);
+    });
+
+    it('sets aria-sort on the sorted column only and keeps the row order', () => {
+      render(
+        <DataTable
+          aria-label="Accounts"
+          columns={columns}
+          onSortChange={() => undefined}
+          rows={rows}
+          sort={{ column: 'balance', direction: 'descending' }}
+        />,
+      );
+
+      const headers = screen.getAllByRole('columnheader');
+      expect(headers.map((th) => th.getAttribute('aria-sort'))).toEqual([null, 'descending', null]);
+      expect(screen.queryByRole('button', { name: 'Id' })).toBeNull();
+      expect(
+        screen
+          .getAllByRole('row')
+          .slice(1)
+          .map((row) => within(row).getAllByRole('cell')[0]?.textContent),
+      ).toEqual(['Main', 'Savings']);
+    });
+
+    it('keeps plain headers without onSortChange', () => {
+      render(<DataTable aria-label="Accounts" columns={columns} rows={rows} />);
+
+      expect(screen.queryAllByRole('button')).toEqual([]);
+    });
   });
 });
