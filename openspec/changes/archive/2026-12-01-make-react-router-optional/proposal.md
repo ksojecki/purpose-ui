@@ -6,7 +6,7 @@
 
 - Mark `react-router` optional with `peerDependenciesMeta` in `package.json`. The version range (`^8.4.0`) stays.
 - README, Get started and the shipped `purpose-ui` agent skill drop `react-router` from the base install command and say to install it when importing from `layout`, `navigation` or `overlays`.
-- Name the components that need a router at runtime: `Link`, `Menu`, `NavMenu`, `Navbar`, `PublicLayout`, `ConsentBanner`, `ConsentSettings`.
+- Name the components that need a router at runtime: `Link`, `MenuNavLink`, `Navbar`, `Footer` (when given links), `PublicLayout`, `ConsentBanner`, `ConsentSettings`.
 - Public API: no export or prop changes. Semver: minor. npm and pnpm stop auto-installing `react-router`, so an app that imports a router subpath without listing `react-router` itself must add it; the changeset says so.
 
 ## Capabilities

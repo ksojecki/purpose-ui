@@ -55,7 +55,7 @@ export default function App() {
 
 Choose a `purpose` (`ActionPurpose`, `StatusPurpose`, `BadgePurpose`), not a colour. `tone` and `variant` are escape hatches. Keep colours in theme tokens; do not use hex values or palette classes.
 
-`Link`, `NavMenu`, `Menu`, `Navbar`, `PublicLayout` and the consent components render `react-router` links or outlets, so mount them inside a router.
+`Link`, `MenuNavLink`, `Navbar`, `Footer` (when given links), `PublicLayout` and the consent components render `react-router` links or outlets, so mount them inside a router.
 
 ## Icons
 
