@@ -132,6 +132,7 @@ function FileDropZone(zoneProps: ZoneProps) {
         className,
       )}
       data-dragging={drop.dragging ? true : undefined}
+      hidden={props.hidden}
     >
       <input
         {...props}

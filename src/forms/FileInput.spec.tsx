@@ -315,6 +315,12 @@ describe('FileInput', () => {
     expect(cleanup).toHaveBeenCalledTimes(1);
   });
 
+  it('hides the whole zone with hidden', () => {
+    render(<FileInput aria-label="Statement" hidden />);
+
+    expect(zoneOf(screen.getByLabelText('Statement')).hidden).toBe(true);
+  });
+
   it('uses the compact row for small sizes and a stacked zone otherwise', () => {
     render(
       <>
