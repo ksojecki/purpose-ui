@@ -19,12 +19,16 @@
     "type": "git",
     "url": "git+https://github.com/ksojecki/purpose-ui.git"
   },
+  "bin": {
+    "purpose-ui-theme": "./dist/theme-generator/cli.js"
+  },
   "files": [
     "dist",
     "assets",
     "theme.css",
     "themes",
     "styles",
+    "theme-config.schema.json",
     "LICENSE",
     "!**/*.tsbuildinfo"
   ],
@@ -37,6 +41,7 @@
     "./theme.css": "./theme.css",
     "./themes/*.css": "./themes/*.css",
     "./styles/*.css": "./styles/*.css",
+    "./theme-config.schema.json": "./theme-config.schema.json",
     "./actions": {
       "types": "./dist/actions/index.d.ts",
       "import": "./dist/actions/index.js",
@@ -81,6 +86,11 @@
       "types": "./dist/typography/index.d.ts",
       "import": "./dist/typography/index.js",
       "default": "./dist/typography/index.js"
+    },
+    "./theme-generator": {
+      "types": "./dist/theme-generator/index.d.ts",
+      "import": "./dist/theme-generator/index.js",
+      "default": "./dist/theme-generator/index.js"
     }
   },
   "publishConfig": {
@@ -97,6 +107,7 @@
   },
   "dependencies": {
     "cally": "0.9.2",
+    "culori": "4.0.2",
     "react-icons": "^5.7.0"
   },
   "devDependencies": {
@@ -104,10 +115,12 @@
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.3",
+    "@types/culori": "4.0.1",
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
+    "ajv": "8.20.0",
     "daisyui": "5.8.1",
     "jsdom": "31.0.1",
     "oxfmt": "0.79.0",
