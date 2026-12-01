@@ -60,16 +60,16 @@ The package SHALL ship a static `theme-init.js` that an app loads with a blockin
 
 ### Requirement: Startup replaces stale stored CSS
 
-An app that loads `theme-init.js` SHALL also read the stored theme at startup, with the hook or the read function, so CSS stored by an older generator is regenerated and replaced on that load.
+An app that loads `theme-init.js` SHALL also apply the stored theme at startup, with the hook or with the read function followed by `applyTheme`, so CSS stored by an older generator is regenerated and replaced on that load. Reading SHALL NOT write the regenerated entry back to storage.
 
 #### Scenario: After an upgrade
 
 - **WHEN** the stored entry came from an older generator version and the app starts with `useStoredTheme`
-- **THEN** the entry holds freshly generated CSS and the page uses it before the user interacts
+- **THEN** the page uses freshly generated CSS before the user interacts, and the stored entry is unchanged
 
 ### Requirement: Hook keeps the stored theme applied
 
-`useStoredTheme({ storageKey })` SHALL return the stored config and scheme, setters for both, and `clear`. Setting either SHALL store it, apply it and set `data-theme`. With `system`, `data-theme` SHALL follow `prefers-color-scheme` as it changes. A change in another tab SHALL apply in this one. `clear` SHALL remove the entry and the theme CSS.
+`useStoredTheme({ storageKey })` SHALL return the stored config and scheme, setters for both, and `clear`. Setting either SHALL store it, apply it and set `data-theme`, unless the app opts out of setting `data-theme`. With `system`, `data-theme` SHALL follow `prefers-color-scheme` as it changes. A change in another tab SHALL apply in this one. `clear` SHALL remove the entry and the theme CSS.
 
 #### Scenario: Settings change
 
