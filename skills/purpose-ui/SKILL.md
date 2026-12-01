@@ -55,6 +55,7 @@ Each line starts with the components it describes.
 - `Toast`, `ToastRegion`: transient notifications and the region that announces them.
 - `ToastProvider`, `useToast`: a toast queue with auto-hide and a visible limit; call `useToast().show()` from any component.
 - `Progress`, `Spinner`, `Skeleton`: determinate progress, indeterminate wait, and a loading placeholder.
+- `StepList`: an ordered list of steps with a `pending`, `active`, `done` or `failed` status each; `labels` translates the status words.
 - `Tooltip`: a short hint for a control.
 - `ConfirmDeletePanel`: inline confirmation before a destructive action.
 - `EmptyState`: what to show when a list or page has no data yet.
