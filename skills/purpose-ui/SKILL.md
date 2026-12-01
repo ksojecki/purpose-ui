@@ -110,6 +110,7 @@ Each line starts with the components it describes.
 - `Heading`: headings; use it instead of `<h1>`-`<h4>`.
 - `Paragraph`: body text.
 - `Prose`: long-form rich text.
+- `Kbd`: one keyboard key in a shortcut hint (`<Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>`); `size` from `xs` to `lg`.
 
 ### Other subpaths
 
