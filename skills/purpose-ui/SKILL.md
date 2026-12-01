@@ -51,6 +51,7 @@ Each line starts with the components it describes.
 - `Alert`: a status message with a `StatusPurpose`.
 - `Badge`: a short status label.
 - `Toast`, `ToastRegion`: transient notifications and the region that announces them.
+- `ToastProvider`, `useToast`: a toast queue with auto-hide and a visible limit; call `useToast().show()` from any component.
 - `Progress`, `Spinner`, `Skeleton`: determinate progress, indeterminate wait, and a loading placeholder.
 - `Tooltip`: a short hint for a control.
 - `ConfirmDeletePanel`: inline confirmation before a destructive action.
@@ -60,6 +61,7 @@ Each line starts with the components it describes.
 
 - `Field`, `FieldMessage`, `FieldMessages`: label, hint and error wiring around any control.
 - `FormField`: `Field` plus a control that takes the result of react-hook-form's `register()`.
+- `Combobox`: a text input that suggests options while the user types.
 - `Input`, `Select`, `Textarea`, `Checkbox`, `Radio`, `RadioGroup`, `Switch`, `Range`, `ColorInput`, `FileInput`: form controls.
 - `DatePicker`, `TimePicker`: date and time entry.
 - `SegmentedControl`: one choice from a few options shown side by side.

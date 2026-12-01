@@ -13,3 +13,4 @@ export * from './Tooltip';
 export type { StatusPurpose } from '../internal/purpose';
 export * from './ConfirmDeletePanel';
 export * from './EmptyState';
+export * from './ToastProvider';
