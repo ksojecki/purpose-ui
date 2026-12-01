@@ -45,7 +45,16 @@ export function NextVersionLink({ currentVersion, nextBase }: NextVersionLinkPro
     };
   }, [currentVersion, nextBase]);
   return nextUrl === undefined ? null : (
-    <Link asButton size="xs" to={nextUrl}>
+    <Link
+      asButton
+      onClick={(event) => {
+        // The next docs are a separate app below this router's basename, so load them as a document.
+        event.preventDefault();
+        window.location.assign(nextUrl);
+      }}
+      size="xs"
+      to={nextUrl}
+    >
       Next version
     </Link>
   );
