@@ -6,14 +6,7 @@ import { MdxBody } from '../mdx/MdxBody';
 export function ChangelogView({ page }: { page: ChangelogPage }) {
   return (
     <DocsArticle
-      header={
-        <PageHeader
-          appearance="plain"
-          description={page.description}
-          eyebrow="Releases"
-          title={page.title}
-        />
-      }
+      header={<PageHeader appearance="plain" eyebrow="Releases" title={page.title} />}
       headings={page.headings}
     >
       <MdxBody Content={page.Content} />
