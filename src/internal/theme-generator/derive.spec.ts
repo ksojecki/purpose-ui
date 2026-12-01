@@ -162,6 +162,8 @@ describe('generateTheme', () => {
   it.each([
     ['an unclosed fallback', 'var(--color-neutral, rgb(255 255 255)'],
     ['a var() in the fallback', 'var(--color-neutral, var(--navbar-bg))'],
+    ['an uppercase VAR() in the fallback', 'var(--color-neutral, VAR(--navbar-bg))'],
+    ['an unmatched bracket in the fallback', 'var(--color-neutral, #ffffff])'],
   ])('fails a var() alias with %s', (_case, value) => {
     const theme = generateTheme({ ...generic, overrides: { light: { 'navbar-bg': value } } });
     const pair = theme.report.find(
