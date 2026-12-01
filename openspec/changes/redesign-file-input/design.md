@@ -23,7 +23,7 @@
 
 ### Native input stretched over the zone
 
-The `<input type="file">` is positioned over the whole zone (`absolute inset-0`, `opacity-0`, `cursor-pointer`). Clicks anywhere open the picker natively, a file dropped on it is selected natively and fires the native `change`, and Tab, Enter and Space work as on any file input. The zone draws the focus ring with `has-[input:focus-visible]`.
+The `<input type="file">` is positioned over the whole zone (`absolute inset-0 h-full w-full`, `opacity-0`, `cursor-pointer`; a file input has an intrinsic width, so `inset-0` alone does not stretch it). Clicks anywhere open the picker natively, a file dropped on it is selected natively and fires the native `change`, and Tab, Enter and Space work as on any file input. The zone draws the focus ring with `has-[input:focus-visible]`.
 
 Alternatives: a `<label>` wrapping a visually hidden input would give the input a second label and change its accessible name; a `div` with `onClick` calling `input.click()` needs its own keyboard handling and role. Both lose native behaviour for no gain.
 
@@ -43,7 +43,7 @@ Remove sets `input.value = ''` and dispatches `change`, so callers get an empty 
 
 ### Selection display
 
-The component keeps the current `File[]` in state, read from the input on every `change` (and on form `reset`). Each file shows its name (truncated with `title` for the full name) and a size from `Intl.NumberFormat` with the `byte`/`kilobyte`/`megabyte` units in the user's locale (`src/internal/fileSize.ts`). The list is an `aria-live="polite"` region placed above the input (`relative z-10`) together with the remove `IconButton`.
+The component keeps the current `File[]` in state, read from the input on every `change`. On the parent form's `reset` it clears the list instead of reading `files`, because `reset` fires before the browser empties the input. Each file shows its name (truncated with `title` for the full name) and a size from `Intl.NumberFormat` with the `byte`/`kilobyte`/`megabyte` units in the user's locale (`src/internal/fileSize.ts`). The list is an `aria-live="polite"` region placed above the input (`relative z-10`) together with the remove `IconButton`.
 
 ### Look
 
