@@ -108,8 +108,14 @@ function pairs(t) {
 const themes = files.flatMap((file) =>
   themesIn(readFileSync(file, 'utf8')).map((t) => ({ file, t })),
 );
+// The shipped palettes are always the reference, so reviewing one file still finds its gaps.
+const reference = readdirSync(join(root, 'themes'))
+  .filter((file) => file.endsWith('.css'))
+  .flatMap((file) => themesIn(readFileSync(join(root, 'themes', file), 'utf8')));
 const allTokens = new Set(
-  themes.flatMap(({ t }) => Object.keys(t).filter((k) => k.startsWith('--'))),
+  [...reference, ...themes.map(({ t }) => t)].flatMap((t) =>
+    Object.keys(t).filter((k) => k.startsWith('--')),
+  ),
 );
 let failed = false;
 const lines = ['# Palette review', ''];
@@ -117,9 +123,11 @@ const lines = ['# Palette review', ''];
 lines.push('## Token completeness', '');
 // Compare like with like: dark themes may set tokens (such as `--overlay-scrim`) that light ones leave to a fallback.
 for (const { t } of themes) {
-  const peers = themes.filter(({ t: other }) => other['color-scheme'] === t['color-scheme']);
+  const peers = [...reference, ...themes.map(({ t: other }) => other)].filter(
+    (other) => other['color-scheme'] === t['color-scheme'],
+  );
   const expected = new Set(
-    peers.flatMap(({ t: other }) => Object.keys(other).filter((k) => k.startsWith('--'))),
+    peers.flatMap((other) => Object.keys(other).filter((k) => k.startsWith('--'))),
   );
   const missing = [...expected].filter((token) => !(token in t));
   failed ||= missing.length > 0;
@@ -155,7 +163,8 @@ for (const { file, t } of themes) {
   );
   for (const [name, fg, bg, needs] of pairs(t)) {
     if (!fg || !bg || !parse(fg) || !parse(bg)) {
-      lines.push(`| ${name} | – | ${needs} | missing token |`);
+      lines.push(`| ${name} | – | ${needs} | **missing token** |`);
+      failed = true;
       continue;
     }
     const ratio = wcagContrast(fg, bg);
