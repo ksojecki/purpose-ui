@@ -1,0 +1,20 @@
+---
+title: DescriptionList
+description: Terms paired with descriptions, such as the details of a record.
+group: data
+components: [DescriptionList]
+---
+
+Pass the pairs as `items`, each with a `term` and a `description`. The list renders a native `<dl>`, so screen readers announce each term with its description. Use it for the details of one record, such as an import or an account, or for credits and metadata. For many records with the same fields, use [DataTable](../data-table/).
+
+## Columns
+
+By default, terms sit in a column beside their descriptions from the `sm` breakpoint up, and every term lines up. On narrow screens each description goes under its term.
+
+<Example name="description-list/columns" />
+
+## Stacked
+
+`layout="stacked"` always puts the description under its term, for narrow columns or long terms.
+
+<Example name="description-list/stacked" />
