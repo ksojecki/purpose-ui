@@ -37,6 +37,14 @@ describe('generator config', () => {
     });
   });
 
+  it('refuses a built-in name typed into the generator', () => {
+    expect(generated({ ...STARTER_CONFIG, name: 'traffic' })).toEqual({
+      theme: undefined,
+      css: undefined,
+      errors: ['name: "traffic" is a built-in palette.'],
+    });
+  });
+
   it('scopes preview tokens to the pane', () => {
     const { theme } = generated(pinned);
     const style = previewStyle(theme!.dark, 'dark') as Record<string, string>;

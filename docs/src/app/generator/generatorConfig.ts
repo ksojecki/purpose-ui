@@ -23,6 +23,8 @@ export const STARTER_CONFIG: ThemeConfigInput = {
 export type ParseResult = { ok: true; config: ThemeConfigInput } | { ok: false; errors: string[] };
 
 /** Parses JSON text into a config as written; `errors` are located, such as `colors.primary: …`. */
+const builtInError = (name: string) => `name: "${name}" is a built-in palette.`;
+
 export function readConfigText(text: string): ParseResult {
   let value: unknown;
   try {
@@ -33,7 +35,7 @@ export function readConfigText(text: string): ParseResult {
   try {
     const parsed = parseThemeConfig(value);
     if ((BUILT_IN_PALETTES as readonly string[]).includes(parsed.name)) {
-      return { ok: false, errors: [`name: "${parsed.name}" is a built-in palette.`] };
+      return { ok: false, errors: [builtInError(parsed.name)] };
     }
     return { ok: true, config: value as ThemeConfigInput };
   } catch (error) {
@@ -70,7 +72,11 @@ export function configFromHash(hash: string): ParseResult | undefined {
 /** The generated theme, or the located errors of an invalid config. */
 export function generated(config: ThemeConfigInput) {
   try {
-    const theme = generateTheme(parseThemeConfig(config));
+    const parsed = parseThemeConfig(config);
+    if ((BUILT_IN_PALETTES as readonly string[]).includes(parsed.name)) {
+      return { theme: undefined, css: undefined, errors: [builtInError(parsed.name)] };
+    }
+    const theme = generateTheme(parsed);
     return { theme, css: themeStyleText(theme), errors: [] as string[] };
   } catch (error) {
     if (error instanceof ThemeConfigError) {
