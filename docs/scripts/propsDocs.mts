@@ -1,4 +1,4 @@
-import { globSync } from 'node:fs';
+import { existsSync, globSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, relative, resolve } from 'node:path';
 import ts from 'typescript';
@@ -145,11 +145,13 @@ function componentSignature(
   };
 }
 
+/** Source file of a declaration in `dist/`, as `src/...tsx` or, for plain modules, `src/...ts`. */
 function sourcePathOf(root: string, declaration: ts.Declaration) {
-  return relative(root, declaration.getSourceFile().fileName)
+  const source = relative(root, declaration.getSourceFile().fileName)
     .replace(/^dist[\\/]/, 'src/')
     .replace(/\.d\.ts$/, '.tsx')
     .replaceAll('\\', '/');
+  return existsSync(resolve(root, source)) ? source : source.replace(/\.tsx$/, '.ts');
 }
 
 function componentDoc(
