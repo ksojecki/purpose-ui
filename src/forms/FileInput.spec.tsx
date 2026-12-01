@@ -321,6 +321,15 @@ describe('FileInput', () => {
     expect(zoneOf(screen.getByLabelText('Statement')).hidden).toBe(true);
   });
 
+  it("keeps a caller's width class as the only width with fullWidth={false}", () => {
+    render(<FileInput aria-label="Statement" className="w-96" fullWidth={false} />);
+
+    const widths = zoneOf(screen.getByLabelText('Statement'))
+      .className.split(' ')
+      .filter((name) => /^w-/.test(name));
+    expect(widths).toEqual(['w-96']);
+  });
+
   it('uses the compact row for small sizes and a stacked zone otherwise', () => {
     render(
       <>
