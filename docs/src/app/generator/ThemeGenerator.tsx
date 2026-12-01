@@ -16,6 +16,7 @@ import { ContrastReport, PreviewPane, SeedControls } from './GeneratorSections';
 
 const SETTINGS_LABELS: ThemeSettingsLabels = {
   base: 'Base colour',
+  basePicker: 'Base colour picker',
   scheme: 'Harmony',
   schemes: {
     monochromatic: 'Monochromatic',

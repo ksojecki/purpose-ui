@@ -4,6 +4,7 @@ import { ThemeSettings, type ThemeSettingsLabels } from './ThemeSettings';
 
 const labels: ThemeSettingsLabels = {
   base: 'Kolor bazowy',
+  basePicker: 'Wybierz kolor bazowy',
   scheme: 'Harmonia',
   schemes: {
     monochromatic: 'Jednobarwna',
@@ -37,6 +38,7 @@ function setup(initial = value) {
 describe('ThemeSettings', () => {
   it('keeps pinned seeds when the base colour changes', () => {
     const onChange = setup();
+    expect(screen.getByLabelText('Wybierz kolor bazowy')).toHaveAttribute('type', 'color');
     fireEvent.change(screen.getByLabelText('Kolor bazowy'), { target: { value: '#884422' } });
     expect(onChange).toHaveBeenLastCalledWith({
       ...value,

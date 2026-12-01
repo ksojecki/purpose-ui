@@ -7,6 +7,8 @@ export interface ColorInputProps {
   /** Visible label. Omit it and pass `aria-label` for a bare control. */
   label?: string;
   'aria-label'?: string;
+  /** Accessible name of the swatch that opens the picker. Defaults to the label plus "colour picker". */
+  pickerLabel?: string;
   hint?: string;
   error?: string;
   /** Current colour as hex (`#rrggbb`). */
@@ -64,6 +66,7 @@ function textClassName(controlSize: ControlSize, invalid: boolean) {
 export function ColorInput({
   label,
   'aria-label': ariaLabel,
+  pickerLabel,
   hint,
   error,
   value,
@@ -78,7 +81,7 @@ export function ColorInput({
   const controlId = id ?? generatedId;
   const hex = useHexDraft(value, onChange);
   const invalid = Boolean(error) || !hex.textValid;
-  const swatchLabel = `${[label, ariaLabel, 'Colour'].find(Boolean)} colour picker`;
+  const swatchLabel = pickerLabel ?? `${[label, ariaLabel, 'Colour'].find(Boolean)} colour picker`;
 
   const control = (
     <div

@@ -20,6 +20,8 @@ import {
 export interface ThemeSettingsLabels {
   /** Base colour field. */
   base: string;
+  /** Swatch that opens the colour picker for the base colour. */
+  basePicker: string;
   /** Harmony scheme field. */
   scheme: string;
   schemes: Record<HarmonyScheme, string>;
@@ -88,6 +90,7 @@ export function ThemeSettings({ value, onChange, labels, className }: ThemeSetti
     <div className={joinClassNames('grid gap-4 sm:grid-cols-2', className)}>
       <ColorInput
         label={labels.base}
+        pickerLabel={labels.basePicker}
         onChange={(next) => setHarmony({ base: next, scheme })}
         value={base}
       />

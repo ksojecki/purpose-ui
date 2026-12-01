@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 const labels: ThemeSettingsLabels = {
   base: 'Brand colour',
+  basePicker: 'Pick a brand colour',
   scheme: 'Colour scheme',
   schemes: {
     monochromatic: 'One hue',
