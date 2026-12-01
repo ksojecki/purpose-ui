@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { EXIT, runCli } from './cli';
@@ -92,6 +92,13 @@ describe('purpose-ui-theme', () => {
       EXIT.invalid,
     );
     expect(JSON.parse(read('purpose-ui.theme.json')).version).toBe(1);
+  });
+
+  it('refuses to overwrite the config through a symlink to it', async () => {
+    expect(await run('init')).toBe(EXIT.ok);
+    symlinkSync('purpose-ui.theme.json', join(cwd, 'link.json'));
+    expect(await run('build', 'link.json', '-o', 'purpose-ui.theme.json')).toBe(EXIT.invalid);
+    expect(JSON.parse(read('purpose-ui.theme.json')).colors.primary).toBe('#2f6b7a');
   });
 
   it('reports a write error as invalid usage, not a contrast failure', async () => {

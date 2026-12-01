@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { NextVersionLink, PreviewNotice } from './ChannelLinks';
 
@@ -40,6 +40,22 @@ describe('NextVersionLink', () => {
       `${window.location.origin}/ui/next/`,
     );
     expect(fetchMock).toHaveBeenCalledWith('/ui/next/version.json', expect.anything());
+  });
+
+  it.each([
+    ['Ctrl', { ctrlKey: true }],
+    ['Cmd', { metaKey: true }],
+    ['Shift', { shiftKey: true }],
+    ['middle', { button: 1 }],
+  ])('leaves a %s click to the browser', async (_case, init) => {
+    stubVersionJson(Response.json({ version: '0.5.0-next.1' }));
+    render(
+      <MemoryRouter>
+        <NextVersionLink currentVersion="0.4.0" nextBase="/ui/next/" />
+      </MemoryRouter>,
+    );
+    const link = await screen.findByRole('link', { name: 'Next version' });
+    expect(fireEvent.click(link, init)).toBe(true);
   });
 
   it.each([

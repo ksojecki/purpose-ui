@@ -48,6 +48,15 @@ export function NextVersionLink({ currentVersion, nextBase }: NextVersionLinkPro
     <Link
       asButton
       onClick={(event) => {
+        if (
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
         // The next docs are a separate app below this router's basename, so load them as a document.
         event.preventDefault();
         window.location.assign(nextUrl);

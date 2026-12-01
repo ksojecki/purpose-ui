@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -104,8 +104,12 @@ async function runCheck({ file, out }: BuildArgs, css: string, io: CliIo) {
   return EXIT.stale;
 }
 
+function real(path: string) {
+  return existsSync(path) ? realpathSync(path) : path;
+}
+
 async function runBuild(args: BuildArgs, version: string, io: CliIo) {
-  if (resolve(io.cwd, args.file) === resolve(io.cwd, args.out)) {
+  if (real(resolve(io.cwd, args.file)) === real(resolve(io.cwd, args.out))) {
     io.stderr('The output file must not be the config file.');
     return EXIT.invalid;
   }

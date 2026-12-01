@@ -136,6 +136,40 @@ describe('generateTheme', () => {
     expect(pair?.pass).toBe(true);
   });
 
+  it('measures a var() alias with a fallback through the referenced token', () => {
+    const theme = generateTheme({
+      ...generic,
+      overrides: { light: { 'navbar-bg': 'var(--color-neutral, rgb(255 255 255))' } },
+    });
+    const pair = theme.report.find(
+      (entry) => entry.scheme === 'light' && entry.name === 'navbar-content on navbar-bg',
+    );
+    expect(pair?.background).toBe(theme.light['color-neutral']);
+    expect(pair?.pass).toBe(true);
+  });
+
+  it('fails a var() alias to a non-theme variable instead of measuring its fallback', () => {
+    const theme = generateTheme({
+      ...generic,
+      overrides: { light: { 'navbar-bg': 'var(--overlay-backdrop, #000000)' } },
+    });
+    const pair = theme.report.find(
+      (entry) => entry.scheme === 'light' && entry.name === 'navbar-content on navbar-bg',
+    );
+    expect(pair?.pass).toBe(false);
+  });
+
+  it.each([
+    ['an unclosed fallback', 'var(--color-neutral, rgb(255 255 255)'],
+    ['a var() in the fallback', 'var(--color-neutral, var(--navbar-bg))'],
+  ])('fails a var() alias with %s', (_case, value) => {
+    const theme = generateTheme({ ...generic, overrides: { light: { 'navbar-bg': value } } });
+    const pair = theme.report.find(
+      (entry) => entry.scheme === 'light' && entry.name === 'navbar-content on navbar-bg',
+    );
+    expect(pair?.pass).toBe(false);
+  });
+
   it('measures the focus ring through aliased primary and base colours', () => {
     const theme = generateTheme({
       ...generic,
