@@ -66,7 +66,7 @@ export function CopyButton({
   onCopyResult,
   ...rest
 }: CopyButtonProps) {
-  const [result, setResult] = useState<{ value: CopyResult }>();
+  const [result, setResult] = useState<{ value: CopyResult; attempt: number }>();
 
   useEffect(() => {
     if (!result) {
@@ -79,11 +79,13 @@ export function CopyButton({
   const copy = async () => {
     const next = await writeClipboard(value);
     // A new object restarts the reset timer on repeated clicks.
-    setResult({ value: next });
+    setResult((previous) => ({ value: next, attempt: (previous?.attempt ?? 0) + 1 }));
     onCopyResult?.(next);
   };
 
-  const status = result ? { copied: copiedLabel, failed: failedLabel }[result.value] : '';
+  const message = result ? { copied: copiedLabel, failed: failedLabel }[result.value] : '';
+  // Screen readers only announce a changed live region, so a repeated result alternates a trailing no-break space.
+  const status = result && result.attempt % 2 === 0 ? `${message}\u00A0` : message;
 
   return (
     <span className="relative inline-flex">
