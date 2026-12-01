@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { Combobox, type ComboboxOption, type ComboboxProps } from './Combobox';
 
@@ -253,7 +253,8 @@ describe('Combobox', () => {
     const input = focusInput();
     const option = screen.getByRole('option', { name: 'Gdynia' });
 
-    fireEvent.blur(input, { relatedTarget: option });
+    act(() => option.focus());
+    expect(option).toHaveFocus();
     fireEvent.keyDown(option, { key: 'Enter' });
 
     expect(onSelect).toHaveBeenCalledWith(cities[1]);
