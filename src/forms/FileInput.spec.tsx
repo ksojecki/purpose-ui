@@ -326,7 +326,7 @@ describe('FileInput', () => {
 
     const widths = zoneOf(screen.getByLabelText('Statement'))
       .className.split(' ')
-      .filter((name) => /^w-/.test(name));
+      .filter((name) => name.startsWith('w-'));
     expect(widths).toEqual(['w-96']);
   });
 
