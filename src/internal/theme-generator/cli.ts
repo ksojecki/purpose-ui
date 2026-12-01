@@ -80,9 +80,15 @@ async function runInit(file: string | undefined, io: CliIo) {
     io.stderr(`${target} already exists; not overwriting it.`);
     return EXIT.invalid;
   }
-  await writeFile(target, `${JSON.stringify(defaultThemeConfig, null, 2)}\n`);
-  io.stdout(`Wrote ${target}. Build it with: purpose-ui-theme build ${name} -o <file.css>`);
-  return EXIT.ok;
+  const code = await writeAtomically(
+    target,
+    `${JSON.stringify(defaultThemeConfig, null, 2)}\n`,
+    io,
+  );
+  if (code === EXIT.ok) {
+    io.stdout(`Build it with: purpose-ui-theme build ${name} -o <file.css>`);
+  }
+  return code;
 }
 
 async function runCheck({ file, out }: BuildArgs, css: string, io: CliIo) {
@@ -99,6 +105,14 @@ async function runCheck({ file, out }: BuildArgs, css: string, io: CliIo) {
 }
 
 async function runBuild(args: BuildArgs, version: string, io: CliIo) {
+  if (resolve(io.cwd, args.file) === resolve(io.cwd, args.out)) {
+    io.stderr('The output file must not be the config file.');
+    return EXIT.invalid;
+  }
+  return buildOrCheck(args, version, io);
+}
+
+async function buildOrCheck(args: BuildArgs, version: string, io: CliIo) {
   const result = await loadCss(resolve(io.cwd, args.file), version, io);
   if (!result) {
     return EXIT.invalid;
@@ -111,15 +125,20 @@ async function runBuild(args: BuildArgs, version: string, io: CliIo) {
     io.stderr(`Not writing ${args.out}: fix the failing pairs or pass --allow-contrast-failures.`);
     return EXIT.contrast;
   }
-  await writeAtomically(resolve(io.cwd, args.out), result.css);
-  io.stdout(`Wrote ${args.out}.`);
-  return EXIT.ok;
+  return writeAtomically(resolve(io.cwd, args.out), result.css, io);
 }
 
-async function writeAtomically(path: string, text: string) {
+async function writeAtomically(path: string, text: string, io: CliIo) {
   const temporary = `${path}.${process.pid}.tmp`;
-  await writeFile(temporary, text);
-  await rename(temporary, path);
+  try {
+    await writeFile(temporary, text);
+    await rename(temporary, path);
+  } catch (error) {
+    io.stderr(`Cannot write ${path}: ${(error as Error).message}`);
+    return EXIT.invalid;
+  }
+  io.stdout(`Wrote ${path}.`);
+  return EXIT.ok;
 }
 
 function parseCli(args: string[]) {

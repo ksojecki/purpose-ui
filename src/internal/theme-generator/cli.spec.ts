@@ -86,6 +86,22 @@ describe('purpose-ui-theme', () => {
     expect(read('theme.css')).toBe(before);
   });
 
+  it('refuses to overwrite the config with the CSS', async () => {
+    await run('init');
+    expect(await run('build', 'purpose-ui.theme.json', '-o', './purpose-ui.theme.json')).toBe(
+      EXIT.invalid,
+    );
+    expect(JSON.parse(read('purpose-ui.theme.json')).version).toBe(1);
+  });
+
+  it('reports a write error as invalid usage, not a contrast failure', async () => {
+    await run('init');
+    expect(await run('build', 'purpose-ui.theme.json', '-o', 'missing/dir/theme.css')).toBe(
+      EXIT.invalid,
+    );
+    expect(err.join('\n')).toContain('Cannot write');
+  });
+
   it('prints usage for a bad command', async () => {
     expect(await run('make')).toBe(EXIT.invalid);
     expect(await run('build', 'x.json')).toBe(EXIT.invalid);
