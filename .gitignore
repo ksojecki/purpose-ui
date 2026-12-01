@@ -4,3 +4,4 @@ test-output/
 *.tgz
 *.tsbuildinfo
 .astro/
+review-output/
