@@ -20,7 +20,7 @@
     "url": "git+https://github.com/ksojecki/purpose-ui.git"
   },
   "bin": {
-    "purpose-ui-theme": "./dist/theme-generator/cli.js"
+    "purpose-ui-theme": "dist/theme-generator/cli.js"
   },
   "files": [
     "dist",
