@@ -333,6 +333,7 @@ describe('FileInput', () => {
     expect(zoneOf(screen.getByLabelText('Small')).className).toContain('w-full');
     expect(zoneOf(screen.getByLabelText('Large')).className).toContain('flex-col');
     expect(zoneOf(screen.getByLabelText('Large')).className).not.toContain('w-full');
-    expect(zoneOf(screen.getByLabelText('Large')).className).toContain('w-fit');
+    expect(zoneOf(screen.getByLabelText('Large')).className).toContain('inline-flex');
+    expect(zoneOf(screen.getByLabelText('Large')).className).not.toMatch(/\bw-/);
   });
 });
