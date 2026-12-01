@@ -16,6 +16,7 @@ concurrency:
 
 env:
   PACKAGE: '@ksojecki/purpose-ui'
+  DOCS_PACKAGE: '@ksojecki/purpose-ui-docs'
   NPM_REGISTRY: https://registry.npmjs.org
 
 jobs:
@@ -77,7 +78,8 @@ jobs:
             exit 0
           fi
           echo 'release=true' >> "$GITHUB_OUTPUT"
-          if npm view "$PACKAGE@$version" version --registry "$NPM_REGISTRY" > /dev/null 2>&1; then
+          if npm view "$PACKAGE@$version" version --registry "$NPM_REGISTRY" > /dev/null 2>&1 &&
+            npm view "$DOCS_PACKAGE@$version" version --registry "$NPM_REGISTRY" > /dev/null 2>&1; then
             echo 'on-npm=true' >> "$GITHUB_OUTPUT"
           else
             echo 'on-npm=false' >> "$GITHUB_OUTPUT"
@@ -119,17 +121,31 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm docs:test
+      - name: Build the docs for /ui/
+        env:
+          UI_DOCS_BASE: /ui/
+        run: pnpm docs:build
+      - name: Check and prepare the docs package
+        run: node docs/scripts/preparePackage.mts
       - name: Publish to npmjs
         env:
-          # Only for the first publish, before the trusted publisher exists; OIDC otherwise.
+          # Only for the first publish of each package, before its trusted publisher exists; OIDC otherwise.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN || secrets.NPM_CI_PUBLISH }}
+          VERSION: ${{ needs.gate.outputs.version }}
         run: |
           export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/npmjs.npmrc"
           : > "$NPM_CONFIG_USERCONFIG"
           if [ -n "$NODE_AUTH_TOKEN" ]; then
             printf '%s\n' '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
           fi
-          npm publish --provenance --access public --tag latest --registry "$NPM_REGISTRY"
+          # A re-run after a partial failure publishes only the package that is missing.
+          if ! npm view "$PACKAGE@$VERSION" version --registry "$NPM_REGISTRY" > /dev/null 2>&1; then
+            npm publish --provenance --access public --tag latest --registry "$NPM_REGISTRY"
+          fi
+          if ! npm view "$DOCS_PACKAGE@$VERSION" version --registry "$NPM_REGISTRY" > /dev/null 2>&1; then
+            npm publish ./docs --provenance --access public --tag latest --registry "$NPM_REGISTRY"
+          fi
 
   tag:
     needs: [gate, publish-npm]
@@ -236,24 +252,32 @@ jobs:
         with:
           runtime: node@26.13.1
           install: false
-      - name: Read the published next build
+      - name: Read the published next builds
         id: published
         env:
           SHA: ${{ steps.tip.outputs.sha }}
         run: |
           # Only a missing package counts as unpublished; other registry errors stop the run.
-          if ! manifest=$(npm view "$PACKAGE@next" version gitHead --json --registry "$NPM_REGISTRY" 2>/dev/null); then
-            if ! printf '%s' "$manifest" | grep -q '"E404"'; then
-              echo "::error::Could not read $PACKAGE@next: $manifest"
-              exit 1
+          read_next() {
+            local manifest
+            if ! manifest=$(npm view "$1@next" version gitHead --json --registry "$NPM_REGISTRY" 2>/dev/null); then
+              if ! printf '%s' "$manifest" | grep -q '"E404"'; then
+                echo "::error::Could not read $1@next: $manifest" >&2
+                return 1
+              fi
+              manifest='{}'
             fi
-            manifest='{}'
-          fi
-          [ -n "$manifest" ] || manifest='{}'
-          current=$(node -p 'const m = JSON.parse(process.argv[1]); m.version ?? ""' "$manifest")
-          head=$(node -p 'const m = JSON.parse(process.argv[1]); m.gitHead ?? ""' "$manifest")
+            [ -n "$manifest" ] || manifest='{}'
+            printf '%s' "$manifest"
+          }
+          library=$(read_next "$PACKAGE")
+          docs=$(read_next "$DOCS_PACKAGE")
+          current=$(node -p 'JSON.parse(process.argv[1]).version ?? ""' "$library")
+          library_head=$(node -p 'JSON.parse(process.argv[1]).gitHead ?? ""' "$library")
+          docs_head=$(node -p 'JSON.parse(process.argv[1]).gitHead ?? ""' "$docs")
           echo "current=$current" >> "$GITHUB_OUTPUT"
-          if [ "$head" = "$SHA" ]; then
+          # The two packages publish together, so a run where only one landed publishes both again.
+          if [ "$library_head" = "$SHA" ] && [ "$docs_head" = "$SHA" ]; then
             echo "$current already publishes $SHA."
             echo 'published=true' >> "$GITHUB_OUTPUT"
           else
@@ -267,6 +291,7 @@ jobs:
     environment: npm
     permissions:
       contents: read
+      actions: write
       id-token: write
     steps:
       - uses: actions/checkout@v6
@@ -312,6 +337,27 @@ jobs:
               exit 1
               ;;
           esac
+      - run: pnpm docs:test
+      - name: Build the docs for /ui/next/
+        env:
+          UI_DOCS_BASE: /ui/next/
+          UI_DOCS_CHANNEL: next
+        run: pnpm docs:build
+      - name: Check and prepare the docs package
+        run: node docs/scripts/preparePackage.mts
+      - name: Check that next has not moved
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.next-check.outputs.sha }}
+        run: |
+          # A re-run of only this job reuses next-check's outputs and may have replaced the tip's queued run,
+          # so check the tip again and dispatch a run for it, like next-check.
+          tip=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/next | cut -f1)
+          if [ "$tip" != "$SHA" ]; then
+            gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref next
+            echo "::error::next has moved from $SHA to $tip; dispatched a release run for the new tip."
+            exit 1
+          fi
       - name: Publish to npmjs under next
         env:
           # Only before the trusted publisher allows this job; OIDC otherwise.
@@ -323,3 +369,4 @@ jobs:
             printf '%s\n' '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
           fi
           npm publish --provenance --access public --tag next --registry "$NPM_REGISTRY"
+          npm publish ./docs --provenance --access public --tag next --registry "$NPM_REGISTRY"
