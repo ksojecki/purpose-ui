@@ -22,7 +22,7 @@ function copyIntoInput(input: HTMLInputElement, files: File[]) {
 
 /** `accept`: let the input take the files; `reject`: some don't match `accept`; `refuse`: ignore the drop. */
 function dropOutcome(files: File[], { accept, multiple, disabled }: Partial<FileDropOptions>) {
-  if (disabled || (!multiple && files.length > 1)) {
+  if (disabled || files.length === 0 || (!multiple && files.length > 1)) {
     return 'refuse';
   }
   return files.every((file) => fileMatchesAccept(file, accept)) ? 'accept' : 'reject';
@@ -33,9 +33,9 @@ function hasFiles(event: DragEvent) {
 }
 
 /**
- * Drag highlight and drop handling for a zone that has a file input stretched over it. Drops on the input
- * are left to the browser; drops on other children are copied into the input. Files that don't match
- * `accept` are refused.
+ * Drag highlight and drop handling for a zone that has a file input stretched over it. Every drop is
+ * handled here, so the browser can't select a file that doesn't match `accept`: matching files are copied
+ * into the input, others are refused. Drops without files (links, text) are ignored.
  */
 export function useFileDrop({ input, accept, multiple, disabled, onReject }: FileDropOptions) {
   const depth = useRef(0);
@@ -46,9 +46,6 @@ export function useFileDrop({ input, accept, multiple, disabled, onReject }: Fil
     setDragging(false);
     const files = Array.from(event.dataTransfer?.files ?? []);
     const outcome = dropOutcome(files, { accept, multiple, disabled });
-    if (outcome === 'accept' && event.target === input) {
-      return;
-    }
     event.preventDefault();
     if (outcome === 'reject') {
       onReject(files.filter((file) => !fileMatchesAccept(file, accept)));
@@ -74,9 +71,7 @@ export function useFileDrop({ input, accept, multiple, disabled, onReject }: Fil
         }
       },
       onDragOver: (event: DragEvent) => {
-        if (event.target !== input) {
-          event.preventDefault();
-        }
+        event.preventDefault();
       },
       onDrop: handleDrop,
     },

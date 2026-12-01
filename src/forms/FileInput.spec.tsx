@@ -78,11 +78,28 @@ describe('FileInput', () => {
     expect(input.files).toEqual([csv]);
   });
 
-  it('leaves a drop on the input itself to the browser', () => {
-    render(<FileInput aria-label="Statement" accept=".csv" />);
-    const input = screen.getByLabelText('Statement');
+  it('handles a drop on the input itself instead of leaving it to the browser', () => {
+    const onChange = vi.fn<() => void>();
+    render(<FileInput aria-label="Statement" accept=".csv" onChange={onChange} />);
+    const input = screen.getByLabelText<HTMLInputElement>('Statement');
+    fakeFiles(input, []);
 
-    expect(dropOn(input, [csv]).defaultPrevented).toBe(false);
+    expect(dropOn(input, [csv]).defaultPrevented).toBe(true);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(input.files).toEqual([csv]);
+  });
+
+  it('ignores a drop without files and keeps the selection', () => {
+    const onChange = vi.fn<() => void>();
+    render(<FileInput aria-label="Statement" onChange={onChange} />);
+    const input = screen.getByLabelText<HTMLInputElement>('Statement');
+    pick(input, [csv]);
+
+    dropOn(screen.getByRole('button', { name: 'Remove file' }), []);
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(input.files).toEqual([csv]);
+    expect(screen.getByTitle('ledger.csv')).toBeTruthy();
   });
 
   it('highlights the zone while files are dragged over it', () => {
