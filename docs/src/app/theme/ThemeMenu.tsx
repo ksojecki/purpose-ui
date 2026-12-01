@@ -71,8 +71,8 @@ export function useCustomTheme() {
     if (customName === undefined) {
       applyThemeChoice({ palette: 'generic', scheme });
     } else if (theme !== customName && theme !== `${customName}-dark`) {
-      // Another tab saved Custom under a new name.
-      applyThemeChoice({ palette: 'custom', scheme }, customName);
+      // Another tab saved Custom under a new name; keep this tab's mode without storing it.
+      document.documentElement.dataset.theme = themeName({ palette: 'custom', scheme }, customName);
     }
   }, [customName, hydrated, theme]);
 
