@@ -122,6 +122,11 @@ describe('ToastProvider', () => {
 
     expect(screen.queryByText('Two')).not.toBeInTheDocument();
     expect(screen.getByText('Three')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByText('Three')).not.toBeInTheDocument();
+    expect(screen.queryByText('Two')).not.toBeInTheDocument();
+    expect(screen.queryByText('One')).not.toBeInTheDocument();
   });
 
   it('gives each toast a focusable dismiss button and alerts for warnings and errors', () => {

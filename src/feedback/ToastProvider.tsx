@@ -109,6 +109,10 @@ export function ToastProvider({
   const visibleLimit = Math.max(1, max);
   const visibleToasts = toasts.slice(-visibleLimit);
 
+  useEffect(() => {
+    setToasts((current) => (current.length > visibleLimit ? current.slice(-visibleLimit) : current));
+  }, [visibleLimit]);
+
   const dismiss = useCallback((id: number) => {
     setToasts((current) => current.filter((item) => item.id !== id));
   }, []);
