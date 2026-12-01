@@ -9,9 +9,11 @@ export function useHexDraft(value: string, onChange: (value: string) => void) {
   const [draft, setDraft] = useState<string>();
   const [source, setSource] = useState(value);
   if (source !== value) {
-    // The parent replaced the colour: drop any unfinished text.
     setSource(value);
-    setDraft(undefined);
+    // Keep typing when the parent only echoed the draft (e.g. `#abc` → `#aabbcc`); drop it otherwise.
+    if (draft === undefined || !isHexColor(draft) || normalizeHex(draft) !== value) {
+      setDraft(undefined);
+    }
   }
   const color = isHexColor(value) ? normalizeHex(value) : '#000000';
   const text = draft ?? color;

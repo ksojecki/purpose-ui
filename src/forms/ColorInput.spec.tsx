@@ -16,6 +16,11 @@ function Controlled({ onChange }: { onChange: (value: string) => void }) {
   );
 }
 
+function StatefulColorInput() {
+  const [value, setValue] = useState('#2f6b7a');
+  return <ColorInput label="Primary" onChange={setValue} value={value} />;
+}
+
 describe('ColorInput', () => {
   it('names the text field after the label and the swatch as its picker', () => {
     render(<ColorInput label="Primary" onChange={() => {}} value="#2f6b7a" />);
@@ -64,6 +69,15 @@ describe('ColorInput', () => {
     rerender(<ColorInput label="Primary" onChange={() => {}} value="#000000" />);
     expect(screen.getByLabelText('Primary')).toHaveValue('#000000');
     expect(screen.getByLabelText('Primary')).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('keeps typing six digits when the parent echoes a shorthand colour', () => {
+    render(<StatefulColorInput />);
+    const text = screen.getByLabelText('Primary');
+    fireEvent.change(text, { target: { value: '#abc' } });
+    expect(text).toHaveValue('#abc');
+    fireEvent.change(text, { target: { value: '#abcdef' } });
+    expect(text).toHaveValue('#abcdef');
   });
 
   it('returns to the last colour on blur after partial text', () => {
