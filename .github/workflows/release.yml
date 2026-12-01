@@ -9,8 +9,9 @@ permissions:
   contents: read
 
 # One pending run per branch: a burst of pushes to next publishes the newest tip, which contains the rest.
+# Manual runs only publish next, so on any other branch they get their own group and never replace a queued release.
 concurrency:
-  group: release-${{ github.ref_name }}
+  group: release-${{ github.ref_name }}${{ github.event_name == 'workflow_dispatch' && github.ref_name != 'next' && '-manual' || '' }}
   cancel-in-progress: false
 
 env:
@@ -194,24 +195,30 @@ jobs:
       contents: read
     outputs:
       sha: ${{ steps.tip.outputs.sha }}
-      publish: ${{ steps.pending.outputs.pending == 'true' && steps.published.outputs.published == 'false' }}
+      publish: ${{ steps.tip.outputs.current == 'true' && steps.pending.outputs.pending == 'true' && steps.published.outputs.published == 'false' }}
       current: ${{ steps.published.outputs.current }}
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Use the live next tip
+      - name: Check the run is for the live next tip
         id: tip
-        # A re-run of an older push still builds the newest code.
+        # npm provenance names this run's commit, so only the run for the current tip publishes.
+        # An older run or re-run skips; the newer run, queued in the same group, publishes the tip.
         run: |
           git fetch origin next
-          git checkout --detach FETCH_HEAD
-          if ! git merge-base --is-ancestor origin/main HEAD; then
+          if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+            echo "::notice::next has moved past $GITHUB_SHA; the run for the new tip publishes it."
+            echo 'current=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          fi
+          if ! git merge-base --is-ancestor origin/main "$GITHUB_SHA"; then
             echo '::error::main is not an ancestor of next. Merge main into next first.'
             exit 1
           fi
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
       - name: Check for pending changesets
         id: pending
         run: |
