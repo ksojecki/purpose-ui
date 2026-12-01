@@ -20,7 +20,7 @@ Vite builds the ESM entry points, and TypeScript emits the declarations alongsid
 
 ## Development builds
 
-Builds from the `next` branch are published to npmjs as `<next version>-next.<UTC timestamp>` under the `next` dist-tag, with provenance. Install one with `pnpm add @ksojecki/purpose-ui@next`, which records the exact version; no token or registry mapping is needed. Stable ranges such as `^0.3.2` never resolve to a dev build.
+Builds from the `next` branch are published to npmjs as `<next version>-next.<UTC timestamp>` under the `next` dist-tag, with provenance. Install one with `pnpm add @ksojecki/purpose-ui@next`, which records the exact version; no token or registry mapping is needed. If your project's `.npmrc` still has `@ksojecki:registry=https://npm.pkg.github.com`, remove that line: GitHub Packages no longer receives new builds, so it would keep serving an older `next`. Stable ranges such as `^0.3.2` never resolve to a dev build.
 
 Before `0.2.0` the package was `@ksojecki/ui` on GitHub Packages, where older builds of this package also remain. Replace the dependency and change imports from `@ksojecki/ui/<group>` to `@ksojecki/purpose-ui/<group>`; exports, components and props are unchanged.
 
