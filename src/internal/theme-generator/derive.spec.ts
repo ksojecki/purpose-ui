@@ -135,6 +135,18 @@ describe('generateTheme', () => {
     expect(pair?.pass).toBe(true);
   });
 
+  it('measures the focus ring through aliased primary and base colours', () => {
+    const theme = generateTheme({
+      ...generic,
+      overrides: { light: { 'color-base-100': 'var( --color-base-200 )' } },
+    });
+    const ring = theme.report.find(
+      (entry) => entry.scheme === 'light' && entry.name === 'focus ring on base-100',
+    );
+    expect(ring?.background).toBe(theme.light['color-base-200']);
+    expect(ring?.ratio).toBeGreaterThan(0);
+  });
+
   it('measures the focus ring before rounding', () => {
     const theme = generateTheme({ ...generic, colors: { ...generic.colors, primary: '#abcdef' } });
     const ring = theme.report.find(

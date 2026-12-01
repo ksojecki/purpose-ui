@@ -1,8 +1,8 @@
 import { formatHex } from 'culori';
 import { contrastRatio, mixOver, oklchOf } from './color';
+import { THEME_TOKENS, type ThemeTokens } from './tokens';
 import type { ContrastTarget, Scheme, ThemeConfig } from './config';
 import { SEED_ROLES, STATUS_ROLES } from './roles';
-import type { ThemeTokens } from './tokens';
 
 export const TEXT_THRESHOLD: Record<ContrastTarget, number> = { AA: 4.5, AAA: 7 };
 export const BOUNDARY_THRESHOLD = 3;
@@ -99,8 +99,8 @@ function measure(
 /** Follows `var(--token)` aliases to the theme's own value, as the browser would. */
 function resolveAlias(value: string | undefined, tokens: ThemeTokens) {
   let current = value;
-  for (let depth = 0; depth < 4; depth += 1) {
-    const alias = /^var\(--([a-z0-9-]+)\)$/.exec(current?.trim() ?? '');
+  for (let depth = 0; depth < THEME_TOKENS.length; depth += 1) {
+    const alias = /^var\(\s*--([a-z0-9-]+)\s*\)$/.exec(current?.trim() ?? '');
     if (!alias) {
       break;
     }
@@ -115,8 +115,8 @@ export function contrastReport(
   tokens: ThemeTokens,
 ): ContrastPair[] {
   const pairs = requiredPairs(tokens, TEXT_THRESHOLD[config.contrast ?? 'AA']);
-  const primary = tokens['color-primary'];
-  const base100 = tokens['color-base-100'];
+  const primary = resolveAlias(tokens['color-primary'], tokens);
+  const base100 = resolveAlias(tokens['color-base-100'], tokens);
   const report = pairs.map(([name, foreground, background, threshold, kind]) =>
     measure(scheme, [
       name,
