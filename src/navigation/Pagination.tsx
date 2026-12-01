@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { ButtonGroup } from '../actions/ButtonGroup';
 import { IconButton, type IconButtonSize } from '../actions/IconButton';
 import { joinClassNames } from '../internal/classNames';
@@ -31,6 +31,7 @@ export interface PaginationProps {
   pageText?: (page: number, pageCount: number) => string;
   /** @default 'sm' */
   size?: IconButtonSize;
+  /** Classes for the navigation landmark. */
   className?: string;
 }
 
@@ -62,37 +63,58 @@ export function Pagination({
   className,
 }: PaginationProps) {
   const paged = pageCount > 1;
+  const navRef = useRef<HTMLElement>(null);
+  const focusAfterChange = useRef<number | null>(null);
+  useEffect(() => {
+    const index = focusAfterChange.current;
+    focusAfterChange.current = null;
+    if (index !== null) {
+      navRef.current?.querySelectorAll('button')[index]?.focus();
+    }
+  }, [page]);
+
+  /** A button that becomes disabled loses focus, so it moves to the other button. */
+  const go = (target: number) => {
+    if (target <= 1) {
+      focusAfterChange.current = 1;
+    } else if (target >= pageCount) {
+      focusAfterChange.current = 0;
+    }
+    onPageChange(target);
+  };
+
   return (
     <nav
       aria-label={label}
+      ref={navRef}
       className={joinClassNames(
         'flex flex-wrap items-center justify-between gap-2 text-sm',
         className,
       )}
     >
-      <p className="text-base-content/70">
+      <div className="text-base-content/70">
         {summary}
         {summary !== undefined && paged ? ' · ' : null}
         <span aria-live="polite">{paged ? pageText(page, pageCount) : null}</span>
-      </p>
+      </div>
       {paged ? (
         <ButtonGroup>
           <IconButton
             disabled={page <= 1}
             icon={<TbChevronLeft />}
             label={previousLabel}
-            onClick={() => onPageChange(page - 1)}
+            onClick={() => go(page - 1)}
             size={size}
-            tone="default"
+            purpose="neutral"
             type="button"
           />
           <IconButton
             disabled={page >= pageCount}
             icon={<TbChevronRight />}
             label={nextLabel}
-            onClick={() => onPageChange(page + 1)}
+            onClick={() => go(page + 1)}
             size={size}
-            tone="default"
+            purpose="neutral"
             type="button"
           />
         </ButtonGroup>

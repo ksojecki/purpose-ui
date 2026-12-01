@@ -73,4 +73,15 @@ describe('Pagination', () => {
     expect(screen.getByRole('button', { name: 'Następna' })).toBeInTheDocument();
     expect(screen.getByText('Strona 2 z 5')).toBeInTheDocument();
   });
+
+  it('moves focus to the other button when one becomes disabled', () => {
+    render(<Harness pageCount={3} />);
+    const next = screen.getByRole('button', { name: 'Next page' });
+    next.focus();
+
+    fireEvent.click(next);
+
+    expect(next).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous page' })).toHaveFocus();
+  });
 });
