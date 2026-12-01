@@ -10,7 +10,7 @@
 - [x] 2.1 Update the README install command and peer list, and the router sentence; verify no install command lists `react-router` as required
 - [x] 2.2 Update `docs/src/content/guides/getting-started.mdx` (install command, peer table, router sentence); verify with `pnpm docs:test`
 - [x] 2.3 Update `skills/purpose-ui/SKILL.md`; verify the installed skill copy in a consumer matches
-- [x] 2.4 Add a patch changeset for `@ksojecki/purpose-ui` and the docs package
+- [x] 2.4 Add a minor changeset with an upgrade note for `@ksojecki/purpose-ui` and the docs package
 
 ## 3. Consumer checks
 
