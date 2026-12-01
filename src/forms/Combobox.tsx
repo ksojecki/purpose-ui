@@ -159,7 +159,14 @@ function ComboboxControl({
   });
 
   return (
-    <div className={joinClassNames('relative', fullWidth ? 'w-full' : 'w-fit')}>
+    <div
+      className={joinClassNames('relative', fullWidth ? 'w-full' : 'w-fit')}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          state.close();
+        }
+      }}
+    >
       <input
         autoComplete="off"
         {...props}
@@ -171,10 +178,7 @@ function ComboboxControl({
         className={inputClassName({ className, controlSize, error, fullWidth })}
         disabled={disabled}
         id={controlId}
-        onBlur={(event) => {
-          state.close();
-          onBlur?.(event);
-        }}
+        onBlur={onBlur}
         onChange={(event) => state.type(event.currentTarget.value)}
         onFocus={(event) => {
           state.openList();

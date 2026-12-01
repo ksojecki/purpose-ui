@@ -39,8 +39,9 @@ interface OptionRowProps {
 
 function OptionRow({ active, baseId, index, onChoose, onHighlight, option }: OptionRowProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const pointed = useRef(false);
   useEffect(() => {
-    if (active) {
+    if (active && !pointed.current) {
       ref.current?.scrollIntoView?.({ block: 'nearest' });
     }
   }, [active]);
@@ -59,10 +60,15 @@ function OptionRow({ active, baseId, index, onChoose, onHighlight, option }: Opt
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
           onChoose(option);
+          document.getElementById(baseId)?.focus();
         }
       }}
       onMouseDown={(event) => event.preventDefault()}
+      onMouseLeave={() => {
+        pointed.current = false;
+      }}
       onMouseMove={() => {
+        pointed.current = true;
         if (!active) {
           onHighlight(index);
         }

@@ -246,4 +246,17 @@ describe('Combobox', () => {
 
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
+
+  it('keeps the list open when focus moves to an option', () => {
+    const onSelect = vi.fn<(option: ComboboxOption) => void>();
+    render(<Harness onSelect={onSelect} />);
+    const input = focusInput();
+    const option = screen.getByRole('option', { name: 'Gdynia' });
+
+    fireEvent.blur(input, { relatedTarget: option });
+    fireEvent.keyDown(option, { key: 'Enter' });
+
+    expect(onSelect).toHaveBeenCalledWith(cities[1]);
+    expect(input).toHaveFocus();
+  });
 });
