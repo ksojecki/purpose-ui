@@ -25,6 +25,13 @@ export function listSkills(source: string) {
   return names;
 }
 
+const SKILL_NAME = /^[a-z0-9][a-z0-9-]*$/;
+
+/** A skill directory name; rejects paths so a manifest cannot point outside the target. */
+function isSkillName(name: unknown): name is string {
+  return typeof name === 'string' && SKILL_NAME.test(name);
+}
+
 export function readManifest(target: string): Manifest | undefined {
   const file = join(target, MANIFEST_FILE);
   if (!existsSync(file)) {
@@ -32,7 +39,8 @@ export function readManifest(target: string): Manifest | undefined {
   }
   try {
     const parsed = JSON.parse(readFileSync(file, 'utf8')) as Partial<Manifest>;
-    return { version: String(parsed.version ?? ''), skills: parsed.skills ?? [] };
+    const skills = Array.isArray(parsed.skills) ? parsed.skills : [];
+    return { version: String(parsed.version ?? ''), skills: skills.filter(isSkillName) };
   } catch {
     return undefined;
   }

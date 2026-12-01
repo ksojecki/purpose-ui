@@ -104,6 +104,17 @@ describe('purpose-ui-skills', () => {
     expect(err).toContain('purpose-ui-theming is no longer shipped');
   });
 
+  it('ignores manifest entries that are not skill names', () => {
+    write(join(cwd, 'outside/SKILL.md'), 'keep');
+    run('1.0.0', 'sync');
+    write(
+      target(MANIFEST_FILE),
+      JSON.stringify({ version: '1.0.0', skills: ['purpose-ui', '../../outside', '/tmp'] }),
+    );
+    expect(run('1.0.0', 'sync')).toBe(EXIT.ok);
+    expect(readFileSync(join(cwd, 'outside/SKILL.md'), 'utf8')).toBe('keep');
+  });
+
   it('writes to --target', () => {
     expect(run('1.0.0', 'sync', '--target', '.claude/skills')).toBe(EXIT.ok);
     expect(existsSync(join(cwd, '.claude/skills/purpose-ui/SKILL.md'))).toBe(true);
