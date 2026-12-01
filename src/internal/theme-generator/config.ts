@@ -10,9 +10,11 @@ import {
   type StatusRole,
 } from './roles';
 import { isHexColor, normalizeHex } from '../hex';
+import { HARMONY_SCHEMES, harmonySeeds, type ThemeHarmony } from './harmony';
 import { THEME_TOKENS } from './tokens';
 
 export * from './roles';
+export { HARMONY_SCHEMES, harmonySeeds, type HarmonyScheme, type ThemeHarmony } from './harmony';
 export { isHexColor, normalizeHex } from '../hex';
 
 export const THEME_CONFIG_VERSION = 1;
@@ -38,6 +40,8 @@ export interface ThemeConfig {
   version: 1;
   /** Light theme name; the dark theme is `<name>-dark`. */
   name: string;
+  /** Base colour and scheme that derive every seed missing from `colors`. */
+  harmony?: ThemeHarmony;
   /** Seed colours as hex. Status colours default to the generic palette's hues. */
   colors: Record<SeedRole, string> & Partial<Record<StatusRole, string>>;
   /** @default 'AA' */
@@ -45,6 +49,14 @@ export interface ThemeConfig {
   shape?: ThemeShape;
   /** Token values (names without `--`) used verbatim instead of the derived ones. */
   overrides?: Partial<Record<Scheme, Record<string, string>>>;
+}
+
+/**
+ * A theme config as written. With `harmony`, `colors` and each seed are optional, and a seed
+ * present in `colors` is pinned. `parseThemeConfig` turns it into a `ThemeConfig`.
+ */
+export interface ThemeConfigInput extends Omit<ThemeConfig, 'colors'> {
+  colors?: Partial<Record<SeedRole | StatusRole, string>>;
 }
 
 export interface ThemeConfigIssue {
@@ -81,7 +93,16 @@ export const defaultThemeConfig: ThemeConfig = {
 };
 
 const NAME = /^[a-z][a-z0-9-]*$/;
-const TOP_LEVEL_KEYS = ['$schema', 'version', 'name', 'colors', 'contrast', 'shape', 'overrides'];
+const TOP_LEVEL_KEYS = [
+  '$schema',
+  'version',
+  'name',
+  'harmony',
+  'colors',
+  'contrast',
+  'shape',
+  'overrides',
+];
 const COLOR_KEYS: readonly string[] = [...SEED_ROLES, ...STATUS_ROLES];
 
 type Issues = ThemeConfigIssue[];
@@ -117,7 +138,34 @@ function parseName(value: unknown, issues: Issues) {
   return '';
 }
 
-function parseColors(value: unknown, issues: Issues) {
+function parseHarmony(value: unknown, issues: Issues): ThemeHarmony | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!isObject(value)) {
+    issues.push({ path: 'harmony', message: 'Expected an object with base and scheme.' });
+    return undefined;
+  }
+  unknownKeys(value, ['base', 'scheme'], 'harmony', issues);
+  const { base, scheme } = value;
+  if (!isHexColor(base)) {
+    issues.push({ path: 'harmony.base', message: 'Expected a hex colour such as #2f6b7a.' });
+  }
+  if (!isOneOf(HARMONY_SCHEMES, scheme)) {
+    issues.push({
+      path: 'harmony.scheme',
+      message: `Expected one of ${HARMONY_SCHEMES.join(', ')}.`,
+    });
+  }
+  return isHexColor(base) && isOneOf(HARMONY_SCHEMES, scheme)
+    ? { base: normalizeHex(base), scheme }
+    : undefined;
+}
+
+function parseColors(value: unknown, seedsRequired: boolean, issues: Issues) {
+  if (value === undefined && !seedsRequired) {
+    return {};
+  }
   if (!isObject(value)) {
     issues.push({
       path: 'colors',
@@ -131,7 +179,7 @@ function parseColors(value: unknown, issues: Issues) {
     const color = value[role];
     if (isHexColor(color)) {
       colors[role] = normalizeHex(color);
-    } else if (color !== undefined || isOneOf(SEED_ROLES, role)) {
+    } else if (color !== undefined || (seedsRequired && isOneOf(SEED_ROLES, role))) {
       issues.push({ path: `colors.${role}`, message: 'Expected a hex colour such as #2f6b7a.' });
     }
   }
@@ -257,7 +305,8 @@ export function parseThemeConfig(input: unknown): ThemeConfig {
   const issues: Issues = [];
   const header = parseHeader(input, issues);
   const name = parseName(input.name, issues);
-  const colors = parseColors(input.colors, issues);
+  const harmony = parseHarmony(input.harmony, issues);
+  const colors = parseColors(input.colors, input.harmony === undefined, issues);
   const contrast = parseContrast(input.contrast, issues);
   const shape = parseShape(input.shape, issues);
   const overrides = parseOverrides(input.overrides, issues);
@@ -268,7 +317,13 @@ export function parseThemeConfig(input: unknown): ThemeConfig {
     ...header,
     version: THEME_CONFIG_VERSION,
     name,
-    colors: { primary: '', secondary: '', accent: '', neutral: '', ...colors },
+    ...(harmony ? { harmony } : {}),
+    colors: {
+      ...(harmony
+        ? harmonySeeds(harmony.base, harmony.scheme)
+        : { primary: '', secondary: '', accent: '', neutral: '' }),
+      ...colors,
+    },
     ...(contrast ? { contrast } : {}),
     ...(shape ? { shape } : {}),
     ...(overrides ? { overrides } : {}),

@@ -35,6 +35,15 @@ describe('purpose-ui-theme', () => {
     expect(read('theme.css')).toContain('purpose-ui-theme 9.9.9');
   });
 
+  it('build accepts a harmony-only config', async () => {
+    writeFileSync(
+      join(cwd, 'harmony.json'),
+      JSON.stringify({ version: 1, name: 'acme', harmony: { base: '#2f6b7a', scheme: 'triadic' } }),
+    );
+    expect(await run('build', 'harmony.json', '-o', 'theme.css')).toBe(EXIT.ok);
+    expect(read('theme.css')).toContain("name: 'acme-dark';");
+  });
+
   it('init refuses to overwrite a file', async () => {
     writeFileSync(join(cwd, 'purpose-ui.theme.json'), '{}');
     expect(await run('init')).toBe(EXIT.invalid);
