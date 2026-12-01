@@ -10,6 +10,9 @@ export default function FileInputMultiple() {
         hint={rejected.length > 0 ? `Not added: ${rejected.join(', ')}` : 'PNG, JPEG or WebP.'}
         label="Photos"
         multiple
+        onChange={() => {
+          setRejected([]);
+        }}
         onReject={(files) => {
           setRejected(files.map((file) => file.name));
         }}
