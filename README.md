@@ -83,7 +83,7 @@ npx purpose-ui-skills sync --target .claude/skills  # or wherever your agent rea
 npx purpose-ui-skills sync --check                  # fails when the copies are stale
 ```
 
-`sync` replaces only the skills it copied earlier and records them in `.purpose-ui-skills.json`; other skills in the directory stay. Run it again after each upgrade.
+`sync` replaces only the skills it copied earlier and records them in `.purpose-ui-skills.json`; other skills in the directory stay, and it stops rather than replace a same-named skill it did not copy. Run it again after each upgrade.
 
 The repository is also a plugin with the latest stable skills: in Claude Code, `/plugin install purpose-ui --marketplace ksojecki/purpose-ui`; in Devin, add `https://github.com/ksojecki/purpose-ui` as a plugin. Prefer the synced copy in a repository, since it matches the installed version.
 

@@ -8,14 +8,17 @@ const packageRoot = dirname(
 );
 const usageSkill = readFileSync(join(packageRoot, 'skills/purpose-ui/SKILL.md'), 'utf8');
 
-/** Components listed per `### <group>` heading: the backticked names before a bullet's colon. */
+/** Components listed under each `###` heading of `## Components`: the backticked names before a bullet's colon. */
 export function listedComponents(markdown: string) {
   const listed: { group: string; name: string }[] = [];
+  let section = '';
   let group = '';
   for (const line of markdown.split('\n')) {
-    const heading = /^##+ (.+)$/.exec(line);
-    if (heading) {
-      group = heading[1].trim();
+    if (line.startsWith('## ')) {
+      section = line.slice(3).trim();
+      group = '';
+    } else if (line.startsWith('### ')) {
+      group = section === 'Components' ? line.slice(4).trim() : '';
     } else if (group && line.startsWith('- ')) {
       const names =
         line
@@ -28,11 +31,9 @@ export function listedComponents(markdown: string) {
   return listed;
 }
 
-/** Exported components missing from their group in the skill, and listed names the group does not export. */
+/** Exported components missing from their group in the skill, and listed names their heading does not export. */
 export function skillCoverage(markdown: string) {
-  const listed = listedComponents(markdown).filter(({ group }) =>
-    documentedComponents.some((name) => componentDoc(name).subpath === group),
-  );
+  const listed = listedComponents(markdown);
   return {
     missing: documentedComponents.filter(
       (name) =>
@@ -60,6 +61,14 @@ describe('purpose-ui usage skill', () => {
   it('fails on a component the group does not export', () => {
     const withExtra = usageSkill.replace('### actions\n', '### actions\n\n- `Hovercraft`: none.\n');
     expect(skillCoverage(withExtra).unknown).toEqual(['actions: Hovercraft']);
+  });
+
+  it('fails on a component under a heading that is not an export group', () => {
+    const extra = usageSkill.replace(
+      '### Other subpaths\n',
+      '### widgets\n\n- `Gizmo`: gone.\n\n### Other subpaths\n',
+    );
+    expect(skillCoverage(extra).unknown).toEqual(['widgets: Gizmo']);
   });
 
   it('fails on a component listed under the wrong group', () => {
