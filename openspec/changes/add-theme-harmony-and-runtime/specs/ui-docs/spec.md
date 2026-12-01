@@ -27,7 +27,7 @@ The generator page SHALL offer "Use on this site", which saves the current theme
 
 #### Scenario: Persist across visits
 
-- **WHEN** the reader returns to the site in the same browser
+- **WHEN** the reader's last palette choice was Custom and they return to the site in the same browser
 - **THEN** the custom theme applies on the first paint, with no flash of `generic`
 
 #### Scenario: No custom theme
