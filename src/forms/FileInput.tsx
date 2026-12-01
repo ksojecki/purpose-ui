@@ -128,7 +128,7 @@ function FileDropZone(zoneProps: ZoneProps) {
       {...drop.handlers}
       className={joinClassNames(
         zoneClassName(controlSize, zoneState(error, drop.dragging, props.disabled)),
-        fullWidth ? 'w-full' : undefined,
+        fullWidth ? 'w-full' : 'w-fit',
         className,
       )}
       data-dragging={drop.dragging ? true : undefined}
