@@ -33,6 +33,7 @@ describe('MdxBody', () => {
 
     expect(blocks.length).toBeGreaterThan(0);
     expect(blocks.every((block) => block.classList.contains('overflow-x-auto'))).toBe(true);
+    expect(blocks.every((block) => block.tabIndex === 0)).toBe(true);
   });
 
   it('resolves relative links against the page path', () => {

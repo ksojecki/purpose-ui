@@ -55,8 +55,12 @@ export const mdxComponents = {
     </Heading>
   ),
   p: ({ children }: ChildrenProps) => <Paragraph>{children}</Paragraph>,
-  // A long line scrolls inside the block instead of widening the page.
-  pre: ({ children }: ChildrenProps) => <pre className="overflow-x-auto">{children}</pre>,
+  // A long line scrolls inside the block instead of widening the page; focusable so keys can scroll it.
+  pre: ({ children }: ChildrenProps) => (
+    <pre className="overflow-x-auto" tabIndex={0}>
+      {children}
+    </pre>
+  ),
   table: ({ children }: ChildrenProps) => <Table>{children}</Table>,
   ThemeGenerator,
   wrapper: ProseWrapper,
