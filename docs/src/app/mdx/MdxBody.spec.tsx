@@ -27,6 +27,15 @@ describe('MdxBody', () => {
     expect(container.querySelectorAll('table').length).toBeGreaterThan(0);
   });
 
+  it('lets code blocks scroll instead of widening the page', () => {
+    const { container } = renderPage('/getting-started/');
+    const blocks = [...container.querySelectorAll('pre')];
+
+    expect(blocks.length).toBeGreaterThan(0);
+    expect(blocks.every((block) => block.classList.contains('overflow-x-auto'))).toBe(true);
+    expect(blocks.every((block) => block.tabIndex === 0)).toBe(true);
+  });
+
   it('resolves relative links against the page path', () => {
     const { container } = renderPage('/components/button/');
     const hrefs = [...container.querySelectorAll('a')].map((link) => link.getAttribute('href'));

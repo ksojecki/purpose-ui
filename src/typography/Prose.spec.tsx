@@ -13,4 +13,14 @@ describe('Prose', () => {
     expect(column?.className).toContain('max-w-prose');
     expect(column?.className).toContain('extra');
   });
+
+  it('drops the top margin of a leading heading so it sits flush with the column top', () => {
+    render(
+      <Prose>
+        <h2>Terms</h2>
+      </Prose>,
+    );
+
+    expect(screen.getByText('Terms').parentElement?.className).toContain('[&>:first-child]:mt-0');
+  });
 });

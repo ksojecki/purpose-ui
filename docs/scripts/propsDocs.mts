@@ -70,7 +70,7 @@ function excludedAttributesOf(baseTypes: string[]): string[] {
   return baseTypes.flatMap((base) => {
     const keys =
       /Omit<\s*(?:ComponentProps\w*|\w*HTMLAttributes)<[^>]+>\s*,([^>]+)>/.exec(base)?.[1] ?? '';
-    return [...keys.matchAll(/'(\w+)'/g)].map((match) => match[1]);
+    return [...keys.matchAll(/'([\w-]+)'/g)].map((match) => match[1]);
   });
 }
 

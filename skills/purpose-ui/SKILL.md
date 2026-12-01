@@ -14,7 +14,7 @@ Use `@ksojecki/purpose-ui` for every pattern it covers. Docs with live examples 
 - Pick a semantic `purpose`, never a colour. `tone` and `variant` are escape hatches; use one only when no purpose fits and say why in the review.
 - Lay out with Tailwind utilities in your JSX (flex, grid, gap, responsive variants). Do not add local classes or components that repeat a pattern the library has.
 - Do not size icons inside `Button` or `IconButton`; the button sizes them.
-- `Link`, `NavMenu`, `Menu` and the consent components render `react-router` links, so mount them inside a router.
+- `react-router` is an optional peer. Imports from `layout`, `navigation` or `overlays` need it installed. `Link`, `MenuNavLink`, `Navbar`, `Footer` (when given links), `PublicLayout` and the consent components render `react-router` links or outlets, so mount them inside a router.
 
 ## Purpose values
 
@@ -36,6 +36,7 @@ Each line starts with the components it describes.
 - `Button`: a labelled action; set `purpose` and `type`.
 - `ButtonGroup`: buttons that belong together.
 - `IconButton`: an icon-only action; always pass an accessible `label`.
+- `ExpandToggle`: a chevron button with `aria-expanded` that shows and hides content elsewhere; pass `controls`.
 - `EditButton`, `DeleteButton`, `NewButton`: icon actions with a fixed purpose and icon.
 - `ButtonSizeProvider`: sets the size of every button inside it.
 
@@ -84,14 +85,20 @@ Each line starts with the components it describes.
 ### navigation
 
 - `Link`: a router link with an optional `purpose`.
+- `Breadcrumbs`: a trail of router links ending in the current page.
 - `Menu`, `MenuItem`, `MenuButton`, `MenuTitle`, `MenuNavLink`: vertical menus.
 - `Dropdown`: a menu that opens from a trigger.
 - `NavMenu`, `NavMenuItem`, `NavMenuColumn`: site navigation.
+- `Pagination`: previous and next buttons with the page status for a paged list.
 
 ### overlays
 
 - `ModalWindow`, `NativeDialog`: dialogs (`size`: `sm`, `md`, `lg`).
 - `ConsentBanner`, `ConsentSettings`: cookie consent.
+
+### theming
+
+- `ThemeSettings`: controlled form for a user's own theme (base colour, harmony, radius, contrast); pair it with `useStoredTheme`, see `purpose-ui-theming`.
 
 ### typography
 
@@ -103,6 +110,7 @@ Each line starts with the components it describes.
 
 - `icons`: the Tabler icon set from `react-icons/tb` (`TbPlus`, `TbTrash`, ...) and `IconType`. Import icons by name, never `import * as`.
 - `theme-generator`: the theme config schema and `themeCss` for building palettes in code; see `purpose-ui-theming`.
+- `theming`: `useStoredTheme`, `applyTheme` and stored themes for palettes users pick at runtime; see `purpose-ui-theming`.
 
 ## Missing component
 

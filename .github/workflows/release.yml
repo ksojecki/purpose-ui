@@ -307,8 +307,9 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm build
+      # Build after the snapshot version so stored themes record it and regenerate on upgrade.
       - run: pnpm changeset version --snapshot next
+      - run: pnpm build
       - name: Check the version sorts above the current next build
         env:
           CURRENT: ${{ needs.next-check.outputs.current }}

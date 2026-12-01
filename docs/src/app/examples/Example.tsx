@@ -75,6 +75,7 @@ export function Example({ name }: { name: string }) {
         <div
           className="docs-code overflow-x-auto text-sm"
           dangerouslySetInnerHTML={{ __html: code.html }}
+          tabIndex={0}
         />
       </div>
       {copy === 'idle' ? null : (

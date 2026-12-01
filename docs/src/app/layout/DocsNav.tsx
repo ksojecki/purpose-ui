@@ -1,6 +1,6 @@
 import { Menu, MenuNavLink, MenuTitle } from '@ksojecki/purpose-ui/navigation';
 import { GROUPS } from '../content/groups';
-import { componentPages, COMPONENTS_PATH, guides } from '../content/manifest';
+import { CHANGELOG_PATH, componentPages, COMPONENTS_PATH, guides } from '../content/manifest';
 
 /** Sidebar: guides by `order`, then one section per component group. */
 export function DocsNav() {
@@ -13,6 +13,9 @@ export function DocsNav() {
             {guide.title}
           </MenuNavLink>
         ))}
+        <MenuNavLink end to={CHANGELOG_PATH}>
+          Changelog
+        </MenuNavLink>
         <MenuTitle>Components</MenuTitle>
         <MenuNavLink end to={COMPONENTS_PATH}>
           All components

@@ -20,6 +20,11 @@ export const GROUPS = [
   { id: 'navigation', label: 'Navigation', description: 'Links, menus and dropdowns.' },
   { id: 'overlays', label: 'Overlays', description: 'Dialogs and consent prompts above the page.' },
   {
+    id: 'theming',
+    label: 'Theming',
+    description: 'Runtime themes a user picks and keeps in the browser.',
+  },
+  {
     id: 'typography',
     label: 'Typography',
     description: 'Headings, paragraphs and long-form text.',
