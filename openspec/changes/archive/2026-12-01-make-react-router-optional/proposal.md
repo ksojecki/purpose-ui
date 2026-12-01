@@ -1,0 +1,25 @@
+## Why
+
+`react-router` is a required peer of `@ksojecki/purpose-ui`, and the install docs tell every app to add it. An app that uses only forms, actions and feedback builds and runs without it, so the required peer forces an unused dependency (npm and pnpm install it automatically, or pnpm warns when auto-install is off).
+
+## What Changes
+
+- Mark `react-router` optional with `peerDependenciesMeta` in `package.json`. The version range (`^8.4.0`) stays.
+- README, Get started and the shipped `purpose-ui` agent skill drop `react-router` from the base install command and say to install it when importing from `layout`, `navigation` or `overlays`.
+- Name the components that need a router at runtime: `Link`, `Menu`, `NavMenu`, `Navbar`, `PublicLayout`, `ConsentBanner`, `ConsentSettings`.
+- Public API: no export or prop changes. Semver: patch (install metadata and docs only).
+
+## Capabilities
+
+### New Capabilities
+
+None.
+
+### Modified Capabilities
+
+- `ui-release`: adds a requirement on which peers the published package declares as required and which as optional.
+
+## Impact
+
+- `ksojecki/purpose-ui`: `package.json` (`peerDependenciesMeta`), `README.md`, `docs/src/content/guides/getting-started.mdx`, `skills/purpose-ui/SKILL.md`, changeset (patch).
+- Consumers: apps that already install `react-router` see no change. Apps that use only the router-free subpaths can remove it.
