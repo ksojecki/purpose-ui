@@ -69,9 +69,10 @@ export function Pagination({
     const index = focusAfterChange.current;
     focusAfterChange.current = null;
     if (index !== null) {
-      navRef.current
-        ?.querySelectorAll<HTMLButtonElement>(':scope > :last-child > button')
-        [index]?.focus();
+      const buttons = navRef.current?.querySelectorAll<HTMLButtonElement>(
+        ':scope > :last-child > button',
+      );
+      buttons?.[index]?.focus();
     }
   });
 
