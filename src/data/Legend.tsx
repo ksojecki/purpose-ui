@@ -47,7 +47,10 @@ const defaultFormatShare = (share: number) => `${Math.round(share)}%`;
  */
 export function Legend({ items, label, formatShare = defaultFormatShare, className }: LegendProps) {
   return (
-    <ul aria-label={label} className={joinClassNames('grid min-w-0 list-none gap-3 p-0', className)}>
+    <ul
+      aria-label={label}
+      className={joinClassNames('grid min-w-0 list-none! gap-3 pl-0!', className)}
+    >
       {items.map((item, index) => (
         <li key={item.key ?? index}>
           <div className="flex items-center gap-2">
