@@ -96,11 +96,14 @@ function measure(
   };
 }
 
+// CSS whitespace only: `\s` would also accept a non-breaking space, which CSS reads as part of the name.
+const CSS_ALIAS = /^[ \t\n\r\f]*var\([ \t\n\r\f]*--([a-z0-9-]+)[ \t\n\r\f]*\)[ \t\n\r\f]*$/;
+
 /** Follows `var(--token)` aliases to the theme's own value, as the browser would. */
 function resolveAlias(value: string | undefined, tokens: ThemeTokens) {
   let current = value;
   for (let depth = 0; depth < THEME_TOKENS.length; depth += 1) {
-    const alias = /^var\(\s*--([a-z0-9-]+)\s*\)$/.exec(current?.trim() ?? '');
+    const alias = CSS_ALIAS.exec(current ?? '');
     if (!alias) {
       break;
     }

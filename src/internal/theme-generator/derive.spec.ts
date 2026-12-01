@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { contrastRatio, deltaOklab, hexOf, mixOver, oklchOf } from './color';
 import { parseThemeConfig, type ThemeConfig } from './config';
+import { FOCUS_RING_SHARE } from './contrast';
 import { generateTheme } from './derive';
 
 const generic: ThemeConfig = {
@@ -138,13 +139,32 @@ describe('generateTheme', () => {
   it('measures the focus ring through aliased primary and base colours', () => {
     const theme = generateTheme({
       ...generic,
-      overrides: { light: { 'color-base-100': 'var( --color-base-200 )' } },
+      overrides: {
+        light: {
+          'color-base-100': 'var( --color-base-200 )',
+          'color-primary': 'var(--color-neutral)',
+        },
+      },
     });
+    const base = theme.light['color-base-200'] ?? '';
     const ring = theme.report.find(
       (entry) => entry.scheme === 'light' && entry.name === 'focus ring on base-100',
     );
-    expect(ring?.background).toBe(theme.light['color-base-200']);
-    expect(ring?.ratio).toBeGreaterThan(0);
+    expect(ring?.background).toBe(base);
+    expect(ring?.ratio).toBeCloseTo(
+      contrastRatio(mixOver(theme.light['color-neutral'] ?? '', FOCUS_RING_SHARE, base), base),
+    );
+  });
+
+  it('does not treat a non-breaking space in var() as whitespace', () => {
+    const theme = generateTheme({
+      ...generic,
+      overrides: { light: { 'navbar-bg': 'var(--color-neutral\u00a0)' } },
+    });
+    const pair = theme.report.find(
+      (entry) => entry.scheme === 'light' && entry.name === 'navbar-content on navbar-bg',
+    );
+    expect(pair?.pass).toBe(false);
   });
 
   it('measures the focus ring before rounding', () => {
