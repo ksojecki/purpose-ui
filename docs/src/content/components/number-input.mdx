@@ -5,7 +5,7 @@ group: forms
 components: [NumberInput]
 ---
 
-Use `NumberInput` for amounts, weights, counts and priorities. `value` is a number, or `null` for an empty field, and `onValueChange` gets the same: a number, or `null` when the field is empty or holds something that is not a number. Decide what empty means in your app, for example `onValueChange={(value) => setPriority(value ?? 0)}`.
+Use `NumberInput` for amounts, weights, counts and priorities. `value` is a number, or `null` for an empty field, and `onValueChange` gets the same: a number, or `null` when the field is empty or holds something that is not a number. Keep `null` in state while the user edits, so they can clear the field and type a new number, and decide what empty means when you save, for example `priority: priority ?? 0`.
 
 `min`, `max`, `step` and the other native props go to the `<input type="number">`. The browser keeps its spinner and arrow-key stepping, and reports `min`/`max` as validity; it does not clamp the value.
 
