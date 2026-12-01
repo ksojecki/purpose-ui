@@ -23,7 +23,7 @@
 
 ### Native input stretched over the zone
 
-The `<input type="file">` is positioned over the whole zone (`absolute inset-0 h-full w-full`, `opacity-0`, `cursor-pointer`; a file input has an intrinsic width, so `inset-0` alone does not stretch it). Clicks anywhere open the picker natively, a file dropped on it is selected natively and fires the native `change`, and Tab, Enter and Space work as on any file input. The zone draws the focus ring with `has-[input:focus-visible]`.
+The `<input type="file">` is positioned over the whole zone (`absolute inset-0 h-full w-full`, `opacity-0`, `cursor-pointer`; a file input has an intrinsic width, so `inset-0` alone does not stretch it). Clicks anywhere open the picker natively and Tab, Enter and Space work as on any file input. The zone cancels every `dragover` and handles every `drop` itself, on the input or on a child, so Chrome cannot select a file that fails `accept`; matching files are copied into the input, which fires the native `change`. Drops without files are ignored. The zone draws the focus ring with `has-[input:focus-visible]`.
 
 Alternatives: a `<label>` wrapping a visually hidden input would give the input a second label and change its accessible name; a `div` with `onClick` calling `input.click()` needs its own keyboard handling and role. Both lose native behaviour for no gain.
 
@@ -60,6 +60,6 @@ md / lg                                   xs / sm
 
 ## Risks / Trade-offs
 
-- [A child above the input blocks a native drop] → the zone's `drop` handler copies the files into the input; covered by a spec.
-- [`DataTransfer` constructor missing (old Safari, jsdom)] → when it is missing, the drop on a child is ignored after `preventDefault`, so the browser never navigates to the file; drops on the input itself still work natively.
+- [A drop the browser would apply natively skips the `accept` check] → the zone's `drop` handler copies the files into the input for every target; covered by a spec.
+- [`DataTransfer` constructor missing (old Safari, jsdom)] → when it is missing, a drop is ignored after `preventDefault`, so the browser never navigates to the file; the picker still works.
 - [Visual change for existing callers at `sm`] → the compact row keeps roughly the old height; checked in Budget import and the profile page after the bump.
