@@ -16,6 +16,8 @@ Peer dependencies: `react` and `react-dom` ^19, `react-router` ^8, `daisyui` ^5.
 
 ## Set up styles
 
+Add Tailwind to your build first. With Vite, `pnpm add -D @tailwindcss/vite` and add `tailwindcss()` to `plugins` in `vite.config.ts`; for other tools see [Tailwind's installation guide](https://tailwindcss.com/docs/installation). Without it the build succeeds but nothing is styled.
+
 In your app's main stylesheet, import Tailwind, then one palette entry:
 
 ```css
@@ -29,17 +31,17 @@ Palettes: `generic`, `budget`, `traffic`, `roadsign`. Each defines a light theme
 
 To compose the pieces yourself, import `@ksojecki/purpose-ui/theme.css` and one `@ksojecki/purpose-ui/themes/<name>.css` after `@plugin 'daisyui' { themes: false; }`, and add `@source '../node_modules/@ksojecki/purpose-ui/dist';`.
 
-For your own palette, keep a `purpose-ui.theme.json` in your repository and run `npx purpose-ui-theme build purpose-ui.theme.json -o src/<name>.theme.css`; the [theme generator](https://sojecki.pl/ui/theme-generator/) builds and previews the config.
+For your own palette, run `npx purpose-ui-theme init` to write a starter `purpose-ui.theme.json`, keep it in your repository, and run `npx purpose-ui-theme build purpose-ui.theme.json -o src/<name>.theme.css`. Import the generated file in place of `themes/<name>.css` in the composed setup above. See [Custom palette](https://sojecki.pl/ui/theming/#custom-palette); the [theme generator](https://sojecki.pl/ui/theme-generator/) builds and previews the config.
 
 ## Use
 
-Import from a group subpath, never from the package root.
+Import from a group subpath, never from the package root. For example, in `src/App.tsx`:
 
 ```tsx
 import { Button } from '@ksojecki/purpose-ui/actions';
 import { Alert } from '@ksojecki/purpose-ui/feedback';
 
-export function Example() {
+export default function App() {
   return (
     <>
       <Alert purpose="success">Saved.</Alert>

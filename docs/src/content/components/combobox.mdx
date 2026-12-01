@@ -1,0 +1,22 @@
+---
+title: Combobox
+description: A text input that suggests options while the user types.
+group: forms
+components: [Combobox]
+---
+
+Use `Combobox` when the user types to find one item in a long or remote list, such as an address or a recipe. For a short fixed list, use `Select`.
+
+The component shows the options you pass. Filter a local list or fetch suggestions from `inputValue`, and handle the pick in `onSelect`. Arrow keys move the highlight, Enter picks it, and Escape closes the list and then clears the text.
+
+## Filter a list
+
+<Example name="combobox/filter" />
+
+## Groups and status
+
+Give options a `group` to show them under headings, and a `description` for a short note after the label. Set `loading` while suggestions load and `emptyText` for typed text that matches nothing. `onSubmit` gets the text when the user presses Enter without picking an option.
+
+<Example name="combobox/groups" />
+
+The list opens below the input, so keep the input out of containers that clip their overflow.
