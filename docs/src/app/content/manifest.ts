@@ -1,0 +1,128 @@
+import type { ComponentType } from 'react';
+import type { DocsHeading } from './docsHeading';
+import { GROUPS, type GroupId } from './groups';
+
+export type { DocsHeading };
+
+interface MdxModule<Frontmatter> {
+  default: ComponentType;
+  frontmatter: Frontmatter;
+  headings: DocsHeading[];
+}
+
+interface GuideFrontmatter {
+  description: string;
+  order: number;
+  title: string;
+}
+
+interface ComponentFrontmatter {
+  /** Exported components documented on the page; each gets a props table. The first is the main one. */
+  components: string[];
+  description: string;
+  group: GroupId;
+  title: string;
+}
+
+interface PageBase {
+  Content?: ComponentType;
+  description: string;
+  headings: DocsHeading[];
+  path: string;
+  title: string;
+}
+
+export interface GuidePage extends PageBase {
+  Content: ComponentType;
+  kind: 'guide';
+  order: number;
+}
+
+export interface ComponentPage extends PageBase {
+  Content: ComponentType;
+  components: string[];
+  group: GroupId;
+  id: string;
+  kind: 'component';
+}
+
+export interface ComponentsIndexPage extends PageBase {
+  kind: 'components';
+}
+
+export type DocsPage = GuidePage | ComponentPage | ComponentsIndexPage;
+
+const guideModules = import.meta.glob<MdxModule<GuideFrontmatter>>('../../content/guides/*.mdx', {
+  eager: true,
+});
+const componentModules = import.meta.glob<MdxModule<ComponentFrontmatter>>(
+  '../../content/components/*.mdx',
+  { eager: true },
+);
+
+function idOf(file: string) {
+  return file.slice(file.lastIndexOf('/') + 1, -'.mdx'.length);
+}
+
+export function guidePath(id: string) {
+  return id === 'overview' ? '/' : `/${id}/`;
+}
+
+export function componentPath(id: string) {
+  return `/components/${id}/`;
+}
+
+export const COMPONENTS_PATH = '/components/';
+
+export const guides: GuidePage[] = Object.entries(guideModules)
+  .map(([file, module]) => ({
+    Content: module.default,
+    description: module.frontmatter.description,
+    headings: module.headings,
+    kind: 'guide' as const,
+    order: module.frontmatter.order,
+    path: guidePath(idOf(file)),
+    title: module.frontmatter.title,
+  }))
+  .toSorted((a, b) => a.order - b.order);
+
+export const componentPages: ComponentPage[] = Object.entries(componentModules)
+  .map(([file, module]) => {
+    const id = idOf(file);
+    if (!GROUPS.some((group) => group.id === module.frontmatter.group)) {
+      throw new Error(`Unknown group "${module.frontmatter.group}" in ${id}.mdx`);
+    }
+    return {
+      Content: module.default,
+      components: module.frontmatter.components,
+      description: module.frontmatter.description,
+      group: module.frontmatter.group,
+      headings: module.headings,
+      id,
+      kind: 'component' as const,
+      path: componentPath(id),
+      title: module.frontmatter.title,
+    };
+  })
+  .toSorted((a, b) => a.title.localeCompare(b.title));
+
+const componentsIndex: ComponentsIndexPage = {
+  description: 'Every @ksojecki/purpose-ui component, grouped by import subpath.',
+  headings: [],
+  kind: 'components',
+  path: COMPONENTS_PATH,
+  title: 'Components',
+};
+
+/** Every page: the routes, the navigation and the pre-render list all come from here. */
+export const docsPages: DocsPage[] = [...guides, componentsIndex, ...componentPages];
+
+export function findPage(path: string): DocsPage | undefined {
+  const normalized = path.endsWith('/') ? path : `${path}/`;
+  return docsPages.find((page) => page.path === normalized);
+}
+
+/** Browser tab title of a page; the pre-render and client navigation both use it. */
+export function pageTitle(page: DocsPage, brand: string) {
+  return page.path === '/' ? brand : `${page.title} · ${brand}`;
+}

@@ -1,0 +1,80 @@
+---
+title: Contributing
+description: How the library and this documentation are organised, and how to add a component.
+order: 5
+---
+
+## Repository layout
+
+| Path            | Contents                                                   |
+| --------------- | ---------------------------------------------------------- |
+| `src/<group>/`  | Components, exported through the group's `index.ts`        |
+| `src/internal/` | Implementation details that are not part of the public API |
+| `theme.css`     | Shared rules and tokens                                    |
+| `themes/*.css`  | One file per palette, light and dark                       |
+
+## Add a component
+
+1. Write the component in `src/<group>/` and export it from the group's `index.ts`.
+2. Document its props with JSDoc comments. The props tables on this site are generated from them.
+3. Add a spec next to it, covering keyboard and screen-reader behaviour.
+4. Add its docs page, as below, in the web-projects pull request that bumps `@ksojecki/purpose-ui` to the release with the component.
+
+## Add a docs page
+
+This site lives in the private `ksojecki/web-projects` workspace, in `apps/ui-docs/web`. A component page is one MDX file plus one file per example.
+
+```text
+apps/ui-docs/web/src/
+  content/components/my-component.mdx
+  examples/my-component/basic.tsx
+```
+
+The example is a plain React component with a default export. It is rendered live and its source is shown under it, so keep it short and import from the public subpaths:
+
+```tsx
+import { MyComponent } from '@ksojecki/purpose-ui/forms';
+
+export default function MyComponentBasic() {
+  return <MyComponent label="Name" />;
+}
+```
+
+The page sets its group and the components whose props it lists, then places the examples:
+
+```mdx
+---
+title: MyComponent
+description: One sentence about what it is for.
+group: forms
+components: [MyComponent]
+---
+
+## Usage
+
+<Example name="my-component/basic" />
+```
+
+The page appears in the sidebar and on the Components page automatically. A test fails when an exported component has no page.
+
+## Run the docs
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run dev:ui-docs
+```
+
+Run these in web-projects, then open [localhost:4600](http://localhost:4600). The site uses the `@ksojecki/purpose-ui` version pinned in `apps/ui-docs/web/package.json`, and its props tables come from that release's type declarations.
+
+## Checks
+
+Before opening a pull request, run:
+
+```sh
+pnpm lint
+pnpm format:check
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm pack
+```

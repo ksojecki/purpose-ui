@@ -4,7 +4,7 @@
 
 Use Node 26 and pnpm 12. The repository pins their versions in `.node-version` and `package.json`.
 
-The docs at [sojecki.pl/ui](https://sojecki.pl/ui/) live in [ksojecki/web-projects](https://github.com/ksojecki/web-projects) under `apps/ui-docs/web`. They document the release that web-projects installs, so a new or changed component gets its docs page in web-projects together with the version bump there.
+The docs at [sojecki.pl/ui](https://sojecki.pl/ui/) are the `docs/` workspace package `@ksojecki/purpose-ui-docs`. They are built from the library in the same checkout, so a new or changed component gets its docs page in the same pull request. `pnpm docs:dev` serves them on port 4600; `pnpm docs:build` needs `pnpm build` first. Stable docs are built with `UI_DOCS_BASE=/ui/` and dev docs with `UI_DOCS_BASE=/ui/next/ UI_DOCS_CHANNEL=next`.
 
 ```sh
 pnpm install --frozen-lockfile

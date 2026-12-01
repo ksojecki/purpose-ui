@@ -6,7 +6,7 @@ context: |
   Write every artifact in English. Name spec capabilities after the export group they describe,
   e.g. ui-actions, ui-forms, ui-overlays, ui-themes.
   Consumers are ksojecki/web-projects apps and ksojecki/sojecki.pl (docs at sojecki.pl/ui, built from
-  web-projects apps/ui-docs/web).
+  the docs/ workspace package @ksojecki/purpose-ui-docs).
   This repository moves into ksojecki/web-platform at packages/ui. A change that also needs work in
   web-projects, web-platform or transport_map belongs in the ksojecki store (ksojecki/openspec).
 
@@ -18,6 +18,5 @@ rules:
     - Never plan modules or folders named utils, common, helpers or misc.
   tasks:
     - Include tests next to the changed components and a keyboard and screen reader check.
-    - For every added or changed component, include the web-projects apps/ui-docs/web page update
-      that goes with the version bump.
+    - For every added or changed component, include its docs/ page update in the same change.
     - End with pnpm lint, pnpm format:check, pnpm typecheck, pnpm test, pnpm build and pnpm pack.
