@@ -43,7 +43,7 @@ Remove sets `input.value = ''` and dispatches `change`, so callers get an empty 
 
 ### Selection display
 
-The component keeps the current `File[]` in state, read from the input on every `change`. On the parent form's `reset` it clears the list instead of reading `files`, because `reset` fires before the browser empties the input. Each file shows its name (truncated with `title` for the full name) and a size from `Intl.NumberFormat` with the `byte`/`kilobyte`/`megabyte` units in the user's locale (`src/internal/fileSize.ts`). The list is an `aria-live="polite"` region placed above the input (`relative z-10`) together with the remove `IconButton`.
+The component keeps the current `File[]` in state, read from the input on every `change`. On the parent form's `reset` it reads `files` again in a `setTimeout(0)`, because `reset` fires before the browser empties the input and a handler may cancel it; reading after the event shows whatever the input really holds. Each file shows its name (truncated with `title` for the full name) and a size from `Intl.NumberFormat` with the `byte`/`kilobyte`/`megabyte` units in the user's locale (`src/internal/fileSize.ts`). The list is an `aria-live="polite"` region placed above the input (`relative z-10`) together with the remove `IconButton`.
 
 ### Look
 
