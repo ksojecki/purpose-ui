@@ -59,8 +59,8 @@ function OptionRow({ active, baseId, index, onChoose, onHighlight, option }: Opt
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
-          onChoose(option);
           document.getElementById(baseId)?.focus();
+          onChoose(option);
         }
       }}
       onMouseDown={(event) => event.preventDefault()}

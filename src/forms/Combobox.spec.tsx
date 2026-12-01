@@ -258,5 +258,6 @@ describe('Combobox', () => {
 
     expect(onSelect).toHaveBeenCalledWith(cities[1]);
     expect(input).toHaveFocus();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 });
