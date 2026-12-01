@@ -13,6 +13,7 @@ import {
   STARTER_CONFIG,
 } from './generatorConfig';
 import { ContrastReport, PreviewPane, SeedControls } from './GeneratorSections';
+import { ShapeControls } from './ShapeControls';
 
 const SETTINGS_LABELS: ThemeSettingsLabels = {
   base: 'Base colour',
@@ -95,6 +96,7 @@ function Generator({ restore }: { restore: boolean }) {
         <ThemeSettings labels={SETTINGS_LABELS} onChange={setConfig} value={config} />
       </Section>
       <SeedControls config={config} onChange={setConfig} seeds={seeds} />
+      <ShapeControls config={config} onChange={setConfig} />
       {otherErrors.length > 0 && <Alert purpose="error">{otherErrors.join(' ')}</Alert>}
       {theme && (
         <Section appearance="plain" title="Preview">

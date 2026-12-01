@@ -26,7 +26,8 @@ const DEFAULT_STATUS_HUES: Record<(typeof STATUS_ROLES)[number], number> = {
   error: 25,
 };
 
-const RADIUS_PRESET_VALUES: Record<'sharp' | 'soft' | 'round', RadiusValues> = {
+/** Corner radii in rem of each `shape.radius` preset. */
+export const RADIUS_PRESET_VALUES: Record<'sharp' | 'soft' | 'round', RadiusValues> = {
   sharp: { selector: 0, field: 0, box: 0 },
   soft: { selector: 0.375, field: 0.375, box: 0.5 },
   round: { selector: 1, field: 0.75, box: 1 },

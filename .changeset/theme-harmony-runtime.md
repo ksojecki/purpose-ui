@@ -7,4 +7,4 @@ Theme configs take an optional `harmony` (`{ base, scheme }`): monochromatic, an
 
 New `@ksojecki/purpose-ui/theming` entry for themes users keep in the browser: `applyTheme`/`removeTheme` (one constructed stylesheet, CSP-safe), `themeStyleText`, `storeTheme`/`readStoredTheme`/`clearStoredTheme`, the `useStoredTheme` hook (system scheme, cross-tab sync) and the `ThemeSettings` form. `theme-init.js` applies a stored theme before first paint. `ColorInput` takes `pickerLabel` to name its swatch in the app's language.
 
-The docs get a theme generator page with a harmony picker, pinned seeds, previews, a contrast report and export, and a Custom palette in the Theme menu.
+The docs get a theme generator page with a harmony picker, pinned seeds, previews, a contrast report and export, and a Custom palette in the Theme menu. `RADIUS_PRESET_VALUES` gives the rem radii of each `shape.radius` preset.
