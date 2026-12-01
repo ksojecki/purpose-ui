@@ -55,20 +55,32 @@ if (!paths) {
 }
 
 const describe = () => (element) => {
-  const style = getComputedStyle(element);
-  const rect = element.getBoundingClientRect();
+  // A transparent native control (such as the file picker) is drawn by the nearest visible ancestor.
+  let drawn = element;
+  while (Number(getComputedStyle(drawn).opacity) === 0 && drawn.parentElement) {
+    drawn = drawn.parentElement;
+  }
+  const style = getComputedStyle(drawn);
+  const rect = drawn.getBoundingClientRect();
   const label =
     element.getAttribute('aria-label') ??
     element.labels?.[0]?.textContent ??
     element.getAttribute('placeholder') ??
     element.textContent;
-  const sizeClass = [...element.classList].find((name) => /-(xs|sm|md|lg|xl)$/.test(name)) ?? 'md';
+  // daisyUI sets `--size: calc(var(--size-field) * n)` per size class, including classes applied
+  // by an ancestor such as FilterBar, so it gives the effective size.
+  const SIZE_STEPS = { 6: 'xs', 8: 'sm', 10: 'md', 12: 'lg', 14: 'xl' };
+  const step = style.getPropertyValue('--size').match(/\*\s*(\d+)\s*\)?\s*$/)?.[1];
+  const sizeClass =
+    SIZE_STEPS[step] ??
+    [...element.classList].find((name) => /-(xs|sm|md|lg|xl)$/.test(name))?.replace(/^.*-/, '') ??
+    'md';
   return {
     tag: element.tagName.toLowerCase(),
     type: element.getAttribute('type') ?? element.getAttribute('role') ?? '',
     classes: [...element.classList].join(' '),
     label: (label ?? '').trim().replace(/\s+/g, ' ').slice(0, 40),
-    size: sizeClass.replace(/^.*-/, ''),
+    size: sizeClass,
     disabled: element.matches(':disabled, [aria-disabled=true]'),
     busy: element.getAttribute('aria-busy') === 'true',
     invalid: element.getAttribute('aria-invalid') === 'true',
@@ -208,8 +220,9 @@ writeFileSync(
     '',
   ].join('\n'),
 );
+const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 const row = (c) =>
-  `<tr><td>${c.path}<br><b>${c.tag}${c.type ? `[${c.type}]` : ''}</b> ${c.label}<br><small>${c.size} · ${c.height}px · r ${c.radius} · ${c.fontSize}${c.disabled ? ' · disabled' : ''}${c.busy ? ' · busy' : ''}${c.invalid ? ' · invalid' : ''}</small></td>${['rest', 'hover', 'focus'].map((s) => `<td>${c.shots[s] ? `<img src="${c.shots[s]}">` : ''}</td>`).join('')}</tr>`;
+  `<tr><td>${escapeHtml(c.path)}<br><b>${c.tag}${c.type ? `[${escapeHtml(c.type)}]` : ''}</b> ${escapeHtml(c.label)}<br><small>${c.size} · ${c.height}px · r ${escapeHtml(c.radius)} · ${c.fontSize}${c.disabled ? ' · disabled' : ''}${c.busy ? ' · busy' : ''}${c.invalid ? ' · invalid' : ''}</small></td>${['rest', 'hover', 'focus'].map((s) => `<td>${c.shots[s] ? `<img src="${c.shots[s]}">` : ''}</td>`).join('')}</tr>`;
 writeFileSync(
   join(out, 'index.html'),
   `<!doctype html><meta charset="utf-8"><title>Component states</title><style>body{font:13px system-ui;margin:24px}td{padding:6px 12px;border-bottom:1px solid #ddd;vertical-align:middle}img{display:block;max-width:360px}</style><h1>Component states</h1><table><tr><th>Control</th><th>Rest</th><th>Hover</th><th>Focus</th></tr>${[
