@@ -13,6 +13,6 @@ Drop a file on the zone or choose one with the picker. The selected file shows i
 
 ## Multiple files and rejected drops
 
-With `multiple`, the zone accepts several files. A drop that doesn't match `accept` selects nothing, shows `rejectText` as the error and calls `onReject` with the dropped files.
+With `multiple`, the zone accepts several files. If any dropped file doesn't match `accept`, the drop adds nothing, shows `rejectText` as the error and calls `onReject` with the files that didn't match.
 
 <Example name="file-input/multiple" />
