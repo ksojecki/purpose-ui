@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+@import '@ksojecki/purpose-ui/theme.css';
+@import '@ksojecki/purpose-ui/themes/generic.css';
+@import '@ksojecki/purpose-ui/themes/budget.css';
+@import '@ksojecki/purpose-ui/themes/traffic.css';
+@import '@ksojecki/purpose-ui/themes/roadsign.css';
+
+@source '../../dist';
+
+/* Shiki emits both themes as CSS variables; the docs pick one from the scheme in data-theme. */
+.docs-code pre {
+  padding: 1rem 3rem 1rem 1rem;
+  border-radius: var(--radius-box);
+  background-color: var(--shiki-light-bg);
+}
+
+.docs-code span {
+  color: var(--shiki-light);
+}
+
+[data-theme$='-dark'] .docs-code pre {
+  background-color: var(--shiki-dark-bg);
+}
+
+[data-theme$='-dark'] .docs-code span {
+  color: var(--shiki-dark);
+}

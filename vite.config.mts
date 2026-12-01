@@ -26,7 +26,10 @@ export default defineConfig(() => ({
           'navigation',
           'overlays',
           'typography',
-        ].map((folder) => [`${folder}/index`, `src/${folder}/index.ts`]),
+          'theme-generator',
+        ]
+          .map((folder) => [`${folder}/index`, `src/${folder}/index.ts`])
+          .concat([['theme-generator/cli', 'src/theme-generator/cli.ts']]),
       ),
       fileName: (_format: string, name: string) => `${name}.js`,
       formats: ['es' as const],
@@ -38,6 +41,8 @@ export default defineConfig(() => ({
         'react-dom',
         'react/jsx-runtime',
         'cally',
+        'culori',
+        /^node:/,
         /^react-icons(\/|$)/,
         /^react-router(\/|$)/,
       ],

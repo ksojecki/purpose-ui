@@ -12,18 +12,17 @@ order: 5
 | `src/internal/` | Implementation details that are not part of the public API |
 | `theme.css`     | Shared rules and tokens                                    |
 | `themes/*.css`  | One file per palette, light and dark                       |
-| `docs/`         | This site, built with Astro                                |
 
 ## Add a component
 
 1. Write the component in `src/<group>/` and export it from the group's `index.ts`.
 2. Document its props with JSDoc comments. The props tables on this site are generated from them.
 3. Add a spec next to it, covering keyboard and screen-reader behaviour.
-4. Add its docs page, as below.
+4. Add its docs page, as below, in the same pull request.
 
 ## Add a docs page
 
-A component page is one MDX file plus one file per example.
+This site is the `docs/` workspace package of this repository. A component page is one MDX file plus one file per example.
 
 ```text
 docs/src/
@@ -62,10 +61,11 @@ The page appears in the sidebar and on the Components page automatically. A test
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm dev:docs
+pnpm build
+pnpm docs:dev
 ```
 
-Then open [localhost:4400](http://localhost:4400). Examples load the components from source, so changes show up immediately.
+Then open [localhost:4600](http://localhost:4600). The site documents the library in the same checkout: its props tables come from the type declarations that `pnpm build` writes to `dist/`, so after changing props run `pnpm build` again and restart `pnpm docs:dev`, which regenerates the tables on start.
 
 ## Checks
 
@@ -78,4 +78,7 @@ pnpm typecheck
 pnpm test
 pnpm build
 pnpm pack
+pnpm docs:typecheck
+pnpm docs:test
+pnpm docs:build
 ```

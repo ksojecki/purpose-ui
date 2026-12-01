@@ -1,0 +1,33 @@
+import { StrictMode } from 'react';
+import { renderToString } from 'react-dom/server';
+import { StaticRouter } from 'react-router';
+import { docsPages, findPage, pageTitle } from './app/content/manifest';
+import { basename, BRAND, CHANNEL, PACKAGE_VERSION } from './app/projectConfig';
+
+export { CHANNEL, PACKAGE_VERSION };
+import { AppRoutes } from './app/routes';
+
+/** Paths to pre-render, without the base path. */
+export const paths = docsPages.map((page) => page.path);
+
+/** HTML of the page at `path` (without the base path). */
+export function render(path: string): string {
+  return renderToString(
+    <StrictMode>
+      <StaticRouter basename={basename} location={`${basename === '/' ? '' : basename}${path}`}>
+        <AppRoutes />
+      </StaticRouter>
+    </StrictMode>,
+  );
+}
+
+export function pageHead(path: string): { description: string; title: string } {
+  const page = findPage(path);
+  if (page === undefined) {
+    throw new Error(`No docs page at ${path}`);
+  }
+  return {
+    description: page.description,
+    title: pageTitle(page, BRAND),
+  };
+}

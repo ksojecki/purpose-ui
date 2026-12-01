@@ -1,0 +1,37 @@
+import { render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { findPage } from '../content/manifest';
+import { MdxBody } from './MdxBody';
+
+function renderPage(path: string) {
+  const page = findPage(path);
+  if (page?.Content === undefined) {
+    throw new Error(`No MDX page at ${path}`);
+  }
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <MdxBody Content={page.Content} />
+    </MemoryRouter>,
+  );
+}
+
+describe('MdxBody', () => {
+  it('maps every heading and table of a guide to purpose-ui components', () => {
+    const { container } = renderPage('/getting-started/');
+    const elements = [...container.querySelectorAll('h2, h3, table')];
+
+    expect(elements.length).toBeGreaterThan(0);
+    expect(
+      elements.filter((element) => element.className === '').map((element) => element.outerHTML),
+    ).toEqual([]);
+    expect(container.querySelectorAll('table').length).toBeGreaterThan(0);
+  });
+
+  it('resolves relative links against the page path', () => {
+    const { container } = renderPage('/components/button/');
+    const hrefs = [...container.querySelectorAll('a')].map((link) => link.getAttribute('href'));
+
+    expect(hrefs).toContain('/components/link/');
+    expect(hrefs).toContain('/purposes/');
+  });
+});

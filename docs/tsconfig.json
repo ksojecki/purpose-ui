@@ -1,12 +1,7 @@
 {
-  "extends": "astro/tsconfigs/strict",
+  "extends": "./tsconfig.spec.json",
   "compilerOptions": {
-    "jsx": "react-jsx",
-    "jsxImportSource": "react",
-    "paths": {
-      "@ksojecki/purpose-ui/*": ["../src/*/index.ts"]
-    }
+    "rootDir": "."
   },
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"]
+  "include": ["src/**/*.js", "src/**/*.jsx", "src/**/*.ts", "src/**/*.tsx", "vite.config.mts"]
 }

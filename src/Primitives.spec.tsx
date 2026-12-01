@@ -226,7 +226,7 @@ describe('FileInput', () => {
 
     const input = screen.getByLabelText('Statement');
     expect(input.getAttribute('type')).toBe('file');
-    expect(input.classList.contains('file-input-error')).toBe(true);
+    expect(input.parentElement?.classList.contains('border-error')).toBe(true);
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(input.getAttribute('aria-describedby')).toContain('-error');
   });
