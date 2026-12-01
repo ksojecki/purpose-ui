@@ -1,10 +1,18 @@
 /// <reference types='vitest' />
 import { defineConfig } from 'vite';
+import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
+
+const { version } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
+) as {
+  version: string;
+};
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
   plugins: [react()],
+  define: { PURPOSE_UI_PACKAGE_VERSION: JSON.stringify(version) },
   // Configuration for building your library.
   // See: https://vite.dev/guide/build.html#library-mode
   build: {
@@ -27,6 +35,7 @@ export default defineConfig(() => ({
           'overlays',
           'typography',
           'theme-generator',
+          'theming',
         ]
           .map((folder) => [`${folder}/index`, `src/${folder}/index.ts`])
           .concat([['theme-generator/cli', 'src/theme-generator/cli.ts']]),

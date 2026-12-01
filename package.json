@@ -29,6 +29,7 @@
     "themes",
     "styles",
     "theme-config.schema.json",
+    "theme-init.js",
     "LICENSE",
     "!**/*.tsbuildinfo"
   ],
@@ -42,6 +43,7 @@
     "./themes/*.css": "./themes/*.css",
     "./styles/*.css": "./styles/*.css",
     "./theme-config.schema.json": "./theme-config.schema.json",
+    "./theme-init.js": "./theme-init.js",
     "./actions": {
       "types": "./dist/actions/index.d.ts",
       "import": "./dist/actions/index.js",
@@ -91,6 +93,11 @@
       "types": "./dist/theme-generator/index.d.ts",
       "import": "./dist/theme-generator/index.js",
       "default": "./dist/theme-generator/index.js"
+    },
+    "./theming": {
+      "types": "./dist/theming/index.d.ts",
+      "import": "./dist/theming/index.js",
+      "default": "./dist/theming/index.js"
     }
   },
   "publishConfig": {

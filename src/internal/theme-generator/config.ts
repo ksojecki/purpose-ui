@@ -111,7 +111,10 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isOneOf<T extends string | number>(values: readonly T[], value: unknown): value is T {
+export function isOneOf<T extends string | number>(
+  values: readonly T[],
+  value: unknown,
+): value is T {
   return values.some((candidate) => candidate === value);
 }
 
@@ -174,6 +177,10 @@ function parseColors(value: unknown, seedsRequired: boolean, issues: Issues) {
     return {};
   }
   unknownKeys(value, COLOR_KEYS, 'colors', issues);
+  return parseColorValues(value, seedsRequired, issues);
+}
+
+function parseColorValues(value: Record<string, unknown>, seedsRequired: boolean, issues: Issues) {
   const colors: Record<string, string> = {};
   for (const role of COLOR_KEYS) {
     const color = value[role];
@@ -184,6 +191,15 @@ function parseColors(value: unknown, seedsRequired: boolean, issues: Issues) {
     }
   }
   return colors;
+}
+
+function parseSeeds(input: Record<string, unknown>, issues: Issues) {
+  const harmony = parseHarmony(input.harmony, issues);
+  const pinned = parseColors(input.colors, input.harmony === undefined, issues);
+  const derived = harmony
+    ? harmonySeeds(harmony.base, harmony.scheme)
+    : { primary: '', secondary: '', accent: '', neutral: '' };
+  return { harmony, colors: { ...derived, ...pinned } };
 }
 
 function parseContrast(value: unknown, issues: Issues): ContrastTarget | undefined {
@@ -305,8 +321,7 @@ export function parseThemeConfig(input: unknown): ThemeConfig {
   const issues: Issues = [];
   const header = parseHeader(input, issues);
   const name = parseName(input.name, issues);
-  const harmony = parseHarmony(input.harmony, issues);
-  const colors = parseColors(input.colors, input.harmony === undefined, issues);
+  const { harmony, colors } = parseSeeds(input, issues);
   const contrast = parseContrast(input.contrast, issues);
   const shape = parseShape(input.shape, issues);
   const overrides = parseOverrides(input.overrides, issues);
@@ -318,12 +333,7 @@ export function parseThemeConfig(input: unknown): ThemeConfig {
     version: THEME_CONFIG_VERSION,
     name,
     ...(harmony ? { harmony } : {}),
-    colors: {
-      ...(harmony
-        ? harmonySeeds(harmony.base, harmony.scheme)
-        : { primary: '', secondary: '', accent: '', neutral: '' }),
-      ...colors,
-    },
+    colors,
     ...(contrast ? { contrast } : {}),
     ...(shape ? { shape } : {}),
     ...(overrides ? { overrides } : {}),
