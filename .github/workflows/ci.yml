@@ -27,4 +27,10 @@ jobs:
       - run: pnpm pack
       - run: pnpm docs:typecheck
       - run: pnpm docs:test
-      - run: pnpm docs:build
+      - name: Build and pack the docs as the stable release does
+        env:
+          UI_DOCS_BASE: /ui/
+        run: |
+          pnpm docs:build
+          node docs/scripts/preparePackage.mts
+          npm pack ./docs --dry-run
