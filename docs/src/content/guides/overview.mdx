@@ -4,17 +4,17 @@ description: React components and daisyUI themes with semantic purpose props, sh
 order: 0
 ---
 
-`@ksojecki/purpose-ui` is the component library behind my apps. It gives them the same buttons, forms, tables, feedback, navigation, overlays and page layout, so a new app starts with a finished interface and every app looks and behaves the same.
+`@ksojecki/purpose-ui` is the component library behind my apps. It gives them the same buttons, forms, tables, feedback, navigation, overlays and page layout, so a new app starts with a finished interface and all apps look and behave alike.
 
 <Example name="guides/overview" />
 
 ## Principles
 
-- **Purpose, not colour.** Components take a `purpose` such as `save`, `delete` or `warning`. The library turns it into a tone and variant, so the meaning stays the same in every app and palette. See [Purposes](purposes/).
-- **Themes, not overrides.** Four palettes (generic, budget, traffic and roadsign) each come in light and dark. Components use theme tokens only, so switching the palette restyles everything. Try the switcher in the header.
-- **Accessible by default.** Controls are native elements with labels, hint and error text wired through `aria-describedby`, visible focus and reduced motion support.
-- **Composition over configuration.** Props stay small. Complex screens are built by combining components, not by adding options.
-- **No app logic.** The library has no data fetching, routing setup or app state. Text is always passed in, so apps own their wording and translations.
+- **Semantic purposes.** Components take a `purpose` such as `save`, `delete` or `warning`. The library maps it to a tone and variant, so the meaning stays the same across apps and palettes. See [Purposes](purposes/).
+- **Themes.** Four palettes (generic, budget, traffic and roadsign) each come in light and dark. Components use theme tokens only, so switching the palette restyles them all. Try the switcher in the header.
+- **Accessible by default.** Controls are native elements with native labels. Hint and error text connect through `aria-describedby`, focus is visible, and reduced motion is supported.
+- **Composition.** Props stay small. You build complex screens by combining components, not by adding options.
+- **No app logic.** The library has no data fetching, routing setup or app state. Apps always pass text in, so they own their wording and translations.
 
 ## Built with
 
