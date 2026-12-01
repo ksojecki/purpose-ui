@@ -126,12 +126,19 @@ describe('ToastProvider', () => {
     expect(screen.queryByText('Two')).not.toBeInTheDocument();
     expect(screen.getByText('Three')).toBeInTheDocument();
 
+    rerender(
+      <ToastProvider max={3}>
+        <Capture />
+      </ToastProvider>,
+    );
+    expect(screen.queryByText('One')).not.toBeInTheDocument();
+    expect(screen.queryByText('Two')).not.toBeInTheDocument();
+    expect(screen.getByText('Three')).toBeInTheDocument();
+
     act(() => {
       vi.advanceTimersByTime(2000);
     });
     expect(screen.queryByText('Three')).not.toBeInTheDocument();
-    expect(screen.queryByText('Two')).not.toBeInTheDocument();
-    expect(screen.queryByText('One')).not.toBeInTheDocument();
   });
 
   it('gives each toast a focusable dismiss button and alerts for warnings and errors', () => {

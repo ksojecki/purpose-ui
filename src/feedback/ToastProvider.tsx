@@ -107,17 +107,13 @@ export function ToastProvider({
   const [toasts, setToasts] = useState<QueuedToast[]>([]);
   const nextId = useRef(0);
   const visibleLimit = Math.max(1, max);
-  const visibleLimitRef = useRef(visibleLimit);
-  const visibleToasts = toasts.slice(-visibleLimit);
-
-  useEffect(() => {
-    visibleLimitRef.current = visibleLimit;
-  }, [visibleLimit]);
+  // Permanently trim when `max` shrinks so raising `max` later does not resurrect evicted toasts.
+  if (toasts.length > visibleLimit) {
+    setToasts(toasts.slice(-visibleLimit));
+  }
 
   const dismiss = useCallback((id: number) => {
-    setToasts((current) =>
-      current.slice(-visibleLimitRef.current).filter((item) => item.id !== id),
-    );
+    setToasts((current) => current.filter((item) => item.id !== id));
   }, []);
 
   const show = useCallback(
@@ -141,7 +137,7 @@ export function ToastProvider({
     <ToastContext.Provider value={api}>
       {children}
       <ToastRegion className={className} position={position}>
-        {visibleToasts.map((item) => (
+        {toasts.map((item) => (
           <TimedToast dismissLabel={dismissLabel} item={item} key={item.id} onDismiss={dismiss} />
         ))}
       </ToastRegion>
