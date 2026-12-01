@@ -33,7 +33,6 @@ Defines the navigation components in the `@ksojecki/purpose-ui/navigation` expor
 
 - **WHEN** `Pagination` has `pageCount={1}` and `summary="3 records"`
 - **THEN** it shows "3 records" and no buttons
-  ||||||| 4fc37d9
 
 ### Requirement: Breadcrumbs show the path to the current page
 
