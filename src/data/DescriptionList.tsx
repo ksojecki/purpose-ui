@@ -10,7 +10,11 @@ export interface DescriptionListItem {
 
 export type DescriptionListLayout = 'columns' | 'stacked';
 
-export interface DescriptionListProps extends Omit<ComponentPropsWithoutRef<'dl'>, 'children'> {
+export interface DescriptionListProps extends Omit<
+  ComponentPropsWithoutRef<'dl'>,
+  'children' | 'dangerouslySetInnerHTML'
+> {
+  /** Term and description pairs, in order. */
   items: DescriptionListItem[];
   /**
    * `columns` puts terms beside their descriptions from the `sm` breakpoint and stacks them below it.
