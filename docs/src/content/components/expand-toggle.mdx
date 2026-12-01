@@ -7,7 +7,7 @@ components: [ExpandToggle]
 
 Use `ExpandToggle` when the content it shows is not directly below it, such as extra filters in a filter bar or details in a map overlay. For a summary line with content underneath, use [Disclosure](../disclosure/), which needs no state.
 
-The caller owns the state and the region: pass `expanded`, update it in `onExpandedChange`, and set `controls` to the region's id. The button reports its state with `aria-expanded`, so keep `label` the same in both states and name what it shows.
+The caller owns the state and the region: pass `expanded`, update it in `onExpandedChange`, and set `controls` to the region's id. The button reports its state with `aria-expanded`. For an icon-only toggle, keep `label` the same in both states and name what it shows. A visible label (`showLabel`) can say what the next press does, such as "Show all" and "Show fewer".
 
 ## Usage
 
