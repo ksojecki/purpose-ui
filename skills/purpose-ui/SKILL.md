@@ -14,7 +14,7 @@ Use `@ksojecki/purpose-ui` for every pattern it covers. Docs with live examples 
 - Pick a semantic `purpose`, never a colour. `tone` and `variant` are escape hatches; use one only when no purpose fits and say why in the review.
 - Lay out with Tailwind utilities in your JSX (flex, grid, gap, responsive variants). Do not add local classes or components that repeat a pattern the library has.
 - Do not size icons inside `Button` or `IconButton`; the button sizes them.
-- `Link`, `NavMenu`, `Menu` and the consent components render `react-router` links, so mount them inside a router.
+- `react-router` is an optional peer. Imports from `layout`, `navigation` or `overlays` need it installed. `Link`, `MenuNavLink`, `Navbar`, `Footer` (when given links), `PublicLayout` and the consent components render `react-router` links or outlets, so mount them inside a router.
 
 ## Purpose values
 

@@ -7,12 +7,12 @@ Documentation with live examples and props for each component: [sojecki.pl/ui](h
 ## Install
 
 ```sh
-pnpm add @ksojecki/purpose-ui react react-dom react-router daisyui tailwindcss
+pnpm add @ksojecki/purpose-ui react react-dom daisyui tailwindcss
 ```
 
 Dev builds from the `next` branch are on npmjs too: `pnpm add @ksojecki/purpose-ui@next`.
 
-Peer dependencies: `react` and `react-dom` ^19, `react-router` ^8, `daisyui` ^5.6.0, `tailwindcss` ^4. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
+Peer dependencies: `react` and `react-dom` ^19, `daisyui` ^5.6.0, `tailwindcss` ^4. `react-router` ^8 is an optional peer: install it (`pnpm add react-router`) when you import from `layout`, `navigation` or `overlays`, since those subpaths import it; an app that uses only the other subpaths builds and runs without it. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
 
 ## Set up styles
 
@@ -55,7 +55,7 @@ export default function App() {
 
 Choose a `purpose` (`ActionPurpose`, `StatusPurpose`, `BadgePurpose`), not a colour. `tone` and `variant` are escape hatches. Keep colours in theme tokens; do not use hex values or palette classes.
 
-`Link`, `NavMenu`, `Menu` and the consent components render `react-router` links, so mount them inside a router.
+`Link`, `MenuNavLink`, `Navbar`, `Footer` (when given links), `PublicLayout` and the consent components render `react-router` links or outlets, so mount them inside a router.
 
 ## Icons
 
