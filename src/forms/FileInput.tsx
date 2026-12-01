@@ -44,7 +44,7 @@ export interface FileInputProps extends Omit<ComponentPropsWithRef<'input'>, 'si
 }
 
 const ZONE_CLASS_NAME =
-  'relative flex items-center rounded-box border-2 border-dashed bg-base-100 transition-colors has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-(--focus-ring-color)';
+  'relative items-center rounded-box border-2 border-dashed bg-base-100 transition-colors has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-(--focus-ring-color)';
 
 function zoneClassName(
   controlSize: ControlSize,
@@ -128,7 +128,7 @@ function FileDropZone(zoneProps: ZoneProps) {
       {...drop.handlers}
       className={joinClassNames(
         zoneClassName(controlSize, zoneState(error, drop.dragging, props.disabled)),
-        fullWidth ? 'w-full' : 'w-fit',
+        fullWidth ? 'flex w-full' : 'inline-flex self-start justify-self-start',
         className,
       )}
       data-dragging={drop.dragging ? true : undefined}
