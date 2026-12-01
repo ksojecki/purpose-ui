@@ -1,0 +1,84 @@
+import { useRef, useState, type DragEvent } from 'react';
+import { fileMatchesAccept } from './fileAccept';
+
+interface FileDropOptions {
+  input: HTMLInputElement | null;
+  accept?: string;
+  multiple?: boolean;
+  disabled?: boolean;
+  onReject: (files: File[]) => void;
+}
+
+/** Puts dropped files into the input and fires its `change`, for drops that land on an element above it. */
+function copyIntoInput(input: HTMLInputElement, files: File[]) {
+  if (typeof DataTransfer !== 'function') {
+    return;
+  }
+  const transfer = new DataTransfer();
+  files.forEach((file) => transfer.items.add(file));
+  input.files = transfer.files;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+/** `accept`: let the input take the files; `reject`: some don't match `accept`; `refuse`: ignore the drop. */
+function dropOutcome(files: File[], { accept, multiple, disabled }: Partial<FileDropOptions>) {
+  if (disabled || (!multiple && files.length > 1)) {
+    return 'refuse';
+  }
+  return files.every((file) => fileMatchesAccept(file, accept)) ? 'accept' : 'reject';
+}
+
+function hasFiles(event: DragEvent) {
+  return Array.from(event.dataTransfer?.types ?? []).includes('Files');
+}
+
+/**
+ * Drag highlight and drop handling for a zone that has a file input stretched over it. Drops on the input
+ * are left to the browser; drops on other children are copied into the input. Files that don't match
+ * `accept` are refused.
+ */
+export function useFileDrop({ input, accept, multiple, disabled, onReject }: FileDropOptions) {
+  const depth = useRef(0);
+  const [dragging, setDragging] = useState(false);
+
+  const handleDrop = (event: DragEvent) => {
+    depth.current = 0;
+    setDragging(false);
+    const files = Array.from(event.dataTransfer?.files ?? []);
+    const outcome = dropOutcome(files, { accept, multiple, disabled });
+    if (outcome === 'accept' && event.target === input) {
+      return;
+    }
+    event.preventDefault();
+    if (outcome === 'reject') {
+      onReject(files.filter((file) => !fileMatchesAccept(file, accept)));
+    } else if (outcome === 'accept' && input) {
+      copyIntoInput(input, files);
+    }
+  };
+
+  return {
+    dragging,
+    handlers: {
+      onDragEnter: (event: DragEvent) => {
+        if (disabled || !hasFiles(event)) {
+          return;
+        }
+        depth.current += 1;
+        setDragging(true);
+      },
+      onDragLeave: () => {
+        depth.current = Math.max(0, depth.current - 1);
+        if (depth.current === 0) {
+          setDragging(false);
+        }
+      },
+      onDragOver: (event: DragEvent) => {
+        if (event.target !== input) {
+          event.preventDefault();
+        }
+      },
+      onDrop: handleDrop,
+    },
+  };
+}
