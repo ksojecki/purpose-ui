@@ -116,7 +116,10 @@ describe('purpose-ui-skills', () => {
     run('1.0.0', 'sync');
     write(
       target(MANIFEST_FILE),
-      JSON.stringify({ version: '1.0.0', skills: ['purpose-ui', '../../outside', '/tmp'] }),
+      JSON.stringify({
+        version: '1.0.0',
+        skills: ['purpose-ui', 'purpose-ui-theming', '../../outside', '/tmp'],
+      }),
     );
     expect(run('1.0.0', 'sync')).toBe(EXIT.ok);
     expect(readFileSync(join(cwd, 'outside/SKILL.md'), 'utf8')).toBe('keep');
