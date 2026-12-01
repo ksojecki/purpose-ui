@@ -1,0 +1,10 @@
+{
+  "name": "purpose-ui",
+  "description": "Agent skills for building UI with @ksojecki/purpose-ui: components, purpose props, layout and theming.",
+  "author": {
+    "name": "Kamil Sojecki"
+  },
+  "homepage": "https://sojecki.pl/ui/",
+  "repository": "https://github.com/ksojecki/purpose-ui",
+  "license": "MIT"
+}

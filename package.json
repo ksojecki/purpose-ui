@@ -20,6 +20,7 @@
     "url": "git+https://github.com/ksojecki/purpose-ui.git"
   },
   "bin": {
+    "purpose-ui-skills": "dist/agent-skills/cli.js",
     "purpose-ui-theme": "dist/theme-generator/cli.js"
   },
   "files": [
@@ -30,6 +31,7 @@
     "styles",
     "theme-config.schema.json",
     "theme-init.js",
+    "skills",
     "LICENSE",
     "!**/*.tsbuildinfo"
   ],

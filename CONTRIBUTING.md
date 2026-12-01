@@ -18,6 +18,8 @@ pnpm pack
 
 Vite builds the ESM entry points, and TypeScript emits the declarations alongside them in `dist/`. Specs run in Vitest with jsdom. See [AGENTS.md](./AGENTS.md) for contribution conventions.
 
+Agent skills: `skills/` holds the usage skills that ship in the package and that the `.claude-plugin/` manifests expose as a plugin; `.agents/skills/purpose-ui-component` is the skill for work on this repository. A component change updates `skills/purpose-ui/SKILL.md`, which `pnpm docs:test` checks against the exports. `purpose-ui-skills sync` (in `src/agent-skills/`) copies the usage skills into consumer repositories.
+
 ## Development builds
 
 Builds from the `next` branch are published to npmjs as `<next version>-next.<UTC timestamp>` under the `next` dist-tag, with provenance. Install one with `pnpm add @ksojecki/purpose-ui@next`, which records the exact version; no token or registry mapping is needed. If your project's `.npmrc` still has `@ksojecki:registry=https://npm.pkg.github.com`, remove that line: GitHub Packages no longer receives new builds, so it would keep serving an older `next`. Stable ranges such as `^0.3.2` never resolve to a dev build.

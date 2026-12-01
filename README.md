@@ -73,6 +73,20 @@ Choose a `purpose` (`ActionPurpose`, `StatusPurpose`, `BadgePurpose`), not a col
 
 Motion utilities (`animate-fade-in`, `animate-slide-up`, `animate-scale-in`) come from `theme.css` and switch off under `prefers-reduced-motion`.
 
+## Agent skills
+
+The package ships agent skills for Claude Code, Codex and Devin: `purpose-ui` (components, `purpose` values, layout) and `purpose-ui-theming` (styles, palettes, dark mode, custom themes). Copy the installed version's skills into your repository and check them in CI:
+
+```sh
+npx purpose-ui-skills sync                          # writes .agents/skills/purpose-ui*
+npx purpose-ui-skills sync --target .claude/skills  # or wherever your agent reads skills
+npx purpose-ui-skills sync --check                  # fails when the copies are stale
+```
+
+`sync` replaces only the skills it copied earlier and records them in `.purpose-ui-skills.json`; other skills in the directory stay, and it stops rather than replace a same-named skill it did not copy. Run it again after each upgrade.
+
+The repository is also a plugin with the latest stable skills: in Claude Code, `/plugin install purpose-ui --marketplace ksojecki/purpose-ui`; in Devin, add `https://github.com/ksojecki/purpose-ui` as a plugin. Prefer the synced copy in a repository, since it matches the installed version.
+
 ## Links
 
 - [Documentation](https://sojecki.pl/ui/)
