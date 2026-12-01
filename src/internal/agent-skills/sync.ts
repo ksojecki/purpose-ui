@@ -1,6 +1,7 @@
 import {
   cpSync,
   existsSync,
+  lstatSync,
   readFileSync,
   readdirSync,
   rmSync,
