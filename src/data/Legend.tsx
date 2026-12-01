@@ -4,6 +4,7 @@ import { joinClassNames } from '../internal/classNames';
 export interface LegendItem {
   /** React key. Defaults to the item's index. */
   key?: Key;
+  /** Series name. */
   label: ReactNode;
   /** Any CSS colour, such as `var(--color-primary)` or a category colour. Fills the dot and the share bar. */
   color?: string;
@@ -16,6 +17,7 @@ export interface LegendItem {
 }
 
 export interface LegendProps {
+  /** One row per series, in display order. */
   items: LegendItem[];
   /** Accessible name of the list. */
   label?: string;
