@@ -30,11 +30,12 @@ const ROLE_LABELS: Record<ColorRole, string> = {
 export function SeedControls({
   config,
   onChange,
-  tokens,
+  seeds,
 }: {
   config: ThemeConfigInput;
   onChange: (config: ThemeConfigInput) => void;
-  tokens: ThemeTokens | undefined;
+  /** Seeds after the harmony is applied, before contrast adjustment. */
+  seeds: Partial<Record<ColorRole, string>> | undefined;
 }) {
   const pinned = config.colors ?? {};
   const pinnedSeeds = SEED_ROLES.filter((role) => pinned[role] !== undefined);
@@ -70,7 +71,7 @@ export function SeedControls({
             key={role}
             label={ROLE_LABELS[role]}
             onChange={(value) => pin(role, value)}
-            value={pinned[role] ?? tokens?.[`color-${role}`] ?? '#000000'}
+            value={pinned[role] ?? seeds?.[role] ?? '#000000'}
           />
         ))}
       </div>

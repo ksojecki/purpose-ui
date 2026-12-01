@@ -77,7 +77,7 @@ export function generated(config: ThemeConfigInput) {
       return { theme: undefined, css: undefined, errors: [builtInError(parsed.name)] };
     }
     const theme = generateTheme(parsed);
-    return { theme, css: themeStyleText(theme), errors: [] as string[] };
+    return { theme, css: themeStyleText(theme), errors: [] as string[], seeds: parsed.colors };
   } catch (error) {
     if (error instanceof ThemeConfigError) {
       return {

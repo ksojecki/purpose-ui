@@ -75,7 +75,7 @@ function Generator({ restore }: { restore: boolean }) {
     setDraft(next);
     saveDraft(next);
   };
-  const { theme, css, errors } = generated(config);
+  const { theme, css, errors, seeds } = generated(config);
   const contrast = config.contrast ?? 'AA';
 
   return (
@@ -89,7 +89,7 @@ function Generator({ restore }: { restore: boolean }) {
         />
         <ThemeSettings labels={SETTINGS_LABELS} onChange={setConfig} value={config} />
       </Section>
-      <SeedControls config={config} onChange={setConfig} tokens={theme?.light} />
+      <SeedControls config={config} onChange={setConfig} seeds={seeds} />
       {errors.length > 0 && <Alert purpose="error">{errors.join(' ')}</Alert>}
       {theme && (
         <Section appearance="plain" title="Preview">
