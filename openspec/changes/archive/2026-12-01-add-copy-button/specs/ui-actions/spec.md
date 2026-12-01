@@ -2,17 +2,17 @@
 
 ### Requirement: CopyButton copies a value
 
-`CopyButton` SHALL render an icon-only button named by `label` that, when activated, writes `value` to the clipboard with `navigator.clipboard.writeText` and calls `onCopy` with `copied` or `failed`.
+`CopyButton` SHALL render an icon-only button named by `label` that, when activated, writes `value` to the clipboard with `navigator.clipboard.writeText` and calls `onCopyResult` with `copied` or `failed`.
 
 #### Scenario: Successful copy
 
 - **WHEN** the user activates a `CopyButton` with `value` "https://example.com/share/42"
-- **THEN** the clipboard receives "https://example.com/share/42" and `onCopy` is called with "copied"
+- **THEN** the clipboard receives "https://example.com/share/42" and `onCopyResult` is called with "copied"
 
 #### Scenario: Clipboard unavailable or rejected
 
 - **WHEN** `navigator.clipboard` is missing or `writeText` rejects
-- **THEN** `onCopy` is called with "failed" and nothing throws
+- **THEN** `onCopyResult` is called with "failed" and nothing throws
 
 ### Requirement: CopyButton confirms the result
 

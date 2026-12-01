@@ -6,7 +6,7 @@ Copying a value (a share link, an API token, a code sample) needs a button that 
 
 - Add `CopyButton` to the `actions` export group (`@ksojecki/purpose-ui/actions`).
 - `CopyButton` is an icon button that writes `value` with `navigator.clipboard.writeText`, shows a check icon for two seconds after a successful copy, and announces "Copied" or "Copying failed" in a polite status region.
-- `label`, `copiedLabel` and `failedLabel` are translatable; `onCopy` reports the result.
+- `label`, `copiedLabel` and `failedLabel` are translatable; `onCopyResult` reports the result.
 - Add a docs page with examples.
 - Public API: additive only. Release: minor bump.
 

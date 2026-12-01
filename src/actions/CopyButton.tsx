@@ -7,7 +7,7 @@ export type CopyResult = 'copied' | 'failed';
 
 export interface CopyButtonProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
-  'children' | 'onClick' | 'type'
+  'children' | 'onClick' | 'type' | 'value'
 > {
   /** Text written to the clipboard. */
   value: string;
@@ -30,7 +30,7 @@ export interface CopyButtonProps extends Omit<
    */
   failedLabel?: string;
   /** Called after each attempt, for example to show a toast. */
-  onCopy?: (result: CopyResult) => void;
+  onCopyResult?: (result: CopyResult) => void;
   /** Semantic action meaning, as on `IconButton`. Without it the button is a ghost button. */
   purpose?: ActionPurpose;
   /** Button size. */
@@ -63,10 +63,10 @@ export function CopyButton({
   label = 'Copy',
   copiedLabel = 'Copied',
   failedLabel = 'Copying failed',
-  onCopy,
+  onCopyResult,
   ...rest
 }: CopyButtonProps) {
-  const [result, setResult] = useState<{ value: CopyResult; at: number }>();
+  const [result, setResult] = useState<{ value: CopyResult }>();
 
   useEffect(() => {
     if (!result) {
@@ -78,8 +78,9 @@ export function CopyButton({
 
   const copy = async () => {
     const next = await writeClipboard(value);
-    setResult({ value: next, at: Date.now() });
-    onCopy?.(next);
+    // A new object restarts the reset timer on repeated clicks.
+    setResult({ value: next });
+    onCopyResult?.(next);
   };
 
   const status = result ? { copied: copiedLabel, failed: failedLabel }[result.value] : '';
@@ -93,9 +94,7 @@ export function CopyButton({
         onClick={() => void copy()}
         type="button"
       />
-      <span className="sr-only" role="status">
-        {status}
-      </span>
+      <output className="sr-only">{status}</output>
     </span>
   );
 }
