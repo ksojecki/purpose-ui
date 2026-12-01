@@ -52,6 +52,7 @@ export function Legend({ items, label, formatShare = defaultFormatShare, classNa
     <ul
       aria-label={label}
       className={joinClassNames('grid min-w-0 list-none! gap-3 pl-0!', className)}
+      role="list"
     >
       {items.map((item, index) => (
         <li key={item.key ?? index}>
