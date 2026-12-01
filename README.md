@@ -29,7 +29,7 @@ Palettes: `generic`, `budget`, `traffic`, `roadsign`. Each defines a light theme
 
 To compose the pieces yourself, import `@ksojecki/purpose-ui/theme.css` and one `@ksojecki/purpose-ui/themes/<name>.css` after `@plugin 'daisyui' { themes: false; }`, and add `@source '../node_modules/@ksojecki/purpose-ui/dist';`.
 
-For your own palette, keep a `purpose-ui.theme.json` in your repository and run `npx purpose-ui-theme build purpose-ui.theme.json -o src/<name>.theme.css`; the [theme generator](https://sojecki.pl/ui/theme-generator/) builds and previews the config.
+For your own palette, keep a `purpose-ui.theme.json` in your repository and run `npx purpose-ui-theme build purpose-ui.theme.json -o src/<name>.theme.css`; the [theme generator](https://sojecki.pl/ui/theme-generator/) builds and previews the config. To let users pick and keep their own theme in the browser, use `useStoredTheme` and `ThemeSettings` from `@ksojecki/purpose-ui/theming`, with `theme-init.js` to apply it before first paint (see the [theming guide](https://sojecki.pl/ui/theming/#runtime-themes)).
 
 ## Use
 

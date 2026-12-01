@@ -58,3 +58,78 @@ Never use hex values or palette classes in apps. If a colour is missing, add a t
 ## Motion
 
 `animate-fade-in`, `animate-slide-up` and `animate-scale-in` come from `theme.css` and switch off under `prefers-reduced-motion`.
+
+## Your own palette
+
+Build a theme on the [theme generator](/theme-generator/) page, or write the config by hand. With `harmony`, the generator derives secondary, accent and neutral from one base colour; add a seed under `colors` to pin it.
+
+```json
+{
+  "$schema": "https://sojecki.pl/ui/theme-config.schema.json",
+  "version": 1,
+  "name": "acme",
+  "harmony": { "base": "#2f6b7a", "scheme": "triadic" },
+  "colors": { "accent": "#a65f33" }
+}
+```
+
+The schemes are `monochromatic`, `analogous`, `complementary`, `split-complementary`, `triadic` and `tetradic`. A config with `harmony` needs `@ksojecki/purpose-ui` 0.5.0 or later. Build the CSS and check contrast with the CLI:
+
+```sh
+npx purpose-ui-theme build acme.json -o src/acme.css
+npx purpose-ui-theme check acme.json
+```
+
+Import the built file after a palette entry, and set `data-theme="acme"` or `"acme-dark"`:
+
+```css
+@import 'tailwindcss';
+@import '@ksojecki/purpose-ui/styles/generic.css';
+@import './acme.css';
+```
+
+## Runtime themes
+
+To let each user pick a theme in the browser, use `@ksojecki/purpose-ui/theming`. `useStoredTheme` keeps the config in `localStorage`, installs its CSS in one constructed stylesheet, sets `data-theme` on `<html>` (`system` follows the operating system) and applies changes from other tabs. `ThemeSettings` is the settings form.
+
+```tsx
+import { ThemeSettings, useStoredTheme } from '@ksojecki/purpose-ui/theming';
+
+export function AppearanceSettings() {
+  const theme = useStoredTheme({ storageKey: 'app-theme' });
+  return (
+    <ThemeSettings
+      labels={labels}
+      onChange={theme.setConfig}
+      value={
+        theme.config ?? {
+          version: 1,
+          name: 'mine',
+          harmony: { base: '#2f6b7a', scheme: 'analogous' },
+        }
+      }
+    />
+  );
+}
+```
+
+Without React, `storeTheme`, `readStoredTheme` and `applyTheme` do the same. `applyTheme` refuses the built-in palette names.
+
+```ts
+import { applyTheme, readStoredTheme } from '@ksojecki/purpose-ui/theming';
+
+const stored = readStoredTheme('app-theme');
+if (stored) {
+  applyTheme(stored);
+}
+```
+
+### Before first paint
+
+Copy `@ksojecki/purpose-ui/theme-init.js` into your public files and load it as a blocking script with your storage key. It installs the stored CSS and, with `data-apply-theme`, sets `data-theme`. It is a file, not inline code, and uses a constructed stylesheet, so it runs under `script-src 'self'; style-src 'self'`.
+
+```html
+<script src="/theme-init.js" data-storage-key="app-theme" data-apply-theme></script>
+```
+
+The script cannot regenerate CSS stored by an older package version, so also mount `useStoredTheme` (or call `readStoredTheme` then `applyTheme`) at startup; it replaces stale CSS on that load.

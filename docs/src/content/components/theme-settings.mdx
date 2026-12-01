@@ -1,0 +1,24 @@
+---
+title: ThemeSettings
+description: A settings form for a user's theme, with a base colour, a colour harmony, corners, a contrast target and swatches of the derived colours.
+group: theming
+components: [ThemeSettings]
+---
+
+## Usage
+
+`ThemeSettings` is controlled: pass the config as written and store what `onChange` returns. Seeds in `value.colors` stay pinned; the harmony sets the rest. Every visible and accessible label comes from `labels`, so the app owns its wording and language.
+
+<Example name="theme-settings/basic" />
+
+## With a stored theme
+
+Pair it with `useStoredTheme` to keep the theme in `localStorage` and apply it to the page. This example passes `setDataTheme: false` so it leaves this site's palette alone.
+
+<Example name="theme-settings/stored" />
+
+## Accessibility
+
+- The base colour has a picker and a hex field, both named from `labels.base`.
+- Harmony is a native select; corners and contrast are button groups with `aria-pressed`.
+- The swatch list is named by `labels.swatches`; each swatch is announced by its role name, and the colour square is hidden from screen readers.
