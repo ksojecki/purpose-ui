@@ -1,6 +1,6 @@
 ---
 title: FileInput
-description: A file picker, with an optional label, hint and error.
+description: A drag-and-drop zone with a file picker, an optional label, hint and error.
 group: forms
 components: [FileInput]
 ---
@@ -8,3 +8,11 @@ components: [FileInput]
 ## Usage
 
 <Example name="file-input/basic" />
+
+Drop a file on the zone or choose one with the picker. The selected file shows in the zone with a remove button.
+
+## Multiple files and rejected drops
+
+With `multiple`, the zone accepts several files. A drop that doesn't match `accept` selects nothing, shows `rejectText` as the error and calls `onReject` with the dropped files.
+
+<Example name="file-input/multiple" />
