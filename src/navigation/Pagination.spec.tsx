@@ -75,7 +75,7 @@ describe('Pagination', () => {
   });
 
   it('moves focus to the other button when one becomes disabled', () => {
-    render(<Harness pageCount={3} />);
+    render(<Harness pageCount={3} summary={<button type="button">Export</button>} />);
     const next = screen.getByRole('button', { name: 'Next page' });
     next.focus();
 
