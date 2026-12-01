@@ -107,14 +107,18 @@ export function ToastProvider({
   const [toasts, setToasts] = useState<QueuedToast[]>([]);
   const nextId = useRef(0);
   const visibleLimit = Math.max(1, max);
+  const visibleLimitRef = useRef(visibleLimit);
   const visibleToasts = toasts.slice(-visibleLimit);
 
-  const dismiss = useCallback(
-    (id: number) => {
-      setToasts((current) => current.slice(-visibleLimit).filter((item) => item.id !== id));
-    },
-    [visibleLimit],
-  );
+  useEffect(() => {
+    visibleLimitRef.current = visibleLimit;
+  }, [visibleLimit]);
+
+  const dismiss = useCallback((id: number) => {
+    setToasts((current) =>
+      current.slice(-visibleLimitRef.current).filter((item) => item.id !== id),
+    );
+  }, []);
 
   const show = useCallback(
     (message: ReactNode, options: ToastOptions = {}) => {
