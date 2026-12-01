@@ -1,0 +1,107 @@
+# Design
+
+## Context
+
+- `add-theme-generator` shipped the generator core in `0.4.0`:
+  - `parseThemeConfig`, which rejects unknown fields.
+  - `generateTheme`, which returns light and dark `ThemeTokens` plus a contrast report.
+  - `themeCss`, which writes `@plugin "daisyui/theme"` blocks that need a Tailwind build.
+  - The `purpose-ui-theme` CLI.
+
+  It lives in `src/internal/theme-generator/` and is exported from `@ksojecki/purpose-ui/theme-generator`, a plain-TypeScript entry with no DOM or React. Its docs page (`add-theme-generator` group 4) is not built yet. It belongs in this repo's `docs/` package, which now hosts the docs again.
+
+- `theme.css` reads tokens through `var()`. It derives `--focus-ring-color` and `--overlay-backdrop` on `:root` from `--color-primary`, `--color-base-content` and `--overlay-scrim`.
+- daisyUI themes select on `[data-theme=<name>]`, and components read only tokens. So a rule that sets the tokens under a new `data-theme` value restyles every component, with no Tailwind involved.
+- Docs: `public/theme-init.js` applies the stored palette and scheme (`ui-docs-theme`) before hydration. `ThemeMenu` lists the four palettes and the two schemes.
+- `libs/web-platform` in web-projects already has `ColorScheme = 'light' | 'dark' | 'system'`, `readStoredScheme`, `storeScheme` and `applyScheme`. Its AGENTS.md notes that inline no-flash scripts break under CSP, so it ships them as static files.
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- One generator and one stored-theme format, shared by the docs site and apps.
+- One place to restyle: a single `<style>` element and the `data-theme` attribute.
+
+**Non-Goals:**
+
+- Typography, spacing or density in the theme. Only colours, radius, border and contrast, as the config already covers.
+- Server-side persistence of a user's theme. Apps can sync the stored config to their backend later; this change only covers the browser.
+- Changing `theme.css`, built-in palettes, or the tokens components read.
+- Adopting the API in budget. That is a later web-projects change.
+
+## Decisions
+
+### Harmony in the config, resolved by the parser
+
+- New `src/internal/theme-generator/harmony.ts` exports `HARMONY_SCHEMES` and `harmonySeeds(base, scheme): Record<SeedRole, string>`. `parseThemeConfig` accepts `harmony` and fills in each seed missing from `colors` from `harmonySeeds`. It returns a `ThemeConfig` whose `colors` is always complete and which keeps `harmony`. `generateTheme`, `themeCss` and the CLI do not change, and the `ThemeConfig.colors` type stays as it is, so the change is not breaking.
+- The maths runs in OKLCH, with the base's lightness and chroma:
+
+  | Scheme              | Secondary hue | Accent hue | Notes                                          |
+  | ------------------- | ------------- | ---------- | ---------------------------------------------- |
+  | monochromatic       | +0°           | +0°        | secondary L +0.12, C ×0.6; accent L −0.12      |
+  | analogous           | +30°          | −30°       |                                                |
+  | complementary       | +0°           | +180°      | secondary C ×0.5, a muted primary              |
+  | split-complementary | +150°         | +210°      |                                                |
+  | triadic             | +120°         | +240°      |                                                |
+  | tetradic            | +90°          | +180°      | the fourth hue (+270°) is not used by any role |
+  - Neutral: the base hue at C 0.02 and L 0.3, close to `generic`'s `#2f3742`.
+  - Lightness is clamped to 0.15–0.9 before gamut mapping. The generator moves lightness for contrast afterwards anyway.
+
+- Status colours keep their fixed semantic hues (info 250°, success 150°, warning 75°, error 25°) and do not follow the harmony, so `error` still reads as an error.
+- Alternative: harmony only as a docs-page helper that writes four seeds. Rejected: the config would lose the intent, and the CLI and apps could not rebuild from one base colour.
+- Alternative: HSL hue rotation. Rejected for the same reason as in `add-theme-generator`: equal HSL hue steps are not equal perceived steps.
+
+### `@ksojecki/purpose-ui/theming` entry
+
+The entry is a new `src/theming/index.ts`, with the implementation in `src/internal/theming/`:
+
+- `styleText.ts` has `themeStyleText(theme: GeneratedTheme): string`. For each scheme it emits a rule `[data-theme="<name>"]` or `[data-theme="<name>-dark"]` with `color-scheme` and every token as `--<token>: <value>;`, in `THEME_TOKENS` order. Tokens derived on `:root` in `theme.css` resolve on whatever element carries `data-theme`, as they do for the built-in palettes.
+- `applyTheme.ts`:
+  - `applyTheme(theme, { document } = {})` creates or replaces `<style data-purpose-ui-theme>` at the end of `<head>`, so it comes after the compiled CSS. It throws for the built-in palette names.
+  - `removeTheme()` deletes the element.
+- `storedTheme.ts`:
+  - `StoredTheme = { version: 1, generator: string, config: ThemeConfig, scheme: ColorScheme, css: string }`, where `ColorScheme` is `'light' | 'dark' | 'system'`, the same union as web-platform.
+  - `readStoredTheme(key)` parses the entry with `parseThemeConfig`. It returns `null` for a missing, invalid or unreadable entry, and regenerates `css` when `generator` is not the current package version.
+  - `storeTheme(key, config, scheme)` writes the entry, swallowing storage errors.
+  - `clearStoredTheme(key)` removes it.
+  - `css` is stored so `theme-init.js` can apply it without bundling the generator. It is about 3 KB.
+- `themeName(config, scheme, prefersDark)` returns `<name>` or `<name>-dark`.
+- `useStoredTheme({ storageKey, root? })` is built on `useSyncExternalStore`, over storage plus the `storage` event, and returns `{ config, scheme, setConfig, setScheme, clear }`. An effect applies the CSS and sets `data-theme`. With `system` it listens to `matchMedia('(prefers-color-scheme: dark)')`.
+- `ThemeSettings.tsx` is a controlled `{ value: ThemeConfig, onChange, labels }` form built from library controls:
+  - `FormField` with `ColorInput` for the base colour.
+  - `Select` for the harmony scheme.
+  - `SegmentedControl` for radius (`sharp`, `soft`, `round`) and contrast (`AA`, `AAA`).
+  - A swatch row: four small framed swatches with role names in text. The frame carries meaning, since each one is a colour sample.
+
+  It is unboxed and lays out in one column on narrow screens. `labels` holds every string, including scheme option names, so apps own their wording and translations.
+
+- `culori` is reached only through the generator, so only the `theme-generator` and `theming` chunks import it. A build check keeps it out of the component chunks.
+- Alternative: put all of this in `theme-generator`. Rejected: that entry is specified as DOM- and React-free so the CLI can use it in Node.
+- Alternative: inline custom properties on `<html>`. Rejected: they would beat every `[data-theme]` rule, including scoped previews, and could not hold a light and a dark variant at once.
+
+### No-flash script as a static file
+
+`theme-init.js` sits at the package root, is hand-written ES2017 and is exported as `./theme-init.js`. It reads `document.currentScript.dataset.storageKey`, parses the entry, appends `<style data-purpose-ui-theme>` with `css`, and sets `data-theme` only when the tag has `data-apply-theme`. Apps copy it into their public directory or serve it from the package. It never bundles the generator. A spec checks that its storage and markup contract matches `storedTheme.ts` and `applyTheme.ts`.
+
+### Docs site
+
+- The generator page (`add-theme-generator` group 4) gains a "Colour harmony" group at the top: base colour and scheme. The seed `ColorInput`s show harmony values. Editing one pins it, which shows a "Reset to harmony" button next to it. The page state holds `harmony` plus the pinned seeds only. Export, share link and storage write that raw state, and `parseThemeConfig` resolves the rest.
+- "Use on this site" stores the theme under `ui-docs-custom-theme` with the name forced to `custom`, and calls `applyThemeChoice({ palette: 'custom', scheme })`. "Remove custom theme" clears it and switches the site to `generic`.
+- In `themeChoice.ts`, `Palette` gains `custom`. `ThemeMenu` lists "Custom" when the entry exists, and otherwise a "Create a custom theme" link to the generator page.
+- `index.html` loads the package's `theme-init.js` (copied by the docs build) with `data-storage-key="ui-docs-custom-theme"` before the docs' own `theme-init.js`. The docs script accepts `custom` only when the theme `<style>` exists, and otherwise falls back to `generic`.
+- New pages:
+  - A `theming` guide section covering `applyTheme`, `useStoredTheme` and `theme-init.js`, with a CSP note.
+  - The `ThemeSettings` component page, which the coverage spec requires.
+- Colours on the page come only from theme tokens and the generated preview tokens. The swatches use generated values as data, not fixed design colours.
+
+## Risks / Trade-offs
+
+- [A harmony accent lands near the error or warning hue] → Status colours keep fixed hues, and pinning a seed overrides the harmony. The docs page shows the status colours next to the harmony swatches, so a clash is visible.
+- [Stored CSS goes stale after an upgrade] → The stored `generator` version triggers regeneration in `readStoredTheme` and the hook. `theme-init.js` applies the stale CSS for one paint at most, then the hook replaces it.
+- [The runtime style order loses to app CSS] → The `<style>` element goes last in `<head>`, and rule names do not collide with built-in palettes, which applying a built-in name refuses.
+- [Old generators reject `harmony` configs] → The changeset and theming guide say a `harmony` config needs `>=0.5.0`. The CLI reports the unknown field with its path.
+- [`theming` pulls in `culori` (about 20 KB min)] → Only apps that import `theming` pay for it, and `theme-init.js` stays generator-free.
+
+## Migration Plan
+
+Additive. Ships as `0.5.0` through `next` → `main`. Existing configs, CSS and components are unchanged. Rollback is a patch that removes the `theming` exports and the `harmony` field, which no released consumer depends on yet.
