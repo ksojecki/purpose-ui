@@ -23,11 +23,19 @@ export interface ExpandToggleProps extends Omit<
    * @default false
    */
   showLabel?: boolean;
-  /** @default false */
+  /**
+   * Stretches the button to the width of its container. Applies with `showLabel`; the icon-only button stays square.
+   *
+   * @default false
+   */
   fullWidth?: boolean;
+  /** Semantic action meaning, as on `Button`. Without `purpose` or `tone`, the icon-only toggle is a ghost button. */
   purpose?: ActionPurpose;
+  /** Button size. */
   size?: IconButtonSize;
+  /** Explicit override of the purpose tone. */
   tone?: ButtonTone;
+  /** Explicit override of the purpose variant. */
   variant?: ButtonVariant;
 }
 
