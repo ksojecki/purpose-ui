@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Defines the public name of the component library, how it publishes a public stable channel on npmjs and an internal dev channel on GitHub Packages, and how consumers pick one.
+Defines the public name of the component library, how it publishes a stable channel and a dev channel on npmjs, and how consumers pick one.
 
 ## Requirements
 
 ### Requirement: Package is named @ksojecki/purpose-ui
 
-The library SHALL be published as `@ksojecki/purpose-ui` on both registries, with the same export subpaths as before (`/actions`, `/data`, `/feedback`, `/forms`, `/icons`, `/layout`, `/navigation`, `/overlays`, `/typography`, `/theme.css`, `/themes/*.css`, `/styles/*.css`).
+The library SHALL be published as `@ksojecki/purpose-ui` on npmjs, with the same export subpaths as before (`/actions`, `/data`, `/feedback`, `/forms`, `/icons`, `/layout`, `/navigation`, `/overlays`, `/typography`, `/theme.css`, `/themes/*.css`, `/styles/*.css`).
 
 #### Scenario: Import a component group
 
@@ -41,7 +41,7 @@ Every stable version SHALL be published to the public npmjs registry under the `
 
 ### Requirement: Stable releases come only from a merged Version packages PR
 
-A stable version SHALL be published only for a `main` commit produced by merging the Version packages PR. A version with a prerelease identifier SHALL never be published to npmjs.
+A stable version SHALL be published only for a `main` commit produced by merging the Version packages PR. The stable publish job SHALL never publish a version with a prerelease identifier and SHALL never run for a ref other than `main`.
 
 #### Scenario: Version packages PR merges
 
@@ -53,38 +53,24 @@ A stable version SHALL be published only for a `main` commit produced by merging
 - **WHEN** a `main` commit that did not come from the Version packages PR carries a version not yet on npmjs
 - **THEN** the release workflow publishes nothing
 
-#### Scenario: Prerelease reaches the npm publish step
+#### Scenario: Prerelease reaches the stable publish step
 
-- **WHEN** the npm publish job runs with a `package.json` version that contains a prerelease identifier
+- **WHEN** the stable publish job runs with a `package.json` version that contains a prerelease identifier
 - **THEN** the job fails before publishing
 
-#### Scenario: Publish attempted from another branch
+#### Scenario: Stable publish attempted from another branch
 
-- **WHEN** the npm publish job runs for a ref other than `main`
-- **THEN** the `npm` environment rejects the job and nothing is published
+- **WHEN** the stable publish job runs for a ref other than `main`
+- **THEN** the job fails before publishing and nothing is published under `latest`
 
-### Requirement: Stable releases are mirrored to the internal registry
+### Requirement: Dev builds publish from next to npmjs under the next tag
 
-Every stable version on npmjs SHALL also be on GitHub Packages under the `latest` dist-tag, with the identical tarball, so internal consumers can install stable versions without changing registries. Re-running the release workflow SHALL complete a missing mirror even when npmjs already has the version.
-
-#### Scenario: Internal consumer installs a stable version
-
-- **WHEN** a project mapped to GitHub Packages for `@ksojecki` installs `@ksojecki/purpose-ui@<stable-version>`
-- **THEN** the install resolves from npm.pkg.github.com and the tarball integrity matches npmjs
-
-#### Scenario: Mirror failed on the first run
-
-- **WHEN** npmjs has a stable version that GitHub Packages lacks and the release workflow is re-run
-- **THEN** the workflow publishes the npmjs tarball to GitHub Packages and skips npmjs
-
-### Requirement: Dev builds publish from next to the internal registry only
-
-Pushes to `next` that leave unreleased changesets SHALL publish a prerelease of the latest pushed commit to GitHub Packages under the `next` dist-tag. A queued push MAY be superseded by a later one. Dev builds SHALL NOT be published to npmjs.
+Pushes to `next` that leave unreleased changesets SHALL publish a prerelease of the latest pushed commit to npmjs under the `next` dist-tag, with provenance. A queued push MAY be superseded by a later one. A dev build SHALL never move the `latest` dist-tag.
 
 #### Scenario: Feature PR merges into next
 
 - **WHEN** a PR with a changeset merges into `next`
-- **THEN** GitHub Packages gets a new `@ksojecki/purpose-ui` prerelease and the `next` dist-tag points at it
+- **THEN** npmjs gets a new `@ksojecki/purpose-ui` prerelease, the `next` dist-tag points at it and `latest` is unchanged
 
 #### Scenario: Several pushes in quick succession
 
@@ -93,7 +79,7 @@ Pushes to `next` that leave unreleased changesets SHALL publish a prerelease of 
 
 #### Scenario: Re-run of an older push
 
-- **WHEN** a `release-next` run is re-run after `next` has moved past its commit
+- **WHEN** a dev build run is re-run after `next` has moved past its commit
 - **THEN** it builds the current tip of `next`, so the `next` tag never moves back to older code, and publishes nothing when that tip is already the published `next` build
 
 #### Scenario: Push without changesets
@@ -101,10 +87,10 @@ Pushes to `next` that leave unreleased changesets SHALL publish a prerelease of 
 - **WHEN** a push to `next` leaves no changeset files
 - **THEN** the dev publish job exits without publishing
 
-#### Scenario: npmjs stays stable-only
+#### Scenario: Stable version reaches the dev publish step
 
-- **WHEN** any dev build is published
-- **THEN** `npm view @ksojecki/purpose-ui versions --registry https://registry.npmjs.org` lists no prerelease versions
+- **WHEN** the dev publish job computes a version without a prerelease identifier
+- **THEN** the job fails before publishing
 
 ### Requirement: Dev versions are ordered and traceable
 
@@ -122,8 +108,13 @@ A dev version SHALL have the form `<next-stable-version>-next.<UTC timestamp YYY
 
 #### Scenario: Trace a dev build
 
-- **WHEN** a consumer runs `npm view @ksojecki/purpose-ui@<dev-version> gitHead` against GitHub Packages
-- **THEN** it returns the `next` commit the build came from
+- **WHEN** a consumer runs `npm view @ksojecki/purpose-ui@<dev-version> gitHead --registry https://registry.npmjs.org`
+- **THEN** it returns the `next` commit the build came from, and the version's npmjs page shows a provenance statement for that commit
+
+#### Scenario: Next major
+
+- **WHEN** `next` carries a `major` changeset on top of stable `1.4.2`
+- **THEN** dev builds are published as `2.0.0-next.<timestamp>` while `latest` stays on `1.4.2`
 
 ### Requirement: next always contains main
 
@@ -134,16 +125,21 @@ Dev builds SHALL be published only when `main` is an ancestor of the `next` comm
 - **WHEN** a stable version is released from `main` and `next` has not yet merged `main`
 - **THEN** the dev publish job fails with a message to merge `main` into `next`, and publishes after that merge
 
-### Requirement: Consumers choose a channel by registry mapping
+### Requirement: Consumers choose a channel by dist-tag or version
 
-A consumer SHALL select the internal channel by mapping the `@ksojecki` scope to `https://npm.pkg.github.com` with a read token, and the public channel by having no mapping.
+Both channels SHALL install from npmjs without a token or registry mapping. A consumer SHALL get the stable channel from `latest` or a stable version range, and the dev channel only by requesting `next` or an exact `-next.` version.
 
-#### Scenario: web-projects uses the internal channel
+#### Scenario: Stable range never picks a dev build
 
-- **WHEN** web-projects installs with its `.npmrc` mapping `@ksojecki` to GitHub Packages and pins a `-next.` version
-- **THEN** pnpm resolves that dev build from GitHub Packages
+- **WHEN** a project depends on `^0.4.0` and `0.5.0-next.<timestamp>` is the newest version on npmjs
+- **THEN** the install resolves the newest stable `0.4.x` version
 
-#### Scenario: External project uses the public channel
+#### Scenario: Dev channel without a token
 
-- **WHEN** a project outside web-projects pins a stable version with no `.npmrc` mapping
-- **THEN** it resolves from npmjs and never asks for a GitHub token
+- **WHEN** a project with no `.npmrc` runs `npm install @ksojecki/purpose-ui@next`
+- **THEN** npm installs the current dev build from registry.npmjs.org
+
+#### Scenario: web-projects installs without a token
+
+- **WHEN** web-projects runs a frozen install from an empty store with no `NODE_AUTH_TOKEN`
+- **THEN** every `@ksojecki/purpose-ui` tarball resolves from registry.npmjs.org
