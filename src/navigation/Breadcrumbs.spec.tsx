@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { Breadcrumbs, type BreadcrumbsProps } from './Breadcrumbs';
 
@@ -41,5 +41,22 @@ describe('Breadcrumbs', () => {
     renderTrail({ items: [{ label: 'Start', to: '/' }, { label: 'Konto' }], label: 'Ścieżka' });
 
     expect(screen.getByRole('navigation', { name: 'Ścieżka' })).toBeInTheDocument();
+  });
+
+  it('puts only the links in the tab order', () => {
+    renderTrail({
+      items: [
+        { label: 'Home', to: '/' },
+        { label: 'Categories', to: '/categories' },
+        { label: 'Food' },
+      ],
+    });
+
+    const focusable = Array.from(
+      screen.getByRole('navigation').querySelectorAll<HTMLElement>('a[href], [tabindex]'),
+    );
+    expect(focusable.map((element) => element.textContent)).toEqual(['Home', 'Categories']);
+    act(() => focusable[1].focus());
+    expect(screen.getByRole('link', { name: 'Categories' })).toHaveFocus();
   });
 });
