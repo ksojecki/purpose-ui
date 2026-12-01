@@ -164,7 +164,6 @@ async function auditPage(page, url, combo, config) {
   });
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
-  await page.addScriptTag({ path: PAGE_INSPECT_SCRIPT });
 
   const overflowMetrics = await page.evaluate(() => globalThis.purposeUiAudit.measureOverflow());
   const rawSamples = await page.evaluate(() => globalThis.purposeUiAudit.samplePageText());
@@ -211,6 +210,7 @@ async function auditCombo(browser, urls, combo, config) {
     ([key, value]) => localStorage.setItem(key, value),
     [THEME_STORAGE_KEY, JSON.stringify({ palette: combo.palette, scheme: combo.scheme })],
   );
+  await context.addInitScript({ path: PAGE_INSPECT_SCRIPT });
   const page = await context.newPage();
   const results = [];
   for (const url of urls) {
