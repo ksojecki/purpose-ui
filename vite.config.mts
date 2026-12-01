@@ -29,7 +29,10 @@ export default defineConfig(() => ({
           'theme-generator',
         ]
           .map((folder) => [`${folder}/index`, `src/${folder}/index.ts`])
-          .concat([['theme-generator/cli', 'src/theme-generator/cli.ts']]),
+          .concat([
+            ['theme-generator/cli', 'src/theme-generator/cli.ts'],
+            ['agent-skills/cli', 'src/agent-skills/cli.ts'],
+          ]),
       ),
       fileName: (_format: string, name: string) => `${name}.js`,
       formats: ['es' as const],

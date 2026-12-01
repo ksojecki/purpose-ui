@@ -1,0 +1,106 @@
+---
+name: purpose-ui
+description: Build React UI with @ksojecki/purpose-ui components, semantic purpose props and plain page layout instead of hand-written daisyUI classes or raw elements. Use when writing or reviewing JSX in a project that depends on @ksojecki/purpose-ui.
+---
+
+# purpose-ui
+
+Use `@ksojecki/purpose-ui` for every pattern it covers. Docs with live examples and props: [sojecki.pl/ui](https://sojecki.pl/ui/). For styles, palettes and dark mode, use `purpose-ui-theming`.
+
+## Rules
+
+- Import from a group subpath (`@ksojecki/purpose-ui/actions`), never from the package root.
+- Do not hand-write daisyUI component classes (`btn`, `alert`, `badge`, `table`, `input`, `select`, `card`, `modal`, ...) or raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<dialog>` and `<h1>`-`<h4>` when a component below covers them.
+- Pick a semantic `purpose`, never a colour. `tone` and `variant` are escape hatches; use one only when no purpose fits and say why in the review.
+- Lay out with Tailwind utilities in your JSX (flex, grid, gap, responsive variants). Do not add local classes or components that repeat a pattern the library has.
+- Do not size icons inside `Button` or `IconButton`; the button sizes them.
+- `Link`, `NavMenu`, `Menu` and the consent components render `react-router` links, so mount them inside a router.
+
+## Purpose values
+
+- `ActionPurpose` (`Button`, `Link`, icon actions): `save`, `cancel`, `delete`, `create`, `edit`, `confirm`, `neutral`
+- `StatusPurpose` (`Alert`): `info`, `success`, `warning`, `error`
+- `BadgePurpose` (`Badge`) and `ProgressPurpose` (`Progress`): `StatusPurpose` plus `neutral`
+- `RangePurpose` (`Range`): `primary` plus `StatusPurpose`
+
+## Layout: plain first
+
+Lay out pages with plain sections, spacing and dividers: `PageHeader appearance="plain"`, `Section appearance="plain"`, `Divider`. Frame a block (`Card`, a default `Section`, `Metric appearance="boxed"`) only when the box carries meaning: a repeated item in a collection, a dialog, or a group that must stand apart from its surroundings.
+
+## Components
+
+Each line starts with the components it describes.
+
+### actions
+
+- `Button`: a labelled action; set `purpose` and `type`.
+- `ButtonGroup`: buttons that belong together.
+- `IconButton`: an icon-only action; always pass an accessible `label`.
+- `EditButton`, `DeleteButton`, `NewButton`: icon actions with a fixed purpose and icon.
+- `ButtonSizeProvider`: sets the size of every button inside it.
+
+### data
+
+- `DataTable`: tables from objects (`rows`, optional `columns` with `kind: 'number'`, `format`, `render`). Prefer it over writing `thead`/`tr`/`td`.
+- `Table`: a styled table when you need to write the rows yourself.
+- `Metric`, `MetricGroup`: a labelled value and a row of them.
+- `Avatar`: an image or initials for a person.
+
+### feedback
+
+- `Alert`: a status message with a `StatusPurpose`.
+- `Badge`: a short status label.
+- `Toast`, `ToastRegion`: transient notifications and the region that announces them.
+- `Progress`, `Spinner`, `Skeleton`: determinate progress, indeterminate wait, and a loading placeholder.
+- `Tooltip`: a short hint for a control.
+- `ConfirmDeletePanel`: inline confirmation before a destructive action.
+- `EmptyState`: what to show when a list or page has no data yet.
+
+### forms
+
+- `Field`, `FieldMessage`, `FieldMessages`: label, hint and error wiring around any control.
+- `FormField`: `Field` plus a control that takes the result of react-hook-form's `register()`.
+- `Input`, `Select`, `Textarea`, `Checkbox`, `Radio`, `RadioGroup`, `Switch`, `Range`, `ColorInput`, `FileInput`: form controls.
+- `DatePicker`, `TimePicker`: date and time entry.
+- `SegmentedControl`: one choice from a few options shown side by side.
+- `FilterBar`, `FilterRow`: filters above a list or table.
+- `FormActions`: the submit and cancel row of a form.
+
+### layout
+
+- `Page`: the page frame, with `Page.Title` and `Page.Content`.
+- `PageContainer`: the width and padding of page content.
+- `PageHeader`: page title, description and actions.
+- `Section`: a titled block of a page.
+- `Card`: a framed repeated item.
+- `Divider`: a separator between plain sections.
+- `Disclosure`: content that opens and closes.
+- `BottomSheet`: a panel that slides up on small screens.
+- `PublicLayout`, `Navbar`, `Footer`: the application shell and its parts.
+
+### navigation
+
+- `Link`: a router link with an optional `purpose`.
+- `Menu`, `MenuItem`, `MenuButton`, `MenuTitle`, `MenuNavLink`: vertical menus.
+- `Dropdown`: a menu that opens from a trigger.
+- `NavMenu`, `NavMenuItem`, `NavMenuColumn`: site navigation.
+
+### overlays
+
+- `ModalWindow`, `NativeDialog`: dialogs (`size`: `sm`, `md`, `lg`).
+- `ConsentBanner`, `ConsentSettings`: cookie consent.
+
+### typography
+
+- `Heading`: headings; use it instead of `<h1>`-`<h4>`.
+- `Paragraph`: body text.
+- `Prose`: long-form rich text.
+
+### Other subpaths
+
+- `icons`: the Tabler icon set from `react-icons/tb` (`TbPlus`, `TbTrash`, ...) and `IconType`. Import icons by name, never `import * as`.
+- `theme-generator`: the theme config schema and `themeCss` for building palettes in code; see `purpose-ui-theming`.
+
+## Missing component
+
+If no component fits, do not work around it with raw markup or local copies. Add the component to [ksojecki/purpose-ui](https://github.com/ksojecki/purpose-ui) first (an issue or a PR to `next`), then use the release that has it.
