@@ -1,0 +1,22 @@
+---
+title: StepList
+description: An ordered list of steps, each with a status.
+group: feedback
+components: [StepList]
+---
+
+Use `StepList` to show where a multi-step job is: an import of several accounts, a batch of uploads, a setup checklist. Each item has a `status` of `pending`, `active`, `done` or `failed`, and optional `detail` text such as a row count.
+
+<Example name="step-list/import" />
+
+## Status for screen readers
+
+Each row has an icon, or a spinner while it is `active`, plus a status word that screen readers read. The icon and colour are not the only signal. Pass `labels` to translate the words. The active row has `aria-current="step"`.
+
+The list does not announce changes, and neither does `Progress`. To tell screen reader users that a step finished or failed, show a toast with `useToast` from [ToastProvider](../toast-provider/), whose region announces it without moving focus.
+
+<Example name="step-list/translated" />
+
+## Failures
+
+A `failed` step shows its `detail` in the error colour. Keep the message short; put longer explanations in an `Alert` below the list.
