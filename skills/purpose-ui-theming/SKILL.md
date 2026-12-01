@@ -41,7 +41,7 @@ npx purpose-ui-theme build purpose-ui.theme.json -o src/<name>.theme.css
 npx purpose-ui-theme check purpose-ui.theme.json -o src/<name>.theme.css   # in CI
 ```
 
-`build` fails when a required contrast pair fails (`--allow-contrast-failures` writes anyway); `check` fails when the CSS is stale. The [theme generator](https://sojecki.pl/ui/theme-generator/) previews a config. Import the generated file in place of `themes/<palette>.css`.
+`build` fails when a required contrast pair fails (`--allow-contrast-failures` writes anyway); `check` fails when the CSS is stale. The [theme generator](https://sojecki.pl/ui/theme-generator/) previews a config. Import the generated file in place of `themes/<palette>.css`, using the composed setup above (not a `styles/*.css` entry).
 
 A config can name one colour and a harmony instead of every seed: `"harmony": { "base": "#2f6b7a", "scheme": "triadic" }` (monochromatic, analogous, complementary, split-complementary, triadic, tetradic). Seeds set in `colors` stay as written. Needs `>=0.5.0`.
 
