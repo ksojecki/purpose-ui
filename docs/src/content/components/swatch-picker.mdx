@@ -1,0 +1,22 @@
+---
+title: SwatchPicker
+description: A single choice from a set of colour swatches.
+group: forms
+components: [SwatchPicker]
+---
+
+Use `SwatchPicker` to choose one colour from a fixed palette, such as a category colour. To let people enter any colour, use [ColorInput](../color-input/).
+
+Each option needs a `label`, which is its accessible name, and a `color`, which can be any CSS background: a hex colour, a theme variable or a gradient. The swatches are native radio buttons. Tab moves into and out of the group, and the arrow keys change the choice.
+
+## Usage
+
+An "automatic" or "no colour" choice is a normal option with its own value.
+
+<Example name="swatch-picker/basic" />
+
+## Descriptions and marks
+
+`description` is the tooltip and is read after the colour name. `marked` draws a small dot, for example on colours another category already uses. Use both together, because the dot alone means nothing to a screen reader.
+
+<Example name="swatch-picker/used" />
