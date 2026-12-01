@@ -50,14 +50,17 @@ async function crawl(page) {
   while (queue.length > 0) {
     const url = queue.shift();
     await page.goto(url, { waitUntil: 'networkidle' });
-    const hrefs = await page.$$eval('a[href]', (links) => links.map((link) => link.href));
+    // Links inside example previews are demo content that `stayOnPage` keeps from navigating.
+    const hrefs = await page.$$eval('a[href]', (links) =>
+      links.filter((link) => !link.closest('[data-example-preview]')).map((link) => link.href),
+    );
     for (const href of hrefs) {
       const target = new URL(href);
       target.hash = '';
       target.search = '';
-      if (target.origin !== base.origin) {
+      if (target.origin !== base.origin || !target.pathname.startsWith(base.pathname)) {
         external.add(target.href);
-      } else if (target.pathname.startsWith(base.pathname) && !seen.has(target.href)) {
+      } else if (!seen.has(target.href)) {
         seen.add(target.href);
         queue.push(target.href);
       }
@@ -264,8 +267,8 @@ for (const palette of palettes) {
         await page.evaluate(() => document.fonts.ready);
         const metrics = await page.evaluate(inspectPage);
         const combo = `${palette}-${scheme}-${width}`;
-        const shot = `shots/${pageKey(url)}__${combo}.png`;
-        if (!args['no-screenshots']) {
+        const shot = args['no-screenshots'] ? null : `shots/${pageKey(url)}__${combo}.png`;
+        if (shot) {
           // A viewport as tall as the page avoids fullPage capture artefacts with anchored popovers.
           const height = await page.evaluate(() => document.documentElement.scrollHeight);
           await page.setViewportSize({ width, height: Math.min(height, 16000) });
@@ -331,12 +334,15 @@ writeFileSync(
   ].join('\n'),
 );
 
+const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 const cells = (r) =>
-  `<figure><a href="${r.shot}"><img loading="lazy" src="${r.shot}" width="${r.width < 768 ? 120 : 240}"></a><figcaption>${r.palette}-${r.scheme} ${r.width}</figcaption></figure>`;
+  r.shot
+    ? `<figure><a href="${r.shot}"><img loading="lazy" src="${r.shot}" width="${r.width < 768 ? 120 : 240}"></a><figcaption>${r.palette}-${r.scheme} ${r.width}</figcaption></figure>`
+    : '';
 const sheet = urls
   .map(
     (url) =>
-      `<section><h2>${pageKey(url)}</h2><div>${results
+      `<section><h2>${escapeHtml(pageKey(url))}</h2><div>${results
         .filter((r) => r.url === url)
         .map(cells)
         .join('')}</div></section>`,
