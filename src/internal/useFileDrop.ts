@@ -44,6 +44,7 @@ function hasFiles(event: DragEvent) {
 export function useFileDrop({ input, accept, multiple, disabled, onReject }: FileDropOptions) {
   const depth = useRef(0);
   const [dragging, setDragging] = useState(false);
+  const inert = () => Boolean(disabled || input?.matches(':disabled'));
 
   const handleDrop = (event: DragEvent) => {
     depth.current = 0;
@@ -52,7 +53,7 @@ export function useFileDrop({ input, accept, multiple, disabled, onReject }: Fil
       return;
     }
     const files = Array.from(event.dataTransfer?.files ?? []);
-    const outcome = dropOutcome(files, { accept, multiple, disabled });
+    const outcome = dropOutcome(files, { accept, multiple, disabled: inert() });
     event.preventDefault();
     if (outcome === 'reject') {
       onReject(files.filter((file) => !fileMatchesAccept(file, accept)));
@@ -65,7 +66,7 @@ export function useFileDrop({ input, accept, multiple, disabled, onReject }: Fil
     dragging,
     handlers: {
       onDragEnter: (event: DragEvent) => {
-        if (disabled || !hasFiles(event)) {
+        if (inert() || !hasFiles(event)) {
           return;
         }
         depth.current += 1;

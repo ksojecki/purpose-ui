@@ -152,6 +152,22 @@ describe('FileInput', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it('ignores drops inside a disabled fieldset', () => {
+    const onChange = vi.fn<() => void>();
+    render(
+      <fieldset disabled>
+        <FileInput aria-label="Statement" onChange={onChange} />
+      </fieldset>,
+    );
+    const input = screen.getByLabelText('Statement');
+    const zone = zoneOf(input);
+
+    fireEvent.dragEnter(zone, { dataTransfer: { types: ['Files'] } });
+    expect(zone.dataset.dragging).toBeUndefined();
+    dropOn(input, [csv]);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('removes the selection and reports empty files', () => {
     const onChange = vi.fn<() => void>();
     render(<FileInput aria-label="Statement" onChange={onChange} />);
