@@ -26,11 +26,14 @@ const DEFAULT_STATUS_HUES: Record<(typeof STATUS_ROLES)[number], number> = {
   error: 25,
 };
 
-const RADIUS_PRESET_VALUES: Record<'sharp' | 'soft' | 'round', RadiusValues> = {
-  sharp: { selector: 0, field: 0, box: 0 },
-  soft: { selector: 0.375, field: 0.375, box: 0.5 },
-  round: { selector: 1, field: 0.75, box: 1 },
-};
+/** Corner radii in rem of each `shape.radius` preset. */
+export const RADIUS_PRESET_VALUES: Readonly<
+  Record<'sharp' | 'soft' | 'round', Readonly<RadiusValues>>
+> = Object.freeze({
+  sharp: Object.freeze({ selector: 0, field: 0, box: 0 }),
+  soft: Object.freeze({ selector: 0.375, field: 0.375, box: 0.5 }),
+  round: Object.freeze({ selector: 1, field: 0.75, box: 1 }),
+});
 
 const BASE_L: Record<Scheme, { 100: number; 200: number; 300: number; content: number }> = {
   light: { 100: 0.99, 200: 0.955, 300: 0.89, content: 0.24 },

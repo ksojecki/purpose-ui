@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sojecki.pl/ui/theme-config.schema.json",
+  "title": "@ksojecki/purpose-ui theme config",
+  "description": "Seeds for a light and a dark daisyUI theme. Without `harmony`, `colors` needs primary, secondary, accent and neutral. Build the CSS with `npx purpose-ui-theme build <config> -o <file.css>`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "name"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "description": "Config format version."
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "not": {
+        "pattern": "-dark$"
+      },
+      "description": "Light theme name; the dark theme is `<name>-dark`."
+    },
+    "harmony": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base", "scheme"],
+      "description": "Derives every seed missing from `colors` from one base colour by rotating its OKLCH hue.",
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/hex",
+          "description": "Primary colour that the other seeds derive from."
+        },
+        "scheme": {
+          "enum": [
+            "monochromatic",
+            "analogous",
+            "complementary",
+            "split-complementary",
+            "triadic",
+            "tetradic"
+          ]
+        }
+      }
+    },
+    "colors": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "primary": {
+          "$ref": "#/$defs/hex"
+        },
+        "secondary": {
+          "$ref": "#/$defs/hex"
+        },
+        "accent": {
+          "$ref": "#/$defs/hex"
+        },
+        "neutral": {
+          "$ref": "#/$defs/hex",
+          "description": "Hue and tint of the base and surface colours."
+        },
+        "info": {
+          "$ref": "#/$defs/hex"
+        },
+        "success": {
+          "$ref": "#/$defs/hex"
+        },
+        "warning": {
+          "$ref": "#/$defs/hex"
+        },
+        "error": {
+          "$ref": "#/$defs/hex"
+        }
+      }
+    },
+    "contrast": {
+      "enum": ["AA", "AAA"],
+      "default": "AA"
+    },
+    "shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "radius": {
+          "default": "soft",
+          "oneOf": [
+            {
+              "enum": ["sharp", "soft", "round"]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["selector", "field", "box"],
+              "properties": {
+                "selector": {
+                  "$ref": "#/$defs/rem"
+                },
+                "field": {
+                  "$ref": "#/$defs/rem"
+                },
+                "box": {
+                  "$ref": "#/$defs/rem"
+                }
+              }
+            }
+          ]
+        },
+        "border": {
+          "enum": [1, 2],
+          "default": 1,
+          "description": "Border width in px."
+        }
+      }
+    },
+    "overrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Token values (names without `--`) used verbatim instead of the derived ones.",
+      "properties": {
+        "light": {
+          "$ref": "#/$defs/overrides"
+        },
+        "dark": {
+          "$ref": "#/$defs/overrides"
+        }
+      }
+    }
+  },
+  "if": {
+    "not": {
+      "required": ["harmony"]
+    }
+  },
+  "then": {
+    "required": ["colors"],
+    "properties": {
+      "colors": {
+        "type": "object",
+        "required": ["primary", "secondary", "accent", "neutral"]
+      }
+    }
+  },
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+    },
+    "rem": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "overrides": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/token"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[^;{}]*[^;{}\\s][^;{}]*$"
+      }
+    },
+    "token": {
+      "enum": [
+        "color-primary",
+        "color-primary-content",
+        "color-secondary",
+        "color-secondary-content",
+        "color-accent",
+        "color-accent-content",
+        "color-neutral",
+        "color-neutral-content",
+        "color-info",
+        "color-info-content",
+        "color-success",
+        "color-success-content",
+        "color-warning",
+        "color-warning-content",
+        "color-error",
+        "color-error-content",
+        "color-base-100",
+        "color-base-200",
+        "color-base-300",
+        "color-base-content",
+        "radius-selector",
+        "radius-field",
+        "radius-box",
+        "size-selector",
+        "size-field",
+        "border",
+        "depth",
+        "noise",
+        "paper-dark",
+        "paper-border",
+        "ink-muted",
+        "navbar-bg",
+        "navbar-content",
+        "control-border",
+        "soft-ink-share",
+        "paper-shadow",
+        "elevation-1",
+        "elevation-2",
+        "elevation-3",
+        "surface-highlight",
+        "overlay-scrim"
+      ]
+    }
+  }
+}

@@ -17,20 +17,20 @@
 ## 3. ColorInput
 
 - [x] 3.1 Add `ColorInput` to `src/forms/` and export it from `forms/index.ts`, and verify `ColorInput.spec.tsx` covers swatch → text, text → swatch, lowercase normalisation, `#rgb`, invalid partial text (`aria-invalid`, no `onChange`) and labels inside `Field`
-- [ ] 3.2 Add the `color-input` docs page with examples and JSDoc on props, and verify `tests/docs-coverage.spec.ts` and `tests/prop-defaults.spec.ts` pass (JSDoc and `prop-defaults` done here; the page moves to web-projects with group 4)
+- [x] 3.2 Add the `color-input` docs page with examples and JSDoc on props, and verify `tests/docs-coverage.spec.ts` and `tests/prop-defaults.spec.ts` pass (JSDoc and `prop-defaults` done here; the page moves to web-projects with group 4)
 - [x] 3.3 Check `ColorInput` with keyboard only (Tab reaches the swatch and text field, Enter/Space opens the picker) and with a screen reader (names "Primary" and "Primary colour picker"), in every palette, light and dark
 
 ## 4. Docs theme generator page
 
 Blocked by: ksojecki/purpose-ui#41 moved the docs to ksojecki/web-projects `apps/ui-docs/web`; this group is implemented there once a purpose-ui build with `theme-generator` is installed. Owner: Devin (requested by Kamil). Next check: after this PR merges and the `next` dev build publishes.
 
-- [ ] 4.1 Add `docs/src/pages/theme-generator.astro`, the `ThemeGenerator` island and a "Tools" nav section, and verify `pnpm build:docs` emits `theme-generator/index.html` and the sidebar links to it
-- [ ] 4.2 Build controls for every config field and the scoped light/dark previews (side by side on wide screens, switch on narrow), and verify in the browser that changing primary updates both previews, including the focus ring of a focused control, and that the site theme stays as chosen in the header
-- [ ] 4.3 Add the contrast report with text pass/fail labels, and verify an override that fails shows the failing pair, its ratio and the CLI note
-- [ ] 4.4 Add export and restore: download JSON and CSS, load file with located errors, copy share link, storage restore (hash before storage), and the CLI command and imports for the current name. Verify in the browser the file round trip, a share link in a fresh profile, and an invalid file leaving the setup unchanged
-- [ ] 4.5 Keep a copy of `theme-config.schema.json` in `docs/public/`, and verify a spec that the two files are identical and that the built site serves `/theme-config.schema.json`
-- [ ] 4.6 Add the "Your own palette" section to `docs/src/content/guides/theming.mdx`, and a usage line to `README.md`. Verify the guide commands run as written in the clean consumer from 2.2
-- [ ] 4.7 Check the page with keyboard and a screen reader, on a narrow screen, and with the site in every palette, light and dark
+- [x] 4.1 Add `docs/src/pages/theme-generator.astro`, the `ThemeGenerator` island and a "Tools" nav section, and verify `pnpm build:docs` emits `theme-generator/index.html` and the sidebar links to it
+- [x] 4.2 Build controls for every config field and the scoped light/dark previews (side by side on wide screens, switch on narrow), and verify in the browser that changing primary updates both previews, including the focus ring of a focused control, and that the site theme stays as chosen in the header
+- [x] 4.3 Add the contrast report with text pass/fail labels, and verify an override that fails shows the failing pair, its ratio and the CLI note
+- [x] 4.4 Add export and restore: download JSON and CSS, load file with located errors, copy share link, storage restore (hash before storage), and the CLI command and imports for the current name. Verify in the browser the file round trip, a share link in a fresh profile, and an invalid file leaving the setup unchanged
+- [x] 4.5 Keep a copy of `theme-config.schema.json` in `docs/public/`, and verify a spec that the two files are identical and that the built site serves `/theme-config.schema.json`
+- [x] 4.6 Add the "Your own palette" section to `docs/src/content/guides/theming.mdx`, and a usage line to `README.md`. Verify the guide commands run as written in the clean consumer from 2.2
+- [x] 4.7 Check the page with keyboard and a screen reader, on a narrow screen, and with the site in every palette, light and dark (checked with keyboard and the Chrome accessibility tree; spoken output in a standalone screen reader not tested)
 
 ## 5. Release and checks
 

@@ -22,6 +22,18 @@ function StatefulColorInput() {
 }
 
 describe('ColorInput', () => {
+  it('takes the picker name from pickerLabel', () => {
+    render(
+      <ColorInput
+        label="Kolor"
+        onChange={() => undefined}
+        pickerLabel="Wybierz kolor"
+        value="#2f6b7a"
+      />,
+    );
+    expect(screen.getByLabelText('Wybierz kolor')).toHaveAttribute('type', 'color');
+  });
+
   it('names the text field after the label and the swatch as its picker', () => {
     render(<ColorInput label="Primary" onChange={() => {}} value="#2f6b7a" />);
     expect(screen.getByLabelText('Primary')).toHaveValue('#2f6b7a');

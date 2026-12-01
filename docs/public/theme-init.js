@@ -1,8 +1,18 @@
-// Applies the stored palette and scheme before first paint. Keep the key and shape in sync with src/app/theme/themeChoice.ts.
+// Applies the stored palette and scheme before first paint. Keep the keys and shape in sync with src/app/theme/themeChoice.ts.
+// Runs after purpose-ui-theme-init.js, which installs the custom theme's CSS when its entry is valid.
 try {
   const choice = JSON.parse(localStorage.getItem('ui-docs-theme') ?? 'null');
   const palettes = ['generic', 'budget', 'traffic', 'roadsign'];
-  const palette = palettes.includes(choice?.palette) ? choice.palette : 'generic';
+  const custom =
+    choice?.palette === 'custom' && document.__purposeUiThemeSheet
+      ? JSON.parse(localStorage.getItem('ui-docs-custom-theme') ?? 'null')?.config?.name
+      : undefined;
+  const palette =
+    typeof custom === 'string'
+      ? custom
+      : palettes.includes(choice?.palette)
+        ? choice.palette
+        : 'generic';
   const scheme =
     choice?.scheme === 'dark' || choice?.scheme === 'light'
       ? choice.scheme
