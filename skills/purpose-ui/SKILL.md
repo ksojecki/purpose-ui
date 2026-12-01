@@ -63,6 +63,7 @@ Each line starts with the components it describes.
 - `FormField`: `Field` plus a control that takes the result of react-hook-form's `register()`.
 - `Combobox`: a text input that suggests options while the user types.
 - `Input`, `Select`, `Textarea`, `Checkbox`, `Radio`, `RadioGroup`, `Switch`, `Range`, `ColorInput`, `FileInput`: form controls.
+- `SwatchPicker`: one colour from a fixed palette, as native radios; options take `label`, `color` (any CSS background), `description` and `marked`.
 - `DatePicker`, `TimePicker`: date and time entry.
 - `SegmentedControl`: one choice from a few options shown side by side.
 - `FilterBar`, `FilterRow`: filters above a list or table.

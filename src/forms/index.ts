@@ -21,3 +21,4 @@ export * from './FilterRow';
 export * from './FormActions';
 export { DatePicker } from './DatePicker';
 export * from './TimePicker';
+export * from './SwatchPicker';
