@@ -1,8 +1,8 @@
-import { IconButton } from '../actions/IconButton';
-import { buttonClassName, type ButtonSize } from '../actions/Button';
-import type { ControlSize } from '../forms/Field';
-import { TbFile, TbUpload, TbX } from '../icons';
-import { joinClassNames } from './classNames';
+import { IconButton } from '../../actions/IconButton';
+import { buttonClassName, type ButtonSize } from '../../actions/Button';
+import type { ControlSize } from '../Field';
+import { TbFile, TbUpload, TbX } from '../../icons';
+import { joinClassNames } from '../../internal/classNames';
 import { formatFileSize } from './fileSize';
 
 export const COMPACT: Record<ControlSize, boolean> = { xs: true, sm: true, md: false, lg: false };

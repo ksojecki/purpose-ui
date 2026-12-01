@@ -108,12 +108,15 @@ describe('ToastProvider', () => {
     expect(screen.queryByText('Lost')).not.toBeInTheDocument();
   });
 
-  it('trims the queue when max is lowered and shows at least one toast', () => {
+  it('trims the queue when max is lowered without resetting remaining timers', () => {
     const { rerender } = renderProvider();
     act(() => {
       ['One', 'Two', 'Three'].forEach((text) => api.show(text));
     });
 
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
     rerender(
       <ToastProvider max={0}>
         <Capture />
@@ -122,6 +125,20 @@ describe('ToastProvider', () => {
 
     expect(screen.queryByText('Two')).not.toBeInTheDocument();
     expect(screen.getByText('Three')).toBeInTheDocument();
+
+    rerender(
+      <ToastProvider max={3}>
+        <Capture />
+      </ToastProvider>,
+    );
+    expect(screen.queryByText('One')).not.toBeInTheDocument();
+    expect(screen.queryByText('Two')).not.toBeInTheDocument();
+    expect(screen.getByText('Three')).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(screen.queryByText('Three')).not.toBeInTheDocument();
   });
 
   it('gives each toast a focusable dismiss button and alerts for warnings and errors', () => {

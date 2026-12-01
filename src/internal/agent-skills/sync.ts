@@ -53,7 +53,7 @@ export function readManifest(target: string): Manifest | undefined {
 }
 
 function files(dir: string) {
-  const names = (readdirSync(dir, { recursive: true }) as string[]).filter((name) =>
+  const names = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((name) =>
     statSync(join(dir, name)).isFile(),
   );
   names.sort();

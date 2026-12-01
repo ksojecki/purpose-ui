@@ -106,9 +106,10 @@ export function ToastProvider({
 }: ToastProviderProps) {
   const [toasts, setToasts] = useState<QueuedToast[]>([]);
   const nextId = useRef(0);
-  const visible = Math.max(1, max);
-  if (toasts.length > visible) {
-    setToasts(toasts.slice(-visible));
+  const visibleLimit = Math.max(1, max);
+  // Permanently trim when `max` shrinks so raising `max` later does not resurrect evicted toasts.
+  if (toasts.length > visibleLimit) {
+    setToasts(toasts.slice(-visibleLimit));
   }
 
   const dismiss = useCallback((id: number) => {
@@ -124,10 +125,10 @@ export function ToastProvider({
         message,
         purpose: options.purpose ?? 'info',
       };
-      setToasts((current) => [...current, item].slice(-visible));
+      setToasts((current) => [...current, item].slice(-visibleLimit));
       return item.id;
     },
-    [duration, visible],
+    [duration, visibleLimit],
   );
 
   const api = useMemo<ToastApi>(() => ({ dismiss, show }), [dismiss, show]);

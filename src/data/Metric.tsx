@@ -53,6 +53,16 @@ const STAT_TONE_CLASS_NAMES: Record<StatusPurpose, string> = {
   error: 'text-error',
 };
 
+function metricGroupLayoutClassName(responsive: boolean, vertical: boolean) {
+  if (responsive) {
+    return 'stats-vertical sm:stats-horizontal';
+  }
+  if (vertical) {
+    return 'stats-vertical';
+  }
+  return undefined;
+}
+
 /**
  * Container for `Metric` items. Lay out with Tailwind classes passed in `className`.
  *
@@ -71,11 +81,7 @@ export const MetricGroup = ({
   vertical = false,
 }: MetricGroupProps) => (
   <div
-    className={joinClassNames(
-      'stats',
-      responsive ? 'stats-vertical sm:stats-horizontal' : vertical ? 'stats-vertical' : undefined,
-      className,
-    )}
+    className={joinClassNames('stats', metricGroupLayoutClassName(responsive, vertical), className)}
   >
     {children}
   </div>
