@@ -86,6 +86,7 @@ describe('FileInput', () => {
     input.addEventListener('input', onInput);
     fakeFiles(input, []);
 
+    expect(fireEvent.dragOver(input, { dataTransfer: { types: ['Files'] } })).toBe(false);
     expect(dropOn(input, [csv]).defaultPrevented).toBe(true);
     expect(onInput).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledTimes(1);
