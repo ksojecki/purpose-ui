@@ -46,7 +46,7 @@ export function Footer({ actions = [], links = [], sections = [], text }: Footer
             {sections.map((section, index) => (
               <div
                 className="flex flex-col items-center gap-2"
-                key={section.title ?? `section-${index}`}
+                key={`${index}-${section.title ?? ''}`}
               >
                 {section.title !== undefined ? (
                   <p className="font-medium">{section.title}</p>
