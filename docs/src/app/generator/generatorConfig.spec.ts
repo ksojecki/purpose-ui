@@ -45,6 +45,12 @@ describe('generator config', () => {
     });
   });
 
+  it('starts unset status colours at their generated fill and keeps harmony seeds raw', () => {
+    const { theme, seeds } = generated(pinned);
+    expect(seeds?.error).toBe(theme!.light['color-error']);
+    expect(seeds?.accent).toBe(pinned.colors?.accent);
+  });
+
   it('scopes preview tokens to the pane', () => {
     const { theme } = generated(pinned);
     const style = previewStyle(theme!.dark, 'dark') as Record<string, string>;

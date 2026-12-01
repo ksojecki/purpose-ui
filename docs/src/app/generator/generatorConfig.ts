@@ -2,6 +2,7 @@ import { BUILT_IN_PALETTES, themeStyleText } from '@ksojecki/purpose-ui/theming'
 import {
   generateTheme,
   parseThemeConfig,
+  STATUS_ROLES,
   ThemeConfigError,
   type ThemeConfigInput,
   type ThemeTokens,
@@ -77,7 +78,12 @@ export function generated(config: ThemeConfigInput) {
       return { theme: undefined, css: undefined, errors: [builtInError(parsed.name)] };
     }
     const theme = generateTheme(parsed);
-    return { theme, css: themeStyleText(theme), errors: [] as string[], seeds: parsed.colors };
+    // Unset status colours have no seed; their generated light fill is the starting point to edit.
+    const statusFills = Object.fromEntries(
+      STATUS_ROLES.map((role) => [role, theme.light[`color-${role}`]]),
+    );
+    const seeds = { ...statusFills, ...parsed.colors };
+    return { theme, css: themeStyleText(theme), errors: [] as string[], seeds };
   } catch (error) {
     if (error instanceof ThemeConfigError) {
       return {
