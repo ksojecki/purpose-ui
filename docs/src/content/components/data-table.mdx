@@ -17,7 +17,7 @@ Each column reads a `key` from the row. `kind: 'number'` right-aligns it with ta
 
 ## Sorting and pages
 
-Mark columns `sortable` and pass `sort` and `onSortChange`. A sortable header becomes a button, and the sorted column's header gets `aria-sort`, so screen readers announce the order. Clicking a column sorts it ascending; clicking it again reverses it.
+Mark columns `sortable` and pass `sort` and `onSortChange`. A sortable header becomes a button, and the sorted column's header gets `aria-sort`, so screen readers announce the order. Clicking a column that is not sorted sorts it ascending; clicking the sorted column reverses it.
 
 `DataTable` does not reorder `rows`: sort them yourself, in memory or on the server. For long lists, show one page of rows and put [Pagination](../pagination/) under the table. Go back to page 1 when the sort changes.
 
