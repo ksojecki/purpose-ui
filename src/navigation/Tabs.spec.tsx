@@ -51,7 +51,10 @@ describe('Tabs', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Summary' }));
 
     expect(
-      screen.getByText('Accounts panel').closest('[role="tabpanel"]')?.hasAttribute('hidden'),
+      screen
+        .getByRole('textbox', { hidden: true, name: 'Search categories' })
+        .closest('[role="tabpanel"]')
+        ?.hasAttribute('hidden'),
     ).toBe(true);
     fireEvent.click(screen.getByRole('tab', { name: 'Categories' }));
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Search categories' }).value).toBe(
@@ -61,6 +64,20 @@ describe('Tabs', () => {
 
   it('keeps only the selected tab in the Tab order', () => {
     render(<ControlledTabs initial="categories" />);
+
+    expect(screen.getAllByRole('tab').map((tab) => tab.tabIndex)).toEqual([-1, 0, -1]);
+  });
+
+  it('labels panels when item ids contain spaces', () => {
+    const spaced = items.map((item) => ({ ...item, id: `${item.id} view` }));
+    render(<ControlledTabs initial="summary view" tabs={spaced} />);
+
+    expect(screen.getByRole('tabpanel', { name: 'Summary' })).toBeTruthy();
+  });
+
+  it('keeps a tab stop when the selected tab is disabled', () => {
+    const tabs = items.map((item) => (item.id === 'summary' ? { ...item, disabled: true } : item));
+    render(<ControlledTabs tabs={tabs} />);
 
     expect(screen.getAllByRole('tab').map((tab) => tab.tabIndex)).toEqual([-1, 0, -1]);
   });

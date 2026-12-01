@@ -4,19 +4,24 @@ import { joinClassNames } from '../internal/classNames';
 export interface TabItem {
   /** Passed to `onValueChange`; unique within the list. */
   id: string;
+  /** Text or content of the tab button. */
   label: ReactNode;
   /** Panel shown while the tab is selected. Kept mounted and `hidden` otherwise. */
   content: ReactNode;
+  /** Cannot be selected; the arrow keys skip it. */
   disabled?: boolean;
 }
 
 export interface TabsProps {
   /** Accessible name of the tab list. */
   label: string;
+  /** One tab and panel per item, in order. */
   items: TabItem[];
   /** `id` of the selected tab. */
   value: string;
+  /** Called with the `id` of the tab the user selects. */
   onValueChange: (id: string) => void;
+  /** Classes for the wrapper around the tab list and panels. */
   className?: string;
 }
 
@@ -71,8 +76,12 @@ function targetTab(items: TabItem[], index: number, key: string) {
 export function Tabs({ label, items, value, onValueChange, className }: TabsProps) {
   const baseId = useId();
   const tabRefs = useRef(new Map<string, HTMLButtonElement>());
-  const tabId = (id: string) => `${baseId}-tab-${id}`;
-  const panelId = (id: string) => `${baseId}-panel-${id}`;
+  const tabId = (index: number) => `${baseId}-tab-${index}`;
+  const panelId = (index: number) => `${baseId}-panel-${index}`;
+
+  const tabStop =
+    items.find((item) => item.id === value && !item.disabled)?.id ??
+    items.find((item) => !item.disabled)?.id;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const target = targetTab(items, index, event.key);
@@ -99,15 +108,15 @@ export function Tabs({ label, items, value, onValueChange, className }: TabsProp
                   tabRefs.current.delete(item.id);
                 }
               }}
-              aria-controls={panelId(item.id)}
+              aria-controls={panelId(index)}
               aria-selected={selected}
               className={joinClassNames('tab', selected ? 'tab-active' : undefined)}
               disabled={item.disabled}
-              id={tabId(item.id)}
+              id={tabId(index)}
               onClick={() => onValueChange(item.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
               role="tab"
-              tabIndex={selected ? 0 : -1}
+              tabIndex={item.id === tabStop ? 0 : -1}
               type="button"
             >
               {item.label}
@@ -115,13 +124,13 @@ export function Tabs({ label, items, value, onValueChange, className }: TabsProp
           );
         })}
       </div>
-      {items.map((item) => (
+      {items.map((item, index) => (
         <div
           key={item.id}
-          aria-labelledby={tabId(item.id)}
+          aria-labelledby={tabId(index)}
           className="pt-4"
           hidden={item.id !== value}
-          id={panelId(item.id)}
+          id={panelId(index)}
           role="tabpanel"
           tabIndex={0}
         >
