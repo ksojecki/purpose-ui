@@ -208,6 +208,16 @@ describe('FileInput', () => {
     expect(screen.queryByText('ledger.csv')).toBeNull();
   });
 
+  it('reports a wrong type among several files without multiple', () => {
+    const onReject = vi.fn<(files: File[]) => void>();
+    render(<FileInput aria-label="Statement" accept=".csv" onReject={onReject} />);
+
+    dropOn(screen.getByText('Choose file'), [csv, png]);
+
+    expect(onReject).toHaveBeenCalledWith([png]);
+    expect(screen.getByText("This file type isn't accepted.")).toBeTruthy();
+  });
+
   it('takes translated text', () => {
     render(
       <FileInput

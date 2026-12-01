@@ -23,10 +23,13 @@ function copyIntoInput(input: HTMLInputElement, files: File[]) {
 
 /** `accept`: let the input take the files; `reject`: some don't match `accept`; `refuse`: ignore the drop. */
 function dropOutcome(files: File[], { accept, multiple, disabled }: Partial<FileDropOptions>) {
-  if (disabled || files.length === 0 || (!multiple && files.length > 1)) {
+  if (disabled || files.length === 0) {
     return 'refuse';
   }
-  return files.every((file) => fileMatchesAccept(file, accept)) ? 'accept' : 'reject';
+  if (!files.every((file) => fileMatchesAccept(file, accept))) {
+    return 'reject';
+  }
+  return multiple || files.length === 1 ? 'accept' : 'refuse';
 }
 
 function hasFiles(event: DragEvent) {
