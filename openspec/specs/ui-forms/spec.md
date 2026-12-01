@@ -105,7 +105,7 @@ The file input SHALL stay a native file input that takes its accessible name fro
 
 ### Requirement: Combobox is keyboard operable
 
-ArrowDown and ArrowUp SHALL open the list and move the highlight through the options, wrapping at both ends; the input SHALL point at the highlighted option with `aria-activedescendant` and the option SHALL have `aria-selected="true"`. Enter SHALL pick the highlighted option. Escape SHALL close an open list, and clear the text through `onInputChange('')` when the list is already closed. Focus SHALL stay in the input throughout.
+ArrowDown and ArrowUp SHALL open the list and move the highlight through the options, wrapping at both ends; the input SHALL point at the highlighted option with `aria-activedescendant` and the option SHALL have `aria-selected="true"`. Enter SHALL pick the highlighted option. Escape SHALL close an open list, and clear the text through `onInputChange('')` when no list or status message is shown. Focus SHALL stay in the input throughout.
 
 #### Scenario: Pick with the keyboard
 
@@ -117,9 +117,18 @@ ArrowDown and ArrowUp SHALL open the list and move the highlight through the opt
 - **WHEN** the list is open and the user presses Escape twice
 - **THEN** the first press closes the list and the second calls `onInputChange` with an empty string
 
+### Requirement: Combobox leaves composing and prevented keys alone
+
+Keys pressed while an input method composes text SHALL be left to the input method. The caller's `onKeyDown` SHALL run first, and keys it prevents SHALL be ignored by the combobox.
+
+#### Scenario: Enter confirms a composed character
+
+- **WHEN** the list has a highlighted option and the user presses Enter to confirm an input method composition
+- **THEN** no option is picked, `onSubmit` is not called and the list stays open
+
 ### Requirement: Combobox submits free text
 
-Enter with no highlighted option SHALL close the list and call `onSubmit` with the current text, so the caller can search for text that matches no suggestion.
+Enter with no highlighted option SHALL close the list and call `onSubmit` with the current text, so the caller can search for text that matches no suggestion. Without `onSubmit`, that Enter SHALL keep its native behavior and submit the enclosing form.
 
 #### Scenario: Enter without a highlight
 
@@ -128,7 +137,7 @@ Enter with no highlighted option SHALL close the list and call `onSubmit` with t
 
 ### Requirement: Combobox picks options with the pointer
 
-Clicking an option SHALL call `onSelect` with it and close the list without moving focus out of the input. Leaving the input SHALL close the list.
+Clicking an option SHALL call `onSelect` with it and close the list without moving focus out of the input; pressing an option and releasing outside it SHALL pick nothing. Moving the pointer over an option SHALL highlight it. Leaving the input SHALL close the list.
 
 #### Scenario: Click an option
 

@@ -15,8 +15,11 @@ export interface ComboboxProps extends Omit<
   ComponentPropsWithRef<'input'>,
   'size' | 'value' | 'defaultValue' | 'onChange' | 'onSelect' | 'onSubmit' | 'role'
 > {
+  /** Visible label. Without it, name the input with `aria-label`. */
   label?: string;
+  /** Help text below the input. */
   hint?: string;
+  /** Error message below the input; also marks the input invalid. */
   error?: string;
   /** @default 'md' */
   controlSize?: ControlSize;
@@ -28,13 +31,13 @@ export interface ComboboxProps extends Omit<
   fullWidth?: boolean;
   /** The typed text. The caller owns it. */
   inputValue: string;
-  /** Called with the new text on every keystroke, and with `''` when Escape clears a closed list. */
+  /** Called with the new text on every keystroke, and with `''` when Escape clears the text. */
   onInputChange: (value: string) => void;
   /** Suggestions to show. Filter or fetch them from `inputValue`; the component shows them as given. */
   options: readonly ComboboxOption[];
   /** Called with the picked option. */
   onSelect: (option: ComboboxOption) => void;
-  /** Called with the text when Enter is pressed and no option is highlighted. */
+  /** Called with the text when Enter is pressed and no option is highlighted. Without it, that Enter submits the enclosing form. */
   onSubmit?: (value: string) => void;
   /** Accessible name of the list. Defaults to `label`. */
   listLabel?: string;
@@ -58,15 +61,17 @@ const INPUT_SIZE_CLASS_NAMES: Record<ControlSize, string> = {
   lg: 'input-lg',
 };
 
-function ComboboxStatus({ loading, text }: { loading: boolean; text: string }) {
+/** Stays mounted so screen readers announce the first message too. */
+function ComboboxStatus({ loading, text }: { loading: boolean; text?: string }) {
   return (
     <output
-      className={joinClassNames(
-        COMBOBOX_PANEL_CLASS_NAME,
-        'flex items-center gap-2 px-3 py-2 text-sm',
-      )}
+      className={
+        text
+          ? joinClassNames(COMBOBOX_PANEL_CLASS_NAME, 'flex items-center gap-2 px-3 py-2 text-sm')
+          : 'sr-only'
+      }
     >
-      {loading ? <Spinner size="xs" /> : null}
+      {loading && text ? <Spinner size="xs" /> : null}
       {text}
     </output>
   );
@@ -139,6 +144,7 @@ function ComboboxControl({
   disabled,
   onBlur,
   onFocus,
+  onKeyDown,
   ...props
 }: ComboboxControlProps) {
   const state = useComboboxState({ inputValue, onInputChange, onSelect, onSubmit, options });
@@ -174,7 +180,10 @@ function ComboboxControl({
           state.openList();
           onFocus?.(event);
         }}
-        onKeyDown={state.onKeyDown}
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+          state.onKeyDown(event, expanded || status !== undefined);
+        }}
         role="combobox"
         type="text"
         value={inputValue}
@@ -185,10 +194,11 @@ function ComboboxControl({
           baseId={controlId}
           label={listLabel}
           onChoose={state.choose}
+          onHighlight={state.highlight}
           options={options}
         />
       ) : null}
-      {status ? <ComboboxStatus loading={loading === true} text={status} /> : null}
+      <ComboboxStatus loading={loading === true} text={status} />
     </div>
   );
 }

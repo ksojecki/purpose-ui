@@ -28,19 +28,16 @@ function groupOptions(options: readonly ComboboxOption[]) {
   return groups;
 }
 
-function OptionRow({
-  active,
-  baseId,
-  index,
-  onChoose,
-  option,
-}: {
+interface OptionRowProps {
   active: boolean;
   baseId: string;
   index: number;
   onChoose: (option: ComboboxOption) => void;
+  onHighlight: (index: number) => void;
   option: ComboboxOption;
-}) {
+}
+
+function OptionRow({ active, baseId, index, onChoose, onHighlight, option }: OptionRowProps) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (active) {
@@ -52,14 +49,22 @@ function OptionRow({
     <div
       aria-selected={active}
       className={joinClassNames(
-        'flex cursor-pointer items-center gap-2 rounded-field px-3 py-2 text-sm hover:bg-base-200',
+        'flex cursor-pointer items-center gap-2 rounded-field px-3 py-2 text-sm',
         active ? 'bg-base-200' : undefined,
       )}
       id={`${baseId}-option-${index}`}
-      onMouseDown={(event) => {
-        event.preventDefault();
-        if (event.button === 0) {
+      onClick={() => onChoose(option)}
+      // Assistive technology can focus an option directly; keyboard users stay in the input.
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
           onChoose(option);
+        }
+      }}
+      onMouseDown={(event) => event.preventDefault()}
+      onMouseMove={() => {
+        if (!active) {
+          onHighlight(index);
         }
       }}
       ref={ref}
@@ -80,12 +85,14 @@ export function ComboboxList({
   baseId,
   label,
   onChoose,
+  onHighlight,
   options,
 }: {
   active: number;
   baseId: string;
   label?: string;
   onChoose: (option: ComboboxOption) => void;
+  onHighlight: (index: number) => void;
   options: readonly ComboboxOption[];
 }) {
   const rows = (group: OptionGroup) =>
@@ -96,6 +103,7 @@ export function ComboboxList({
         index={index}
         key={option.value}
         onChoose={onChoose}
+        onHighlight={onHighlight}
         option={option}
       />
     ));

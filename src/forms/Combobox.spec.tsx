@@ -118,6 +118,8 @@ describe('Combobox', () => {
     const option = screen.getByRole('option', { name: 'Gdynia' });
 
     expect(fireEvent.mouseDown(option)).toBe(false);
+    expect(onSelect).not.toHaveBeenCalled();
+    fireEvent.click(option);
 
     expect(onSelect).toHaveBeenCalledWith(cities[1]);
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
@@ -156,7 +158,7 @@ describe('Combobox', () => {
   it('shows the empty text for typed text without matches', () => {
     render(<Harness emptyText="No matching address" options={[]} />);
     const input = focusInput();
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
 
     fireEvent.change(input, { target: { value: 'xyz' } });
 
@@ -183,5 +185,65 @@ describe('Combobox', () => {
     render(<Harness aria-label="Search" label={undefined} />);
 
     expect(screen.getByRole('combobox', { name: 'Search' })).toBeInTheDocument();
+  });
+
+  it('highlights the option under the pointer', () => {
+    render(<Harness />);
+    const input = focusInput();
+    const option = screen.getByRole('option', { name: 'Gdynia' });
+
+    fireEvent.mouseMove(option);
+
+    expect(option).toHaveAttribute('aria-selected', 'true');
+    expect(input).toHaveAttribute('aria-activedescendant', option.id);
+  });
+
+  it('clears the text on the first Escape when nothing is shown', () => {
+    const onInputChange = vi.fn<(value: string) => void>();
+    render(<Harness onInputChange={onInputChange} options={[]} />);
+    const input = focusInput();
+    fireEvent.change(input, { target: { value: 'xyz' } });
+    onInputChange.mockClear();
+
+    fireEvent.keyDown(input, { key: 'Escape' });
+
+    expect(onInputChange).toHaveBeenCalledWith('');
+  });
+
+  it('ignores Enter while an input method composes text', () => {
+    const onSubmit = vi.fn<(value: string) => void>();
+    render(<Harness onSubmit={onSubmit} />);
+    const input = focusInput();
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+  });
+
+  it('leaves Enter to the form without onSubmit', () => {
+    render(<Harness options={[]} />);
+    const input = focusInput();
+
+    expect(fireEvent.keyDown(input, { key: 'Enter' })).toBe(true);
+  });
+
+  it('calls the onKeyDown prop and skips keys it prevents', () => {
+    const onSelect = vi.fn<(option: ComboboxOption) => void>();
+    render(<Harness onKeyDown={(event) => event.preventDefault()} onSelect={onSelect} />);
+    const input = focusInput();
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(input).not.toHaveAttribute('aria-activedescendant');
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('keeps the status region mounted while it is empty', () => {
+    render(<Harness options={[]} />);
+
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 });
