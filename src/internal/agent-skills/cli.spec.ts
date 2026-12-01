@@ -1,4 +1,13 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { EXIT, runSkillsCli } from './cli';
@@ -109,6 +118,13 @@ describe('purpose-ui-skills', () => {
     expect(run('1.0.0', 'sync')).toBe(EXIT.invalid);
     expect(readFileSync(target('purpose-ui/SKILL.md'), 'utf8')).toBe('hand-written');
     expect(existsSync(target(MANIFEST_FILE))).toBe(false);
+  });
+
+  it('refuses to replace a broken link in place of a shipped skill', () => {
+    mkdirSync(target(), { recursive: true });
+    symlinkSync(join(cwd, 'missing'), target('purpose-ui'));
+    expect(run('1.0.0', 'sync')).toBe(EXIT.invalid);
+    expect(lstatSync(target('purpose-ui')).isSymbolicLink()).toBe(true);
   });
 
   it('ignores manifest entries that are not skill names', () => {

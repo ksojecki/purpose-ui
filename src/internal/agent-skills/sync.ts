@@ -25,6 +25,11 @@ export function listSkills(source: string) {
   return names;
 }
 
+/** True for any entry at `path`, including a symlink whose destination is missing. */
+function present(path: string) {
+  return lstatSync(path, { throwIfNoEntry: false }) !== undefined;
+}
+
 const SKILL_NAME = /^[a-z0-9][a-z0-9-]*$/;
 
 /** A skill directory name; rejects paths so a manifest cannot point outside the target. */
@@ -83,7 +88,7 @@ export function staleSkills(source: string, target: string, version: string) {
     .filter((name) => !sameTree(join(source, name), join(target, name)))
     .map((name) => `${name} differs`);
   const dropped = (manifest?.skills ?? [])
-    .filter((name) => !skills.includes(name) && existsSync(join(target, name)))
+    .filter((name) => !skills.includes(name) && present(join(target, name)))
     .map((name) => `${name} is no longer shipped`);
   return [...versionProblem(manifest, version), ...differing, ...dropped];
 }
@@ -105,14 +110,12 @@ export function syncSkills(source: string, target: string, version: string) {
   const skills = listSkills(source);
   const previous = readManifest(target)?.skills ?? [];
   const conflicts = skills.filter(
-    (name) => !previous.includes(name) && existsSync(join(target, name)),
+    (name) => !previous.includes(name) && present(join(target, name)),
   );
   if (conflicts.length > 0) {
     return { copied: [], removed: [], conflicts };
   }
-  const removed = previous.filter(
-    (name) => !skills.includes(name) && existsSync(join(target, name)),
-  );
+  const removed = previous.filter((name) => !skills.includes(name) && present(join(target, name)));
   replaceSkills(source, target, skills, removed);
   const manifest: Manifest = { version, skills };
   writeFileSync(join(target, MANIFEST_FILE), `${JSON.stringify(manifest, undefined, 2)}\n`);
