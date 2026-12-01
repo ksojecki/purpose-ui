@@ -44,7 +44,11 @@ export function parseOverrideLines(text: string): { overrides: Overrides } | { b
   return { overrides };
 }
 
-function withOverrides(config: ThemeConfigInput, scheme: Scheme, values: Overrides) {
+function withOverrides(
+  config: ThemeConfigInput,
+  scheme: Scheme,
+  values: Overrides,
+): ThemeConfigInput {
   const rest = { ...config.overrides };
   if (Object.keys(values).length > 0) {
     rest[scheme] = values;
