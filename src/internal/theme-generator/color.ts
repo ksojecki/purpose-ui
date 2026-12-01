@@ -1,12 +1,4 @@
-import {
-  converter,
-  displayable,
-  formatHex,
-  parse,
-  wcagContrast,
-  type Color,
-  type Oklch,
-} from 'culori';
+import { converter, formatHex, parse, wcagContrast, type Color, type Oklch } from 'culori';
 
 const toOklch = converter('oklch');
 const toRgb = converter('rgb');
@@ -21,14 +13,21 @@ export function oklchOf(color: string): Oklch {
   return parsed;
 }
 
+const GAMUT_EPSILON = 1e-6;
+
+function inSrgb(l: number, c: number, h: number | undefined) {
+  const { r, g, b } = toRgb({ mode: 'oklch', l, c, h });
+  return [r, g, b].every((value) => value >= -GAMUT_EPSILON && value <= 1 + GAMUT_EPSILON);
+}
+
 /** Hex of an OKLCH colour, brought into sRGB by lowering chroma at constant lightness and hue. */
 export function hexOf(l: number, c: number, h: number | undefined) {
   let low = 0;
   let high = c;
-  if (!displayable({ mode: 'oklch', l, c, h })) {
+  if (!inSrgb(l, c, h)) {
     for (let i = 0; i < 24; i += 1) {
       const mid = (low + high) / 2;
-      if (displayable({ mode: 'oklch', l, c: mid, h })) {
+      if (inSrgb(l, mid, h)) {
         low = mid;
       } else {
         high = mid;
