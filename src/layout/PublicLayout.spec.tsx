@@ -1,0 +1,69 @@
+import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { PublicLayout, type PublicLayoutProps } from './PublicLayout';
+
+function renderLayout(props: Partial<PublicLayoutProps> = {}) {
+  return render(
+    <MemoryRouter initialEntries={['/guides']}>
+      <Routes>
+        <Route
+          element={
+            <PublicLayout
+              brandLabel="purpose-ui"
+              brandTo="/"
+              footerLinks={[
+                { label: 'Source', to: 'https://github.com/ksojecki/purpose-ui', external: true },
+              ]}
+              items={[
+                { label: 'Home', to: '/' },
+                { label: 'Guides', to: '/guides' },
+              ]}
+              {...props}
+            />
+          }
+        >
+          <Route element={<h1>Guides page</h1>} path="guides" />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+describe('PublicLayout', () => {
+  it('renders the navbar, the matched route and the footer without i18n', () => {
+    renderLayout();
+
+    const banner = screen.getByRole('banner');
+    expect(within(banner).getByRole('link', { name: 'purpose-ui' }).getAttribute('href')).toBe('/');
+    expect(within(banner).getByRole('link', { name: 'Guides' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+    expect(
+      within(screen.getByRole('main')).getByRole('heading', { name: 'Guides page' }),
+    ).toBeTruthy();
+    expect(
+      within(screen.getByRole('contentinfo')).getByRole('link', { name: 'Source' }),
+    ).toBeTruthy();
+  });
+
+  it('collapses the items behind a native menu button named by menuLabel', () => {
+    const { container } = renderLayout({ menuLabel: 'Open menu' });
+
+    const button = screen.getByRole('button', { name: 'Open menu' });
+    const panel = container.querySelector<HTMLElement>('[popover]');
+    expect(button.tagName).toBe('BUTTON');
+    expect(panel).not.toBeNull();
+    expect(button.getAttribute('popovertarget')).toBe(panel?.id);
+    expect(
+      within(panel as HTMLElement).getByRole('link', { hidden: true, name: 'Guides' }),
+    ).toBeTruthy();
+  });
+
+  it('hides the footer and lets the page fill the viewport when fullScreen is set', () => {
+    const { container } = renderLayout({ fullScreen: true });
+
+    expect(screen.queryByRole('contentinfo')).toBeNull();
+    expect(container.firstElementChild?.classList.contains('h-dvh')).toBe(true);
+    expect(screen.getByRole('main').classList.contains('flex-1')).toBe(true);
+  });
+});
