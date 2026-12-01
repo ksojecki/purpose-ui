@@ -62,6 +62,7 @@ describe('FileInput', () => {
     expect(onChange.mock.results[0]?.value).toEqual([csv]);
     expect(screen.getAllByText('ledger.csv').length).toBeGreaterThan(0);
     expect(screen.getByText('3 B')).toBeTruthy();
+    expect(screen.getByRole('list')).toHaveAttribute('role', 'list');
     expect(screen.queryByText('Drag and drop a file here')).toBeNull();
   });
 

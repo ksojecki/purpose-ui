@@ -66,6 +66,7 @@ describe('ThemeSettings', () => {
   it('lists the derived swatches by role name', () => {
     setup();
     const list = screen.getByRole('list', { name: 'Kolory motywu' });
+    expect(list).toHaveAttribute('role', 'list');
     expect([...list.querySelectorAll('li')].map((item) => item.textContent)).toEqual([
       'Główny',
       'Drugi',

@@ -72,6 +72,7 @@ export function Menu({ children, className, horizontal = false, size = 'md' }: M
         MENU_SIZE_CLASS_NAMES[size],
         className,
       )}
+      role="list"
     >
       {children}
     </ul>
