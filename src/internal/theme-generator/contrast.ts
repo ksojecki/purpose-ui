@@ -96,6 +96,19 @@ function measure(
   };
 }
 
+/** Follows `var(--token)` aliases to the theme's own value, as the browser would. */
+function resolveAlias(value: string | undefined, tokens: ThemeTokens) {
+  let current = value;
+  for (let depth = 0; depth < 4; depth += 1) {
+    const alias = /^var\(--([a-z0-9-]+)\)$/.exec(current?.trim() ?? '');
+    if (!alias) {
+      break;
+    }
+    current = tokens[alias[1] as keyof ThemeTokens];
+  }
+  return current;
+}
+
 export function contrastReport(
   config: ThemeConfig,
   scheme: Scheme,
@@ -104,7 +117,15 @@ export function contrastReport(
   const pairs = requiredPairs(tokens, TEXT_THRESHOLD[config.contrast ?? 'AA']);
   const primary = tokens['color-primary'];
   const base100 = tokens['color-base-100'];
-  const report = pairs.map((pair) => measure(scheme, pair));
+  const report = pairs.map(([name, foreground, background, threshold, kind]) =>
+    measure(scheme, [
+      name,
+      resolveAlias(foreground, tokens),
+      resolveAlias(background, tokens),
+      threshold,
+      kind,
+    ]),
+  );
   if (!isOpaqueColor(primary) || !isOpaqueColor(base100)) {
     return [
       ...report,

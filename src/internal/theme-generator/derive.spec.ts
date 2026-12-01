@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { contrastRatio, deltaOklab, mixOver, oklchOf } from './color';
+import { contrastRatio, deltaOklab, hexOf, mixOver, oklchOf } from './color';
 import { parseThemeConfig, type ThemeConfig } from './config';
 import { generateTheme } from './derive';
 
@@ -116,6 +116,23 @@ describe('generateTheme', () => {
       (entry) => entry.scheme === 'light' && entry.name === 'navbar-content on navbar-bg',
     );
     expect(pair?.pass).toBe(false);
+  });
+
+  it('keeps an in-gamut seed such as pure blue unchanged', () => {
+    const blue = oklchOf('#0000ff');
+    expect(hexOf(blue.l, blue.c, blue.h)).toBe('#0000ff');
+  });
+
+  it('measures a var() alias through the referenced token', () => {
+    const theme = generateTheme({
+      ...generic,
+      overrides: { light: { 'navbar-bg': 'var(--color-neutral)' } },
+    });
+    const pair = theme.report.find(
+      (entry) => entry.scheme === 'light' && entry.name === 'navbar-content on navbar-bg',
+    );
+    expect(pair?.background).toBe(theme.light['color-neutral']);
+    expect(pair?.pass).toBe(true);
   });
 
   it('measures the focus ring before rounding', () => {
