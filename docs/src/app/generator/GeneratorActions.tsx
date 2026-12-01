@@ -1,4 +1,4 @@
-import { Button, ButtonGroup } from '@ksojecki/purpose-ui/actions';
+import { Button } from '@ksojecki/purpose-ui/actions';
 import { FileInput } from '@ksojecki/purpose-ui/forms';
 import { Section } from '@ksojecki/purpose-ui/layout';
 import type { ThemeConfigInput } from '@ksojecki/purpose-ui/theme-generator';
@@ -22,7 +22,7 @@ export function SiteActions({ config, valid }: { config: ThemeConfigInput; valid
   const stored = useStoredTheme({ setDataTheme: false, storageKey: CUSTOM_THEME_KEY });
   const { choice } = useCustomTheme();
   return (
-    <ButtonGroup>
+    <div className="flex flex-wrap gap-2">
       <Button
         disabled={!valid}
         onClick={() => {
@@ -45,7 +45,7 @@ export function SiteActions({ config, valid }: { config: ThemeConfigInput; valid
           Remove custom theme
         </Button>
       )}
-    </ButtonGroup>
+    </div>
   );
 }
 
@@ -81,7 +81,7 @@ export function ExportActions({
   }
   return (
     <Section appearance="plain" title="Export">
-      <ButtonGroup>
+      <div className="flex flex-wrap gap-2">
         <Button
           onClick={() => download(`${config.name}.json`, 'application/json', configJson(config))}
           type="button"
@@ -98,7 +98,7 @@ export function ExportActions({
         <Button onClick={() => void copyLink()} type="button">
           {shared ? 'Link copied' : 'Copy share link'}
         </Button>
-      </ButtonGroup>
+      </div>
       <FileInput
         accept="application/json,.json"
         error={loadErrors.length > 0 ? loadErrors.join(' ') : undefined}
