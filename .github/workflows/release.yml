@@ -193,6 +193,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: write
     outputs:
       sha: ${{ steps.tip.outputs.sha }}
       publish: ${{ steps.tip.outputs.current == 'true' && steps.pending.outputs.pending == 'true' && steps.published.outputs.published == 'false' }}
@@ -205,15 +206,18 @@ jobs:
       - name: Check the run is for the live next tip
         id: tip
         # npm provenance names this run's commit, so only the run for the current tip publishes.
-        # An older run or re-run skips; the newer run, queued in the same group, publishes the tip.
+        # An older run or re-run may have replaced the tip's queued run, so it dispatches a run for the tip instead.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git fetch origin next
           if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
-            echo "::notice::next has moved past $GITHUB_SHA; the run for the new tip publishes it."
+            echo "::notice::next has moved past $GITHUB_SHA; dispatching a release run for the new tip."
+            gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref next
             echo 'current=false' >> "$GITHUB_OUTPUT"
-          else
-            echo 'current=true' >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          echo 'current=true' >> "$GITHUB_OUTPUT"
           if ! git merge-base --is-ancestor origin/main "$GITHUB_SHA"; then
             echo '::error::main is not an ancestor of next. Merge main into next first.'
             exit 1

@@ -80,7 +80,7 @@ Pushes to `next` that leave unreleased changesets SHALL publish a prerelease of 
 #### Scenario: Re-run of an older push
 
 - **WHEN** a dev build run is re-run after `next` has moved past its commit
-- **THEN** it publishes nothing, because npm provenance names the run's own commit; the run for the current tip publishes it, so the `next` tag never moves back to older code
+- **THEN** it publishes nothing, because npm provenance names the run's own commit, and it starts a release run for the current tip of `next`, so a queued run for the tip that it replaced is not lost and the `next` tag never moves back to older code
 
 #### Scenario: Push without changesets
 
