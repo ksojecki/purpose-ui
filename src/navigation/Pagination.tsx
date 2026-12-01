@@ -71,7 +71,7 @@ export function Pagination({
     if (index !== null) {
       navRef.current?.querySelectorAll('button')[index]?.focus();
     }
-  }, [page]);
+  });
 
   /** A button that becomes disabled loses focus, so it moves to the other button. */
   const go = (target: number) => {
