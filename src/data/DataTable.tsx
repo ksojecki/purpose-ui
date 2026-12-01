@@ -1,4 +1,5 @@
 import type { Key, ReactNode } from 'react';
+import { TbArrowDown, TbArrowUp, TbArrowsSort } from '../icons';
 import { joinClassNames } from '../internal/classNames';
 import { Table, type TableProps } from './Table';
 
@@ -19,6 +20,16 @@ export interface DataTableColumn<T> {
   /** Hides the header visually but keeps it for screen readers, for action columns. */
   srOnlyHeader?: boolean;
   hidden?: boolean;
+  /** Makes the header a sort button when the table has `onSortChange`. */
+  sortable?: boolean;
+}
+
+export type DataTableSortDirection = 'ascending' | 'descending';
+
+export interface DataTableSort {
+  /** The column's `id`, or its `key` when it has no `id`. */
+  column: string;
+  direction: DataTableSortDirection;
 }
 
 export interface DataTableProps<T extends object> extends Omit<TableProps, 'children'> {
@@ -33,6 +44,10 @@ export interface DataTableProps<T extends object> extends Omit<TableProps, 'chil
   getRowKey?: (row: T, index: number) => Key;
   /** Rendered instead of the table when there are no rows. */
   empty?: ReactNode;
+  /** The sorted column. `DataTable` does not reorder `rows`; pass them in this order. */
+  sort?: DataTableSort;
+  /** Called with the new sort when a `sortable` header is activated. */
+  onSortChange?: (sort: DataTableSort) => void;
 }
 
 const NUMBER_CELL = 'whitespace-nowrap text-right tabular-nums';
@@ -49,6 +64,53 @@ const columnId = <T,>(column: DataTableColumn<T>, index: number) =>
 
 function inferColumns<T extends object>(rows: readonly T[]): Array<DataTableColumn<T>> {
   return rows[0] ? (Object.keys(rows[0]) as Array<keyof T & string>).map((key) => ({ key })) : [];
+}
+
+function headerContent<T>(column: DataTableColumn<T>): ReactNode {
+  const header = column.header ?? (column.key ? humanise(column.key) : null);
+  return column.srOnlyHeader ? <span className="sr-only">{header}</span> : header;
+}
+
+const nextSort = (id: string, sort?: DataTableSort): DataTableSort => ({
+  column: id,
+  direction: sort?.column === id && sort.direction === 'ascending' ? 'descending' : 'ascending',
+});
+
+const SORT_ICONS = { ascending: TbArrowUp, descending: TbArrowDown };
+
+interface HeaderCellProps<T> {
+  column: DataTableColumn<T>;
+  id: string;
+  sort?: DataTableSort;
+  onSortChange?: (sort: DataTableSort) => void;
+}
+
+function HeaderCell<T>({ column, id, sort, onSortChange }: HeaderCellProps<T>) {
+  const direction = sort?.column === id ? sort.direction : undefined;
+  const content = headerContent(column);
+  const SortIcon = direction ? SORT_ICONS[direction] : TbArrowsSort;
+  return (
+    <th
+      aria-sort={direction}
+      className={joinClassNames(
+        column.kind === 'number' ? 'text-right' : undefined,
+        column.className,
+      )}
+    >
+      {column.sortable && onSortChange ? (
+        <button
+          className="inline-flex cursor-pointer items-center gap-1 rounded-sm font-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          onClick={() => onSortChange(nextSort(id, sort))}
+          type="button"
+        >
+          {content}
+          <SortIcon aria-hidden className={direction ? undefined : 'opacity-50'} />
+        </button>
+      ) : (
+        content
+      )}
+    </th>
+  );
 }
 
 function cellContent<T extends object>(column: DataTableColumn<T>, row: T): ReactNode {
@@ -81,12 +143,17 @@ function cellContent<T extends object>(column: DataTableColumn<T>, row: T): Reac
  *   rows={items}
  * />
  * ```
+ *
+ * Sorting is controlled: mark columns `sortable`, pass `sort` and `onSortChange`, and order
+ * `rows` yourself.
  */
 export function DataTable<T extends object>({
   rows,
   columns,
   getRowKey = (row, index) => (row as { id?: Key }).id ?? index,
   empty,
+  sort,
+  onSortChange,
   ...tableProps
 }: DataTableProps<T>) {
   if (rows.length === 0 && empty !== undefined) {
@@ -100,19 +167,13 @@ export function DataTable<T extends object>({
       <thead>
         <tr>
           {visible.map((column, index) => (
-            <th
+            <HeaderCell
               key={columnId(column, index)}
-              className={joinClassNames(
-                column.kind === 'number' ? 'text-right' : undefined,
-                column.className,
-              )}
-            >
-              {column.srOnlyHeader ? (
-                <span className="sr-only">{column.header}</span>
-              ) : (
-                (column.header ?? (column.key ? humanise(column.key) : null))
-              )}
-            </th>
+              column={column}
+              id={columnId(column, index)}
+              onSortChange={onSortChange}
+              sort={sort}
+            />
           ))}
         </tr>
       </thead>
