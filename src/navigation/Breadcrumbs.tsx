@@ -39,7 +39,7 @@ export function Breadcrumbs({ items, label = 'Breadcrumb', className }: Breadcru
   const last = items.length - 1;
   return (
     <nav aria-label={label} className={joinClassNames('breadcrumbs text-sm', className)}>
-      <ol>
+      <ol role="list">
         {items.map((item, index) => (
           // Trails can repeat a label, so the position is the stable key.
           <li key={index}>

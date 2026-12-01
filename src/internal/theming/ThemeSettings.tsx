@@ -133,7 +133,7 @@ export function ThemeSettings({ value, onChange, labels, className }: ThemeSetti
         }))}
         value={value.contrast ?? 'AA'}
       />
-      <ul aria-label={labels.swatches} className="flex flex-wrap gap-4 sm:col-span-2">
+      <ul aria-label={labels.swatches} className="flex flex-wrap gap-4 sm:col-span-2" role="list">
         {SEED_ROLES.map((role) => (
           <li className="flex items-center gap-2" key={role}>
             <span

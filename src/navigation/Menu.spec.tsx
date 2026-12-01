@@ -15,6 +15,8 @@ describe('Menu', () => {
 
     const list = container.querySelector('ul');
     expect(list?.className).toBe('menu menu-horizontal menu-sm');
+    // daisyUI hides the markers, and Safari then drops the implicit list role.
+    expect(list).toHaveAttribute('role', 'list');
   });
 
   it('adds menu-active and menu-disabled to the child of a MenuItem', () => {
