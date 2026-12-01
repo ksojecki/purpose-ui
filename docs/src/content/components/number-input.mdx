@@ -1,0 +1,18 @@
+---
+title: NumberInput
+description: A number field with a number value and an optional unit.
+group: forms
+components: [NumberInput]
+---
+
+Use `NumberInput` for amounts, weights, counts and priorities. `value` is a number, or `null` for an empty field, and `onValueChange` gets the same: a number, or `null` when the field is empty or holds something that is not a number. Decide what empty means in your app, for example `onValueChange={(value) => setPriority(value ?? 0)}`.
+
+`min`, `max`, `step` and the other native props go to the `<input type="number">`. The browser keeps its spinner and arrow-key stepping, and reports `min`/`max` as validity; it does not clamp the value.
+
+<Example name="number-input/basic" />
+
+## Unit
+
+`unit` shows a suffix inside the field, such as "g" or "zł". Screen readers hear it as part of the input's description.
+
+<Example name="number-input/unit" />

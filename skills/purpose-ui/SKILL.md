@@ -66,6 +66,7 @@ Each line starts with the components it describes.
 - `Combobox`: a text input that suggests options while the user types.
 - `Input`, `Select`, `Textarea`, `Checkbox`, `Radio`, `RadioGroup`, `Switch`, `Range`, `ColorInput`, `FileInput`: form controls.
 - `SwatchPicker`: one colour from a fixed palette, as native radios; options take `label`, `color` (any CSS background), `description` and `marked`.
+- `NumberInput`: a number field with a `number | null` value and an optional `unit` suffix such as g or zł.
 - `DatePicker`, `TimePicker`: date and time entry.
 - `SegmentedControl`: one choice from a few options shown side by side.
 - `FilterBar`, `FilterRow`: filters above a list or table.
