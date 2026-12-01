@@ -67,10 +67,8 @@ function inferColumns<T extends object>(rows: readonly T[]): Array<DataTableColu
 }
 
 function headerContent<T>(column: DataTableColumn<T>): ReactNode {
-  if (column.srOnlyHeader) {
-    return <span className="sr-only">{column.header}</span>;
-  }
-  return column.header ?? (column.key ? humanise(column.key) : null);
+  const header = column.header ?? (column.key ? humanise(column.key) : null);
+  return column.srOnlyHeader ? <span className="sr-only">{header}</span> : header;
 }
 
 const nextSort = (id: string, sort?: DataTableSort): DataTableSort => ({

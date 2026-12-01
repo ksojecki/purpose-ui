@@ -120,6 +120,19 @@ describe('DataTable', () => {
       ).toEqual(['Main', 'Savings']);
     });
 
+    it('names a visually hidden header from its key', () => {
+      render(
+        <DataTable
+          aria-label="Accounts"
+          columns={[{ key: 'balance', sortable: true, srOnlyHeader: true }]}
+          onSortChange={() => undefined}
+          rows={rows}
+        />,
+      );
+
+      expect(screen.getByRole('button', { name: 'Balance' })).toBeTruthy();
+    });
+
     it('keeps plain headers without onSortChange', () => {
       render(<DataTable aria-label="Accounts" columns={columns} rows={rows} />);
 
