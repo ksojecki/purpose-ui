@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-kbd. Update Purpose after archive.
+Defines the text components in the `@ksojecki/purpose-ui/typography` export group and how they mark up text for sighted and assistive-technology users.
 
 ## Requirements
 
