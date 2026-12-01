@@ -50,7 +50,9 @@ export function SeedControls({
   return (
     <Section
       actions={
-        <Button disabled={pinnedSeeds.length === 0} onClick={reset} size="sm" type="button">
+        <Button
+          disabled={config.harmony === undefined || pinnedSeeds.length === 0}
+          onClick={reset} size="sm" type="button">
           Reset to harmony
         </Button>
       }
