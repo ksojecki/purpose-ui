@@ -36,6 +36,7 @@ Each line starts with the components it describes.
 - `Button`: a labelled action; set `purpose` and `type`.
 - `ButtonGroup`: buttons that belong together.
 - `IconButton`: an icon-only action; always pass an accessible `label`.
+- `ExpandToggle`: a chevron button with `aria-expanded` that shows and hides content elsewhere; pass `controls`.
 - `EditButton`, `DeleteButton`, `NewButton`: icon actions with a fixed purpose and icon.
 - `ButtonSizeProvider`: sets the size of every button inside it.
 
@@ -44,6 +45,7 @@ Each line starts with the components it describes.
 - `DataTable`: tables from objects (`rows`, optional `columns` with `kind: 'number'`, `format`, `render`). Prefer it over writing `thead`/`tr`/`td`.
 - `Table`: a styled table when you need to write the rows yourself.
 - `Metric`, `MetricGroup`: a labelled value and a row of them.
+- `Legend`: a key for a chart or map; items with `color` or `swatch`, and optional `value` and `share` bars.
 - `Avatar`: an image or initials for a person.
 
 ### feedback
@@ -88,6 +90,7 @@ Each line starts with the components it describes.
 - `Menu`, `MenuItem`, `MenuButton`, `MenuTitle`, `MenuNavLink`: vertical menus.
 - `Dropdown`: a menu that opens from a trigger.
 - `NavMenu`, `NavMenuItem`, `NavMenuColumn`: site navigation.
+- `Pagination`: previous and next buttons with the page status for a paged list.
 
 ### overlays
 
