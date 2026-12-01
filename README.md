@@ -10,6 +10,8 @@ Documentation, with live examples and props for every component: [sojecki.pl/ui]
 pnpm add @ksojecki/purpose-ui react react-dom react-router daisyui tailwindcss
 ```
 
+Dev builds from the `next` branch are on npmjs too: `pnpm add @ksojecki/purpose-ui@next`.
+
 Peer dependencies: `react` and `react-dom` ^19, `react-router` ^8, `daisyui` ^5.6.0, `tailwindcss` ^4. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
 
 ## Set up styles
