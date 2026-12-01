@@ -1,0 +1,87 @@
+import type { ReactNode } from 'react';
+import { Outlet } from 'react-router';
+import { Footer, type FooterAction, type FooterLink, type FooterSection } from './Footer';
+import { Navbar, type NavbarItem } from './Navbar';
+import { PageContainer, type PageContainerWidth } from './PageContainer';
+
+export interface PublicLayoutProps {
+  brandLabel: string;
+  brandLogo?: ReactNode;
+  brandTo: string;
+  /** Controls rendered at the right of the navbar, always visible (for example a `LanguageSwitcher`). */
+  end?: ReactNode;
+  /** Extra megamenu items, such as a language switcher. The routed page is rendered through the router outlet, not through children. */
+  children?: ReactNode;
+  /**
+   * Hides the footer and fits the page to the viewport, for full-screen views such as a map.
+   * @default false
+   */
+  fullScreen?: boolean;
+  footerActions?: FooterAction[];
+  footerLinks?: FooterLink[];
+  footerSections?: FooterSection[];
+  footerText?: string;
+  items?: NavbarItem[];
+  /** @default 'px-4 py-6' */
+  mainClassName?: string;
+  /** Width of the navbar content when it should differ from the page `width`. */
+  navbarWidth?: PageContainerWidth;
+  /** Accessible name of the burger button. Without it the nav renders inline and no burger is shown. */
+  menuLabel?: string;
+  /** @default 'standard' */
+  width?: PageContainerWidth;
+}
+
+/** Application shell for projects without authentication: navbar, routed content, footer. */
+export function PublicLayout({
+  brandLabel,
+  brandLogo,
+  brandTo,
+  end,
+  children,
+  fullScreen = false,
+  footerActions,
+  footerLinks,
+  footerSections,
+  footerText,
+  items,
+  mainClassName = 'px-4 py-6',
+  menuLabel,
+  navbarWidth,
+  width = 'standard',
+}: PublicLayoutProps) {
+  return (
+    <div className={`flex flex-col bg-base-100 ${fullScreen ? 'h-dvh' : 'min-h-screen'}`}>
+      <Navbar
+        brandLabel={brandLabel}
+        brandLogo={brandLogo}
+        brandTo={brandTo}
+        end={end}
+        items={items}
+        menuLabel={menuLabel}
+        width={navbarWidth ?? width}
+      >
+        {children}
+      </Navbar>
+      {fullScreen ? (
+        <main className="min-h-0 flex-1">
+          <Outlet />
+        </main>
+      ) : (
+        <main className={`flex-1 ${mainClassName}`}>
+          <PageContainer width={width}>
+            <Outlet />
+          </PageContainer>
+        </main>
+      )}
+      {fullScreen ? null : (
+        <Footer
+          actions={footerActions}
+          links={footerLinks}
+          sections={footerSections}
+          text={footerText}
+        />
+      )}
+    </div>
+  );
+}
