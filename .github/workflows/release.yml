@@ -344,6 +344,16 @@ jobs:
         run: pnpm docs:build
       - name: Check and prepare the docs package
         run: node docs/scripts/preparePackage.mts
+      - name: Check that next has not moved
+        env:
+          SHA: ${{ needs.next-check.outputs.sha }}
+        run: |
+          # A re-run of only this job reuses next-check's outputs, so check the tip again before publishing.
+          tip=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY.git" refs/heads/next | cut -f1)
+          if [ "$tip" != "$SHA" ]; then
+            echo "::error::next has moved from $SHA to $tip; the run for the new tip publishes it."
+            exit 1
+          fi
       - name: Publish to npmjs under next
         env:
           # Only before the trusted publisher allows this job; OIDC otherwise.
