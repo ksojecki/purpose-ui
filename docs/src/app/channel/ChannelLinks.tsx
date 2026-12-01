@@ -45,7 +45,7 @@ export function NextVersionLink({ currentVersion, nextBase }: NextVersionLinkPro
     };
   }, [currentVersion, nextBase]);
   return nextUrl === undefined ? null : (
-    <Link className="text-sm" to={nextUrl}>
+    <Link asButton size="xs" to={nextUrl}>
       Next version
     </Link>
   );
