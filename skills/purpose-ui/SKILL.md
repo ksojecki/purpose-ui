@@ -84,6 +84,7 @@ Each line starts with the components it describes.
 - `Menu`, `MenuItem`, `MenuButton`, `MenuTitle`, `MenuNavLink`: vertical menus.
 - `Dropdown`: a menu that opens from a trigger.
 - `NavMenu`, `NavMenuItem`, `NavMenuColumn`: site navigation.
+- `Pagination`: previous and next buttons with the page status for a paged list.
 
 ### overlays
 

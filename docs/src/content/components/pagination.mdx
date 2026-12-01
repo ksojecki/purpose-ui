@@ -1,0 +1,24 @@
+---
+title: Pagination
+description: Previous and next buttons with the page status for a paged list.
+group: navigation
+components: [Pagination]
+---
+
+`Pagination` pages a list that the app holds or fetches. `page` starts at 1 and is controlled: keep it in state or in the URL and load the page in `onPageChange`. The previous button turns off on the first page and the next button on the last.
+
+## Usage
+
+<Example name="pagination/basic" />
+
+## Summary and one page
+
+Pass `summary` for a record count. With one page or fewer, `Pagination` shows only the summary.
+
+<Example name="pagination/summary" />
+
+## Translated text
+
+`label` names the navigation landmark, which helps when a page has more than one pager. `previousLabel`, `nextLabel` and `pageText` replace the English defaults. The page status sits in a polite live region, so screen readers announce the new page while focus stays on the button.
+
+<Example name="pagination/translated" />
