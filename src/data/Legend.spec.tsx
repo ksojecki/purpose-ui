@@ -13,6 +13,8 @@ describe('Legend', () => {
     const list = screen.getByRole('list', { name: 'Spending by category' });
     const rows = within(list).getAllByRole('listitem');
 
+    // Explicit because Safari drops the implicit role once list markers are hidden.
+    expect(list).toHaveAttribute('role', 'list');
     expect(rows).toHaveLength(3);
     expect(rows[0]).toHaveTextContent('Groceries1 240 zł42%');
   });
