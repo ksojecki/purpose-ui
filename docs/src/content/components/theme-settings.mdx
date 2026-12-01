@@ -11,11 +11,36 @@ components: [ThemeSettings]
 
 <Example name="theme-settings/basic" />
 
+## Own wording
+
+Every label is a prop, so the app picks its wording and language.
+
+<Example name="theme-settings/labels" />
+
 ## With a stored theme
 
-Pair it with `useStoredTheme` to keep the theme in `localStorage` and apply it to the page. This example passes `setDataTheme: false` so it leaves this site's palette alone.
+In an app, `useStoredTheme` keeps the theme in `localStorage`, applies it to the whole page and sets `data-theme`. It is not run here, since it would restyle this site.
 
-<Example name="theme-settings/stored" />
+```tsx
+import { ThemeSettings, useStoredTheme } from '@ksojecki/purpose-ui/theming';
+
+export function AppearanceSettings() {
+  const theme = useStoredTheme({ storageKey: 'app-theme' });
+  return (
+    <ThemeSettings
+      labels={labels}
+      onChange={theme.setConfig}
+      value={
+        theme.config ?? {
+          version: 1,
+          name: 'app',
+          harmony: { base: '#7a2f5a', scheme: 'analogous' },
+        }
+      }
+    />
+  );
+}
+```
 
 ## Accessibility
 
