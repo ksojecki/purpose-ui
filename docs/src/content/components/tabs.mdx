@@ -1,0 +1,24 @@
+---
+title: Tabs
+description: Tabs that switch between panels of content.
+group: navigation
+components: [Tabs]
+---
+
+Pass the tabs as `items`, each with an `id`, a `label` and the panel `content`. `value` is the selected `id` and `onValueChange` reports a new one. `label` names the tab list for screen readers.
+
+Use `Tabs` to switch between panels on one page. For a choice that changes a value in place, such as a list or grid view or a date range, use [SegmentedControl](../segmented-control/). To move between pages, use links in a [Menu](../menu/) or [NavMenu](../nav-menu/).
+
+## Usage
+
+<Example name="tabs/basic" />
+
+## Disabled tabs and kept state
+
+A `disabled` tab cannot be selected and the arrow keys skip it. Every panel stays mounted and the inactive ones are hidden, so the text in Display name survives switching tabs.
+
+<Example name="tabs/disabled" />
+
+## Keyboard
+
+Only the selected tab is in the Tab order, so Tab moves from it into its panel. ArrowLeft and ArrowRight select the previous or next tab and wrap at the ends; Home and End select the first and last tab.

@@ -89,6 +89,7 @@ Each line starts with the components it describes.
 
 - `Link`: a router link with an optional `purpose`.
 - `Breadcrumbs`: a trail of router links ending in the current page.
+- `Tabs`: tabs that switch between panels on one page (`items` with `id`, `label`, `content`; controlled `value`). Use `SegmentedControl` to change a value in place.
 - `Menu`, `MenuItem`, `MenuButton`, `MenuTitle`, `MenuNavLink`: vertical menus.
 - `Dropdown`: a menu that opens from a trigger.
 - `NavMenu`, `NavMenuItem`, `NavMenuColumn`: site navigation.
