@@ -88,10 +88,20 @@ export function staleSkills(source: string, target: string, version: string) {
   return [...versionProblem(manifest, version), ...differing, ...dropped];
 }
 
-/** Replaces the copies an earlier sync made with the skills in `source`; other directories stay. */
+/**
+ * Replaces the copies an earlier sync made with the skills in `source`; other directories stay.
+ * Changes nothing and returns `conflicts` when a shipped skill's directory exists but no earlier sync made it.
+ */
 export function syncSkills(source: string, target: string, version: string) {
   const skills = listSkills(source);
-  const removed = (readManifest(target)?.skills ?? []).filter(
+  const previous = readManifest(target)?.skills ?? [];
+  const conflicts = skills.filter(
+    (name) => !previous.includes(name) && existsSync(join(target, name)),
+  );
+  if (conflicts.length > 0) {
+    return { copied: [], removed: [], conflicts };
+  }
+  const removed = previous.filter(
     (name) => !skills.includes(name) && existsSync(join(target, name)),
   );
   for (const name of [...removed, ...skills]) {
@@ -102,5 +112,5 @@ export function syncSkills(source: string, target: string, version: string) {
   }
   const manifest: Manifest = { version, skills };
   writeFileSync(join(target, MANIFEST_FILE), `${JSON.stringify(manifest, undefined, 2)}\n`);
-  return { copied: skills, removed };
+  return { copied: skills, removed, conflicts };
 }

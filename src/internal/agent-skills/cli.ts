@@ -51,7 +51,13 @@ function check(source: string, target: string, version: string, io: SkillsCliIo)
 
 function sync(source: string, target: string, version: string, io: SkillsCliIo) {
   mkdirSync(target, { recursive: true });
-  const { copied, removed } = syncSkills(source, target, version);
+  const { copied, removed, conflicts } = syncSkills(source, target, version);
+  if (conflicts.length > 0) {
+    io.stderr(
+      `${conflicts.join(', ')} in ${target} not made by purpose-ui-skills. Remove or rename it, then sync again.`,
+    );
+    return EXIT.invalid;
+  }
   for (const name of removed) {
     io.stdout(`removed ${name}`);
   }
