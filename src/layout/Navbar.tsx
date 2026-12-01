@@ -12,7 +12,7 @@ export interface NavbarItem {
   /** Items with the same `group` share one megamenu item; ungrouped items stay in the top bar. */
   group?: string;
   label: string;
-  /** Runs instead of navigating, for actions such as logging out. */
+  /** Runs on click when the item has no `to`, for actions such as logging out; `to` takes precedence. */
   onClick?: () => void;
   to?: string;
 }
