@@ -1,5 +1,5 @@
 import { mkdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { staleSkills, syncSkills } from './sync';
 
@@ -37,12 +37,13 @@ function parse(args: string[]) {
 }
 
 function check(source: string, target: string, version: string, io: SkillsCliIo) {
+  const fix = `purpose-ui-skills sync --target ${relative(io.cwd, target) || '.'}`;
   const problems = staleSkills(source, target, version);
   for (const problem of problems) {
     io.stderr(problem);
   }
   if (problems.length > 0) {
-    io.stderr(`Skills in ${target} are stale. Run purpose-ui-skills sync.`);
+    io.stderr(`Skills in ${target} are stale. Run ${fix}.`);
     return EXIT.stale;
   }
   io.stdout(`Skills in ${target} match @ksojecki/purpose-ui ${version}.`);

@@ -125,6 +125,11 @@ describe('purpose-ui-skills', () => {
     expect(readFileSync(join(cwd, 'outside/SKILL.md'), 'utf8')).toBe('keep');
   });
 
+  it('--check names the target in its fix', () => {
+    expect(run('1.0.0', 'sync', '--check', '--target', '.claude/skills')).toBe(EXIT.stale);
+    expect(err.at(-1)).toContain('Run purpose-ui-skills sync --target .claude/skills.');
+  });
+
   it('writes to --target', () => {
     expect(run('1.0.0', 'sync', '--target', '.claude/skills')).toBe(EXIT.ok);
     expect(existsSync(join(cwd, '.claude/skills/purpose-ui/SKILL.md'))).toBe(true);
