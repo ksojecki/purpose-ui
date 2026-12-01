@@ -36,6 +36,7 @@ Each line starts with the components it describes.
 - `Button`: a labelled action; set `purpose` and `type`.
 - `ButtonGroup`: buttons that belong together.
 - `IconButton`: an icon-only action; always pass an accessible `label`.
+- `ExpandToggle`: a chevron button with `aria-expanded` that shows and hides content elsewhere; pass `controls`.
 - `EditButton`, `DeleteButton`, `NewButton`: icon actions with a fixed purpose and icon.
 - `ButtonSizeProvider`: sets the size of every button inside it.
 
