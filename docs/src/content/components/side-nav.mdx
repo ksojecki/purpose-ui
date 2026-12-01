@@ -1,0 +1,20 @@
+---
+title: SideNav
+description: Section navigation for a sidebar that becomes a drawer on narrow screens.
+group: navigation
+components: [SideNav, SideNavSection, SideNavLink]
+---
+
+Put `SideNavLink` router links in titled `SideNavSection` groups inside one `SideNav`. A link whose route matches gets `aria-current="page"` and a primary marker on the section rail. This site's sidebar is a `SideNav`.
+
+From the `lg` breakpoint the sections render inline, so place `SideNav` in a sidebar column and make that column sticky if the page is long. Below `lg` only a button labelled `openLabel` is shown; it opens the sections in a drawer from the start edge. Narrow this window, or open the page on a phone, to see it.
+
+Use `SideNav` for many pages in a few groups, such as docs or settings. For a short list of actions or links in a box, use [Menu](../menu/); for the site's top navigation, use [NavMenu](../nav-menu/).
+
+## Usage
+
+<Example name="side-nav/basic" />
+
+## Accessibility
+
+`label` names the navigation landmark and the drawer. Each section title names its list. The drawer is a modal dialog: focus moves into it, Escape, the backdrop and the close button close it, and it closes after a link is followed. Focus then returns to the button.

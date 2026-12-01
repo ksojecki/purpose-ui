@@ -14,7 +14,7 @@ Use `@ksojecki/purpose-ui` for every pattern it covers. Docs with live examples 
 - Pick a semantic `purpose`, never a colour. `tone` and `variant` are escape hatches; use one only when no purpose fits and say why in the review.
 - Lay out with Tailwind utilities in your JSX (flex, grid, gap, responsive variants). Do not add local classes or components that repeat a pattern the library has.
 - Do not size icons inside `Button` or `IconButton`; the button sizes them.
-- `react-router` is an optional peer. Imports from `layout`, `navigation` or `overlays` need it installed. `Link`, `MenuNavLink`, `Navbar`, `Footer` (when given links), `PublicLayout` and the consent components render `react-router` links or outlets, so mount them inside a router.
+- `react-router` is an optional peer. Imports from `layout`, `navigation` or `overlays` need it installed. `Link`, `MenuNavLink`, `SideNav`, `Navbar`, `Footer` (when given links), `PublicLayout` and the consent components render `react-router` links or outlets, so mount them inside a router.
 
 ## Purpose values
 
@@ -91,6 +91,7 @@ Each line starts with the components it describes.
 - `Breadcrumbs`: a trail of router links ending in the current page.
 - `Tabs`: tabs that switch between panels on one page (`items` with `id`, `label`, `content`; controlled `value`). Use `SegmentedControl` to change a value in place.
 - `Menu`, `MenuItem`, `MenuButton`, `MenuTitle`, `MenuNavLink`: vertical menus.
+- `SideNav`, `SideNavSection`, `SideNavLink`: sidebar navigation for docs or settings pages; below `lg` it is a button that opens a drawer.
 - `Dropdown`: a menu that opens from a trigger.
 - `NavMenu`, `NavMenuItem`, `NavMenuColumn`: site navigation.
 - `Pagination`: previous and next buttons with the page status for a paged list.

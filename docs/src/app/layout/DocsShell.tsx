@@ -40,22 +40,17 @@ function useNavigationEffects() {
   }, [hash]);
 }
 
-/** Sidebar next to the routed page; below `lg` the same navigation follows the page. */
+/** Sidebar next to the routed page; below `lg` a button above the page opens the same navigation in a drawer. */
 export function DocsShell() {
   useNavigationEffects();
   return (
-    <div className="grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
-      <aside className="hidden lg:block">
-        <div className="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto pb-6">
-          <DocsNav />
-        </div>
+    <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
+      <aside className="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pb-6">
+        <DocsNav />
       </aside>
       <div className="min-w-0" id="content" tabIndex={-1}>
         <Outlet />
       </div>
-      <aside className="lg:hidden">
-        <DocsNav />
-      </aside>
     </div>
   );
 }

@@ -1,39 +1,38 @@
-import { Menu, MenuNavLink, MenuTitle } from '@ksojecki/purpose-ui/navigation';
+import { SideNav, SideNavLink, SideNavSection } from '@ksojecki/purpose-ui/navigation';
 import { GROUPS } from '../content/groups';
 import { CHANGELOG_PATH, componentPages, COMPONENTS_PATH, guides } from '../content/manifest';
 
 /** Sidebar: guides by `order`, then one section per component group. */
 export function DocsNav() {
   return (
-    <nav aria-label="Documentation">
-      <Menu className="w-full p-0" size="sm">
-        <MenuTitle>Get started</MenuTitle>
+    <SideNav label="Documentation" openLabel="Browse docs">
+      <SideNavSection title="Get started">
         {guides.map((guide) => (
-          <MenuNavLink end key={guide.path} to={guide.path}>
+          <SideNavLink end key={guide.path} to={guide.path}>
             {guide.title}
-          </MenuNavLink>
+          </SideNavLink>
         ))}
-        <MenuNavLink end to={CHANGELOG_PATH}>
+        <SideNavLink end to={CHANGELOG_PATH}>
           Changelog
-        </MenuNavLink>
-        <MenuTitle>Components</MenuTitle>
-        <MenuNavLink end to={COMPONENTS_PATH}>
+        </SideNavLink>
+      </SideNavSection>
+      <SideNavSection title="Components">
+        <SideNavLink end to={COMPONENTS_PATH}>
           All components
-        </MenuNavLink>
-        {GROUPS.map((group) => {
-          const pages = componentPages.filter((page) => page.group === group.id);
-          return pages.length === 0
-            ? null
-            : [
-                <MenuTitle key={group.id}>{group.label}</MenuTitle>,
-                ...pages.map((page) => (
-                  <MenuNavLink end key={page.path} to={page.path}>
-                    {page.title}
-                  </MenuNavLink>
-                )),
-              ];
-        })}
-      </Menu>
-    </nav>
+        </SideNavLink>
+      </SideNavSection>
+      {GROUPS.map((group) => {
+        const pages = componentPages.filter((page) => page.group === group.id);
+        return pages.length === 0 ? null : (
+          <SideNavSection key={group.id} title={group.label}>
+            {pages.map((page) => (
+              <SideNavLink end key={page.path} to={page.path}>
+                {page.title}
+              </SideNavLink>
+            ))}
+          </SideNavSection>
+        );
+      })}
+    </SideNav>
   );
 }
