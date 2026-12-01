@@ -42,6 +42,29 @@ To control the daisyUI setup yourself, import the shared rules and one palette a
 @source '../node_modules/@ksojecki/purpose-ui/dist';
 ```
 
+## Custom palette
+
+Write a starter config, then build the theme CSS from it:
+
+```sh
+pnpm exec purpose-ui-theme init
+pnpm exec purpose-ui-theme build purpose-ui.theme.json -o src/custom.theme.css
+```
+
+`init` writes `purpose-ui.theme.json` (schema: `@ksojecki/purpose-ui/theme-config.schema.json`). Its `name` is the light theme, and `<name>-dark` is the dark one. Set the hex seeds under `colors`: `primary`, `secondary`, `accent` and `neutral`, and optionally `info`, `success`, `warning` and `error`. At the top level, `contrast` (`AA` or `AAA`) and `shape` are optional. `build` derives every other token and fails when a text or border pair misses the contrast target. Keep the config in your repository and run `pnpm exec purpose-ui-theme check purpose-ui.theme.json -o src/custom.theme.css` in CI; it fails when the CSS is out of date.
+
+Load the generated file in place of a shipped palette, with the setup from [Composing the pieces](#composing-the-pieces):
+
+```css
+@import 'tailwindcss';
+@plugin 'daisyui' {
+  themes: false;
+}
+@import '@ksojecki/purpose-ui/theme.css';
+@import './custom.theme.css';
+@source '../node_modules/@ksojecki/purpose-ui/dist';
+```
+
 ## Tokens
 
 Components use daisyUI colour tokens (`primary`, `base-100`, `base-content`, `error` and the rest) plus a few shared ones from `theme.css`:
