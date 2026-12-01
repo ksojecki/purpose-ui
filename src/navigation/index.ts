@@ -8,3 +8,4 @@ export * from './Menu';
 export * from './Dropdown';
 export * from './NavMenu';
 export * from './Breadcrumbs';
+export * from './Pagination';
