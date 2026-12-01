@@ -120,6 +120,12 @@
       }
     },
     {
+      "files": ["src/internal/ComboboxList.tsx"],
+      "rules": {
+        "jsx-a11y/prefer-tag-over-role": "off"
+      }
+    },
+    {
       "files": ["src/overlays/ModalWindow/ModalWindow.tsx"],
       "rules": {
         "react/immutability": "off"
