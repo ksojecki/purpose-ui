@@ -13,7 +13,7 @@ Use `StepList` to show where a multi-step job is: an import of several accounts,
 
 Each row has an icon, or a spinner while it is `active`, plus a status word that screen readers read. The icon and colour are not the only signal. Pass `labels` to translate the words. The active row has `aria-current="step"`.
 
-The list does not announce changes. Put a `Progress` above it, or show a toast when the job ends.
+The list does not announce changes, and neither does `Progress`. To tell screen reader users that a step finished or failed, show a toast with `useToast` from [ToastProvider](../toast-provider/), whose region announces it without moving focus.
 
 <Example name="step-list/translated" />
 
