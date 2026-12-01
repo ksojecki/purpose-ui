@@ -1,0 +1,20 @@
+---
+title: Legend
+description: A key for a chart or map, with optional values and share bars.
+group: data
+components: [Legend]
+---
+
+Use `Legend` next to a chart or map to name each series. Give each item a `color` to draw a dot. The colour can be any CSS colour: a theme variable such as `var(--color-primary)` or a colour stored with the data.
+
+## Shares
+
+Add `value` and `share` to show a figure, a percentage and a bar under each row. `share` is a percentage from 0 to 100 that you compute. The bar is decorative, so screen readers read the percentage text. Pass `formatShare` to change the text, for example to use a locale's number format.
+
+<Example name="legend/shares" />
+
+## Custom swatches
+
+`swatch` replaces the dot with any marker, such as a line sample for a map route.
+
+<Example name="legend/swatches" />

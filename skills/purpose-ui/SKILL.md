@@ -44,6 +44,7 @@ Each line starts with the components it describes.
 - `DataTable`: tables from objects (`rows`, optional `columns` with `kind: 'number'`, `format`, `render`). Prefer it over writing `thead`/`tr`/`td`.
 - `Table`: a styled table when you need to write the rows yourself.
 - `Metric`, `MetricGroup`: a labelled value and a row of them.
+- `Legend`: a key for a chart or map; items with `color` or `swatch`, and optional `value` and `share` bars.
 - `Avatar`: an image or initials for a person.
 
 ### feedback
