@@ -15,6 +15,7 @@ const SECTION_TITLES: Record<Bump, string> = {
 };
 const LIBRARY_BUMP = /^\s*['"]?@ksojecki\/purpose-ui['"]?\s*:\s*(major|minor|patch)\s*$/m;
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/;
+const UNRELEASED = ['## Unreleased', 'Merged into `next` and not in a stable release yet.'];
 
 interface PendingChange {
   bump: Bump;
@@ -46,18 +47,18 @@ export function unreleasedMarkdown(changesets: string[]): string {
       ? []
       : [`### ${SECTION_TITLES[bump]}`, ...items.map((item) => listItem(item.summary))];
   });
-  return [
-    '## Unreleased',
-    'Merged into `next` and not in a stable release yet.',
-    ...sections,
-    '',
-  ].join('\n\n');
+  return [...UNRELEASED, ...sections, ''].join('\n\n');
 }
 
-/** The Changesets `CHANGELOG.md` without its package title, commit hashes and title-case section names. */
+/**
+ * The Changesets `CHANGELOG.md` without its package title, commit hashes and title-case section names.
+ * The `next` release runs `changeset version --snapshot` first, which turns the pending changesets into
+ * a prerelease entry, so that entry is shown as Unreleased.
+ */
 export function releasedMarkdown(changelog: string): string {
   return changelog
     .replace(/^# .*\n+/, '')
+    .replace(/^## \d+\.\d+\.\d+-\S+$/m, UNRELEASED.join('\n\n'))
     .replaceAll(/^- [0-9a-f]{7,40}: /gm, '- ')
     .replaceAll(/^### (Major|Minor|Patch) Changes$/gm, (_, bump: string) => `### ${bump} changes`);
 }

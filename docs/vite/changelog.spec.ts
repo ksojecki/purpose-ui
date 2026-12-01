@@ -50,6 +50,17 @@ describe('releasedMarkdown', () => {
   });
 });
 
+describe('releasedMarkdown with a snapshot entry', () => {
+  it('shows the prerelease that `changeset version --snapshot` wrote as Unreleased', () => {
+    const markdown = releasedMarkdown(
+      '# @ksojecki/purpose-ui\n\n## 0.5.0-next.20261201225402\n\n### Patch Changes\n\n- 291a903: Fix Y.\n\n## 0.4.0\n',
+    );
+    expect(markdown).toMatch(/^## Unreleased\n\nMerged into `next`/);
+    expect(markdown).not.toContain('0.5.0-next');
+    expect(markdown).toContain('## 0.4.0');
+  });
+});
+
 describe('changelogMarkdown', () => {
   it('puts unreleased changes above the released versions', () => {
     const markdown = changelogMarkdown('# @ksojecki/purpose-ui\n\n## 0.4.0\n', [
