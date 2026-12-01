@@ -1,3 +1,4 @@
+import { formatHex } from 'culori';
 import { contrastRatio, mixOver, oklchOf } from './color';
 import type { ContrastTarget, Scheme, ThemeConfig } from './config';
 import { SEED_ROLES, STATUS_ROLES } from './roles';
@@ -21,7 +22,8 @@ export interface ContrastPair {
 }
 
 function isOpaqueColor(value: string | undefined): value is string {
-  if (!value) {
+  // culori also reads bare hex such as `fff`, which CSS does not.
+  if (!value || /^[0-9a-f]{3,8}$/i.test(value)) {
     return false;
   }
   try {
@@ -59,6 +61,13 @@ function requiredPairs(tokens: ThemeTokens, threshold: number): PairSpec[] {
     ['ink-muted on base-100', tokens['ink-muted'], tokens['color-base-100'], threshold, 'text'],
     ['ink-muted on base-200', tokens['ink-muted'], tokens['color-base-200'], threshold, 'text'],
     [
+      'navbar-content on navbar-bg',
+      tokens['navbar-content'],
+      tokens['navbar-bg'],
+      threshold,
+      'text',
+    ],
+    [
       'control-border on base-100',
       tokens['control-border'],
       tokens['color-base-100'],
@@ -95,10 +104,33 @@ export function contrastReport(
   const pairs = requiredPairs(tokens, TEXT_THRESHOLD[config.contrast ?? 'AA']);
   const primary = tokens['color-primary'];
   const base100 = tokens['color-base-100'];
-  const ring =
-    isOpaqueColor(primary) && isOpaqueColor(base100)
-      ? mixOver(primary, FOCUS_RING_SHARE, base100)
-      : undefined;
-  pairs.push(['focus ring on base-100', ring, base100, BOUNDARY_THRESHOLD, 'boundary']);
-  return pairs.map((pair) => measure(scheme, pair));
+  const report = pairs.map((pair) => measure(scheme, pair));
+  if (!isOpaqueColor(primary) || !isOpaqueColor(base100)) {
+    return [
+      ...report,
+      measure(scheme, [
+        'focus ring on base-100',
+        undefined,
+        base100,
+        BOUNDARY_THRESHOLD,
+        'boundary',
+      ]),
+    ];
+  }
+  // Measured on the unrounded mix, which is what the browser paints.
+  const ring = mixOver(primary, FOCUS_RING_SHARE, base100);
+  const ratio = contrastRatio(ring, base100);
+  return [
+    ...report,
+    {
+      scheme,
+      name: 'focus ring on base-100',
+      foreground: formatHex(ring),
+      background: base100,
+      ratio,
+      threshold: BOUNDARY_THRESHOLD,
+      pass: ratio >= BOUNDARY_THRESHOLD,
+      kind: 'boundary',
+    },
+  ];
 }

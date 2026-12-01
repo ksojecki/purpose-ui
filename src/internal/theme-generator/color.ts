@@ -1,8 +1,15 @@
-import { converter, formatHex, parse, toGamut, wcagContrast, type Oklch } from 'culori';
+import {
+  converter,
+  displayable,
+  formatHex,
+  parse,
+  wcagContrast,
+  type Color,
+  type Oklch,
+} from 'culori';
 
 const toOklch = converter('oklch');
 const toRgb = converter('rgb');
-const clampToSrgb = toGamut('rgb', 'oklch');
 
 export type { Oklch };
 
@@ -14,29 +21,42 @@ export function oklchOf(color: string): Oklch {
   return parsed;
 }
 
-/** Hex of an OKLCH colour, gamut-mapped to sRGB by reducing chroma (CSS Color 4). */
+/** Hex of an OKLCH colour, brought into sRGB by lowering chroma at constant lightness and hue. */
 export function hexOf(l: number, c: number, h: number | undefined) {
-  return formatHex(clampToSrgb({ mode: 'oklch', l, c, h }));
+  let low = 0;
+  let high = c;
+  if (!displayable({ mode: 'oklch', l, c, h })) {
+    for (let i = 0; i < 24; i += 1) {
+      const mid = (low + high) / 2;
+      if (displayable({ mode: 'oklch', l, c: mid, h })) {
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+    high = low;
+  }
+  return formatHex({ mode: 'oklch', l, c: high, h });
 }
 
 /** WCAG 2 contrast ratio of two opaque colours. */
-export function contrastRatio(a: string, b: string) {
+export function contrastRatio(a: string | Color, b: string | Color) {
   return wcagContrast(a, b);
 }
 
 /** `color-mix(in srgb, top share%, transparent)` painted over an opaque `bottom`. */
-export function mixOver(top: string, share: number, bottom: string) {
+export function mixOver(top: string, share: number, bottom: string): Color {
   const a = toRgb(parse(top));
   const b = toRgb(parse(bottom));
   if (!a || !b) {
     throw new Error(`Not a colour: ${top} or ${bottom}`);
   }
-  return formatHex({
+  return {
     mode: 'rgb',
     r: a.r * share + b.r * (1 - share),
     g: a.g * share + b.g * (1 - share),
     b: a.b * share + b.b * (1 - share),
-  });
+  };
 }
 
 function channel(value: number) {

@@ -89,6 +89,43 @@ describe('generateTheme', () => {
     }
   });
 
+  it('keeps a vivid orange primary hue within 3 degrees', () => {
+    const theme = generateTheme({ ...generic, colors: { ...generic.colors, primary: '#ee8822' } });
+    const seedHue = oklchOf('#ee8822').h ?? 0;
+    for (const scheme of ['light', 'dark'] as const) {
+      expect(
+        hueDistance(oklchOf(theme[scheme]['color-primary'] ?? '').h ?? 0, seedHue),
+      ).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('fails a bare hex override, which CSS cannot read', () => {
+    const theme = generateTheme({
+      ...generic,
+      overrides: { light: { 'color-primary-content': 'fff' } },
+    });
+    const pair = theme.report.find(
+      (entry) => entry.scheme === 'light' && entry.name === 'primary-content on primary',
+    );
+    expect(pair?.pass).toBe(false);
+  });
+
+  it('checks navbar text against a pinned navbar background', () => {
+    const theme = generateTheme({ ...generic, overrides: { light: { 'navbar-bg': '#ffffff' } } });
+    const pair = theme.report.find(
+      (entry) => entry.scheme === 'light' && entry.name === 'navbar-content on navbar-bg',
+    );
+    expect(pair?.pass).toBe(false);
+  });
+
+  it('measures the focus ring before rounding', () => {
+    const theme = generateTheme({ ...generic, colors: { ...generic.colors, primary: '#abcdef' } });
+    const ring = theme.report.find(
+      (entry) => entry.scheme === 'light' && entry.name === 'focus ring on base-100',
+    );
+    expect(ring?.ratio).toBeGreaterThanOrEqual(3);
+  });
+
   it('meets AA for the generic seeds', () => {
     expect(failing(generic)).toEqual([]);
   });
