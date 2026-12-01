@@ -256,6 +256,17 @@ describe('FileInput', () => {
     expect(ref.current).toBe(screen.getByLabelText('Statement'));
   });
 
+  it('runs a callback ref cleanup on unmount', () => {
+    const cleanup = vi.fn<() => void>();
+    const ref = vi.fn<(node: HTMLInputElement | null) => () => void>(() => cleanup);
+    const { unmount } = render(<FileInput aria-label="Statement" ref={ref} />);
+
+    unmount();
+
+    expect(ref).toHaveBeenCalledTimes(1);
+    expect(cleanup).toHaveBeenCalledTimes(1);
+  });
+
   it('uses the compact row for small sizes and a stacked zone otherwise', () => {
     render(
       <>
