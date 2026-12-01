@@ -26,6 +26,7 @@ export interface ToastApi {
 }
 
 export interface ToastProviderProps {
+  /** The app. Components inside it can call `useToast`. */
   children: ReactNode;
   /**
    * Milliseconds before a toast hides; `null` keeps toasts until dismissed.
@@ -34,7 +35,7 @@ export interface ToastProviderProps {
    */
   duration?: number | null;
   /**
-   * Most toasts shown at once; the oldest drop out first.
+   * Most toasts shown at once, at least 1; the oldest drop out first.
    *
    * @default 3
    */
@@ -105,6 +106,10 @@ export function ToastProvider({
 }: ToastProviderProps) {
   const [toasts, setToasts] = useState<QueuedToast[]>([]);
   const nextId = useRef(0);
+  const visible = Math.max(1, max);
+  if (toasts.length > visible) {
+    setToasts(toasts.slice(-visible));
+  }
 
   const dismiss = useCallback((id: number) => {
     setToasts((current) => current.filter((item) => item.id !== id));
@@ -119,10 +124,10 @@ export function ToastProvider({
         message,
         purpose: options.purpose ?? 'info',
       };
-      setToasts((current) => [...current, item].slice(-max));
+      setToasts((current) => [...current, item].slice(-visible));
       return item.id;
     },
-    [duration, max],
+    [duration, visible],
   );
 
   const api = useMemo<ToastApi>(() => ({ dismiss, show }), [dismiss, show]);
@@ -145,7 +150,7 @@ export function ToastProvider({
  * @example
  * ```tsx
  * const toast = useToast();
- * toast.show('Saved.', { purpose: 'success' });
+ * <Button onClick={() => toast.show('Saved.', { purpose: 'success' })}>Save</Button>
  * ```
  */
 export function useToast(): ToastApi {

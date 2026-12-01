@@ -107,4 +107,34 @@ describe('ToastProvider', () => {
     expect(() => api.dismiss(1)).not.toThrow();
     expect(screen.queryByText('Lost')).not.toBeInTheDocument();
   });
+
+  it('trims the queue when max is lowered and shows at least one toast', () => {
+    const { rerender } = renderProvider();
+    act(() => {
+      ['One', 'Two', 'Three'].forEach((text) => api.show(text));
+    });
+
+    rerender(
+      <ToastProvider max={0}>
+        <Capture />
+      </ToastProvider>,
+    );
+
+    expect(screen.queryByText('Two')).not.toBeInTheDocument();
+    expect(screen.getByText('Three')).toBeInTheDocument();
+  });
+
+  it('gives each toast a focusable dismiss button and alerts for warnings and errors', () => {
+    renderProvider();
+    act(() => {
+      api.show('Saved.', { purpose: 'success' });
+      api.show('Sync failed.', { purpose: 'error' });
+    });
+
+    const [first] = screen.getAllByRole('button', { name: 'Dismiss' });
+    act(() => first.focus());
+    expect(first).toHaveFocus();
+    expect(screen.getByRole('alert')).toHaveTextContent('Sync failed.');
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+  });
 });
