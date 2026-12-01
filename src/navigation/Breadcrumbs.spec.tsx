@@ -41,6 +41,8 @@ describe('Breadcrumbs', () => {
     renderTrail({ items: [{ label: 'Start', to: '/' }, { label: 'Konto' }], label: 'Ścieżka' });
 
     expect(screen.getByRole('navigation', { name: 'Ścieżka' })).toBeInTheDocument();
+    // daisyUI hides the markers, and Safari then drops the implicit list role.
+    expect(screen.getByRole('list')).toHaveAttribute('role', 'list');
   });
 
   it('puts only the links in the tab order', () => {

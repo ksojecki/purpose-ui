@@ -42,3 +42,13 @@ npx purpose-ui-theme check purpose-ui.theme.json -o src/<name>.theme.css   # in 
 ```
 
 `build` fails when a required contrast pair fails (`--allow-contrast-failures` writes anyway); `check` fails when the CSS is stale. The [theme generator](https://sojecki.pl/ui/theme-generator/) previews a config. Import the generated file in place of `themes/<palette>.css`, using the composed setup above (not a `styles/*.css` entry).
+
+A config can name one colour and a harmony instead of every seed: `"harmony": { "base": "#2f6b7a", "scheme": "triadic" }` (monochromatic, analogous, complementary, split-complementary, triadic, tetradic). Seeds set in `colors` stay as written. Needs `>=0.5.0`.
+
+## Themes users pick
+
+For a per-user theme in app settings, use `@ksojecki/purpose-ui/theming` instead of a build step:
+
+- `useStoredTheme({ storageKey })` returns the stored `config` and `scheme`, applies the CSS and sets `data-theme`. `config` is `null` until the first save, so render `ThemeSettings` with `value={theme.config ?? starter}` (a starter such as `{ version: 1, name: 'app', harmony: { base, scheme } }`), `onChange={theme.setConfig}` and every label from `labels` in the app's language.
+- Add `<script src="/theme-init.js" data-storage-key="<key>" data-apply-theme></script>` (copy of `@ksojecki/purpose-ui/theme-init.js`) to `<head>` to apply the stored theme before first paint; it needs no `'unsafe-inline'`. Still mount the hook so CSS from an older package version is regenerated.
+- Built-in palette names (`generic`, `budget`, `traffic`, `roadsign`) are refused as theme names.

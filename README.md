@@ -7,12 +7,12 @@ Documentation with live examples and props for each component: [sojecki.pl/ui](h
 ## Install
 
 ```sh
-pnpm add @ksojecki/purpose-ui react react-dom react-router daisyui tailwindcss
+pnpm add @ksojecki/purpose-ui react react-dom daisyui tailwindcss
 ```
 
 Dev builds from the `next` branch are on npmjs too: `pnpm add @ksojecki/purpose-ui@next`.
 
-Peer dependencies: `react` and `react-dom` ^19, `react-router` ^8, `daisyui` ^5.6.0, `tailwindcss` ^4. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
+Peer dependencies: `react` and `react-dom` ^19, `daisyui` ^5.6.0, `tailwindcss` ^4. `react-router` ^8 is an optional peer: install it (`pnpm add react-router`) when you import from `layout`, `navigation` or `overlays`, since those subpaths import it; an app that uses only the other subpaths builds and runs without it. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
 
 ## Set up styles
 
@@ -31,7 +31,7 @@ Palettes: `generic`, `budget`, `traffic`, `roadsign`. Each defines a light theme
 
 To compose the pieces yourself, import `@ksojecki/purpose-ui/theme.css` and one `@ksojecki/purpose-ui/themes/<name>.css` after `@plugin 'daisyui' { themes: false; }`, and add `@source '../node_modules/@ksojecki/purpose-ui/dist';`.
 
-For your own palette, run `npx purpose-ui-theme init` to write a starter `purpose-ui.theme.json`, keep it in your repository, and run `npx purpose-ui-theme build purpose-ui.theme.json -o src/<name>.theme.css`. Import the generated file in place of `themes/<name>.css` in the composed setup above. See [Custom palette](https://sojecki.pl/ui/theming/#custom-palette); the [theme generator](https://sojecki.pl/ui/theme-generator/) builds and previews the config.
+For your own palette, run `npx purpose-ui-theme init` to write a starter `purpose-ui.theme.json`, keep it in your repository, and run `npx purpose-ui-theme build purpose-ui.theme.json -o src/<name>.theme.css`. Import the generated file in place of `themes/<name>.css` in the composed setup above. See [Custom palette](https://sojecki.pl/ui/theming/#custom-palette); the [theme generator](https://sojecki.pl/ui/theme-generator/) builds and previews the config. To let users pick and keep their own theme in the browser, use `useStoredTheme` and `ThemeSettings` from `@ksojecki/purpose-ui/theming`, with `theme-init.js` to apply it before first paint (see the [theming guide](https://sojecki.pl/ui/theming/#runtime-themes)).
 
 ## Use
 
@@ -55,7 +55,7 @@ export default function App() {
 
 Choose a `purpose` (`ActionPurpose`, `StatusPurpose`, `BadgePurpose`), not a colour. `tone` and `variant` are escape hatches. Keep colours in theme tokens; do not use hex values or palette classes.
 
-`Link`, `NavMenu`, `Menu` and the consent components render `react-router` links, so mount them inside a router.
+`Link`, `MenuNavLink`, `Navbar`, `Footer` (when given links), `PublicLayout` and the consent components render `react-router` links or outlets, so mount them inside a router.
 
 ## Icons
 

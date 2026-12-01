@@ -9,6 +9,7 @@ Devin loads shared skills from the `ksojecki-workflow` org plugin. The repo keep
 - Use semantic `purpose` props and theme tokens instead of fixed colors. Check palette changes in both light and dark modes.
 - Do not add lint suppression comments or directories or files named `utils`, `common`, `helpers`, or `misc`.
 - Add tests alongside changed components and check keyboard and screen reader behavior.
+- When Tailwind or daisyUI styling changes native semantics, restore them in the component. Tailwind preflight removes list markers from every `<ul>` and `<ol>`, and Safari then drops their list role, so give each list `role="list"` (lint allows this role on `ul` and `ol`).
 - Before handoff run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and `pnpm pack`. For export or CSS changes, install the archive in a clean consumer rather than relying on source imports.
 - Branch from `next` and open PRs against it; only hotfixes, promotion PRs from `next` and Version packages PRs target `main`. Add a changeset (`pnpm changeset`) to any PR that changes the published `@ksojecki/purpose-ui` package. Promote `next` to `main` with a squash merge (`main` requires linear history), then merge the `main` → `next` back-merge PR with a merge commit before the Version packages PR. See the Releases section of CONTRIBUTING.md.
 - When you add or change a component, update its page in `docs/` in the same PR (see `docs/AGENTS.md`). `docs/src/app/coverage.spec.ts` fails when an exported component has no page; run `pnpm build` then `pnpm docs:test`.

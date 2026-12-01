@@ -69,7 +69,7 @@ export function SelectedFiles({
 }) {
   return (
     <div className="pointer-events-none relative z-10 flex w-full min-w-0 items-center gap-2 text-left">
-      <ul className="min-w-0 flex-1 space-y-1">
+      <ul className="min-w-0 flex-1 space-y-1" role="list">
         {files.map((file, index) => (
           <li className="flex min-w-0 items-center gap-2 text-sm" key={`${file.name}-${index}`}>
             <TbFile aria-hidden="true" className="size-4 shrink-0 text-(--ink-muted)" />
