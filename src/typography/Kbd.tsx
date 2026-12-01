@@ -4,7 +4,11 @@ import { joinClassNames } from '../internal/classNames';
 export type KbdSize = 'xs' | 'sm' | 'md' | 'lg';
 
 export interface KbdProps extends ComponentPropsWithoutRef<'kbd'> {
-  /** @default 'sm' */
+  /**
+   * Size of the key cap. `sm` fits inside body text.
+   *
+   * @default 'sm'
+   */
   size?: KbdSize;
 }
 
