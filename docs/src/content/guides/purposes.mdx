@@ -4,13 +4,13 @@ description: Say what a component is for and the library picks its colour and st
 order: 3
 ---
 
-Most components take a `purpose` prop instead of a colour. Apps then show save, delete or a warning the same way in every palette, and a palette can change how a purpose looks without touching the apps.
+Most components take a `purpose` prop instead of a colour. Apps show save, delete or a warning the same way in each palette, and a palette can change how a purpose looks without changes to the apps.
 
 <Example name="guides/purposes" />
 
 ## Action purposes
 
-`ActionPurpose` is used by [Button](../components/button/), [IconButton](../components/icon-button/), [Link](../components/link/) with `asButton` and the [Dropdown](../components/dropdown/) trigger.
+[Button](../components/button/), [IconButton](../components/icon-button/), [Link](../components/link/) with `asButton` and the [Dropdown](../components/dropdown/) trigger take an `ActionPurpose`.
 
 | Purpose   | Tone      | Variant | Use for                     |
 | --------- | --------- | ------- | --------------------------- |
@@ -24,7 +24,7 @@ Most components take a `purpose` prop instead of a colour. Apps then show save, 
 
 ## Status purposes
 
-`StatusPurpose` is `info`, `success`, `warning` or `error`. It is used by [Alert](../components/alert/), [Toast](../components/toast/), [Metric](../components/metric/) and, together with `neutral`, by [Badge](../components/badge/) and [Progress](../components/progress/).
+`StatusPurpose` is `info`, `success`, `warning` or `error`. [Alert](../components/alert/), [Toast](../components/toast/) and [Metric](../components/metric/) take it. [Badge](../components/badge/) and [Progress](../components/progress/) take it together with `neutral`.
 
 ```tsx
 import type { ActionPurpose, StatusPurpose } from '@ksojecki/purpose-ui/actions';
@@ -32,4 +32,4 @@ import type { ActionPurpose, StatusPurpose } from '@ksojecki/purpose-ui/actions'
 
 ## Tone and variant
 
-`tone` and `variant` override the purpose. They are an escape hatch for controls with no clear purpose, such as neutral toolbar toggles. Prefer a purpose wherever one fits.
+`tone` and `variant` override the purpose. Use them for controls with no clear purpose, such as neutral toolbar toggles. Prefer a purpose where one fits.

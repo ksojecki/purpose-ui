@@ -2,7 +2,7 @@
 
 React components and daisyUI themes with semantic `purpose` props: buttons, forms, tables, feedback, navigation, overlays and page layout.
 
-Documentation, with live examples and props for every component: [sojecki.pl/ui](https://sojecki.pl/ui/).
+Documentation with live examples and props for each component: [sojecki.pl/ui](https://sojecki.pl/ui/).
 
 ## Install
 
