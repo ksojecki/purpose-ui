@@ -51,7 +51,7 @@ pnpm exec purpose-ui-theme init
 pnpm exec purpose-ui-theme build purpose-ui.theme.json -o src/custom.theme.css
 ```
 
-`init` writes `purpose-ui.theme.json` (schema: `@ksojecki/purpose-ui/theme-config.schema.json`). Its `name` is the light theme, and `<name>-dark` is the dark one. Set `primary`, `secondary`, `accent` and `neutral`, and optionally `info`, `success`, `warning`, `error`, `contrast` (`AA` or `AAA`) and `shape`. `build` derives every other token and fails when a text or border pair misses the contrast target. Keep the config in your repository and run `purpose-ui-theme check purpose-ui.theme.json -o src/custom.theme.css` in CI; it fails when the CSS is out of date.
+`init` writes `purpose-ui.theme.json` (schema: `@ksojecki/purpose-ui/theme-config.schema.json`). Its `name` is the light theme, and `<name>-dark` is the dark one. Set `primary`, `secondary`, `accent` and `neutral`, and optionally `info`, `success`, `warning`, `error`, `contrast` (`AA` or `AAA`) and `shape`. `build` derives every other token and fails when a text or border pair misses the contrast target. Keep the config in your repository and run `pnpm exec purpose-ui-theme check purpose-ui.theme.json -o src/custom.theme.css` in CI; it fails when the CSS is out of date.
 
 Load the generated file in place of a shipped palette, with the setup from [Composing the pieces](#composing-the-pieces):
 
