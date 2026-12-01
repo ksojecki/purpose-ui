@@ -9,7 +9,7 @@ interface FileDropOptions {
   onReject: (files: File[]) => void;
 }
 
-/** Puts dropped files into the input and fires its `change`, for drops that land on an element above it. */
+/** Puts dropped files into the input and fires `input` and `change`, as a native selection does. */
 function copyIntoInput(input: HTMLInputElement, files: File[]) {
   if (typeof DataTransfer !== 'function') {
     return;
@@ -17,6 +17,7 @@ function copyIntoInput(input: HTMLInputElement, files: File[]) {
   const transfer = new DataTransfer();
   files.forEach((file) => transfer.items.add(file));
   input.files = transfer.files;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
   input.dispatchEvent(new Event('change', { bubbles: true }));
 }
 

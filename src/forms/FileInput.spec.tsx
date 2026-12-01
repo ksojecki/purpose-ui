@@ -82,9 +82,12 @@ describe('FileInput', () => {
     const onChange = vi.fn<() => void>();
     render(<FileInput aria-label="Statement" accept=".csv" onChange={onChange} />);
     const input = screen.getByLabelText<HTMLInputElement>('Statement');
+    const onInput = vi.fn<() => void>();
+    input.addEventListener('input', onInput);
     fakeFiles(input, []);
 
     expect(dropOn(input, [csv]).defaultPrevented).toBe(true);
+    expect(onInput).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(input.files).toEqual([csv]);
   });
