@@ -106,8 +106,9 @@ function RadiusField({
       max={4}
       min={0}
       onChange={(event) => {
+        // Out-of-range sizes go into the config so the parser reports them and export is disabled.
         const rem = Number(event.target.value);
-        const valid = event.target.value.trim() !== '' && rem >= 0 && rem <= 4;
+        const valid = event.target.value.trim() !== '' && Number.isFinite(rem);
         setDraft({ text: event.target.value, emitted: valid ? rem : value });
         if (valid) {
           onChange(rem);
