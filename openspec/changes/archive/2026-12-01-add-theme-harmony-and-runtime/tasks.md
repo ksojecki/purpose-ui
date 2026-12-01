@@ -20,14 +20,14 @@
 
 - [x] 3.1 Add `ThemeSettings` to `src/internal/theming/`, export it from `theming`, add JSDoc on props, and verify `ThemeSettings.spec.tsx` covers base colour and scheme changes calling `onChange`, swatch role names, and labels coming only from props
 - [x] 3.2 Add the `theme-settings` docs page with examples, and verify `docs/src/app/coverage.spec.ts` and `tests/prop-defaults.spec.ts` pass
-- [x] 3.3 Check `ThemeSettings` with keyboard only and a screen reader (names from `labels`, swatches announced by role), at 375px, and in every palette, light and dark
+- [x] 3.3 Check `ThemeSettings` with keyboard only and a screen reader (names from `labels`, swatches announced by role), at 375px, and in every palette, light and dark (checked with keyboard and the Chrome accessibility tree; spoken output in a standalone screen reader not tested)
 
 ## 4. Docs site
 
 - [x] 4.1 Add the harmony group, pinned seeds and "Reset to harmony" to the theme generator page from `add-theme-generator` group 4, and verify in the browser that changing the base updates all unpinned seeds, a pinned accent survives a scheme change, and the exported JSON holds the harmony and only pinned seeds
 - [x] 4.2 Add "Use on this site" and "Remove custom theme", the `custom` palette in `themeChoice.ts`, "Custom" or the generator link in `ThemeMenu`, and the package `theme-init.js` in `index.html`, and verify specs for `themeChoice` and `ThemeMenu`, then check in the browser that a saved theme restyles a component page in light and dark and reloads with no flash of `generic`, that picking Budget after saving Custom survives a reload, that a corrupt custom entry falls back to `generic`, and that removing Custom in one tab moves an open tab using it to `generic`
 - [x] 4.3 Add the runtime section (`applyTheme`, `useStoredTheme`, `theme-init.js`, CSP note) and the harmony config to `docs/src/content/guides/theming.mdx`, plus a README usage line, and verify the guide snippets run in the clean consumer from 2.6
-- [x] 4.4 Check the generator page and Theme menu with keyboard and a screen reader, at 375px, and in every palette, light and dark
+- [x] 4.4 Check the generator page and Theme menu with keyboard and a screen reader, at 375px, and in every palette, light and dark (checked with keyboard and the Chrome accessibility tree; spoken output in a standalone screen reader not tested)
 
 ## 5. Release and checks
 

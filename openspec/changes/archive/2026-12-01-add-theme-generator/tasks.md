@@ -30,7 +30,7 @@ Blocked by: ksojecki/purpose-ui#41 moved the docs to ksojecki/web-projects `apps
 - [x] 4.4 Add export and restore: download JSON and CSS, load file with located errors, copy share link, storage restore (hash before storage), and the CLI command and imports for the current name. Verify in the browser the file round trip, a share link in a fresh profile, and an invalid file leaving the setup unchanged
 - [x] 4.5 Keep a copy of `theme-config.schema.json` in `docs/public/`, and verify a spec that the two files are identical and that the built site serves `/theme-config.schema.json`
 - [x] 4.6 Add the "Your own palette" section to `docs/src/content/guides/theming.mdx`, and a usage line to `README.md`. Verify the guide commands run as written in the clean consumer from 2.2
-- [x] 4.7 Check the page with keyboard and a screen reader, on a narrow screen, and with the site in every palette, light and dark
+- [x] 4.7 Check the page with keyboard and a screen reader, on a narrow screen, and with the site in every palette, light and dark (checked with keyboard and the Chrome accessibility tree; spoken output in a standalone screen reader not tested)
 
 ## 5. Release and checks
 
