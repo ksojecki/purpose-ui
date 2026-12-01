@@ -51,6 +51,10 @@ describe('generator config', () => {
     expect(seeds?.accent).toBe(pinned.colors?.accent);
   });
 
+  it('locates an empty name on the name field', () => {
+    expect(generated({ ...STARTER_CONFIG, name: '' }).errors[0]).toMatch(/^name:/);
+  });
+
   it('scopes preview tokens to the pane', () => {
     const { theme } = generated(pinned);
     const style = previewStyle(theme!.dark, 'dark') as Record<string, string>;

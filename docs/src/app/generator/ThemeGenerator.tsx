@@ -83,6 +83,7 @@ function Generator({ restore }: { restore: boolean }) {
     <div className="flex flex-col gap-10">
       <Section appearance="plain" title="Harmony">
         <Input
+          error={errors.find((error) => error.startsWith('name:'))}
           hint="The dark theme is called <name>-dark."
           label="Theme name"
           onChange={(event) => setConfig({ ...config, name: event.target.value })}
