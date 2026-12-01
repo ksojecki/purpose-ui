@@ -43,14 +43,17 @@ export function Footer({ actions = [], links = [], sections = [], text }: Footer
 
         {hasSections ? (
           <div className="flex flex-wrap justify-center gap-6 text-sm">
-            {sections.map((section) => (
-              <div className="flex flex-col items-center gap-2" key={section.title ?? 'section'}>
+            {sections.map((section, index) => (
+              <div
+                className="flex flex-col items-center gap-2"
+                key={section.title ?? `section-${index}`}
+              >
                 {section.title !== undefined ? (
                   <p className="font-medium">{section.title}</p>
                 ) : null}
                 <div className="flex flex-wrap justify-center gap-3">
                   {section.links.map((link) => (
-                    <FooterLinkItem key={`${section.title ?? 'section'}-${link.to}`} link={link} />
+                    <FooterLinkItem key={link.to} link={link} />
                   ))}
                 </div>
               </div>
