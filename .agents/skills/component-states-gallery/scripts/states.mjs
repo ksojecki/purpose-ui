@@ -69,7 +69,10 @@ const describe = () => (element) => {
     element.textContent;
   // daisyUI sets `--size: calc(var(--size-field) * n)` per size class, including classes applied
   // by an ancestor such as FilterBar, so it gives the effective size.
-  const SIZE_STEPS = { 6: 'xs', 8: 'sm', 10: 'md', 12: 'lg', 14: 'xl' };
+  const selector = element.matches('input[type=checkbox], input[type=radio], .toggle');
+  const SIZE_STEPS = selector
+    ? { 4: 'xs', 5: 'sm', 6: 'md', 7: 'lg', 8: 'xl' }
+    : { 6: 'xs', 8: 'sm', 10: 'md', 12: 'lg', 14: 'xl' };
   const step = style.getPropertyValue('--size').match(/\*\s*(\d+)\s*\)?\s*$/)?.[1];
   const sizeClass =
     SIZE_STEPS[step] ??
@@ -95,7 +98,10 @@ const describe = () => (element) => {
     background: style.backgroundColor,
     color: style.color,
     borderColor: style.borderTopColor,
-    cursor: style.pointerEvents === 'none' ? 'none' : style.cursor,
+    cursor:
+      getComputedStyle(element).pointerEvents === 'none'
+        ? 'none'
+        : getComputedStyle(element).cursor,
     transition: style.transitionProperty,
   };
 };
