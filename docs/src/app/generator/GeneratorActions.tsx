@@ -83,6 +83,7 @@ export function ExportActions({
     <Section appearance="plain" title="Export">
       <div className="flex flex-wrap gap-2">
         <Button
+          disabled={css === undefined}
           onClick={() => download(`${config.name}.json`, 'application/json', configJson(config))}
           type="button"
         >
@@ -95,7 +96,7 @@ export function ExportActions({
         >
           Download CSS
         </Button>
-        <Button onClick={() => void copyLink()} type="button">
+        <Button disabled={css === undefined} onClick={() => void copyLink()} type="button">
           {shared ? 'Link copied' : 'Copy share link'}
         </Button>
       </div>
