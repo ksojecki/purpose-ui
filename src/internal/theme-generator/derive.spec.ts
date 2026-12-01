@@ -159,6 +159,17 @@ describe('generateTheme', () => {
     expect(pair?.pass).toBe(false);
   });
 
+  it.each([
+    ['an unclosed fallback', 'var(--color-neutral, rgb(255 255 255)'],
+    ['a var() in the fallback', 'var(--color-neutral, var(--navbar-bg))'],
+  ])('fails a var() alias with %s', (_case, value) => {
+    const theme = generateTheme({ ...generic, overrides: { light: { 'navbar-bg': value } } });
+    const pair = theme.report.find(
+      (entry) => entry.scheme === 'light' && entry.name === 'navbar-content on navbar-bg',
+    );
+    expect(pair?.pass).toBe(false);
+  });
+
   it('measures the focus ring through aliased primary and base colours', () => {
     const theme = generateTheme({
       ...generic,
