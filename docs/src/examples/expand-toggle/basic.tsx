@@ -14,8 +14,7 @@ export default function ExpandToggleBasic() {
           expanded={expanded}
           label="Optional filters"
           onExpandedChange={setExpanded}
-          tone="neutral"
-          variant="soft"
+          purpose="neutral"
         />
       </div>
       <div className="flex flex-wrap gap-2" hidden={!expanded} id={filtersId}>

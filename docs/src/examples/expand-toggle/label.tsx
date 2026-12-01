@@ -22,8 +22,7 @@ export default function ExpandToggleLabel() {
         onExpandedChange={setExpanded}
         showLabel
         size="sm"
-        tone="neutral"
-        variant="soft"
+        purpose="neutral"
       />
     </div>
   );
