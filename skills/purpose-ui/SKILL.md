@@ -100,6 +100,7 @@ Each line starts with the components it describes.
 
 - `ModalWindow`, `NativeDialog`: dialogs (`size`: `sm`, `md`, `lg`).
 - `ConsentBanner`, `ConsentSettings`: cookie consent.
+- `Popover`: help text or a short form in a panel that opens from a button; use `Dropdown` for a menu.
 
 ### theming
 

@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button, type ButtonSize, type ButtonTone } from '../actions/Button';
 import type { ActionPurpose } from '../internal/purpose';
 import { joinClassNames } from '../internal/classNames';
-import { POPOVER_FADE } from './popoverFade';
+import { useControlledPopover } from '../internal/useControlledPopover';
+import { POPOVER_FADE } from '../internal/popoverFade';
 
 export type DropdownAlign = 'start' | 'end';
 
@@ -51,21 +52,6 @@ const PANEL_POSITION_AREA: Record<DropdownAlign, string> = {
   start: 'bottom span-right',
   end: 'bottom span-left',
 };
-
-/** Shows or hides the native panel when the parent sets `open`. Omitted `open` leaves it to the platform. */
-function useControlledPopover(panelRef: RefObject<HTMLElement | null>, open: boolean | undefined) {
-  useEffect(() => {
-    const panel = panelRef.current;
-    if (open === undefined || !panel) {
-      return;
-    }
-    if (open) {
-      panel.showPopover?.();
-    } else {
-      panel.hidePopover?.();
-    }
-  }, [open, panelRef]);
-}
 
 // Native popover, not daisyUI's focus-based dropdown: Escape, light dismiss and focus return come from the platform.
 /**
