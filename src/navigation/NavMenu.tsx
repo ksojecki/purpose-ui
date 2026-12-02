@@ -7,7 +7,7 @@ import {
   POPOVER_BACKDROP_MOBILE,
   POPOVER_FADE_DESKTOP,
   POPOVER_FADE_MOBILE,
-} from './popoverFade';
+} from '../internal/popoverFade';
 
 export interface NavMenuProps {
   children: ReactNode;
