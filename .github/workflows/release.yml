@@ -90,19 +90,22 @@ jobs:
           fi
           echo "Version $version comes from Version packages PR #$pr ($versioned)."
           echo "sha=$versioned" >> "$GITHUB_OUTPUT"
-          echo 'release=true' >> "$GITHUB_OUTPUT"
           if npm view "$PACKAGE@$version" version --registry "$NPM_REGISTRY" > /dev/null 2>&1 &&
             npm view "$DOCS_PACKAGE@$version" version --registry "$NPM_REGISTRY" > /dev/null 2>&1; then
             echo 'on-npm=true' >> "$GITHUB_OUTPUT"
           else
-            echo 'on-npm=false' >> "$GITHUB_OUTPUT"
             # A later push may finish a missed release only while it would build the same source:
-            # publish-npm builds the pushed commit, and npm provenance names it.
-            if [ "$versioned" != "$GITHUB_SHA" ] && ! git diff --quiet "$versioned" "$GITHUB_SHA" -- . ':(exclude).github'; then
-              echo "::error::$version from #$pr is not on npm, and main has changed outside .github since $versioned. Publish it by hand from that commit."
+            # publish-npm builds the pushed commit, and npm provenance names it. Workflows and specs
+            # are not build inputs.
+            if [ "$versioned" != "$GITHUB_SHA" ] &&
+              ! git diff --quiet "$versioned" "$GITHUB_SHA" -- . ':(exclude).github' ':(exclude)openspec'; then
+              echo "::error::$version from #$pr is not on npm, and main has changed outside .github and openspec since $versioned. Publish it by hand from that commit."
+              echo 'release=false' >> "$GITHUB_OUTPUT"
               exit 1
             fi
+            echo 'on-npm=false' >> "$GITHUB_OUTPUT"
           fi
+          echo 'release=true' >> "$GITHUB_OUTPUT"
 
   publish-npm:
     needs: gate
@@ -169,8 +172,9 @@ jobs:
   tag:
     needs: [gate, publish-npm]
     if: >-
-      always() && needs.gate.outputs.release == 'true' &&
-      (needs.publish-npm.result == 'success' || needs.publish-npm.result == 'skipped')
+      always() && needs.gate.result == 'success' && needs.gate.outputs.release == 'true' &&
+      (needs.publish-npm.result == 'success' ||
+      (needs.publish-npm.result == 'skipped' && needs.gate.outputs.on-npm == 'true'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
