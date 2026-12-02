@@ -1,10 +1,10 @@
 import { Badge } from '@ksojecki/purpose-ui/feedback';
 import { SegmentedControl } from '@ksojecki/purpose-ui/forms';
 import type { GeneratedTheme } from '@ksojecki/purpose-ui/theme-generator';
-import { useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { contrastSummary, PreviewApp } from './GeneratorSections';
 
-type PreviewView = 'light' | 'dark' | 'both';
+export type PreviewView = 'light' | 'dark' | 'both';
 
 /** Tailwind's `lg`, where the preview has the full screen height beside the controls. */
 const WIDE_QUERY = '(min-width: 64rem)';
@@ -25,15 +25,18 @@ const useWide = () =>
 /** The scheme switch, the contrast line and the sample app in the chosen schemes. */
 export function PreviewStage({
   onShowContrast,
+  onViewChange,
   target,
   theme,
+  view,
 }: {
   onShowContrast: () => void;
+  onViewChange: (view: PreviewView) => void;
   target: string;
   theme: GeneratedTheme;
+  view: PreviewView;
 }) {
   const wide = useWide();
-  const [view, setView] = useState<PreviewView>('light');
   const shown = !wide && view === 'both' ? 'light' : view;
   const failures = theme.report.some((pair) => !pair.pass);
   const options = [
@@ -47,7 +50,7 @@ export function PreviewStage({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <SegmentedControl
           label="Preview scheme"
-          onChange={(next) => setView(next as PreviewView)}
+          onChange={(next) => onViewChange(next as PreviewView)}
           options={options}
           size="sm"
           value={shown}

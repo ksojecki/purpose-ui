@@ -48,8 +48,10 @@ export interface WheelStep {
  */
 export function steppedHex(value: string, step: WheelStep, maxChroma: number) {
   const start = wheelColor(value);
+  // A colour past the rim keeps its chroma when only the hue turns.
+  const ceiling = Math.max(maxChroma, start.chroma);
   for (let scale = 1; scale <= 16; scale *= 2) {
-    const chroma = Math.min(Math.max(start.chroma + (step.chroma ?? 0) * scale, 0), maxChroma);
+    const chroma = Math.min(Math.max(start.chroma + (step.chroma ?? 0) * scale, 0), ceiling);
     const next = hexAt(start.lightness, {
       hue: start.hue + (step.hue ?? 0) * scale,
       chroma,

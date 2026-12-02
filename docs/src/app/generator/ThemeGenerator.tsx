@@ -11,7 +11,7 @@ import {
   readConfigText,
   STARTER_CONFIG,
 } from './generatorConfig';
-import { PreviewStage } from './PreviewStage';
+import { PreviewStage, type PreviewView } from './PreviewStage';
 import { ContrastTab, settingsTabs, ShapeTab, type TabId } from './SettingsTabs';
 import { useDraftSaving } from './useDraftSaving';
 import { Workbench } from './Workbench';
@@ -47,6 +47,8 @@ function Generator({ restore }: { restore: boolean }) {
     () => (restore ? initialConfig() : undefined) ?? STARTER_CONFIG,
   );
   const [tab, setTab] = useState<TabId>('colours');
+  // Kept here so the choice survives errors that hide the preview.
+  const [view, setView] = useState<PreviewView>('light');
   const draft = useDraftSaving();
   const setConfig = (next: ThemeConfigInput) => {
     setDraft(next);
@@ -85,8 +87,10 @@ function Generator({ restore }: { restore: boolean }) {
           theme ? (
             <PreviewStage
               onShowContrast={() => setTab('contrast')}
+              onViewChange={setView}
               target={contrast}
               theme={theme}
+              view={view}
             />
           ) : (
             <Alert purpose="warning">Fix the errors to see the preview.</Alert>

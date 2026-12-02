@@ -203,6 +203,18 @@ describe('ColorWheel', () => {
     expect(oklchOf(onChange.mock.lastCall?.[1] as string).c).toBeGreaterThan(lower);
   });
 
+  it('keeps the chroma of a colour past the rim when the hue turns', () => {
+    const onChange = vi.fn<(id: string, value: string) => void>();
+    render(
+      <Controlled
+        initial={[{ id: 'primary', label: 'Primary', value: '#ff0000' }]}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Primary' }), { key: 'ArrowRight' });
+    expect(oklchOf(onChange.mock.lastCall?.[1] as string).c).toBeGreaterThan(0.2);
+  });
+
   it('marks free handles with a dashed outline and draws a line to each linked handle', () => {
     const { container } = render(
       <ColorWheel

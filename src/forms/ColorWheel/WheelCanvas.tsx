@@ -15,7 +15,7 @@ function gamutEdge(lightness: number, maxChroma: number) {
     if (inSrgb(lightness, high, hue)) {
       return high;
     }
-    for (let i = 0; i < 16; i += 1) {
+    for (let iteration = 0; iteration < 16; iteration += 1) {
       const mid = (low + high) / 2;
       if (inSrgb(lightness, mid, hue)) {
         low = mid;
@@ -28,9 +28,12 @@ function gamutEdge(lightness: number, maxChroma: number) {
 }
 const channel = (value: number) => Math.round(Math.min(Math.max(value, 0), 1) * 255);
 
+/** Hex rounding moves a dragged handle's lightness by a hair; whole percents keep the slice from repainting on every move. */
+const drawnLightness = (lightness: number) => Math.round(lightness * 100) / 100;
+
 /** The hue × chroma slice at one lightness; past the sRGB edge each hue shows its nearest displayable colour, faded. */
 export function WheelCanvas({
-  lightness,
+  lightness: exactLightness,
   maxChroma,
   pixels,
 }: {
@@ -39,6 +42,7 @@ export function WheelCanvas({
   pixels: number;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const lightness = drawnLightness(exactLightness);
 
   useEffect(() => {
     const context = ref.current?.getContext('2d');

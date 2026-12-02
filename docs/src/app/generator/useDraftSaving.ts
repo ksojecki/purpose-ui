@@ -38,7 +38,14 @@ export function useDraftSaving() {
     [flush],
   );
 
-  useEffect(() => flush, [flush]);
+  useEffect(() => {
+    // Closing the tab inside the quiet time would otherwise lose the last change.
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, [flush]);
 
   return { schedule, flush };
 }
