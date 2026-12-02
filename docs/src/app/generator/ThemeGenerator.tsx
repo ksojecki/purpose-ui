@@ -48,7 +48,7 @@ function Generator({ restore }: { restore: boolean }) {
   );
   const [tab, setTab] = useState<TabId>('colours');
   // Kept here so the choice survives errors that hide the preview.
-  const [view, setView] = useState<PreviewView>('light');
+  const [view, setView] = useState<PreviewView>('both');
   const draft = useDraftSaving();
   const setConfig = (next: ThemeConfigInput) => {
     setDraft(next);
