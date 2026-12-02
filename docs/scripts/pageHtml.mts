@@ -7,15 +7,12 @@ function escapeHtml(text: string) {
   return text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 }
 
-/** Fills the client `index.html` template with one pre-rendered page; dev docs are kept out of search results. */
-export function pageHtml(template: string, head: PageHead, body: string, channel: string): string {
-  const meta = [`<meta name="description" content="${escapeHtml(head.description)}" />`];
-  if (channel === 'next') {
-    meta.push('<meta name="robots" content="noindex" />');
-  }
+/** Fills the client `index.html` template with one pre-rendered page. */
+export function pageHtml(template: string, head: PageHead, body: string): string {
+  const meta = `<meta name="description" content="${escapeHtml(head.description)}" />`;
   return template
     .replace('<!--ssr-title-->', escapeHtml(head.title))
-    .replace('<!--ssr-head-->', meta.join('\n    '))
+    .replace('<!--ssr-head-->', meta)
     .replace('<!--ssr-outlet-->', body);
 }
 

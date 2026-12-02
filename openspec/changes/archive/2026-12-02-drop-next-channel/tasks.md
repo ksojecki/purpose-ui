@@ -1,0 +1,3 @@
+- [x] Remove the `next-*` and `back-merge` jobs from `release.yml` and `next` from CI triggers
+- [x] Remove docs channel code, snapshot config and `next` wording in docs and guides
+- [x] Update the `ui-release` spec (applied directly to the main spec)

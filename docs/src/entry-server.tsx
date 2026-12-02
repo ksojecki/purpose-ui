@@ -2,9 +2,9 @@ import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router';
 import { docsPages, findPage, pageTitle } from './app/content/manifest';
-import { basename, BRAND, CHANNEL, PACKAGE_VERSION } from './app/projectConfig';
+import { basename, BRAND, PACKAGE_VERSION } from './app/projectConfig';
 
-export { CHANNEL, PACKAGE_VERSION };
+export { PACKAGE_VERSION };
 import { AppRoutes } from './app/routes';
 
 /** Paths to pre-render, without the base path. */

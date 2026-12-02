@@ -5,7 +5,7 @@ import { GROUPS } from '../content/groups';
 import type { ComponentPage, DocsHeading } from '../content/manifest';
 import { DocsArticle } from '../layout/DocsArticle';
 import { MdxBody } from '../mdx/MdxBody';
-import { CHANNEL, REPOSITORY_URL } from '../projectConfig';
+import { REPOSITORY_URL } from '../projectConfig';
 import { componentDoc } from '../props/propsData';
 import { PropsTable } from '../props/PropsTable';
 
@@ -26,7 +26,7 @@ export function propsHeadings(components: string[]): DocsHeading[] {
 export function ComponentView({ page }: { page: ComponentPage }) {
   const groupLabel = GROUPS.find((group) => group.id === page.group)?.label;
   const importCode = `import { ${page.components.join(', ')} } from '@ksojecki/purpose-ui/${page.group}';`;
-  const sourceUrl = `${REPOSITORY_URL}/blob/${CHANNEL === 'next' ? 'next' : 'main'}/${componentDoc(page.components[0]).file}`;
+  const sourceUrl = `${REPOSITORY_URL}/blob/main/${componentDoc(page.components[0]).file}`;
 
   return (
     <DocsArticle

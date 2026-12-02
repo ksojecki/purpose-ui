@@ -124,4 +124,4 @@ Each line starts with the components it describes.
 
 ## Missing component
 
-If no component fits, do not work around it with raw markup or local copies. Add the component to [ksojecki/purpose-ui](https://github.com/ksojecki/purpose-ui) first (an issue or a PR to `next`), then use the release that has it.
+If no component fits, do not work around it with raw markup or local copies. Add the component to [ksojecki/purpose-ui](https://github.com/ksojecki/purpose-ui) first (an issue or a PR to `main`), then use the release that has it.

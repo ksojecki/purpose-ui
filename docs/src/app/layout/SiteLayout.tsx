@@ -2,15 +2,7 @@ import { Badge } from '@ksojecki/purpose-ui/feedback';
 import { PublicLayout } from '@ksojecki/purpose-ui/layout';
 import { Link } from '@ksojecki/purpose-ui/navigation';
 import { COMPONENTS_PATH } from '../content/manifest';
-import { NextVersionLink, PreviewNotice } from '../channel/ChannelLinks';
-import {
-  BRAND,
-  CHANNEL,
-  NEXT_BASE,
-  PACKAGE_VERSION,
-  REPOSITORY_URL,
-  STABLE_URL,
-} from '../projectConfig';
+import { BRAND, PACKAGE_VERSION, REPOSITORY_URL } from '../projectConfig';
 import { ThemeMenu } from '../theme/ThemeMenu';
 
 const NAVIGATION_ITEMS = [
@@ -29,18 +21,10 @@ export function SiteLayout() {
       >
         Skip to content
       </Link>
-      {CHANNEL === 'next' && <PreviewNotice stableUrl={STABLE_URL} version={PACKAGE_VERSION} />}
       <PublicLayout
         brandLabel={BRAND}
         brandTo="/"
-        end={
-          <>
-            <Badge size="sm">v{PACKAGE_VERSION}</Badge>
-            {CHANNEL === 'stable' && (
-              <NextVersionLink currentVersion={PACKAGE_VERSION} nextBase={NEXT_BASE} />
-            )}
-          </>
-        }
+        end={<Badge size="sm">v{PACKAGE_VERSION}</Badge>}
         footerLinks={[{ external: true, label: 'Source on GitHub', to: REPOSITORY_URL }]}
         footerText={`@ksojecki/purpose-ui ${PACKAGE_VERSION}`}
         items={NAVIGATION_ITEMS}
