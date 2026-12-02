@@ -2,19 +2,21 @@
 
 React components and daisyUI themes with semantic `purpose` props: buttons, forms, tables, feedback, navigation, overlays and page layout.
 
-Documentation, with live examples and props for every component: [sojecki.pl/ui](https://sojecki.pl/ui/).
+Documentation with live examples and props for each component: [sojecki.pl/ui](https://sojecki.pl/ui/).
 
 ## Install
 
 ```sh
-pnpm add @ksojecki/purpose-ui react react-dom react-router daisyui tailwindcss
+pnpm add @ksojecki/purpose-ui react react-dom daisyui tailwindcss
 ```
 
 Dev builds from the `next` branch are on npmjs too: `pnpm add @ksojecki/purpose-ui@next`.
 
-Peer dependencies: `react` and `react-dom` ^19, `react-router` ^8, `daisyui` ^5.6.0, `tailwindcss` ^4. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
+Peer dependencies: `react` and `react-dom` ^19, `daisyui` ^5.6.0, `tailwindcss` ^4. `react-router` ^8 is an optional peer: install it (`pnpm add react-router`) when you import from `layout`, `navigation` or `overlays`, since those subpaths import it; an app that uses only the other subpaths builds and runs without it. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
 
 ## Set up styles
+
+Add Tailwind to your build first. With Vite, `pnpm add -D @tailwindcss/vite` and add `tailwindcss()` to `plugins` in `vite.config.ts`; for other tools see [Tailwind's installation guide](https://tailwindcss.com/docs/installation). Without it the build succeeds but nothing is styled.
 
 In your app's main stylesheet, import Tailwind, then one palette entry:
 
@@ -29,17 +31,17 @@ Palettes: `generic`, `budget`, `traffic`, `roadsign`. Each defines a light theme
 
 To compose the pieces yourself, import `@ksojecki/purpose-ui/theme.css` and one `@ksojecki/purpose-ui/themes/<name>.css` after `@plugin 'daisyui' { themes: false; }`, and add `@source '../node_modules/@ksojecki/purpose-ui/dist';`.
 
-For your own palette, keep a `purpose-ui.theme.json` in your repository and run `npx purpose-ui-theme build purpose-ui.theme.json -o src/<name>.theme.css`; the [theme generator](https://sojecki.pl/ui/theme-generator/) builds and previews the config.
+For your own palette, run `npx purpose-ui-theme init` to write a starter `purpose-ui.theme.json`, keep it in your repository, and run `npx purpose-ui-theme build purpose-ui.theme.json -o src/<name>.theme.css`. Import the generated file in place of `themes/<name>.css` in the composed setup above. See [Custom palette](https://sojecki.pl/ui/theming/#custom-palette); the [theme generator](https://sojecki.pl/ui/theme-generator/) builds and previews the config. To let users pick and keep their own theme in the browser, use `useStoredTheme` and `ThemeSettings` from `@ksojecki/purpose-ui/theming`, with `theme-init.js` to apply it before first paint (see the [theming guide](https://sojecki.pl/ui/theming/#runtime-themes)).
 
 ## Use
 
-Import from a group subpath, never from the package root.
+Import from a group subpath, never from the package root. For example, in `src/App.tsx`:
 
 ```tsx
 import { Button } from '@ksojecki/purpose-ui/actions';
 import { Alert } from '@ksojecki/purpose-ui/feedback';
 
-export function Example() {
+export default function App() {
   return (
     <>
       <Alert purpose="success">Saved.</Alert>
@@ -53,7 +55,7 @@ export function Example() {
 
 Choose a `purpose` (`ActionPurpose`, `StatusPurpose`, `BadgePurpose`), not a colour. `tone` and `variant` are escape hatches. Keep colours in theme tokens; do not use hex values or palette classes.
 
-`Link`, `NavMenu`, `Menu` and the consent components render `react-router` links, so mount them inside a router.
+`Link`, `MenuNavLink`, `Navbar`, `Footer` (when given links), `PublicLayout` and the consent components render `react-router` links or outlets, so mount them inside a router.
 
 ## Icons
 
@@ -72,6 +74,20 @@ Choose a `purpose` (`ActionPurpose`, `StatusPurpose`, `BadgePurpose`), not a col
 - `icons`: the Tabler icon set
 
 Motion utilities (`animate-fade-in`, `animate-slide-up`, `animate-scale-in`) come from `theme.css` and switch off under `prefers-reduced-motion`.
+
+## Agent skills
+
+The package ships agent skills for Claude Code, Codex and Devin: `purpose-ui` (components, `purpose` values, layout) and `purpose-ui-theming` (styles, palettes, dark mode, custom themes). Copy the installed version's skills into your repository and check them in CI:
+
+```sh
+npx purpose-ui-skills sync                          # writes .agents/skills/purpose-ui*
+npx purpose-ui-skills sync --target .claude/skills  # or wherever your agent reads skills
+npx purpose-ui-skills sync --check                  # fails when the copies are stale
+```
+
+`sync` replaces only the skills it copied earlier and records them in `.purpose-ui-skills.json`; other skills in the directory stay, and it stops rather than replace a same-named skill it did not copy. Run it again after each upgrade.
+
+The repository is also a plugin with the latest stable skills: in Claude Code, `/plugin install purpose-ui --marketplace ksojecki/purpose-ui`; in Devin, add `https://github.com/ksojecki/purpose-ui` as a plugin. Prefer the synced copy in a repository, since it matches the installed version.
 
 ## Links
 

@@ -88,3 +88,159 @@ The file input SHALL stay a native file input that takes its accessible name fro
 
 - **WHEN** `FileInput` is rendered with `controlSize="sm"`
 - **THEN** the icon, prompt and action sit on one row
+
+### Requirement: ColorInput edits a hex colour
+
+`ColorInput` SHALL show a colour swatch that opens the platform colour picker and a text field holding the same value as a 6-digit lowercase hex colour (`#rrggbb`). Choosing a colour in either control SHALL update the other control and call `onChange` with the hex value.
+
+#### Scenario: Pick from swatch
+
+- **WHEN** the user picks a colour in the swatch's picker
+- **THEN** the text field shows its hex value and `onChange` receives it
+
+#### Scenario: Type a value
+
+- **WHEN** the user types `#A65F33` in the text field
+- **THEN** the swatch shows that colour and `onChange` receives `#a65f33`
+
+### Requirement: ColorInput reports invalid text
+
+`ColorInput` SHALL accept `#rgb` and `#rrggbb`, with or without the leading `#`. While the text is not a valid colour, it SHALL mark the field invalid (`aria-invalid`), keep the swatch at the last valid colour, and not call `onChange`.
+
+#### Scenario: Partial entry
+
+- **WHEN** the user has typed `#a6`
+- **THEN** the field is marked invalid and `onChange` is not called
+
+### Requirement: ColorInput is labelled and keyboard operable
+
+`ColorInput` SHALL work inside `Field` and `FormField`. Both of its controls SHALL be reachable with Tab, and both SHALL get accessible names from the field label: the text field takes the label itself, and the swatch takes the label plus "colour picker".
+
+#### Scenario: Screen reader names
+
+- **WHEN** `ColorInput` is rendered in a `Field` labelled "Primary"
+- **THEN** the text field is announced as "Primary" and the swatch as "Primary colour picker"
+
+### Requirement: Combobox suggests options while the user types
+
+`Combobox` SHALL render a text input with `role="combobox"` and `aria-autocomplete="list"`. While the input has focus and `options` is not empty, it SHALL show a listbox of the options and set `aria-expanded="true"`; otherwise `aria-expanded` SHALL be `"false"`. Typing SHALL call `onInputChange` with the new text and open the list.
+
+#### Scenario: Typing opens the suggestions
+
+- **WHEN** the user types `Gd` and `options` holds `Gdańsk` and `Gdynia`
+- **THEN** `onInputChange` receives `Gd` and a listbox shows both options
+
+#### Scenario: No options keeps the list closed
+
+- **WHEN** the input has focus and `options` is empty
+- **THEN** no listbox is shown and `aria-expanded` is `false`
+
+### Requirement: Combobox is keyboard operable
+
+ArrowDown and ArrowUp SHALL open the list and move the highlight through the options, wrapping at both ends; the input SHALL point at the highlighted option with `aria-activedescendant` and the option SHALL have `aria-selected="true"`. Enter SHALL pick the highlighted option. Escape SHALL close an open list, and clear the text through `onInputChange('')` when no list or status message is shown. Focus SHALL stay in the input throughout.
+
+#### Scenario: Pick with the keyboard
+
+- **WHEN** the list shows `Gdańsk` and `Gdynia` and the user presses ArrowDown twice and Enter
+- **THEN** `onSelect` receives the `Gdynia` option and the list closes
+
+#### Scenario: Escape closes, then clears
+
+- **WHEN** the list is open and the user presses Escape twice
+- **THEN** the first press closes the list and the second calls `onInputChange` with an empty string
+
+### Requirement: Combobox leaves composing and prevented keys alone
+
+Keys pressed while an input method composes text SHALL be left to the input method. The caller's `onKeyDown` SHALL run first, and keys it prevents SHALL be ignored by the combobox.
+
+#### Scenario: Enter confirms a composed character
+
+- **WHEN** the list has a highlighted option and the user presses Enter to confirm an input method composition
+- **THEN** no option is picked, `onSubmit` is not called and the list stays open
+
+### Requirement: Combobox submits free text
+
+Enter with no highlighted option SHALL close the list and call `onSubmit` with the current text, so the caller can search for text that matches no suggestion. Without `onSubmit`, that Enter SHALL keep its native behavior and submit the enclosing form.
+
+#### Scenario: Enter without a highlight
+
+- **WHEN** the user types `Długa 5` and presses Enter without highlighting an option
+- **THEN** `onSubmit` receives `Długa 5`
+
+### Requirement: Combobox picks options with the pointer
+
+Clicking an option SHALL call `onSelect` with it and close the list without moving focus out of the input; pressing an option and releasing outside it SHALL pick nothing. Moving the pointer over an option SHALL highlight it. Leaving the input SHALL close the list.
+
+#### Scenario: Click an option
+
+- **WHEN** the user clicks `Gdynia` in the list
+- **THEN** `onSelect` receives the `Gdynia` option and the list closes
+
+### Requirement: Combobox groups options and shows a status
+
+Consecutive options with the same `group` SHALL render under a heading with that name, in a `role="group"` labelled by the heading. When `options` is empty, the input is focused and `loading` is set or `emptyText` is given with non-empty text, the popup SHALL show `loadingText` (default "Loading…") or `emptyText` in a `role="status"` region instead of a listbox.
+
+#### Scenario: Grouped options
+
+- **WHEN** two options have `group` `Saved` and one has `group` `Suggestions`
+- **THEN** the listbox has two groups named `Saved` and `Suggestions`
+
+#### Scenario: No matches
+
+- **WHEN** the user types `xyz`, `options` is empty and `emptyText` is `No matching address`
+- **THEN** a status region shows `No matching address`
+
+### Requirement: Combobox is labelled like other inputs
+
+With `label`, `Combobox` SHALL render inside `Field` so the label names the input; without it the caller SHALL be able to pass `aria-label`. `hint` and `error` SHALL render under the control and be referenced by `aria-describedby`, and `error` SHALL set `aria-invalid`. The listbox SHALL be named by `listLabel`, defaulting to the field label.
+
+#### Scenario: Labelled combobox
+
+- **WHEN** `Combobox` has `label="Address"` and `hint="Street and number"`
+- **THEN** the combobox is named `Address` and described by `Street and number`
+
+### Requirement: SwatchPicker chooses one colour
+
+`SwatchPicker` SHALL render a group named by `label` with one radio input per option, named by the option's `label` and showing its `color` as a round swatch. The option whose `value` equals `value` SHALL be checked. Choosing an option SHALL call `onChange` with its value. Disabled options, or every option when `disabled` is set, SHALL not be selectable.
+
+#### Scenario: Choose a swatch
+
+- **WHEN** the user chooses the "Teal" swatch
+- **THEN** `onChange` is called with its value
+
+#### Scenario: Keyboard
+
+- **WHEN** focus is on the checked swatch
+- **THEN** the arrow keys move the choice between swatches, as in any native radio group
+
+### Requirement: SwatchPicker describes and marks swatches
+
+An option's `description` SHALL be its tooltip and its accessible description. A `marked` option SHALL show a small decorative dot. With `error`, the group SHALL be marked invalid and show the error.
+
+#### Scenario: Used colour
+
+- **WHEN** an option has `description` "Used by Groceries" and `marked`
+- **THEN** its radio is described by "Used by Groceries" and the swatch shows a dot
+
+### Requirement: NumberInput reports numbers
+
+`NumberInput` SHALL render an `<input type="number">` showing `value`, or an empty field when `value` is `null`. On change it SHALL call `onValueChange` with the field's number, or `null` when the field is empty or not a number. It SHALL support `label`, `hint`, `error`, `controlSize` and `fullWidth` as `Input` does, and pass other native input props to the input.
+
+#### Scenario: Typing a number
+
+- **WHEN** the user types "2.5" into an empty field
+- **THEN** `onValueChange` receives 2.5
+
+#### Scenario: Clearing the field
+
+- **WHEN** the user clears a field that showed 3
+- **THEN** `onValueChange` receives `null`
+
+### Requirement: NumberInput shows a unit
+
+When `unit` is set, `NumberInput` SHALL show it after the number inside the field and SHALL add it to the input's accessible description.
+
+#### Scenario: Grams
+
+- **WHEN** `unit` is "g" and `label` is "Amount"
+- **THEN** the input named "Amount" is described by "g" and "g" appears inside the field

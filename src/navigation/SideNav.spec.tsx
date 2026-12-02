@@ -1,0 +1,134 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter, useNavigate } from 'react-router';
+import { SideNav, SideNavLink, SideNavSection } from './SideNav';
+
+function showModal(this: HTMLDialogElement) {
+  this.setAttribute('open', '');
+}
+
+function closeDialog(this: HTMLDialogElement) {
+  this.removeAttribute('open');
+  this.dispatchEvent(new Event('close'));
+}
+
+HTMLDialogElement.prototype.showModal = showModal;
+HTMLDialogElement.prototype.close = closeDialog;
+
+function NavigateProbe() {
+  const navigate = useNavigate();
+  return (
+    <button onClick={() => void navigate('/guides/start/')} type="button">
+      Go to start
+    </button>
+  );
+}
+
+function renderNav(path = '/guides/theming/') {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <NavigateProbe />
+      <SideNav label="Documentation" openLabel="Browse docs">
+        <SideNavSection title="Guides">
+          <SideNavLink end to="/guides/start/">
+            Get started
+          </SideNavLink>
+          <SideNavLink end to="/guides/theming/">
+            Theming
+          </SideNavLink>
+        </SideNavSection>
+        <SideNavSection>
+          <SideNavLink to="/changelog/">Changelog</SideNavLink>
+        </SideNavSection>
+      </SideNav>
+    </MemoryRouter>,
+  );
+}
+
+function desktopList(container: HTMLElement) {
+  return container.querySelector('nav > div.lg\\:block') as HTMLElement;
+}
+
+describe('SideNav', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('renders a named landmark with sections named by their titles', () => {
+    const { container } = renderNav();
+
+    expect(screen.getByRole('navigation', { name: 'Documentation' })).toBeTruthy();
+    const list = within(desktopList(container)).getByRole('list', { name: 'Guides' });
+    expect(within(list).getAllByRole('link')).toHaveLength(2);
+    expect(within(desktopList(container)).getAllByRole('list')[1]).not.toHaveAttribute(
+      'aria-labelledby',
+    );
+  });
+
+  it('marks only the link of the current route', () => {
+    const { container } = renderNav();
+    const links = within(desktopList(container));
+
+    expect(links.getByRole('link', { name: 'Theming' })).toHaveAttribute('aria-current', 'page');
+    expect(links.getByRole('link', { name: 'Get started' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('opens the drawer from the button and reports the expanded state', () => {
+    const { container } = renderNav();
+    const button = screen.getByRole('button', { name: 'Browse docs' });
+    const dialog = container.querySelector('dialog') as HTMLDialogElement;
+
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveAttribute('aria-controls', dialog.id);
+    fireEvent.click(button);
+
+    expect(dialog).toHaveAttribute('open');
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(within(dialog).getByText('Documentation').id).toBe(
+      dialog.getAttribute('aria-labelledby'),
+    );
+    expect(within(dialog).getByRole('navigation', { name: 'Documentation' })).toBeTruthy();
+  });
+
+  it('closes the drawer when the viewport reaches the inline breakpoint', () => {
+    const query = Object.assign(new EventTarget(), { matches: false });
+    const matchMedia = vi.fn<(media: string) => typeof query>(() => query);
+    vi.stubGlobal('matchMedia', matchMedia);
+    const { container } = renderNav();
+    const dialog = container.querySelector('dialog') as HTMLDialogElement;
+    fireEvent.click(screen.getByRole('button', { name: 'Browse docs' }));
+
+    query.matches = true;
+    act(() => {
+      query.dispatchEvent(new Event('change'));
+    });
+
+    expect(matchMedia).toHaveBeenCalledWith('(min-width: 64rem)');
+    expect(dialog).not.toHaveAttribute('open');
+  });
+
+  it('closes the drawer when the route changes', () => {
+    const { container } = renderNav();
+    const button = screen.getByRole('button', { name: 'Browse docs' });
+    const dialog = container.querySelector('dialog') as HTMLDialogElement;
+    fireEvent.click(button);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Go to start' }));
+
+    expect(dialog).not.toHaveAttribute('open');
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(within(dialog).getByRole('link', { hidden: true, name: 'Get started' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('closes the drawer with its close button form', () => {
+    const { container } = renderNav();
+    fireEvent.click(screen.getByRole('button', { name: 'Browse docs' }));
+    const dialog = container.querySelector('dialog') as HTMLDialogElement;
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+
+    expect(close.closest('form')).toHaveAttribute('method', 'dialog');
+    expect(close).toHaveAttribute('type', 'submit');
+  });
+});

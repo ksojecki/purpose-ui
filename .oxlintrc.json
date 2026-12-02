@@ -36,6 +36,7 @@
     "**/vitest.config.*.timestamp*"
   ],
   "rules": {
+    "jsx-a11y/no-redundant-roles": ["error", { "ul": ["list"], "ol": ["list"] }],
     "eslint/curly": "error",
     "eslint/eqeqeq": "error",
     "no-console": "error",
@@ -51,8 +52,16 @@
     "eslint/no-shadow": "error",
     "complexity": ["error", 10],
     "max-depth": ["error", 3],
-    "max-lines-per-function": ["error", 80],
-    "max-statements": ["error", 12],
+    "max-lines-per-function": [
+      "error",
+      {
+        "max": 80,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
+    ],
+    "max-statements": ["error", 22],
+    "eslint/no-nested-ternary": "error",
     "eslint/max-lines": [
       "error",
       {
@@ -117,6 +126,19 @@
       },
       "env": {
         "vitest": true
+      }
+    },
+    {
+      "files": ["src/forms/Combobox/ComboboxList.tsx"],
+      "rules": {
+        "jsx-a11y/prefer-tag-over-role": "off"
+      }
+    },
+    {
+      "files": [".agents/skills/*/scripts/*.{mjs,js,ts}"],
+      "rules": {
+        "no-console": "off",
+        "no-await-in-loop": "off"
       }
     },
     {

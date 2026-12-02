@@ -1,9 +1,18 @@
-import { MenuButton, MenuItem, NavMenuColumn, NavMenuItem } from '@ksojecki/purpose-ui/navigation';
-import { useSyncExternalStore } from 'react';
+import {
+  Link,
+  MenuButton,
+  MenuItem,
+  NavMenuColumn,
+  NavMenuItem,
+} from '@ksojecki/purpose-ui/navigation';
+import { useStoredTheme } from '@ksojecki/purpose-ui/theming';
+import { useEffect, useSyncExternalStore } from 'react';
 import {
   applyThemeChoice,
   currentThemeChoice,
+  CUSTOM_THEME_KEY,
   DEFAULT_THEME_CHOICE,
+  isBuiltInTheme,
   PALETTES,
   themeName,
   type Palette,
@@ -12,12 +21,15 @@ import {
 
 const PALETTE_LABELS: Record<Palette, string> = {
   budget: 'Budget',
+  custom: 'Custom',
   generic: 'Generic',
   roadsign: 'Road sign',
   traffic: 'Traffic',
 };
 
 const SCHEME_LABELS: Record<Scheme, string> = { dark: 'Dark', light: 'Light' };
+
+export const GENERATOR_PATH = '/theme-generator/';
 
 function readTheme() {
   return document.documentElement.dataset.theme ?? themeName(DEFAULT_THEME_CHOICE);
@@ -32,22 +44,55 @@ function subscribeToTheme(onChange: () => void) {
   };
 }
 
-/** Navbar megamenu item that switches the palette and the light or dark scheme of the whole site. */
-export function ThemeMenu() {
+const noSubscription = () => () => undefined;
+
+/**
+ * The stored custom theme, kept installed while `ThemeMenu` sets `data-theme`. Falls back to `generic`
+ * when the site shows a custom theme that is no longer stored (removed in another tab, or corrupt).
+ */
+export function useCustomTheme() {
+  const { config } = useStoredTheme({ setDataTheme: false, storageKey: CUSTOM_THEME_KEY });
+  // False while hydrating, when stored values still read as their server snapshot.
+  const hydrated = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
   const theme = useSyncExternalStore(subscribeToTheme, readTheme, () =>
     themeName(DEFAULT_THEME_CHOICE),
   );
-  const choice = currentThemeChoice(theme);
+  const customName = config?.name;
+
+  useEffect(() => {
+    if (!hydrated || isBuiltInTheme(theme)) {
+      return;
+    }
+    const scheme = theme.endsWith('-dark') ? 'dark' : 'light';
+    if (customName === undefined) {
+      applyThemeChoice({ palette: 'generic', scheme });
+    } else if (theme !== customName && theme !== `${customName}-dark`) {
+      // Another tab saved Custom under a new name; keep this tab's mode without storing it.
+      document.documentElement.dataset.theme = themeName({ palette: 'custom', scheme }, customName);
+    }
+  }, [customName, hydrated, theme]);
+
+  return { choice: currentThemeChoice(theme, customName), customName };
+}
+
+/** Navbar megamenu item that switches the palette and the light or dark scheme of the whole site. */
+export function ThemeMenu() {
+  const { choice, customName } = useCustomTheme();
+  const palettes: Palette[] = customName === undefined ? [...PALETTES] : [...PALETTES, 'custom'];
 
   return (
     <NavMenuItem label="Theme">
       <NavMenuColumn title="Palette">
-        {PALETTES.map((palette) => (
+        {palettes.map((palette) => (
           <MenuItem active={palette === choice.palette} key={palette}>
             <MenuButton
               aria-pressed={palette === choice.palette}
               onClick={() => {
-                applyThemeChoice({ ...choice, palette });
+                applyThemeChoice({ ...choice, palette }, customName);
               }}
               type="button"
             >
@@ -55,6 +100,11 @@ export function ThemeMenu() {
             </MenuButton>
           </MenuItem>
         ))}
+        {customName === undefined && (
+          <MenuItem>
+            <Link to={GENERATOR_PATH}>Create your own</Link>
+          </MenuItem>
+        )}
       </NavMenuColumn>
       <NavMenuColumn title="Mode">
         {(['light', 'dark'] as const).map((scheme) => (
@@ -62,7 +112,7 @@ export function ThemeMenu() {
             <MenuButton
               aria-pressed={scheme === choice.scheme}
               onClick={() => {
-                applyThemeChoice({ ...choice, scheme });
+                applyThemeChoice({ ...choice, scheme }, customName);
               }}
               type="button"
             >

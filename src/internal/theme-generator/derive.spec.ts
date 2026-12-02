@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { contrastRatio, deltaOklab, hexOf, mixOver, oklchOf } from './color';
 import { parseThemeConfig, type ThemeConfig } from './config';
 import { FOCUS_RING_SHARE } from './contrast';
-import { generateTheme } from './derive';
+import { generateTheme, RADIUS_PRESET_VALUES } from './derive';
 
 const generic: ThemeConfig = {
   version: 1,
@@ -306,5 +306,12 @@ describe('generateTheme', () => {
         failing: [],
       });
     }
+  });
+});
+
+describe('RADIUS_PRESET_VALUES', () => {
+  it('is frozen, so callers cannot change the generated presets', () => {
+    expect(Object.isFrozen(RADIUS_PRESET_VALUES)).toBe(true);
+    expect(Object.isFrozen(RADIUS_PRESET_VALUES.soft)).toBe(true);
   });
 });

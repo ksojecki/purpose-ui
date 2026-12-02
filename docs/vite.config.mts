@@ -7,6 +7,7 @@ import rehypeSlug from 'rehype-slug';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkGfm from 'remark-gfm';
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
+import { changelogSource } from './vite/changelog.ts';
 import { highlightedSource } from './vite/highlightedSource.ts';
 import { remarkExportHeadings } from './vite/remarkExportHeadings.ts';
 
@@ -22,6 +23,7 @@ export default defineConfig(({ command }) => ({
     ),
   },
   plugins: [
+    changelogSource(import.meta.dirname + '/..'),
     {
       enforce: 'pre',
       ...mdx({

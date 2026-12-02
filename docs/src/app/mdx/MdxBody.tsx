@@ -3,6 +3,7 @@ import { Heading, Paragraph, Prose } from '@ksojecki/purpose-ui/typography';
 import { Table } from '@ksojecki/purpose-ui/data';
 import { Children, isValidElement, type ComponentType, type ReactNode } from 'react';
 import { Example } from '../examples/Example';
+import { ThemeGenerator } from '../generator/ThemeGenerator';
 import { DocsLink } from './DocsLink';
 
 interface ChildrenProps {
@@ -14,7 +15,7 @@ interface HeadingProps extends ChildrenProps {
 }
 
 function isExample(node: ReactNode) {
-  return isValidElement(node) && node.type === Example;
+  return isValidElement(node) && (node.type === Example || node.type === ThemeGenerator);
 }
 
 /** Splits the page so prose sits in `Prose` and each example keeps its own styles at full width. */
@@ -54,7 +55,14 @@ export const mdxComponents = {
     </Heading>
   ),
   p: ({ children }: ChildrenProps) => <Paragraph>{children}</Paragraph>,
+  // A long line scrolls inside the block instead of widening the page; focusable so keys can scroll it.
+  pre: ({ children }: ChildrenProps) => (
+    <pre className="overflow-x-auto" tabIndex={0}>
+      {children}
+    </pre>
+  ),
   table: ({ children }: ChildrenProps) => <Table>{children}</Table>,
+  ThemeGenerator,
   wrapper: ProseWrapper,
 };
 

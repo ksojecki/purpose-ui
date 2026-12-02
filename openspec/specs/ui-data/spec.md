@@ -100,3 +100,75 @@ By default `Avatar` SHALL expose one image to assistive technology, named by `na
 
 - **WHEN** a keyboard user tabs through a page with an `Avatar`
 - **THEN** focus never stops on the avatar itself
+
+### Requirement: Legend lists labelled series
+
+`Legend` SHALL render a list with one item per entry in `items`, named by `label` when it is set. Each item SHALL show its `label`, then `value` when set. Each item SHALL show `swatch` when set, otherwise a dot in `color`. Swatches SHALL be hidden from screen readers.
+
+#### Scenario: Named list
+
+- **WHEN** `label` is "Spending by category" and there are three items
+- **THEN** a list named "Spending by category" has three list items
+
+#### Scenario: Custom swatch
+
+- **WHEN** an item has a `swatch`
+- **THEN** the item shows the swatch and no dot
+
+### Requirement: Legend shows shares
+
+An item with `share` SHALL show the share as text, formatted by `formatShare` (default: rounded, with a percent sign), and a decorative bar whose width is the share clamped to 0–100 percent, in the item's `color`.
+
+#### Scenario: Default format
+
+- **WHEN** an item has `share` 42.4
+- **THEN** it shows "42%" and a bar 42.4% wide
+
+#### Scenario: Out of range
+
+- **WHEN** an item has `share` 120
+- **THEN** its bar is 100% wide
+
+### Requirement: DataTable sorts by column header
+
+When `onSortChange` is set, a column with `sortable` SHALL render its header content as a button. Activating the button SHALL call `onSortChange` with that column's id and `ascending`, or with `descending` when `sort` already has that column `ascending`. The header of the column named by `sort` SHALL have `aria-sort` set to the sort direction; other headers SHALL have no `aria-sort`. `DataTable` SHALL render `rows` in the given order.
+
+#### Scenario: Sort a column
+
+- **WHEN** the "Price" column is `sortable` and no column is sorted
+- **AND** the user activates the "Price" header button
+- **THEN** `onSortChange` receives `{ column: 'price', direction: 'ascending' }`
+
+#### Scenario: Reverse the sorted column
+
+- **WHEN** `sort` is `{ column: 'price', direction: 'ascending' }`
+- **AND** the user activates the "Price" header button
+- **THEN** `onSortChange` receives `{ column: 'price', direction: 'descending' }`
+
+#### Scenario: Announce the sorted column
+
+- **WHEN** `sort` is `{ column: 'price', direction: 'descending' }`
+- **THEN** the "Price" column header has `aria-sort="descending"` and the other headers have no `aria-sort`
+
+#### Scenario: Read-only table
+
+- **WHEN** a column is `sortable` and `onSortChange` is not set
+- **THEN** its header has no button
+
+### Requirement: DescriptionList pairs terms with descriptions
+
+`DescriptionList` SHALL render a `<dl>` with one `<dt>` and one `<dd>` per entry in `items`, in order, each pair wrapped in a `<div>`. Native props such as `aria-label` and `className` SHALL go to the `<dl>`.
+
+#### Scenario: Terms and descriptions
+
+- **WHEN** `items` has "Timetables" with "GTFS feeds" and "Addresses" with "OpenStreetMap"
+- **THEN** the list has the terms "Timetables" and "Addresses", each followed by its description
+
+### Requirement: DescriptionList layouts
+
+`layout="columns"`, the default, SHALL show terms in a column beside their descriptions from the `sm` breakpoint and stack them below it. `layout="stacked"` SHALL always show each description under its term.
+
+#### Scenario: Stacked layout
+
+- **WHEN** `layout` is "stacked"
+- **THEN** the `<dl>` has no column template

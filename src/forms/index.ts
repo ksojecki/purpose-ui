@@ -6,6 +6,8 @@
 export * from './Field';
 export * from './FormField';
 export * from './Input';
+export * from './NumberInput';
+export * from './Combobox';
 export * from './Select';
 export * from './Textarea';
 export * from './Checkbox';
@@ -20,3 +22,4 @@ export * from './FilterRow';
 export * from './FormActions';
 export { DatePicker } from './DatePicker';
 export * from './TimePicker';
+export * from './SwatchPicker';

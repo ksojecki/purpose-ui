@@ -118,4 +118,22 @@ describe('Dropdown', () => {
     expect((trigger as HTMLButtonElement).disabled).toBe(true);
     expect(trigger.classList).toContain('join-item');
   });
+
+  it('ignores toggle events from nested details', () => {
+    const onOpenChange = vi.fn<(open: boolean) => void>();
+    render(
+      <Dropdown onOpenChange={onOpenChange} trigger="Open">
+        <details open>
+          <summary>More</summary>
+        </details>
+      </Dropdown>,
+    );
+
+    fireEvent(
+      screen.getByText('More').closest('details') as HTMLElement,
+      Object.assign(new Event('toggle'), { newState: 'closed' }),
+    );
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
 });

@@ -20,6 +20,7 @@
     "url": "git+https://github.com/ksojecki/purpose-ui.git"
   },
   "bin": {
+    "purpose-ui-skills": "dist/agent-skills/cli.js",
     "purpose-ui-theme": "dist/theme-generator/cli.js"
   },
   "files": [
@@ -29,6 +30,8 @@
     "themes",
     "styles",
     "theme-config.schema.json",
+    "theme-init.js",
+    "skills",
     "LICENSE",
     "!**/*.tsbuildinfo"
   ],
@@ -42,6 +45,7 @@
     "./themes/*.css": "./themes/*.css",
     "./styles/*.css": "./styles/*.css",
     "./theme-config.schema.json": "./theme-config.schema.json",
+    "./theme-init.js": "./theme-init.js",
     "./actions": {
       "types": "./dist/actions/index.d.ts",
       "import": "./dist/actions/index.js",
@@ -91,6 +95,11 @@
       "types": "./dist/theme-generator/index.d.ts",
       "import": "./dist/theme-generator/index.js",
       "default": "./dist/theme-generator/index.js"
+    },
+    "./theming": {
+      "types": "./dist/theming/index.d.ts",
+      "import": "./dist/theming/index.js",
+      "default": "./dist/theming/index.js"
     }
   },
   "publishConfig": {
@@ -101,7 +110,7 @@
     "changeset": "changeset",
     "format": "oxfmt --write",
     "format:check": "oxfmt --check",
-    "lint": "oxlint src tests vite.config.mts docs/src docs/scripts docs/vite docs/vite.config.mts",
+    "lint": "oxlint src tests vite.config.mts docs/src docs/scripts docs/vite docs/vite.config.mts .agents/skills",
     "test": "vitest run --config vite.config.mts",
     "typecheck": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.spec.json",
     "docs:build": "pnpm --filter @ksojecki/purpose-ui-docs build",
@@ -129,6 +138,7 @@
     "jsdom": "31.0.1",
     "oxfmt": "0.79.0",
     "oxlint": "1.94.0",
+    "playwright": "1.64.1",
     "react": "19.3.1",
     "react-docgen": "8.0.4",
     "react-dom": "19.3.1",
@@ -146,6 +156,11 @@
     "react-dom": "^19.0.0",
     "react-router": "^8.4.0",
     "tailwindcss": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react-router": {
+      "optional": true
+    }
   },
   "packageManager": "pnpm@12.16.1"
 }

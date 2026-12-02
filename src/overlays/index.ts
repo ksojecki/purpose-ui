@@ -1,8 +1,9 @@
 /**
- * Modal dialogs and the cookie consent banner and settings.
+ * Modal dialogs, popovers and the cookie consent banner and settings.
  *
  * @module @ksojecki/purpose-ui/overlays
  */
 export * from './ModalWindow';
 export * from './ConsentBanner';
 export * from './ConsentSettings';
+export * from './Popover';

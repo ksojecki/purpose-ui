@@ -3,5 +3,9 @@
   "singleQuote": true,
   "tabWidth": 2,
   "useTabs": false,
-  "ignorePatterns": [".agents/skills/openspec*/**"]
+  "ignorePatterns": [
+    ".agents/skills/openspec*/**",
+    ".agents/skills/stop-slop/**",
+    ".agents/skills/humanizer/**"
+  ]
 }

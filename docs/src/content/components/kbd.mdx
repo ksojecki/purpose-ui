@@ -1,0 +1,18 @@
+---
+title: Kbd
+description: A keyboard key in a shortcut hint.
+group: typography
+components: [Kbd]
+---
+
+`Kbd` shows one key as a key cap, inline in text. For a combination, put one `Kbd` per key and write the separator as text, so translators can change it.
+
+<Example name="kbd/shortcut" />
+
+Write key names in words, such as `Esc` or `Enter`, rather than codes only you know. A `title` adds a tooltip on hover, but screen readers often skip it in running text, so do not rely on it to explain an abbreviation. If you show a symbol such as ⌘, also name it in the text: many screen readers skip it or read it as an unrelated word.
+
+## Sizes
+
+`size` goes from `xs` to `lg`. The default, `sm`, fits inside body text.
+
+<Example name="kbd/sizes" />

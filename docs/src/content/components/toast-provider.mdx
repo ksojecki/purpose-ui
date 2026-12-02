@@ -1,0 +1,20 @@
+---
+title: ToastProvider and useToast
+description: A toast queue with auto-hide, a visible limit and a hook to show toasts from anywhere.
+group: feedback
+components: [ToastProvider]
+---
+
+Mount one `ToastProvider` near the app root. Components call `useToast().show(message, { purpose })`, and the provider renders the toasts in its own [ToastRegion](../toast/). Toasts hide after `duration` (5 seconds by default) and only the newest `max` (3 by default) stay. Each toast has a dismiss button; pass a translated `dismissLabel`.
+
+Outside a provider, `useToast()` does nothing, so components that show toasts still render in tests.
+
+## Usage
+
+<Example name="toast-provider/basic" />
+
+## Replace a toast
+
+`show` returns the toast's id. Pass `duration: null` to keep a toast until it is dismissed, and call `dismiss(id)` to remove it from code, for example when a save finishes.
+
+<Example name="toast-provider/progress" />

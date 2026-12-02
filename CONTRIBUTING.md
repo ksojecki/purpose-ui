@@ -18,6 +18,8 @@ pnpm pack
 
 Vite builds the ESM entry points, and TypeScript emits the declarations alongside them in `dist/`. Specs run in Vitest with jsdom. See [AGENTS.md](./AGENTS.md) for contribution conventions.
 
+Agent skills: `skills/` holds the usage skills that ship in the package and that the `.claude-plugin/` manifests expose as a plugin; `.agents/skills/purpose-ui-component` is the skill for work on this repository. A component change updates `skills/purpose-ui/SKILL.md`, which `pnpm docs:test` checks against the exports. `purpose-ui-skills sync` (in `src/agent-skills/`) copies the usage skills into consumer repositories.
+
 ## Development builds
 
 Builds from the `next` branch are published to npmjs as `<next version>-next.<UTC timestamp>` under the `next` dist-tag, with provenance. Install one with `pnpm add @ksojecki/purpose-ui@next`, which records the exact version; no token or registry mapping is needed. If your project's `.npmrc` still has `@ksojecki:registry=https://npm.pkg.github.com`, remove that line: GitHub Packages no longer receives new builds, so it would keep serving an older `next`. Stable ranges such as `^0.3.2` never resolve to a dev build.
@@ -32,6 +34,6 @@ Work lands on `next`, the default PR branch. A PR that changes the published lib
 - **Promotion:** open a PR from `next` to `main` and squash-merge it (`main` requires linear history). The squash commit is not on `next`, so merge the back-merge PR next, before the Version packages PR. If the Version packages PR lands first, the back-merge keeps the released changeset files on `next` and the next promotion releases them again.
 - **Stable release:** on `main`, the release workflow opens a Version packages PR that bumps the version and writes `CHANGELOG.md`. Merging it publishes the library and the docs built for `/ui/` to npmjs under `latest` with provenance and creates the `v<version>` GitHub release. Re-running a failed release publishes only what is missing. Other pushes to `main` publish nothing.
 - **Hotfix:** branch from `main`, add a changeset, merge into `main`, then merge the Version packages PR.
-- **Back-merge:** after every push to `main`, the release workflow opens a PR merging `main` into `next` (or leaves the open one, which follows `main`). Merge it with a merge commit; until then dev builds fail the ancestry check.
+- **Back-merge:** after each push to `main`, the release workflow opens a PR merging `main` into `next` (or leaves the open one, which follows `main`). Merge it with a merge commit; until then dev builds fail the ancestry check.
 
 Both channels publish from `release.yml`: its stable jobs run only on `main` and its `next-*` jobs only on `next`. Owner setup: the `npm` environment (branches `main` and `next`), an npmjs trusted publisher on both `@ksojecki/purpose-ui` and `@ksojecki/purpose-ui-docs` for `ksojecki/purpose-ui`, `release.yml` and environment `npm` (a package's first publish needs an `NPM_TOKEN` in the environment, because npm adds trusted publishers only to existing packages), and "Allow GitHub Actions to create and approve pull requests" in Actions settings.

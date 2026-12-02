@@ -1,7 +1,7 @@
 ---
 title: Contributing
 description: How the library and this documentation are organised, and how to add a component.
-order: 5
+order: 6
 ---
 
 ## Repository layout
@@ -30,7 +30,7 @@ docs/src/
   examples/my-component/basic.tsx
 ```
 
-The example is a plain React component with a default export. It is rendered live and its source is shown under it, so keep it short and import from the public subpaths:
+The example is a plain React component with a default export. The site renders it live and shows its source under it, so keep it short and import from the public subpaths:
 
 ```tsx
 import { MyComponent } from '@ksojecki/purpose-ui/forms';
@@ -65,7 +65,7 @@ pnpm build
 pnpm docs:dev
 ```
 
-Then open [localhost:4600](http://localhost:4600). The site documents the library in the same checkout: its props tables come from the type declarations that `pnpm build` writes to `dist/`, so after changing props run `pnpm build` again and restart `pnpm docs:dev`, which regenerates the tables on start.
+Then open [localhost:4600](http://localhost:4600). The site documents the library in the same checkout. Its props tables come from the type declarations that `pnpm build` writes to `dist/`. After you change props, run `pnpm build` again and restart `pnpm docs:dev`, which regenerates the tables on start.
 
 ## Checks
 

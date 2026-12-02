@@ -20,7 +20,7 @@ Load one palette entry in your stylesheet:
 @import '@ksojecki/purpose-ui/styles/budget.css';
 ```
 
-With no `data-theme` on `<html>`, the operating system's colour scheme picks light or dark. Set it to force one:
+With no `data-theme` on `<html>`, the operating system's colour scheme picks light or dark. Set it to force a scheme:
 
 ```html
 <html data-theme="budget-dark"></html>
@@ -42,6 +42,29 @@ To control the daisyUI setup yourself, import the shared rules and one palette a
 @source '../node_modules/@ksojecki/purpose-ui/dist';
 ```
 
+## Custom palette
+
+Write a starter config, then build the theme CSS from it:
+
+```sh
+pnpm exec purpose-ui-theme init
+pnpm exec purpose-ui-theme build purpose-ui.theme.json -o src/custom.theme.css
+```
+
+`init` writes `purpose-ui.theme.json` (schema: `@ksojecki/purpose-ui/theme-config.schema.json`). Its `name` is the light theme, and `<name>-dark` is the dark one. Set the hex seeds under `colors`: `primary`, `secondary`, `accent` and `neutral`, and optionally `info`, `success`, `warning` and `error`. At the top level, `contrast` (`AA` or `AAA`) and `shape` are optional. `build` derives every other token and fails when a text or border pair misses the contrast target. Keep the config in your repository and run `pnpm exec purpose-ui-theme check purpose-ui.theme.json -o src/custom.theme.css` in CI; it fails when the CSS is out of date.
+
+Load the generated file in place of a shipped palette, with the setup from [Composing the pieces](#composing-the-pieces):
+
+```css
+@import 'tailwindcss';
+@plugin 'daisyui' {
+  themes: false;
+}
+@import '@ksojecki/purpose-ui/theme.css';
+@import './custom.theme.css';
+@source '../node_modules/@ksojecki/purpose-ui/dist';
+```
+
 ## Tokens
 
 Components use daisyUI colour tokens (`primary`, `base-100`, `base-content`, `error` and the rest) plus a few shared ones from `theme.css`:
@@ -53,8 +76,83 @@ Components use daisyUI colour tokens (`primary`, `base-100`, `base-content`, `er
 | `--focus-ring-color`                                               | Focus outlines                          |
 | `--motion-fast`, `--motion-base`, `--motion-slow`, `--motion-ease` | Durations and easing                    |
 
-Never use hex values or palette classes in apps. If a colour is missing, add a token to every palette, in light and dark.
+Never use hex values or palette classes in apps. If a colour is missing, add a token to each palette, in light and dark.
 
 ## Motion
 
 `animate-fade-in`, `animate-slide-up` and `animate-scale-in` come from `theme.css` and switch off under `prefers-reduced-motion`.
+
+## Your own palette
+
+Build a theme on the [theme generator](/theme-generator/) page, or write the config by hand. With `harmony`, the generator derives secondary, accent and neutral from one base colour; add a seed under `colors` to pin it.
+
+```json
+{
+  "$schema": "https://sojecki.pl/ui/theme-config.schema.json",
+  "version": 1,
+  "name": "acme",
+  "harmony": { "base": "#2f6b7a", "scheme": "triadic" },
+  "colors": { "accent": "#a65f33" }
+}
+```
+
+The schemes are `monochromatic`, `analogous`, `complementary`, `split-complementary`, `triadic` and `tetradic`. A config with `harmony` needs `@ksojecki/purpose-ui` 0.5.0 or later. Build the CSS and check contrast with the CLI:
+
+```sh
+npx purpose-ui-theme build acme.json -o src/acme.css
+npx purpose-ui-theme check acme.json
+```
+
+Import the built file after a palette entry, and set `data-theme="acme"` or `"acme-dark"`:
+
+```css
+@import 'tailwindcss';
+@import '@ksojecki/purpose-ui/styles/generic.css';
+@import './acme.css';
+```
+
+## Runtime themes
+
+To let each user pick a theme in the browser, use `@ksojecki/purpose-ui/theming`. `useStoredTheme` keeps the config in `localStorage`, installs its CSS in one constructed stylesheet, sets `data-theme` on `<html>` (`system` follows the operating system) and applies changes from other tabs. `ThemeSettings` is the settings form.
+
+```tsx
+import { ThemeSettings, useStoredTheme } from '@ksojecki/purpose-ui/theming';
+
+export function AppearanceSettings() {
+  const theme = useStoredTheme({ storageKey: 'app-theme' });
+  return (
+    <ThemeSettings
+      labels={labels}
+      onChange={theme.setConfig}
+      value={
+        theme.config ?? {
+          version: 1,
+          name: 'mine',
+          harmony: { base: '#2f6b7a', scheme: 'analogous' },
+        }
+      }
+    />
+  );
+}
+```
+
+Without React, `storeTheme`, `readStoredTheme` and `applyTheme` do the same. `applyTheme` refuses the built-in palette names.
+
+```ts
+import { applyTheme, readStoredTheme } from '@ksojecki/purpose-ui/theming';
+
+const stored = readStoredTheme('app-theme');
+if (stored) {
+  applyTheme(stored);
+}
+```
+
+### Before first paint
+
+Copy `@ksojecki/purpose-ui/theme-init.js` into your public files and load it as a blocking script with your storage key. It installs the stored CSS and, with `data-apply-theme`, sets `data-theme`. It is a file, not inline code, and uses a constructed stylesheet, so it runs under `script-src 'self'; style-src 'self'`.
+
+```html
+<script src="/theme-init.js" data-storage-key="app-theme" data-apply-theme></script>
+```
+
+The script cannot regenerate CSS stored by an older package version, so also mount `useStoredTheme` (or call `readStoredTheme` then `applyTheme`) at startup; it replaces stale CSS on that load.

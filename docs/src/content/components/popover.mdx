@@ -1,0 +1,22 @@
+---
+title: Popover
+description: A button that opens a panel with help text or a short form.
+group: overlays
+components: [Popover]
+---
+
+`Popover` opens a panel under its trigger. Escape, a click outside and a second click on the trigger close it. After Escape, focus goes back to the trigger; after a click outside, it stays where you clicked. For a list of choices use [Dropdown](../dropdown/) with a [Menu](../menu/): screen readers announce `Dropdown` as a menu button, and `Popover` as a button that is collapsed or expanded.
+
+## Help text
+
+An icon or a "?" trigger needs `triggerLabel`, which becomes the button's accessible name. The panel comes right after the trigger, so screen reader users reach the text next.
+
+<Example name="popover/help" />
+
+## A short form
+
+Set `open` to close the panel from the parent, here after saving. The panel does not trap focus: for a longer form or one that must be finished, use [ModalWindow](../modal-window/).
+
+<Example name="popover/form" />
+
+The panel flips above or to the other side when there is no room. Give it a width with `contentClassName`; it never grows wider than the screen minus 2rem.

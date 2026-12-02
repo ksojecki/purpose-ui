@@ -6,6 +6,7 @@
 export * from '../internal/theme-generator/config';
 export {
   generateTheme,
+  RADIUS_PRESET_VALUES,
   type ContrastPair,
   type GeneratedTheme,
 } from '../internal/theme-generator/derive';

@@ -1,0 +1,13 @@
+{
+  "name": "purpose-ui",
+  "owner": {
+    "name": "Kamil Sojecki"
+  },
+  "plugins": [
+    {
+      "name": "purpose-ui",
+      "source": "./",
+      "description": "Agent skills for building UI with @ksojecki/purpose-ui: components, purpose props, layout and theming."
+    }
+  ]
+}

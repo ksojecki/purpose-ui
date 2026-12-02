@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import Ajv2020 from 'ajv/dist/2020';
 import { THEME_TOKENS } from './tokens';
-import { ThemeConfigError, defaultThemeConfig, parseThemeConfig } from './config';
+import { ThemeConfigError, defaultThemeConfig, harmonySeeds, parseThemeConfig } from './config';
 
 const minimal = {
   version: 1,
@@ -84,6 +84,37 @@ describe('parseThemeConfig', () => {
     expect(error?.message).toContain('colors.secondary: Expected a hex colour');
   });
 
+  it('derives missing seeds from a harmony', () => {
+    const config = parseThemeConfig({
+      version: 1,
+      name: 'acme',
+      harmony: { base: '#2F6B7A', scheme: 'triadic' },
+    });
+    expect(config.harmony).toEqual({ base: '#2f6b7a', scheme: 'triadic' });
+    expect(config.colors).toEqual(harmonySeeds('#2f6b7a', 'triadic'));
+  });
+
+  it('keeps a pinned seed over the harmony', () => {
+    const config = parseThemeConfig({
+      version: 1,
+      name: 'acme',
+      harmony: { base: '#2f6b7a', scheme: 'analogous' },
+      colors: { accent: '#A65F33', error: '#b3433f' },
+    });
+    const derived = harmonySeeds('#2f6b7a', 'analogous');
+    expect(config.colors).toEqual({ ...derived, accent: '#a65f33', error: '#b3433f' });
+  });
+
+  it('requires the seeds without a harmony', () => {
+    expect(issuesOf({ version: 1, name: 'acme' }).map((issue) => issue.path)).toEqual(['colors']);
+  });
+
+  it('names an unknown harmony scheme', () => {
+    expect(
+      issuesOf({ version: 1, name: 'acme', harmony: { base: '#2f6b7a', scheme: 'square' } }),
+    ).toEqual([{ path: 'harmony.scheme', message: expect.stringContaining('triadic') }]);
+  });
+
   it('keeps the default config valid', () => {
     expect(parseThemeConfig(defaultThemeConfig)).toEqual(defaultThemeConfig);
   });
@@ -146,6 +177,39 @@ describe('theme-config.schema.json', () => {
     ],
     ['blank override', { ...minimal, overrides: { light: { 'navbar-bg': '  ' } } }],
     ['unknown top-level field', { ...minimal, theme: 'x' }],
+    ['harmony only', { version: 1, name: 'acme', harmony: { base: '#2f6b7a', scheme: 'triadic' } }],
+    [
+      'harmony with a pinned seed',
+      {
+        version: 1,
+        name: 'acme',
+        harmony: { base: '2f6b7a', scheme: 'analogous' },
+        colors: { accent: '#a65f33' },
+      },
+    ],
+    ['harmony and full colours', { ...minimal, harmony: { base: '#2f6b7a', scheme: 'tetradic' } }],
+    [
+      'unknown harmony scheme',
+      { version: 1, name: 'acme', harmony: { base: '#2f6b7a', scheme: 'square' } },
+    ],
+    [
+      'bad harmony base',
+      { version: 1, name: 'acme', harmony: { base: 'teal', scheme: 'triadic' } },
+    ],
+    ['harmony missing scheme', { version: 1, name: 'acme', harmony: { base: '#2f6b7a' } }],
+    [
+      'unknown harmony field',
+      { version: 1, name: 'acme', harmony: { base: '#2f6b7a', scheme: 'triadic', count: 3 } },
+    ],
+    [
+      'harmony with a bad pinned seed',
+      {
+        version: 1,
+        name: 'acme',
+        harmony: { base: '#2f6b7a', scheme: 'triadic' },
+        colors: { accent: 'x' },
+      },
+    ],
   ];
 
   it.each(fixtures)('agrees with the parser: %s', (_, input) => {
