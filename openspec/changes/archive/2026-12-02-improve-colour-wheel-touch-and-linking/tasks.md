@@ -35,7 +35,7 @@
 
 ## 7. Integration
 
-- [ ] 7.1 Headless check of `/theme-generator/` at 390 × 844 (2×) and 1280 × 900, light and dark: wheel fills the tab on the phone, handles spread, a press 15 px off primary moves only primary; attach screenshots of the changed states to the PR
+- [x] 7.1 Headless check of `/theme-generator/` at 390 × 844 (2×) and 1280 × 900, light and dark: wheel fills the tab on the phone, handles spread, a press 15 px off primary moves only primary; attach screenshots of the changed states to the PR
 - [x] 7.2 Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm pack`, plus `pnpm docs:test` and `pnpm docs:typecheck`; all pass
 
 ## Workflow follow-up
