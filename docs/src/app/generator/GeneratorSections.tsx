@@ -28,14 +28,17 @@ export function PreviewApp({ scheme, tokens }: { scheme: 'light' | 'dark'; token
       className="flex min-w-0 flex-col overflow-hidden rounded-box border border-(--paper-border) bg-base-100 text-base-content"
       style={previewStyle(tokens, scheme)}
     >
-      <Navbar
-        brandLabel="Household"
-        brandTo="#"
-        items={[
-          { label: 'Overview', onClick: () => undefined },
-          { label: 'Payments', onClick: () => undefined },
-        ]}
-      />
+      {/* Inert: the sample bar is for looking at; its brand link would otherwise navigate the docs app and drop the share hash. */}
+      <div inert>
+        <Navbar
+          brandLabel="Household"
+          brandTo="#"
+          items={[
+            { label: 'Overview', onClick: () => undefined },
+            { label: 'Payments', onClick: () => undefined },
+          ]}
+        />
+      </div>
       <div className="flex flex-col gap-4 p-4">
         <Heading level={3}>Payments</Heading>
         <div className="flex flex-wrap gap-2">
