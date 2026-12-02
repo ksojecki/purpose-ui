@@ -1,5 +1,45 @@
 # @ksojecki/purpose-ui
 
+## 0.5.0
+
+### Minor Changes
+
+- 7865608: Ship agent skills with the package. `skills/purpose-ui` and `skills/purpose-ui-theming` describe the components, `purpose` values, layout and theming; the new `purpose-ui-skills sync` command copies them into a consumer repository and `sync --check` fails when the copies are stale. The repository is also a Claude Code and Devin plugin. No component API changes.
+- 7865608: Add `Breadcrumbs` to `@ksojecki/purpose-ui/navigation`. Pass `items` (`{ label, to? }`) from the top level to the current page; earlier items render as router links and the last one as text with `aria-current="page"`, inside a `<nav>` named by `label` (default "Breadcrumb").
+- 7865608: Add `Combobox` to `@ksojecki/purpose-ui/forms`: a text input that suggests options while the user types, with keyboard navigation, option groups, and loading and empty states.
+- 7865608: Add `CopyButton` to `@ksojecki/purpose-ui/actions`. It copies `value` to the clipboard, shows a check or cross icon for two seconds and announces `copiedLabel` or `failedLabel` in a status message. `onCopyResult` reports the result.
+- 7865608: Add sorting to `DataTable`. Columns with `sortable` get a header button when the table has `onSortChange`, and the column named by `sort` gets `aria-sort`. The table renders `rows` in the order you pass them.
+- 7865608: Add `DescriptionList` to `@ksojecki/purpose-ui/data`. It renders term and description pairs in a `<dl>`, with terms in a column beside their descriptions from the `sm` breakpoint, or always stacked with `layout="stacked"`.
+- 7865608: Add `ExpandToggle` to `@ksojecki/purpose-ui/actions`: a chevron button with `aria-expanded` and `aria-controls` that calls `onExpandedChange(next)`. It is icon-only, with `label` as its name and tooltip, unless `showLabel` is set. The chevron turns when expanded and does not animate when the user prefers reduced motion.
+- 7865608: Add `Kbd` to `@ksojecki/purpose-ui/typography`. It shows one keyboard key as a daisyUI key cap in a native `<kbd>`, with `size` from `xs` to `lg`.
+- 7865608: Add `Legend` to `@ksojecki/purpose-ui/data`. It is a key for a chart or map. Each item has a `label`, a `color` dot or custom `swatch`, an optional `value`, and an optional `share` that shows a percentage and a share bar.
+- 7865608: Add `NumberInput` to `@ksojecki/purpose-ui/forms`. It is a number field controlled with `value: number | null` and `onValueChange`. An empty field reports `null`, and `unit` shows a suffix such as "g" or "zł" inside the field.
+- 7865608: Make `react-router` an optional peer dependency. Apps that import only `actions`, `data`, `feedback`, `forms`, `icons` and `typography` no longer need to install it; `layout`, `navigation` and `overlays` still do. README, Get started and the `purpose-ui` agent skill say when to install it.
+
+  Upgrade note: npm and pnpm no longer install `react-router` automatically. If your app imports from `layout`, `navigation` or `overlays` and does not list `react-router` in its own `package.json`, add it (`pnpm add react-router`) before upgrading.
+
+- 7865608: Add `Pagination` to `@ksojecki/purpose-ui/navigation`: previous and next icon buttons with a "Page X of Y" status in a polite live region and an optional `summary` such as a record count. The page is controlled and 1-based, and every label can be translated.
+- 7865608: Add `Popover` to `@ksojecki/purpose-ui/overlays`: a button that opens a native popover panel for help text or a short form. Unlike `Dropdown`, the trigger has no `aria-haspopup`, so screen readers announce a collapsed or expanded button instead of a menu. The panel flips when there is no room.
+- 7865608: Add `SideNav`, `SideNavSection` and `SideNavLink` to `@ksojecki/purpose-ui/navigation`: sidebar navigation with titled sections and a marker on the current page. Below the `lg` breakpoint it is a button that opens the sections in a drawer. The docs sidebar now uses it: on phones a Browse docs button above the page opens it, instead of the full list after the content, and on desktop the section titles line up with the links.
+- 7865608: Add `StepList` to `@ksojecki/purpose-ui/feedback`. It is an ordered list of steps, each with a `pending`, `active`, `done` or `failed` status, an icon, a status word for screen readers and optional `detail` text.
+- 7865608: Add `SwatchPicker` to `@ksojecki/purpose-ui/forms`: a single choice from a set of colour swatches, built on native radio buttons, with option descriptions and marks.
+- 7865608: Add `Tabs` to `@ksojecki/purpose-ui/navigation`. It switches between panels with the WAI-ARIA tabs pattern: arrow keys, Home and End select tabs, only the selected tab is in the Tab order, and hidden panels stay mounted.
+- 7865608: Theme configs take an optional `harmony` (`{ base, scheme }`): monochromatic, analogous, complementary, split-complementary, triadic or tetradic. It derives every seed missing from `colors`, so a config can name one base colour; `harmonySeeds` is exported from `theme-generator`. A config with `harmony` needs 0.5.0 or later.
+
+  New `@ksojecki/purpose-ui/theming` entry for themes users keep in the browser: `applyTheme`/`removeTheme` (one constructed stylesheet, CSP-safe), `themeStyleText`, `storeTheme`/`readStoredTheme`/`clearStoredTheme`, the `useStoredTheme` hook (system scheme, cross-tab sync) and the `ThemeSettings` form. `theme-init.js` applies a stored theme before first paint. `ColorInput` takes `pickerLabel` to name its swatch in the app's language.
+
+  The docs get a theme generator page with a harmony picker, pinned seeds, previews, a contrast report and export, and a Custom palette in the Theme menu. `RADIUS_PRESET_VALUES` gives the rem radii of each `shape.radius` preset.
+
+- 7865608: Add `ToastProvider` and `useToast` to `@ksojecki/purpose-ui/feedback`. The provider queues toasts in one `ToastRegion`, hides them after `duration` (5000 ms by default; `null` keeps them) and keeps the newest `max` (3). `useToast()` returns `{ show, dismiss }`; `show` returns the toast's id. Without a provider both do nothing.
+
+### Patch Changes
+
+- 7865608: Document the Tailwind build plugin in Get started and the README, add a Custom palette section to Theming and show the first component as a default-export `App`.
+- 7865608: `Menu`, `Breadcrumbs`, `FileInput`'s file list and `ThemeSettings`' swatch list set `role="list"`, so Safari keeps announcing them as lists after Tailwind and daisyUI hide the markers.
+- 7865608: `Prose` no longer adds a top margin to its first child, so a column that opens with a heading starts flush with the content above it.
+- 7865608: Edit the docs pages, the README and CONTRIBUTING.md for plainer wording. No meaning or API changes.
+- 7865608: Simplify internal implementations of `Combobox`, `FileInput`, `ToastProvider`, `Breadcrumbs`, `MetricGroup`, and the `purpose-ui-skills` CLI, and colocate `Combobox` and `FileInput` private modules in their component folders. No public API changes.
+
 ## 0.4.0
 
 ### Minor Changes
