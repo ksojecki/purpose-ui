@@ -66,10 +66,17 @@ export const mdxComponents = {
   wrapper: ProseWrapper,
 };
 
+/** Full-width body for tools such as the theme generator; headings and paragraphs keep their own styles. */
+function WideWrapper({ children }: ChildrenProps) {
+  return <div className="flex flex-col gap-4">{children}</div>;
+}
+
+const wideComponents = { ...mdxComponents, wrapper: WideWrapper };
+
 /** Renders an MDX page with every element mapped to a purpose-ui component. */
-export function MdxBody({ Content }: { Content: ComponentType }) {
+export function MdxBody({ Content, wide = false }: { Content: ComponentType; wide?: boolean }) {
   return (
-    <MDXProvider components={mdxComponents}>
+    <MDXProvider components={wide ? wideComponents : mdxComponents}>
       <Content />
     </MDXProvider>
   );

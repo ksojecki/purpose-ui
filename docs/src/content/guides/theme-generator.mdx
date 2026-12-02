@@ -2,14 +2,11 @@
 title: Theme generator
 description: Pick a base colour and a colour harmony, check contrast, then use the theme on this site or export it.
 order: 3
+layout: wide
 ---
 
 ## Build a theme
 
-The harmony rotates the base colour's OKLCH hue to set secondary and accent, and tints neutral with it. Status colours keep their own hues. Change a colour by hand to pin it; "Reset to harmony" unpins every seed.
+The preview shows a sample app in your theme while you edit. Drag the primary handle on the colour wheel to turn the whole harmony; secondary and accent follow it. Dragging secondary or accent, or typing a colour, pins it, and "Reset" returns it to the harmony. Export saves the theme for this site, downloads it or shows how to use it in an app.
 
 <ThemeGenerator />
-
-## Use it in an app
-
-Download the JSON and build the CSS with the CLI, as shown above, or store the config at runtime with `@ksojecki/purpose-ui/theming` (see [Theming](/theming/#runtime-themes)).

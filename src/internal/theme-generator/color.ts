@@ -15,7 +15,7 @@ export function oklchOf(color: string): Oklch {
 
 const GAMUT_EPSILON = 1e-6;
 
-function inSrgb(l: number, c: number, h: number | undefined) {
+export function inSrgb(l: number, c: number, h: number | undefined) {
   const { r, g, b } = toRgb({ mode: 'oklch', l, c, h });
   return [r, g, b].every((value) => value >= -GAMUT_EPSILON && value <= 1 + GAMUT_EPSILON);
 }
