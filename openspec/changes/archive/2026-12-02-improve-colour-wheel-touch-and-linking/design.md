@@ -34,18 +34,18 @@ Alternative: a hatch pattern outside the edge. Rejected for now: a flat surface 
 
 ### Rim fitting: `maxChroma: number | 'auto'`, default `'auto'`
 
-`rimChroma.ts` exports `fitRim(chromas, gamutMax)`: `clamp(max(chromas) × 1.5, 0.08, gamutMax)`, rounded up to 0.01 so small moves do not repaint the canvas. `gamutMax` is the largest value in the edge limits at the current lightness.
+`rimChroma.ts` exports `fitRim(chromas, gamutMax)`: `clamp(max(chromas) × 1.5, 0.08, gamutMax)`, rounded up to 0.01 so small moves do not repaint the canvas. `gamutMax` is the largest in-gamut chroma at the drawn lightness or at any handle's own lightness (review fix), so a vivid handle lighter or darker than the slice stays inside the rim.
 
 The rim is frozen during interaction so a handle does not slide under the pointer:
 
 - Pointer: `useWheelDrag` captures the rim on `pointerdown` and the wheel uses it until `pointerup` or lost capture, then refits.
-- Keyboard: the rim refits only when the focused handle's chroma would pass the frozen rim, or when focus leaves the wheel.
+- Keyboard: the rim refits only when the focused handle's chroma would pass the frozen rim, or when focus leaves the wheel. Up may raise a handle's chroma to the gamut at that handle's own lightness.
 
 Alternative: zoom buttons. Rejected: one more control on a phone, and the wheel can choose well on its own.
 
 ### Hit testing in CSS pixels
 
-`useWheelDrag` converts handle positions to CSS px with the wheel box. Targets are circles of radius 22 px. A press on a drawn dot (radius 12 px, main 14 px) grabs that handle, so a spread handle 24 px from main stays reachable. Otherwise, among candidates inside a target the `main` one wins, else the closest. A grabbed handle keeps its offset from the press and moves with the pointer instead of jumping to it. No candidate: the `main` handle moves to the point, else the nearest. The visible dots grow to 24 px (main 28 px). The inputs keep `pointer-events: none`; the hit area is logical, not a DOM box, so overlapping targets need no stacking rules.
+`useWheelDrag` converts handle positions to CSS px with the wheel box. Targets are circles of radius 22 px. A press on a drawn dot (radius 12 px, main 14 px) grabs that handle, so a spread handle 24 px from main stays reachable. Otherwise, among candidates inside a target the `main` one wins, else the closest. A grabbed handle keeps its offset from the press and moves with the pointer instead of jumping to it. No candidate: the `main` handle moves to the point, else the nearest. The visible dots grow to 24 px (main 28 px). The inputs keep `pointer-events: none`. Each handle also gets a transparent 44 px `<span>` child of the wheel (review fix), so a press on the part of a rim handle outside the disc still reaches the wheel's handlers; which handle a press grabs is still decided by the distance rules above, so overlapping spans need no stacking rules.
 
 ### Stacked handles
 
