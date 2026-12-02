@@ -6,7 +6,6 @@ import { JSDOM } from 'jsdom';
 import { pageHtml, versionJson, type PageHead } from './pageHtml.mts';
 
 interface ServerEntry {
-  CHANNEL: string;
   PACKAGE_VERSION: string;
   pageHead: (path: string) => PageHead;
   paths: string[];
@@ -26,7 +25,7 @@ function fileFor(path: string) {
 }
 
 const pages = entry.paths.map((path) => {
-  const html = pageHtml(template, entry.pageHead(path), entry.render(path), entry.CHANNEL);
+  const html = pageHtml(template, entry.pageHead(path), entry.render(path));
   const file = fileFor(path);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);

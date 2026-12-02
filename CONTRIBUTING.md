@@ -4,7 +4,7 @@
 
 Use Node 26 and pnpm 12. The repository pins their versions in `.node-version` and `package.json`.
 
-The docs at [sojecki.pl/ui](https://sojecki.pl/ui/) are the `docs/` workspace package `@ksojecki/purpose-ui-docs`. They are built from the library in the same checkout, so a new or changed component gets its docs page in the same pull request. `pnpm docs:dev` serves them on port 4600; `pnpm docs:build` needs `pnpm build` first. Stable docs are built with `UI_DOCS_BASE=/ui/` and dev docs with `UI_DOCS_BASE=/ui/next/ UI_DOCS_CHANNEL=next`.
+The docs at [sojecki.pl/ui](https://sojecki.pl/ui/) are the `docs/` workspace package `@ksojecki/purpose-ui-docs`. They are built from the library in the same checkout, so a new or changed component gets its docs page in the same pull request. `pnpm docs:dev` serves them on port 4600; `pnpm docs:build` needs `pnpm build` first. The docs are built with `UI_DOCS_BASE=/ui/` and only describe stable releases.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -30,7 +30,7 @@ Before `0.2.0` the package was `@ksojecki/ui` on GitHub Packages, where older bu
 
 Work lands on `next`, the default PR branch. A PR that changes the published library includes a changeset (`pnpm changeset`).
 
-- **Dev build:** each push to `next` with pending changesets publishes `<version>-next.<timestamp>` to npmjs under `next`, for the library and for the docs built for `/ui/next/`. The version is calculated from the pending changesets and is not committed. Publishing fails if `main` is not merged into `next`, or if the new version would sort below the current `next` build (for example after reverting the only `minor` changeset); add a changeset with a bump at least as large.
+- **Dev build:** each push to `next` with pending changesets publishes `<version>-next.<timestamp>` to npmjs under `next`. Only the library is published; there are no dev docs. The version is calculated from the pending changesets and is not committed. Publishing fails if `main` is not merged into `next`, or if the new version would sort below the current `next` build (for example after reverting the only `minor` changeset); add a changeset with a bump at least as large.
 - **Promotion:** open a PR from `next` to `main` and squash-merge it (`main` requires linear history). The squash commit is not on `next`, so merge the back-merge PR next, before the Version packages PR. If the Version packages PR lands first, the back-merge keeps the released changeset files on `next` and the next promotion releases them again.
 - **Stable release:** on `main`, the release workflow opens a Version packages PR that bumps the version and writes `CHANGELOG.md`. Merging it publishes the library and the docs built for `/ui/` to npmjs under `latest` with provenance and creates the `v<version>` GitHub release. Re-running a failed release publishes only what is missing. Other pushes to `main` publish nothing.
 - **Hotfix:** branch from `main`, add a changeset, merge into `main`, then merge the Version packages PR.

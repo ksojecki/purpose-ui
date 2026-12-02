@@ -15,10 +15,6 @@ import { remarkProseSections } from './vite/remarkProseSections.ts';
 export default defineConfig(({ command }) => ({
   base: process.env.UI_DOCS_BASE ?? '/',
   define: {
-    'import.meta.env.UI_DOCS_CHANNEL': JSON.stringify(process.env.UI_DOCS_CHANNEL ?? 'stable'),
-    'import.meta.env.UI_DOCS_SITE': JSON.stringify(
-      process.env.UI_DOCS_SITE ?? 'https://sojecki.pl',
-    ),
     'process.env.NODE_ENV': JSON.stringify(
       command === 'build' ? 'production' : (process.env.NODE_ENV ?? 'development'),
     ),

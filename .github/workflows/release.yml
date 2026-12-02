@@ -271,13 +271,10 @@ jobs:
             printf '%s' "$manifest"
           }
           library=$(read_next "$PACKAGE")
-          docs=$(read_next "$DOCS_PACKAGE")
           current=$(node -p 'JSON.parse(process.argv[1]).version ?? ""' "$library")
           library_head=$(node -p 'JSON.parse(process.argv[1]).gitHead ?? ""' "$library")
-          docs_head=$(node -p 'JSON.parse(process.argv[1]).gitHead ?? ""' "$docs")
           echo "current=$current" >> "$GITHUB_OUTPUT"
-          # The two packages publish together, so a run where only one landed publishes both again.
-          if [ "$library_head" = "$SHA" ] && [ "$docs_head" = "$SHA" ]; then
+          if [ "$library_head" = "$SHA" ]; then
             echo "$current already publishes $SHA."
             echo 'published=true' >> "$GITHUB_OUTPUT"
           else
@@ -338,14 +335,6 @@ jobs:
               exit 1
               ;;
           esac
-      - run: pnpm docs:test
-      - name: Build the docs for /ui/next/
-        env:
-          UI_DOCS_BASE: /ui/next/
-          UI_DOCS_CHANNEL: next
-        run: pnpm docs:build
-      - name: Check and prepare the docs package
-        run: node docs/scripts/preparePackage.mts
       - name: Check that next has not moved
         env:
           GH_TOKEN: ${{ github.token }}
@@ -370,4 +359,3 @@ jobs:
             printf '%s\n' '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
           fi
           npm publish --provenance --access public --tag next --registry "$NPM_REGISTRY"
-          npm publish ./docs --provenance --access public --tag next --registry "$NPM_REGISTRY"

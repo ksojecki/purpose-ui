@@ -6,18 +6,12 @@ const template =
 const head = { description: 'Buttons & "links"', title: 'Button · Purpose UI' };
 
 describe('pageHtml', () => {
-  it('renders stable pages without noindex', () => {
-    const html = pageHtml(template, head, '<p>Body</p>', 'stable');
+  it('renders a page', () => {
+    const html = pageHtml(template, head, '<p>Body</p>');
     expect(html).toContain('<title>Button · Purpose UI</title>');
     expect(html).toContain('content="Buttons &amp; &quot;links&quot;"');
     expect(html).toContain('<div id="root"><p>Body</p></div>');
     expect(html).not.toContain('noindex');
-  });
-
-  it('marks next pages noindex', () => {
-    expect(pageHtml(template, head, '', 'next')).toContain(
-      '<meta name="robots" content="noindex" />',
-    );
   });
 });
 
