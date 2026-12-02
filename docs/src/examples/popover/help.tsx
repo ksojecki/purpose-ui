@@ -10,7 +10,6 @@ export default function PopoverHelp() {
         triggerLabel="About walking time"
         triggerSize="xs"
         triggerSquare
-        triggerTone="default"
       >
         Walking time counts from your address to the first stop, at 5 km/h.
       </Popover>
