@@ -1,0 +1,28 @@
+---
+title: ColorWheel
+description: A hue circle with draggable handles for picking one colour or a set of related colours.
+group: forms
+components: [ColorWheel]
+---
+
+Hue is the angle, with 0° at the top, and OKLCH chroma is the distance from the centre. Each handle keeps its own lightness while it moves; `lightness` sets the slice that is drawn. Colours outside sRGB at that lightness are drawn faint, and a handle dragged there gets the nearest colour inside it.
+
+`ColorWheel` is controlled: `onChange` receives the handle's `id` and a lowercase `#rrggbb` value. Pressing anywhere on the wheel moves the nearest handle.
+
+## Usage
+
+<Example name="color-wheel/basic" />
+
+## Related colours
+
+A `main` handle leads; `linked` handles are joined to it by a line, so a harmony reads as one shape. `free` handles have a dashed outline. The wheel knows nothing about harmonies: turn the linked handles yourself when the main one moves.
+
+<Example name="color-wheel/harmony" />
+
+## Disabled
+
+<Example name="color-wheel/disabled" />
+
+## Accessibility
+
+Each handle is a slider named by its `label` and announced as "hue 210°, chroma 0.12". Left and Right turn the hue by 1°, Up and Down change chroma by 0.01, and Shift makes each step ten times larger. Pair the wheel with a `ColorInput` per colour so the value can also be typed.
