@@ -12,7 +12,7 @@
 
 - **Disclosure, not dialog.** The trigger gets `aria-expanded` and no `aria-haspopup`, and the panel has no role. The panel is the next sibling of the trigger, so it comes next in reading and Tab order. A `role="dialog"` would suggest focus moves into it, which a native `popover="auto"` does not do.
 - **Same trigger props as `Dropdown`.** `triggerPurpose`, `triggerTone`, `triggerSize`, `triggerSquare` and `triggerLabel` work the same way, so moving `HelpButton` across is a rename.
-- **Flip fallbacks.** `position-try-fallbacks: flip-block, flip-inline` keeps help near the bottom of a sheet on screen. The panel uses `my-2` so the gap works on either side, and a `max-w` keeps it inside a 320px viewport.
+- **Flip fallbacks.** `position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline` keeps help near the bottom of a sheet on screen. The panel uses `my-2` so the gap works on either side, and a `max-w` keeps it inside a 320px viewport.
 - **Shared internals.** `useControlledPopover` and `popoverFade` move to `src/internal/`, because the `overlays` and `navigation` groups now both use them.
 
 ## Risks / Trade-offs

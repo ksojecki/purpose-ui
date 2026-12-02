@@ -122,7 +122,7 @@ export function Popover({
         style={{
           positionAnchor: anchorName,
           positionArea: PANEL_POSITION_AREA[align],
-          positionTryFallbacks: 'flip-block, flip-inline',
+          positionTryFallbacks: 'flip-block, flip-inline, flip-block flip-inline',
         }}
       >
         {children}
