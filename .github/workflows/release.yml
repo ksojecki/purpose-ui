@@ -52,6 +52,7 @@ jobs:
     outputs:
       release: ${{ steps.gate.outputs.release }}
       version: ${{ steps.gate.outputs.version }}
+      sha: ${{ steps.gate.outputs.sha }}
       on-npm: ${{ steps.gate.outputs.on-npm }}
     steps:
       - uses: actions/checkout@v6
@@ -69,24 +70,38 @@ jobs:
         run: |
           version=$(node -p 'require("./package.json").version')
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          # The commit that last changed package.json set this version. It must be the merge of a
-          # Version packages PR. Matching on merge_commit_sha works where commits/{sha}/pulls returns
-          # nothing for a bot-opened PR, and a later push still releases a version that never shipped.
-          versioned=$(git log -1 --format=%H -- package.json)
+          # Find the first-parent commit that set the current version: later edits to scripts or
+          # devDependencies must not hide it. It must be the merge of a Version packages PR, found by
+          # merge_commit_sha because commits/{sha}/pulls returns nothing for the bot-opened PR.
+          version_at() { git show "$1:package.json" 2> /dev/null | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version' 2> /dev/null; }
+          versioned=""
+          for commit in $(git rev-list --first-parent HEAD -- package.json); do
+            if [ "$(version_at "$commit^")" != "$version" ]; then
+              versioned=$commit
+              break
+            fi
+          done
           pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=closed&head=$GITHUB_REPOSITORY_OWNER:changeset-release/main&per_page=100" \
             --jq "[.[] | select(.merge_commit_sha == \"$versioned\")][0].number // \"\"")
-          if [ -z "$pr" ]; then
-            echo "package.json was last changed by $versioned, not a Version packages PR; nothing to release."
+          if [ -z "$versioned" ] || [ -z "$pr" ]; then
+            echo "Version $version was set by ${versioned:-an unknown commit}, not a Version packages PR; nothing to release."
             echo 'release=false' >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          echo "Version $version comes from Version packages PR #$pr."
+          echo "Version $version comes from Version packages PR #$pr ($versioned)."
+          echo "sha=$versioned" >> "$GITHUB_OUTPUT"
           echo 'release=true' >> "$GITHUB_OUTPUT"
           if npm view "$PACKAGE@$version" version --registry "$NPM_REGISTRY" > /dev/null 2>&1 &&
             npm view "$DOCS_PACKAGE@$version" version --registry "$NPM_REGISTRY" > /dev/null 2>&1; then
             echo 'on-npm=true' >> "$GITHUB_OUTPUT"
           else
             echo 'on-npm=false' >> "$GITHUB_OUTPUT"
+            # A later push may finish a missed release only while it would build the same source:
+            # publish-npm builds the pushed commit, and npm provenance names it.
+            if [ "$versioned" != "$GITHUB_SHA" ] && ! git diff --quiet "$versioned" "$GITHUB_SHA" -- . ':(exclude).github'; then
+              echo "::error::$version from #$pr is not on npm, and main has changed outside .github since $versioned. Publish it by hand from that commit."
+              exit 1
+            fi
           fi
 
   publish-npm:
@@ -167,6 +182,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.gate.outputs.version }}
+          SHA: ${{ needs.gate.outputs.sha }}
         run: |
           tag="v$VERSION"
           if gh release view "$tag" > /dev/null 2>&1; then
@@ -174,4 +190,4 @@ jobs:
             exit 0
           fi
           awk -v heading="## $VERSION" '$0 == heading { found = 1; next } found && /^## / { exit } found' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
-          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" --target "$SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
