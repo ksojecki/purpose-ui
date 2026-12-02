@@ -25,6 +25,8 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: pnpm pack
+      - name: Run both bins from the packed tarball
+        run: pnpm test:bins
       - run: pnpm docs:typecheck
       - run: pnpm docs:test
       - name: Build and pack the docs as the stable release does
