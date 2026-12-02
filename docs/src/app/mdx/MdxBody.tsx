@@ -1,7 +1,7 @@
 import { MDXProvider } from '@mdx-js/react';
 import { Heading, Paragraph, Prose } from '@ksojecki/purpose-ui/typography';
 import { Table } from '@ksojecki/purpose-ui/data';
-import { Children, isValidElement, type ComponentType, type ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { Example } from '../examples/Example';
 import { ThemeGenerator } from '../generator/ThemeGenerator';
 import { DocsLink } from './DocsLink';
@@ -14,31 +14,9 @@ interface HeadingProps extends ChildrenProps {
   id?: string;
 }
 
-function isExample(node: ReactNode) {
-  return isValidElement(node) && (node.type === Example || node.type === ThemeGenerator);
-}
-
-/** Splits the page so prose sits in `Prose` and each example keeps its own styles at full width. */
-function ProseWrapper({ children }: ChildrenProps) {
-  const blocks: ReactNode[][] = [[]];
-  for (const child of Children.toArray(children)) {
-    if (isExample(child)) {
-      blocks.push([child], []);
-    } else {
-      blocks[blocks.length - 1].push(child);
-    }
-  }
-  return blocks
-    .filter((block) => block.length > 0)
-    .map((block, index) =>
-      block.length === 1 && isExample(block[0]) ? (
-        block[0]
-      ) : (
-        <Prose className="max-w-3xl" key={index}>
-          {block}
-        </Prose>
-      ),
-    );
+/** A run of page text between examples, set in the reading column; see `vite/remarkProseSections.ts`. */
+function ProseSection({ children }: ChildrenProps) {
+  return <Prose className="max-w-3xl">{children}</Prose>;
 }
 
 export const mdxComponents = {
@@ -62,8 +40,8 @@ export const mdxComponents = {
     </pre>
   ),
   table: ({ children }: ChildrenProps) => <Table>{children}</Table>,
+  ProseSection,
   ThemeGenerator,
-  wrapper: ProseWrapper,
 };
 
 /** Full-width body for tools such as the theme generator; headings and paragraphs keep their own styles. */

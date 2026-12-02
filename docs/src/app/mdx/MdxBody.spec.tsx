@@ -43,4 +43,13 @@ describe('MdxBody', () => {
     expect(hrefs).toContain('/components/link/');
     expect(hrefs).toContain('/purposes/');
   });
+
+  it('keeps examples out of the prose styles', () => {
+    const { container } = renderPage('/components/side-nav/');
+    const examples = [...container.querySelectorAll('figure')];
+
+    expect(examples.length).toBeGreaterThan(0);
+    expect(examples.filter((example) => example.closest('.max-w-prose') !== null)).toEqual([]);
+    expect(container.querySelector('.max-w-prose p')).not.toBeNull();
+  });
 });
