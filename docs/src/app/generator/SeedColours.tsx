@@ -118,6 +118,42 @@ interface UnlinkNotice {
   role: ColorRole;
   /** The config before the typed colour unlinked the seed. */
   before: ThemeConfigInput;
+  /** The config the typing produced; the notice only applies while it is still the current one. */
+  after: ThemeConfigInput;
+}
+
+/**
+ * The Undo notice for a seed unlinked by a typed colour. It shows only while the current config is
+ * the one the typing produced, so an edit anywhere else (another tab, a loaded file) retires it
+ * and Undo can never roll that edit back.
+ */
+export function useUnlinkNotice(
+  config: ThemeConfigInput,
+  onChange: (config: ThemeConfigInput) => void,
+) {
+  const [stored, setStored] = useState<UnlinkNotice>();
+  const notice = stored?.after === config ? stored : undefined;
+  const close = useCallback(() => setStored(undefined), []);
+  const change = (next: ThemeConfigInput) => {
+    setStored(undefined);
+    onChange(next);
+  };
+  const type = (role: ColorRole, next: ThemeConfigInput) => {
+    if (isLinkable(config, role) && !isPinned(config, role)) {
+      setStored({ role, before: config, after: next });
+    } else if (notice?.role === role) {
+      setStored({ ...notice, after: next });
+    } else {
+      setStored(undefined);
+    }
+    onChange(next);
+  };
+  const undo = () => {
+    if (notice) {
+      change(notice.before);
+    }
+  };
+  return { notice, close, change, type, undo };
 }
 
 /** Says which seed a typed colour unlinked, with Undo; the live region stays mounted so it is announced. */
@@ -158,32 +194,6 @@ function UnlinkStatus({
       )}
     </output>
   );
-}
-
-/**
- * The Undo notice for a seed unlinked by a typed colour. `change` clears it; `type` sets it when a
- * linked seed is typed into and keeps it while the same field is edited.
- */
-export function useUnlinkNotice(
-  config: ThemeConfigInput,
-  onChange: (config: ThemeConfigInput) => void,
-) {
-  const [notice, setNotice] = useState<UnlinkNotice>();
-  const close = useCallback(() => setNotice(undefined), []);
-  const change = (next: ThemeConfigInput) => {
-    setNotice(undefined);
-    onChange(next);
-  };
-  const type = (role: ColorRole, next: ThemeConfigInput) => {
-    if (isLinkable(config, role) && !isPinned(config, role)) {
-      setNotice({ role, before: config });
-    } else if (notice?.role !== role) {
-      setNotice(undefined);
-    }
-    onChange(next);
-  };
-  const undo = () => change(notice?.before ?? config);
-  return { notice, close, change, type, undo };
 }
 
 /** The seed list with its reset, link toggles and the Undo notice. */

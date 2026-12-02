@@ -7,7 +7,14 @@ import { useWheelWidth } from './useWheelWidth';
 import { drawnLightness } from './WheelCanvas';
 import { pointPosition, spreadHandles, wheelColor } from './wheelGeometry';
 
-export type Placed = PlacedHandle & { label: string; kind: ColorWheelHandleKind };
+export type Placed = PlacedHandle & {
+  label: string;
+  kind: ColorWheelHandleKind;
+  /** Highest chroma the arrow keys may reach for this handle. */
+  ceiling: number;
+};
+
+type WheelColor = ReturnType<typeof wheelColor>;
 
 /** Drawn handle width in CSS pixels; handles closer than this are spread apart. */
 const HANDLE_PIXELS = 24;
@@ -20,20 +27,35 @@ const SIZE_PIXELS: Record<Exclude<ColorWheelSize, 'fluid'>, number> = {
   lg: 288,
 };
 
-/** The rim chroma: fixed, or fitted to the handles and held from `hold` until `release`. */
-function useRim(maxChroma: RimChroma, chromas: number[], lightness: number) {
+/** Highest in-sRGB chroma at a lightness, on the same whole-percent grid the canvas uses. */
+const gamutAt = (lightness: number) => gamutMax(gamutEdge(drawnLightness(lightness)));
+
+/**
+ * The rim chroma: fixed, or fitted to the handles and held from `hold` until `release`. A fitted
+ * rim may reach the gamut of any handle's own lightness, so a vivid handle lighter or darker than
+ * the drawn slice stays inside the rim.
+ */
+function useRim(maxChroma: RimChroma, colors: readonly WheelColor[], lightness: number) {
   const [held, setHeld] = useState<number>();
-  const gamut = gamutMax(gamutEdge(lightness));
   if (maxChroma !== 'auto') {
-    return { rim: maxChroma, ceiling: maxChroma, hold: () => undefined, release: () => undefined };
+    return { rim: maxChroma, hold: () => undefined, release: () => undefined };
   }
-  const rim = held ?? fitRim(chromas, gamut);
-  return {
-    rim,
-    ceiling: Math.max(gamut, rim),
-    hold: () => setHeld(rim),
-    release: () => setHeld(undefined),
-  };
+  const gamut = Math.max(gamutAt(lightness), ...colors.map((color) => gamutAt(color.lightness)));
+  const rim =
+    held ??
+    fitRim(
+      colors.map((color) => color.chroma),
+      gamut,
+    );
+  return { rim, hold: () => setHeld(rim), release: () => setHeld(undefined) };
+}
+
+/** How far the keyboard may raise a handle's chroma: its own gamut with a fitted rim, else the rim. */
+function chromaCeiling(maxChroma: RimChroma, rim: number, lightness: number) {
+  if (maxChroma !== 'auto') {
+    return rim;
+  }
+  return Math.max(gamutAt(lightness), rim);
 }
 
 function useWheelPixels(size: ColorWheelSize, wheel: HTMLDivElement | null) {
@@ -71,7 +93,7 @@ export function useWheelLayout({
   const drawn = drawnLightness(lightness ?? lead?.color.lightness ?? FALLBACK_LIGHTNESS);
   const rim = useRim(
     maxChroma,
-    colored.map((handle) => handle.color.chroma),
+    colored.map((handle) => handle.color),
     drawn,
   );
   const withSpots = colored.map((handle) => ({
@@ -82,6 +104,7 @@ export function useWheelLayout({
   const placed: Placed[] = withSpots.map((handle) => ({
     ...handle,
     spot: spots.get(handle.id) ?? handle.spot,
+    ceiling: chromaCeiling(maxChroma, rim.rim, handle.color.lightness),
   }));
   return { ...rim, placed, drawn, pixels };
 }

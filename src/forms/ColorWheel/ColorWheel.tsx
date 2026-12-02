@@ -34,7 +34,7 @@ export interface ColorWheelProps {
   lightness?: number;
   /**
    * OKLCH chroma at the rim. `'auto'` fits the rim to the handles: 1.5× the highest handle chroma,
-   * at least 0.08 and at most the gamut's highest chroma at this lightness. The rim holds still
+   * at least 0.08 and at most the highest sRGB chroma at the drawn lightness or any handle's own. The rim holds still
    * while a handle is dragged and refits on release.
    *
    * @default 'auto'
@@ -84,7 +84,6 @@ const KIND_CLASS_NAMES: Record<ColorWheelHandleKind, string> = {
 };
 
 function WheelHandle({
-  chromaCeiling,
   disabled,
   dragging,
   handle,
@@ -92,7 +91,6 @@ function WheelHandle({
   onStep,
   setRef,
 }: {
-  chromaCeiling: number;
   disabled: boolean;
   dragging: boolean;
   handle: Placed;
@@ -108,7 +106,7 @@ function WheelHandle({
     event.preventDefault();
     const factor = event.shiftKey ? SHIFT_FACTOR : 1;
     const scaled = { hue: (step.hue ?? 0) * factor, chroma: (step.chroma ?? 0) * factor };
-    const next = steppedHex(handle.value, scaled, chromaCeiling);
+    const next = steppedHex(handle.value, scaled, handle.ceiling);
     if (next !== handle.value.toLowerCase()) {
       onStep(next);
       onChange(handle.id, next);
@@ -139,6 +137,21 @@ function WheelHandle({
       title={handle.label}
       type="range"
       value={Math.round(handle.color.hue)}
+    />
+  );
+}
+
+/**
+ * A 44 px press area around a handle. It is a child of the wheel, so a press on the part that hangs
+ * past the rim still reaches the wheel's pointer handlers; the visible dot ignores the pointer.
+ */
+function HandleTarget({ handle }: { handle: Placed }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute size-11 -translate-x-1/2 -translate-y-1/2 rounded-full"
+      data-handle-target={handle.id}
+      style={{ left: `${handle.spot.x * 100}%`, top: `${handle.spot.y * 100}%` }}
     />
   );
 }
@@ -205,7 +218,7 @@ export function ColorWheel({
 }: ColorWheelProps) {
   const [wheel, setWheel] = useState<HTMLDivElement | null>(null);
   const [handleNodes] = useState(() => new Map<string, HTMLInputElement>());
-  const { placed, drawn, pixels, rim, ceiling, hold, release } = useWheelLayout({
+  const { placed, drawn, pixels, rim, hold, release } = useWheelLayout({
     handles,
     lightness,
     maxChroma,
@@ -254,8 +267,10 @@ export function ColorWheel({
         <GamutOutline lightness={drawn} maxChroma={rim} />
         <LinkLines handles={placed} />
         {placed.map((handle) => (
+          <HandleTarget handle={handle} key={handle.id} />
+        ))}
+        {placed.map((handle) => (
           <WheelHandle
-            chromaCeiling={ceiling}
             disabled={disabled}
             dragging={dragging === handle.id}
             handle={handle}

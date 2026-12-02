@@ -303,7 +303,7 @@ The wheel SHALL have a visible label. Each handle SHALL be reachable with Tab, S
 
 ### Requirement: ColorWheel fits the rim to its colours
 
-With `maxChroma="auto"`, the default, the rim SHALL sit at 1.5 times the highest handle chroma, at least 0.08 and no more than the highest in-gamut chroma at the current lightness. The rim SHALL stay fixed from the start of a pointer drag until release. A number SHALL set a fixed rim.
+With `maxChroma="auto"`, the default, the rim SHALL sit at 1.5 times the highest handle chroma, at least 0.08 and no more than the highest in-gamut chroma at the drawn lightness or at any handle's own lightness. The rim SHALL stay fixed from the start of a pointer drag until release. A number SHALL set a fixed rim.
 
 #### Scenario: Muted colours spread out
 
@@ -314,6 +314,11 @@ With `maxChroma="auto"`, the default, the rim SHALL sit at 1.5 times the highest
 
 - **WHEN** the user drags a handle outward past the rim
 - **THEN** the rim does not change until the pointer is released, and then it refits to the new colours
+
+#### Scenario: Handle lighter than the slice
+
+- **WHEN** the main handle has lightness 0.1 and another handle is `#a9396e` (lightness about 0.52, chroma about 0.155)
+- **THEN** the rim is above 0.155, a sideways drag keeps that handle's chroma, and Shift+Up raises it
 
 #### Scenario: Fixed rim
 
@@ -333,6 +338,11 @@ Each handle SHALL have a pointer target at least 44 CSS px across, centred on it
 
 - **WHEN** a linked handle is drawn 24 px from the main handle and the user presses the centre of the linked handle
 - **THEN** the linked handle is grabbed, even though the press is inside the main handle's target
+
+#### Scenario: Handle on the rim
+
+- **WHEN** a handle sits on the rim and the user presses the part of its target outside the wheel
+- **THEN** that handle is grabbed and follows the pointer
 
 #### Scenario: Press on empty wheel
 

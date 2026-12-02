@@ -17,7 +17,7 @@ Handles that sit on the same spot, such as a monochromatic harmony where only li
 
 ## Rim
 
-By default (`maxChroma="auto"`) the rim fits the colours: 1.5 times the highest handle chroma, at least 0.08 and at most the highest chroma sRGB reaches at this lightness. Muted colours spread across the wheel instead of bunching in the middle. The rim holds still while a handle is dragged and refits on release. Pass a number, such as `maxChroma={0.2}`, for a fixed rim.
+By default (`maxChroma="auto"`) the rim fits the colours: 1.5 times the highest handle chroma, at least 0.08 and at most the highest chroma sRGB reaches at the drawn lightness or at any handle's own lightness, so a vivid handle lighter or darker than the slice stays inside the rim. Muted colours spread across the wheel instead of bunching in the middle. The rim holds still while a handle is dragged and refits on release. Pass a number, such as `maxChroma={0.2}`, for a fixed rim.
 
 ## Usage
 

@@ -12,12 +12,21 @@ function Harness() {
     seen.config = config;
   }, [config]);
   return (
-    <ColoursTab
-      config={config}
-      nameError={undefined}
-      onChange={setConfig}
-      seeds={generated(config).seeds}
-    />
+    <>
+      <ColoursTab
+        config={config}
+        nameError={undefined}
+        onChange={setConfig}
+        seeds={generated(config).seeds}
+      />
+      {/* Stands in for the Shape tab, which sets the config without going through ColoursTab. */}
+      <button
+        onClick={() => setConfig({ ...config, shape: { ...config.shape, radius: 'round' } })}
+        type="button"
+      >
+        Round corners
+      </button>
+    </>
   );
 }
 
@@ -74,6 +83,25 @@ describe('ColoursTab linking', () => {
     expect(seen.config.colors?.accent).toBeUndefined();
     expect(toggle('Accent')).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByText(/no longer linked/)).not.toBeInTheDocument();
+  });
+
+  it('retires the notice when the config changes outside the tab, so Undo keeps that edit', () => {
+    render(<Harness />);
+    fireEvent.change(field('Accent'), { target: { value: '#aa3366' } });
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Round corners' }));
+    expect(seen.config.shape?.radius).toBe('round');
+    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
+  it('keeps the notice while the same field is still being typed into', () => {
+    render(<Harness />);
+    fireEvent.change(field('Accent'), { target: { value: '#aa3366' } });
+    fireEvent.change(field('Accent'), { target: { value: '#aa3377' } });
+    expect(screen.getByText(/Accent is no longer linked/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(seen.config.colors?.accent).toBeUndefined();
   });
 
   it('closes the notice on its own after a few seconds', () => {

@@ -108,6 +108,51 @@ describe('fitted rim', () => {
   });
 });
 
+describe('handles lighter than the drawn slice', () => {
+  const darkPrimary = hexAt(0.1, { hue: 217, chroma: 0.03 });
+  const vividAccent = '#a9396e';
+  const mixed: ColorWheelHandle[] = [
+    { id: 'primary', label: 'Primary', value: darkPrimary, kind: 'main' },
+    { id: 'accent', label: 'Accent', value: vividAccent },
+  ];
+
+  it('fits the rim around a vivid handle and keeps its chroma on a sideways drag', () => {
+    const onChange = vi.fn<(id: string, value: string) => void>();
+    render(<Controlled initial={mixed} onChange={onChange} />);
+    expect(rimOf()).toBeGreaterThan(wheelColor(vividAccent).chroma);
+    const wheel = placeWheel();
+    const spot = handleSpot('Accent');
+    // A small turn around the centre at the same distance.
+    const angle = Math.atan2(spot.y - 0.5, spot.x - 0.5) + 0.05;
+    const radius = Math.hypot(spot.x - 0.5, spot.y - 0.5);
+    fireEvent.pointerDown(wheel, {
+      button: 0,
+      clientX: spot.x * 200,
+      clientY: spot.y * 200,
+      pointerId: 3,
+    });
+    fireEvent.pointerMove(wheel, {
+      clientX: (0.5 + radius * Math.cos(angle)) * 200,
+      clientY: (0.5 + radius * Math.sin(angle)) * 200,
+      pointerId: 3,
+    });
+    const moved = wheelColor(onChange.mock.lastCall?.[1] as string);
+    expect(moved.chroma).toBeGreaterThan(wheelColor(vividAccent).chroma - 0.02);
+  });
+
+  it('lets Arrow Up raise the chroma of a handle lighter than the slice', () => {
+    const onChange = vi.fn<(id: string, value: string) => void>();
+    render(<Controlled initial={mixed} onChange={onChange} />);
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Accent' }), {
+      key: 'ArrowUp',
+      shiftKey: true,
+    });
+    expect(wheelColor(onChange.mock.lastCall?.[1] as string).chroma).toBeGreaterThan(
+      wheelColor(vividAccent).chroma,
+    );
+  });
+});
+
 describe('pressing between handles', () => {
   it('moves the main handle and not the linked one under a finger between them', () => {
     const onChange = vi.fn<(id: string, value: string) => void>();
@@ -136,6 +181,39 @@ describe('pressing between handles', () => {
     fireEvent.pointerMove(wheel, { clientX: press.x + 10, clientY: press.y, pointerId: 1 });
     expect(onChange).toHaveBeenCalled();
     expect(onChange.mock.calls.every(([id]) => id === 'primary')).toBe(true);
+  });
+});
+
+describe('handles on the rim', () => {
+  it('gives each handle a 44 px press area that reaches past the rim', () => {
+    const onChange = vi.fn<(id: string, value: string) => void>();
+    const { container } = render(
+      <Controlled
+        initial={[{ id: 'brand', label: 'Brand', value: '#0000ff', kind: 'main' }]}
+        onChange={onChange}
+      />,
+    );
+    const wheel = placeWheel();
+    const target = container.querySelector<HTMLElement>('[data-handle-target="brand"]');
+    expect(target).toHaveClass('size-11', 'rounded-full');
+    expect(wheel).toContainElement(target);
+    const spot = handleSpot('Brand');
+    expect(target?.style.left).toBe(`${spot.x * 100}%`);
+    // A press outside the disc, on the handle's area, starts a drag of that handle.
+    const outside = { x: spot.x * 200 - 12, y: spot.y * 200 };
+    expect(Math.hypot(outside.x - 100, outside.y - 100)).toBeGreaterThan(100);
+    fireEvent.pointerDown(target as HTMLElement, {
+      button: 0,
+      clientX: outside.x,
+      clientY: outside.y,
+      pointerId: 4,
+    });
+    fireEvent.pointerMove(wheel, {
+      clientX: outside.x + 30,
+      clientY: outside.y - 30,
+      pointerId: 4,
+    });
+    expect(onChange).toHaveBeenLastCalledWith('brand', expect.stringMatching(/^#[0-9a-f]{6}$/));
   });
 });
 
