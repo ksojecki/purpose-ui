@@ -68,6 +68,7 @@ Each line starts with the components it describes.
 - `FormField`: `Field` plus a control that takes the result of react-hook-form's `register()`.
 - `Combobox`: a text input that suggests options while the user types.
 - `Input`, `Select`, `Textarea`, `Checkbox`, `Radio`, `RadioGroup`, `Switch`, `Range`, `ColorInput`, `FileInput`: form controls.
+- `ColorWheel`: related colours on an OKLCH hue circle; handles are `main`, `linked` (joined by a line) or `free`; pair with a `ColorInput` per colour.
 - `SwatchPicker`: one colour from a fixed palette, as native radios; options take `label`, `color` (any CSS background), `description` and `marked`.
 - `NumberInput`: a number field with a `number | null` value and an optional `unit` suffix such as g or zł.
 - `DatePicker`, `TimePicker`: date and time entry.

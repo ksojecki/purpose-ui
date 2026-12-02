@@ -13,6 +13,8 @@ interface MdxModule<Frontmatter> {
 
 interface GuideFrontmatter {
   description: string;
+  /** `wide` drops the contents column so the body uses the full width. */
+  layout?: 'wide';
   order: number;
   title: string;
 }
@@ -36,6 +38,7 @@ interface PageBase {
 export interface GuidePage extends PageBase {
   Content: ComponentType;
   kind: 'guide';
+  layout?: 'wide';
   order: number;
 }
 
@@ -86,6 +89,7 @@ export const guides: GuidePage[] = Object.entries(guideModules)
     description: module.frontmatter.description,
     headings: module.headings,
     kind: 'guide' as const,
+    layout: module.frontmatter.layout,
     order: module.frontmatter.order,
     path: guidePath(idOf(file)),
     title: module.frontmatter.title,

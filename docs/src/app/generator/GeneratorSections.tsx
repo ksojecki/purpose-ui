@@ -1,153 +1,136 @@
-import { Button, ButtonGroup } from '@ksojecki/purpose-ui/actions';
+import { Button } from '@ksojecki/purpose-ui/actions';
 import { Table } from '@ksojecki/purpose-ui/data';
 import { Alert, Badge } from '@ksojecki/purpose-ui/feedback';
-import { ColorInput, Input } from '@ksojecki/purpose-ui/forms';
-import { Section } from '@ksojecki/purpose-ui/layout';
-import {
-  SEED_ROLES,
-  STATUS_ROLES,
-  type ContrastPair,
-  type ThemeConfigInput,
-  type ThemeTokens,
-} from '@ksojecki/purpose-ui/theme-generator';
-import { Paragraph } from '@ksojecki/purpose-ui/typography';
+import { Input } from '@ksojecki/purpose-ui/forms';
+import { Navbar, Section } from '@ksojecki/purpose-ui/layout';
+import type { ContrastPair, ThemeTokens } from '@ksojecki/purpose-ui/theme-generator';
+import { Heading, Paragraph } from '@ksojecki/purpose-ui/typography';
 import { previewStyle } from './generatorConfig';
 
-type ColorRole = (typeof SEED_ROLES)[number] | (typeof STATUS_ROLES)[number];
+const PAYMENTS = [
+  { name: 'Rent', amount: '2 400 zł', status: 'Paid', purpose: 'success' },
+  {
+    name: 'Electricity',
+    amount: '310 zł',
+    status: 'Due soon',
+    purpose: 'warning',
+  },
+  { name: 'Internet', amount: '89 zł', status: 'Overdue', purpose: 'error' },
+  { name: 'Insurance', amount: '120 zł', status: 'Scheduled', purpose: 'info' },
+] as const;
 
-const ROLE_LABELS: Record<ColorRole, string> = {
-  primary: 'Primary',
-  secondary: 'Secondary',
-  accent: 'Accent',
-  neutral: 'Neutral',
-  info: 'Info',
-  success: 'Success',
-  warning: 'Warning',
-  error: 'Error',
-};
-
-/** Seed and status colours; changing one pins it. */
-export function SeedControls({
-  config,
-  onChange,
-  seeds,
-}: {
-  config: ThemeConfigInput;
-  onChange: (config: ThemeConfigInput) => void;
-  /** Seeds after the harmony is applied, before contrast adjustment. */
-  seeds: Partial<Record<ColorRole, string>> | undefined;
-}) {
-  const pinned = config.colors ?? {};
-  const pinnedSeeds = SEED_ROLES.filter((role) => pinned[role] !== undefined);
-  const pin = (role: ColorRole, value: string) =>
-    onChange({ ...config, colors: { ...pinned, [role]: value } });
-  const reset = () => {
-    const rest = Object.fromEntries(
-      Object.entries(pinned).filter(([role]) => !(SEED_ROLES as readonly string[]).includes(role)),
-    );
-    onChange({ ...config, colors: rest });
-  };
-
-  return (
-    <Section
-      actions={
-        <Button
-          disabled={config.harmony === undefined || pinnedSeeds.length === 0}
-          onClick={reset}
-          size="sm"
-          type="button"
-        >
-          Reset to harmony
-        </Button>
-      }
-      appearance="plain"
-      description="A colour you change here stays pinned; the harmony sets the others."
-      title="Colours"
-    >
-      <div className="grid gap-4 sm:grid-cols-2">
-        {[...SEED_ROLES, ...STATUS_ROLES].map((role) => (
-          <ColorInput
-            hint={pinned[role] === undefined ? 'From harmony' : 'Pinned'}
-            key={role}
-            label={ROLE_LABELS[role]}
-            onChange={(value) => pin(role, value)}
-            value={pinned[role] ?? seeds?.[role] ?? '#000000'}
-          />
-        ))}
-      </div>
-    </Section>
-  );
-}
-
-/** One scheme of the theme, applied to this element only. */
-export function PreviewPane({ scheme, tokens }: { scheme: 'light' | 'dark'; tokens: ThemeTokens }) {
+/** A small sample app in one scheme of the theme, applied to this element only. */
+export function PreviewApp({ scheme, tokens }: { scheme: 'light' | 'dark'; tokens: ThemeTokens }) {
+  const schemeLabel = scheme === 'light' ? 'Light' : 'Dark';
   return (
     <figure
-      className="flex flex-col gap-4 rounded-box border border-(--paper-border) bg-base-100 p-4 text-base-content"
+      aria-label={`${schemeLabel} preview`}
+      className="flex min-w-0 flex-col overflow-hidden rounded-box border border-(--paper-border) bg-base-100 text-base-content"
       style={previewStyle(tokens, scheme)}
     >
-      <figcaption className="text-sm text-(--ink-muted)">
-        {scheme === 'light' ? 'Light' : 'Dark'}
-      </figcaption>
-      <ButtonGroup>
-        <Button purpose="save" type="button">
-          Save
-        </Button>
-        <Button tone="secondary" type="button">
-          Share
-        </Button>
-        <Button purpose="cancel" type="button">
-          Cancel
-        </Button>
-      </ButtonGroup>
-      <Input label="Account name" placeholder="Household" />
-      <div className="flex flex-wrap gap-2">
-        <Badge purpose="info">Info</Badge>
-        <Badge purpose="success">Paid</Badge>
-        <Badge purpose="warning">Due soon</Badge>
-        <Badge purpose="error">Overdue</Badge>
+      <Navbar
+        brandLabel="Household"
+        brandTo="#"
+        items={[
+          { label: 'Overview', onClick: () => undefined },
+          { label: 'Payments', onClick: () => undefined },
+        ]}
+      />
+      <div className="flex flex-col gap-4 p-4">
+        <Heading level={3}>Payments</Heading>
+        <div className="flex flex-wrap gap-2">
+          <Button purpose="save" type="button">
+            Save
+          </Button>
+          <Button purpose="create" type="button">
+            Add
+          </Button>
+          <Button purpose="edit" type="button">
+            Edit
+          </Button>
+          <Button purpose="delete" type="button">
+            Delete
+          </Button>
+          <Button purpose="cancel" type="button">
+            Cancel
+          </Button>
+        </div>
+        <Input label="Account name" placeholder="Household" />
+        <Table label={`${schemeLabel} preview payments`}>
+          <thead>
+            <tr>
+              <th scope="col">Payment</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PAYMENTS.map((payment) => (
+              <tr key={payment.name}>
+                <td>{payment.name}</td>
+                <td>{payment.amount}</td>
+                <td>
+                  <Badge purpose={payment.purpose}>{payment.status}</Badge>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+        <Alert purpose="info" variant="soft">
+          Previews use the generated tokens only; the site keeps its palette.
+        </Alert>
       </div>
-      <Alert purpose="info" variant="soft">
-        Previews use the generated tokens only; the site keeps its palette.
-      </Alert>
+      <figcaption className="sr-only">{schemeLabel}</figcaption>
     </figure>
   );
 }
 
-/** Pairs that miss the contrast target, with their ratios. */
+/** One line on how many checked pairs meet the target. */
+export function contrastSummary(report: ContrastPair[], target: string) {
+  const failures = report.filter((pair) => !pair.pass).length;
+  return failures === 0
+    ? `All ${report.length} pairs meet ${target}`
+    : `${failures} of ${report.length} pairs miss ${target}`;
+}
+
+/** Every checked pair per scheme with its ratio, threshold and result. */
 export function ContrastReport({ report, target }: { report: ContrastPair[]; target: string }) {
   const failures = report.filter((pair) => !pair.pass);
   return (
-    <Section appearance="plain" title="Contrast">
+    <Section appearance="plain" title="Contrast report">
       {failures.length === 0 ? (
-        <Paragraph>Every checked pair meets {target} in light and dark.</Paragraph>
+        <Paragraph>{contrastSummary(report, target)} in light and dark.</Paragraph>
       ) : (
-        <>
-          <Alert purpose="warning">
-            {failures.length} pairs miss {target}. The CLI check command fails on the same pairs.
-          </Alert>
-          <Table label="Failing contrast pairs">
-            <thead>
-              <tr>
-                <th scope="col">Pair</th>
-                <th scope="col">Mode</th>
-                <th scope="col">Ratio</th>
-                <th scope="col">Needs</th>
-              </tr>
-            </thead>
-            <tbody>
-              {failures.map((pair) => (
-                <tr key={`${pair.scheme}-${pair.name}`}>
-                  <td>{pair.name}</td>
-                  <td>{pair.scheme}</td>
-                  <td>{pair.ratio.toFixed(2)}</td>
-                  <td>{pair.threshold}</td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </>
+        <Alert purpose="warning">
+          {contrastSummary(report, target)}. The CLI check command fails on the same pairs.
+        </Alert>
       )}
+      <Table label="Contrast pairs">
+        <thead>
+          <tr>
+            <th scope="col">Pair</th>
+            <th scope="col">Mode</th>
+            <th scope="col">Ratio</th>
+            <th scope="col">Needs</th>
+            <th scope="col">Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          {report.map((pair) => (
+            <tr key={`${pair.scheme}-${pair.name}`}>
+              <td>{pair.name}</td>
+              <td>{pair.scheme}</td>
+              <td>{pair.ratio.toFixed(2)}</td>
+              <td>{pair.threshold}</td>
+              <td>
+                <Badge purpose={pair.pass ? 'success' : 'error'}>
+                  {pair.pass ? 'Pass' : 'Fail'}
+                </Badge>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
     </Section>
   );
 }

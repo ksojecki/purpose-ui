@@ -6,10 +6,20 @@ interface DocsArticleProps {
   children: ReactNode;
   header: ReactNode;
   headings: DocsHeading[];
+  /** Skips the contents list so the body takes the full width. */
+  wide?: boolean;
 }
 
 /** Page header, body and, on wide screens, the contents list beside the body. */
-export function DocsArticle({ children, header, headings }: DocsArticleProps) {
+export function DocsArticle({ children, header, headings, wide = false }: DocsArticleProps) {
+  if (wide) {
+    return (
+      <article className="flex flex-col gap-8">
+        {header}
+        <div className="flex min-w-0 flex-col gap-6">{children}</div>
+      </article>
+    );
+  }
   return (
     <article className="flex flex-col gap-8">
       {header}

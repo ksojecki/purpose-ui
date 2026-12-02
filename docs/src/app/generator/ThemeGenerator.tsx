@@ -1,10 +1,9 @@
 import { Alert } from '@ksojecki/purpose-ui/feedback';
-import { Input } from '@ksojecki/purpose-ui/forms';
-import { Section } from '@ksojecki/purpose-ui/layout';
+import { Tabs } from '@ksojecki/purpose-ui/navigation';
 import type { ThemeConfigInput } from '@ksojecki/purpose-ui/theme-generator';
-import { ThemeSettings, type ThemeSettingsLabels } from '@ksojecki/purpose-ui/theming';
 import { useState, useSyncExternalStore } from 'react';
-import { ExportActions, SiteActions } from './GeneratorActions';
+import { ColoursTab } from './ColoursTab';
+import { ExportTab } from './ExportTab';
 import {
   configFromHash,
   DRAFT_KEY,
@@ -12,36 +11,10 @@ import {
   readConfigText,
   STARTER_CONFIG,
 } from './generatorConfig';
-import { ContrastReport, PreviewPane, SeedControls } from './GeneratorSections';
-import { ShapeControls } from './ShapeControls';
-
-const SETTINGS_LABELS: ThemeSettingsLabels = {
-  base: 'Base colour',
-  basePicker: 'Base colour picker',
-  scheme: 'Harmony',
-  schemes: {
-    monochromatic: 'Monochromatic',
-    analogous: 'Analogous',
-    complementary: 'Complementary',
-    'split-complementary': 'Split complementary',
-    triadic: 'Triadic',
-    tetradic: 'Tetradic',
-  },
-  radius: 'Corners',
-  radii: { sharp: 'Sharp', soft: 'Soft', round: 'Round' },
-  contrast: 'Contrast target',
-  contrastTargets: { AA: 'AA', AAA: 'AAA' },
-  swatches: 'Seed colours',
-  roles: { primary: 'Primary', secondary: 'Secondary', accent: 'Accent', neutral: 'Neutral' },
-};
-
-function saveDraft(config: ThemeConfigInput) {
-  try {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(config));
-  } catch {
-    // The draft then lasts for this page only.
-  }
-}
+import { PreviewStage } from './PreviewStage';
+import { ContrastTab, settingsTabs, ShapeTab, type TabId } from './SettingsTabs';
+import { useDraftSaving } from './useDraftSaving';
+import { Workbench } from './Workbench';
 
 function initialConfig() {
   const shared = configFromHash(location.hash);
@@ -58,7 +31,7 @@ function initialConfig() {
 
 const noSubscription = () => () => undefined;
 
-/** Theme generator: a harmony, pinned seeds, previews, the contrast report and export. */
+/** Theme generator: tabbed controls beside a live preview of the theme. */
 export function ThemeGenerator() {
   // The pre-rendered page shows the starter; after hydration the share link or draft replaces it.
   const hydrated = useSyncExternalStore(
@@ -73,9 +46,11 @@ function Generator({ restore }: { restore: boolean }) {
   const [config, setDraft] = useState<ThemeConfigInput>(
     () => (restore ? initialConfig() : undefined) ?? STARTER_CONFIG,
   );
+  const [tab, setTab] = useState<TabId>('colours');
+  const draft = useDraftSaving();
   const setConfig = (next: ThemeConfigInput) => {
     setDraft(next);
-    saveDraft(next);
+    draft.schedule(next);
   };
   const { theme, css, errors, seeds } = generated(config);
   // The name error shows on its field only, so it is announced once.
@@ -83,32 +58,41 @@ function Generator({ restore }: { restore: boolean }) {
   const otherErrors = errors.filter((error) => error !== nameError);
   const contrast = config.contrast ?? 'AA';
 
+  const items = settingsTabs({
+    colours: (
+      <ColoursTab config={config} nameError={nameError} onChange={setConfig} seeds={seeds} />
+    ),
+    shape: <ShapeTab config={config} onChange={setConfig} />,
+    contrast: (
+      <ContrastTab config={config} onChange={setConfig} report={theme?.report} target={contrast} />
+    ),
+    exports: <ExportTab config={config} css={css} onLoad={setConfig} />,
+  });
+
   return (
-    <div className="flex flex-col gap-10">
-      <Section appearance="plain" title="Harmony">
-        <Input
-          error={nameError}
-          hint="The dark theme is called <name>-dark."
-          label="Theme name"
-          onChange={(event) => setConfig({ ...config, name: event.target.value })}
-          value={config.name}
-        />
-        <ThemeSettings labels={SETTINGS_LABELS} onChange={setConfig} value={config} />
-      </Section>
-      <SeedControls config={config} onChange={setConfig} seeds={seeds} />
-      <ShapeControls config={config} onChange={setConfig} />
+    <div className="flex flex-col gap-4" onPointerUp={draft.flush}>
       {otherErrors.length > 0 && <Alert purpose="error">{otherErrors.join(' ')}</Alert>}
-      {theme && (
-        <Section appearance="plain" title="Preview">
-          <div className="grid gap-4 lg:grid-cols-2">
-            <PreviewPane scheme="light" tokens={theme.light} />
-            <PreviewPane scheme="dark" tokens={theme.dark} />
-          </div>
-        </Section>
-      )}
-      {theme && <ContrastReport report={theme.report} target={contrast} />}
-      <SiteActions config={config} valid={theme !== undefined} />
-      <ExportActions config={config} css={css} onLoad={setConfig} />
+      <Workbench
+        controls={
+          <Tabs
+            items={items}
+            label="Theme settings"
+            onValueChange={(id) => setTab(id as TabId)}
+            value={tab}
+          />
+        }
+        preview={
+          theme ? (
+            <PreviewStage
+              onShowContrast={() => setTab('contrast')}
+              target={contrast}
+              theme={theme}
+            />
+          ) : (
+            <Alert purpose="warning">Fix the errors to see the preview.</Alert>
+          )
+        }
+      />
     </div>
   );
 }

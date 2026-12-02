@@ -1,0 +1,114 @@
+import type { ColorWheelHandle, ColorWheelHandleKind } from '@ksojecki/purpose-ui/forms';
+import {
+  SEED_ROLES,
+  type STATUS_ROLES,
+  type ThemeConfigInput,
+} from '@ksojecki/purpose-ui/theme-generator';
+import { converter, formatHex, toGamut } from 'culori';
+
+export type ColorRole = (typeof SEED_ROLES)[number] | (typeof STATUS_ROLES)[number];
+export type Seeds = Partial<Record<ColorRole, string>> | undefined;
+
+export const ROLE_LABELS: Record<ColorRole, string> = {
+  primary: 'Primary',
+  secondary: 'Secondary',
+  accent: 'Accent',
+  neutral: 'Neutral',
+  info: 'Info',
+  success: 'Success',
+  warning: 'Warning',
+  error: 'Error',
+};
+
+/** Seeds drawn on the wheel; neutral sits near the centre and status colours keep their own hues. */
+export const WHEEL_ROLES = ['primary', 'secondary', 'accent'] as const;
+
+const FALLBACK = '#808080';
+const toOklch = converter('oklch');
+const inRgb = toGamut('rgb', 'oklch');
+
+export const isPinned = (config: ThemeConfigInput, role: ColorRole) =>
+  config.colors?.[role] !== undefined;
+
+/** The colour a role shows: the harmony base for primary, else the pinned or generated seed. */
+export function roleValue(config: ThemeConfigInput, seeds: Seeds, role: ColorRole) {
+  if (role === 'primary' && config.harmony && !isPinned(config, 'primary')) {
+    return config.harmony.base;
+  }
+  return config.colors?.[role] ?? seeds?.[role] ?? FALLBACK;
+}
+
+function handleKind(config: ThemeConfigInput, role: ColorRole): ColorWheelHandleKind {
+  if (!config.harmony || isPinned(config, role)) {
+    return 'free';
+  }
+  return role === 'primary' ? 'main' : 'linked';
+}
+
+/** Primary leads the harmony; secondary and accent follow it until they are pinned. */
+export function wheelHandles(config: ThemeConfigInput, seeds: Seeds): ColorWheelHandle[] {
+  return WHEEL_ROLES.map((role) => ({
+    id: role,
+    label: ROLE_LABELS[role],
+    value: roleValue(config, seeds, role),
+    kind: handleKind(config, role),
+  }));
+}
+
+export function pinRole(
+  config: ThemeConfigInput,
+  role: ColorRole,
+  value: string,
+): ThemeConfigInput {
+  return { ...config, colors: { ...config.colors, [role]: value } };
+}
+
+export function resetRole(config: ThemeConfigInput, role: ColorRole): ThemeConfigInput {
+  const rest = Object.fromEntries(
+    Object.entries(config.colors ?? {}).filter(([key]) => key !== role),
+  );
+  return { ...config, colors: rest };
+}
+
+/** Unpins every seed, keeping pinned status colours. */
+export function resetToHarmony(config: ThemeConfigInput): ThemeConfigInput {
+  const rest = Object.fromEntries(
+    Object.entries(config.colors ?? {}).filter(
+      ([role]) => !(SEED_ROLES as readonly string[]).includes(role),
+    ),
+  );
+  return { ...config, colors: rest };
+}
+
+/** Primary moves the harmony base (and unpins primary); any other role is pinned. */
+export function setRoleColor(
+  config: ThemeConfigInput,
+  role: ColorRole,
+  value: string,
+): ThemeConfigInput {
+  if (role === 'primary' && config.harmony) {
+    return {
+      ...resetRole(config, 'primary'),
+      harmony: { ...config.harmony, base: value },
+    };
+  }
+  return pinRole(config, role, value);
+}
+
+/** OKLCH lightness of the harmony base, 0–1. */
+export function baseLightness(config: ThemeConfigInput) {
+  return toOklch(config.harmony?.base ?? FALLBACK)?.l ?? 0.5;
+}
+
+/** The config with the harmony base at a new OKLCH lightness, brought into sRGB. */
+export function withBaseLightness(config: ThemeConfigInput, lightness: number): ThemeConfigInput {
+  const harmony = config.harmony;
+  const base = harmony && toOklch(harmony.base);
+  if (!harmony || !base) {
+    return config;
+  }
+  return {
+    ...config,
+    harmony: { ...harmony, base: formatHex(inRgb({ ...base, l: lightness })) },
+  };
+}
