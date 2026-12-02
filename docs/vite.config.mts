@@ -10,6 +10,7 @@ import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
 import { changelogSource } from './vite/changelog.ts';
 import { highlightedSource } from './vite/highlightedSource.ts';
 import { remarkExportHeadings } from './vite/remarkExportHeadings.ts';
+import { remarkProseSections } from './vite/remarkProseSections.ts';
 
 export default defineConfig(({ command }) => ({
   base: process.env.UI_DOCS_BASE ?? '/',
@@ -28,7 +29,13 @@ export default defineConfig(({ command }) => ({
       enforce: 'pre',
       ...mdx({
         providerImportSource: '@mdx-js/react',
-        remarkPlugins: [remarkFrontmatter, remarkMdxFrontmatter, remarkGfm, remarkExportHeadings],
+        remarkPlugins: [
+          remarkFrontmatter,
+          remarkMdxFrontmatter,
+          remarkGfm,
+          remarkExportHeadings,
+          remarkProseSections,
+        ],
         rehypePlugins: [rehypeSlug],
       }),
     },
