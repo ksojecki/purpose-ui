@@ -37,6 +37,7 @@ Alternative: a hatch pattern outside the edge. Rejected for now: a flat surface 
 `rimChroma.ts` exports `fitRim(chromas, gamutMax)`: `clamp(max(chromas) × 1.5, 0.08, gamutMax)`, rounded up to 0.01 so small moves do not repaint the canvas. `gamutMax` is the largest value in the edge limits at the current lightness.
 
 The rim is frozen during interaction so a handle does not slide under the pointer:
+
 - Pointer: `useWheelDrag` captures the rim on `pointerdown` and the wheel uses it until `pointerup` or lost capture, then refits.
 - Keyboard: the rim refits only when the focused handle's chroma would pass the frozen rim, or when focus leaves the wheel.
 
@@ -44,7 +45,7 @@ Alternative: zoom buttons. Rejected: one more control on a phone, and the wheel 
 
 ### Hit testing in CSS pixels
 
-`useWheelDrag` converts handle positions to CSS px with the wheel box. Targets are circles of radius 22 px. Candidates inside a target: the `main` one wins, else the closest. No candidate: the `main` handle moves to the point, else the nearest. The visible dots grow to 24 px (main 28 px). The inputs keep `pointer-events: none`; the hit area is logical, not a DOM box, so overlapping targets need no stacking rules.
+`useWheelDrag` converts handle positions to CSS px with the wheel box. Targets are circles of radius 22 px. A press on a drawn dot (radius 12 px, main 14 px) grabs that handle, so a spread handle 24 px from main stays reachable. Otherwise, among candidates inside a target the `main` one wins, else the closest. A grabbed handle keeps its offset from the press and moves with the pointer instead of jumping to it. No candidate: the `main` handle moves to the point, else the nearest. The visible dots grow to 24 px (main 28 px). The inputs keep `pointer-events: none`; the hit area is logical, not a DOM box, so overlapping targets need no stacking rules.
 
 ### Stacked handles
 
@@ -52,7 +53,7 @@ Alternative: zoom buttons. Rejected: one more control on a phone, and the wheel 
 
 ### `size="fluid"`
 
-Class `w-full max-w-88 aspect-square` (352 px). A `ResizeObserver` on the wheel sets the CSS width; the canvas gets `width × min(devicePixelRatio, 2)` backing pixels, redrawn on the next animation frame. Fixed sizes keep their current classes and pixel counts.
+Class `w-full max-w-88 aspect-square` (352 px). The generator uses it at every width; on wide screens the controls column is wider than 352 px, so the wheel stops at its cap. A `ResizeObserver` on the wheel sets the CSS width; the canvas gets `width × min(devicePixelRatio, 2)` backing pixels, redrawn on the next animation frame. Fixed sizes keep their current classes and pixel counts.
 
 ### Generator: linked drag turns the harmony
 
@@ -64,7 +65,7 @@ Monochromatic offsets are 0°, so a linked drag there turns the base directly, a
 
 In `RoleRows`, secondary, accent and neutral get a `Button` (`size="sm"`, `variant="ghost"`) with `aria-pressed`, the Tabler link / unlink icon and the accessible name "Link <Role> to harmony". Pressed means linked. Off → `pinRole(current value)`; on → `resetRole`. It replaces the per-row "Reset" for these seeds; status colours keep "Reset", and "Reset to harmony" stays.
 
-Typing into a linked seed's `ColorInput` keeps calling `setRoleColor` (which pins). `ColoursTab` stores `{ role, before: config }` for the first change that turns a linked seed into a pinned one, and shows an inline `Alert` (`purpose="info"`, `variant="soft"`) under the seed list inside a `role="status"` region: "<Role> is no longer linked to the harmony." with an Undo button and a close button. Undo calls `onChange(before)`. The notice clears after 6 s, on close, or on the next unrelated change. An inline alert rather than a toast keeps it next to the field that caused it and needs no provider in the docs app.
+Typing into a linked seed's `ColorInput` keeps calling `setRoleColor` (which pins). `useUnlinkNotice` in `SeedColours.tsx` stores `{ role, before: config }` for the first change that turns a linked seed into a pinned one, and shows an inline `Alert` (`purpose="info"`, `variant="soft"`) under the seed list inside an `<output>` element (implicit `status` role) that stays mounted: "<Role> is no longer linked to the harmony." with an Undo button and a close button. Undo calls `onChange(before)`. The notice clears after 6 s, on close, or on the next unrelated change. An inline alert rather than a toast keeps it next to the field that caused it and needs no provider in the docs app.
 
 ## Risks / Trade-offs
 

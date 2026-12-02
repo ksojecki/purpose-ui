@@ -1,26 +1,28 @@
-import { Button } from '@ksojecki/purpose-ui/actions';
-import { ColorInput, ColorWheel, Input, Range, Select } from '@ksojecki/purpose-ui/forms';
+import {
+  ColorWheel,
+  Input,
+  Range,
+  Select,
+  type ColorWheelHandle,
+} from '@ksojecki/purpose-ui/forms';
 import { Disclosure } from '@ksojecki/purpose-ui/layout';
 import {
   HARMONY_SCHEMES,
-  SEED_ROLES,
   STATUS_ROLES,
   type HarmonyScheme,
   type ThemeConfigInput,
 } from '@ksojecki/purpose-ui/theme-generator';
 import {
   baseLightness,
-  isPinned,
-  resetRole,
-  resetToHarmony,
-  ROLE_LABELS,
-  roleValue,
+  pinRole,
   setRoleColor,
+  turnHarmony,
   wheelHandles,
   withBaseLightness,
   type ColorRole,
   type Seeds,
 } from './colourRoles';
+import { RoleRows, SeedColours, useUnlinkNotice } from './SeedColours';
 
 const SCHEME_LABELS: Record<HarmonyScheme, string> = {
   monochromatic: 'Monochromatic',
@@ -35,46 +37,6 @@ interface TabProps {
   config: ThemeConfigInput;
   onChange: (config: ThemeConfigInput) => void;
   seeds: Seeds;
-}
-
-function roleHint(config: ThemeConfigInput, role: ColorRole) {
-  if (isPinned(config, role)) {
-    return 'Pinned';
-  }
-  if (role === 'primary' && config.harmony) {
-    return 'Base of the harmony';
-  }
-  return (STATUS_ROLES as readonly string[]).includes(role) ? 'Generated' : 'From harmony';
-}
-
-/** One colour field per role, with a reset for a pinned one. */
-function RoleRows({ config, onChange, seeds, roles }: TabProps & { roles: readonly ColorRole[] }) {
-  return (
-    <div className="flex flex-col divide-y divide-(--paper-border)">
-      {roles.map((role) => (
-        <div className="flex flex-wrap items-end gap-3 py-2" key={role}>
-          <ColorInput
-            className="min-w-0 flex-1"
-            hint={roleHint(config, role)}
-            label={ROLE_LABELS[role]}
-            onChange={(value) => onChange(setRoleColor(config, role, value))}
-            value={roleValue(config, seeds, role)}
-          />
-          {isPinned(config, role) && (
-            <Button
-              aria-label={`Reset ${ROLE_LABELS[role]}`}
-              className="mb-6"
-              onClick={() => onChange(resetRole(config, role))}
-              size="sm"
-              type="button"
-            >
-              Reset
-            </Button>
-          )}
-        </div>
-      ))}
-    </div>
-  );
 }
 
 /** The harmony base's OKLCH lightness as a percentage slider. */
@@ -97,6 +59,48 @@ function LightnessField({ config, onChange }: Omit<TabProps, 'seeds'>) {
   );
 }
 
+function HarmonySelect({ config, onChange }: Omit<TabProps, 'seeds'>) {
+  const harmony = config.harmony;
+  if (!harmony) {
+    return null;
+  }
+  return (
+    <Select
+      label="Harmony"
+      onChange={(event) =>
+        onChange({
+          ...config,
+          harmony: { ...harmony, scheme: event.target.value as HarmonyScheme },
+        })
+      }
+      value={harmony.scheme}
+    >
+      {HARMONY_SCHEMES.map((scheme) => (
+        <option key={scheme} value={scheme}>
+          {SCHEME_LABELS[scheme]}
+        </option>
+      ))}
+    </Select>
+  );
+}
+
+/** The wheel change for a handle: main moves the base, linked turns the harmony, free pins. */
+function wheelChange(
+  config: ThemeConfigInput,
+  seeds: Seeds,
+  handle: ColorWheelHandle,
+  value: string,
+) {
+  const role = handle.id as ColorRole;
+  if (handle.kind === 'linked') {
+    return turnHarmony(config, seeds, role, value);
+  }
+  if (handle.kind === 'free') {
+    return pinRole(config, role, value);
+  }
+  return setRoleColor(config, role, value);
+}
+
 /** The wheel, harmony, base lightness, seed list and status colours. */
 export function ColoursTab({
   config,
@@ -104,8 +108,14 @@ export function ColoursTab({
   onChange,
   seeds,
 }: TabProps & { nameError: string | undefined }) {
-  const harmony = config.harmony;
-  const anyPinned = SEED_ROLES.some((role) => isPinned(config, role));
+  const unlink = useUnlinkNotice(config, onChange);
+  const handles = wheelHandles(config, seeds);
+  const moveHandle = (id: string, value: string) => {
+    const handle = handles.find((item) => item.id === id);
+    if (handle) {
+      unlink.change(wheelChange(config, seeds, handle, value));
+    }
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -113,56 +123,28 @@ export function ColoursTab({
         error={nameError}
         hint="The dark theme is called <name>-dark."
         label="Theme name"
-        onChange={(event) => onChange({ ...config, name: event.target.value })}
+        onChange={(event) => unlink.change({ ...config, name: event.target.value })}
         value={config.name}
       />
-      {harmony && (
-        <Select
-          label="Harmony"
-          onChange={(event) =>
-            onChange({
-              ...config,
-              harmony: {
-                ...harmony,
-                scheme: event.target.value as HarmonyScheme,
-              },
-            })
-          }
-          value={harmony.scheme}
-        >
-          {HARMONY_SCHEMES.map((scheme) => (
-            <option key={scheme} value={scheme}>
-              {SCHEME_LABELS[scheme]}
-            </option>
-          ))}
-        </Select>
-      )}
+      <HarmonySelect config={config} onChange={unlink.change} />
       <ColorWheel
         className="items-center"
-        handles={wheelHandles(config, seeds)}
-        hint="Drag primary to turn the harmony. Dragging secondary or accent pins it."
+        handles={handles}
+        hint="Drag any linked handle to turn the whole harmony. Unlink a seed below to move it on its own."
         label="Colour wheel"
-        onChange={(id, value) => onChange(setRoleColor(config, id as ColorRole, value))}
-        size="lg"
+        onChange={moveHandle}
+        size="fluid"
       />
-      {harmony && <LightnessField config={config} onChange={onChange} />}
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="font-semibold">Seed colours</h3>
-          <Button
-            disabled={!harmony || !anyPinned}
-            onClick={() => onChange(resetToHarmony(config))}
-            size="sm"
-            type="button"
-            variant="outline"
-          >
-            Reset to harmony
-          </Button>
-        </div>
-        <RoleRows config={config} onChange={onChange} roles={SEED_ROLES} seeds={seeds} />
-      </div>
+      {config.harmony && <LightnessField config={config} onChange={unlink.change} />}
+      <SeedColours config={config} seeds={seeds} unlink={unlink} />
       <Disclosure summary="Status colours">
-        <RoleRows config={config} onChange={onChange} roles={STATUS_ROLES} seeds={seeds} />
+        <RoleRows
+          config={config}
+          onChange={unlink.change}
+          onType={(_, next) => unlink.change(next)}
+          roles={STATUS_ROLES}
+          seeds={seeds}
+        />
       </Disclosure>
     </div>
   );

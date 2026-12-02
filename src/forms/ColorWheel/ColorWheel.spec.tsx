@@ -99,6 +99,7 @@ describe('ColorWheel', () => {
       <ColorWheel
         handles={[{ id: 'primary', label: 'Primary', value: PRIMARY, kind: 'main' }]}
         label="Theme colours"
+        maxChroma={0.2}
         onChange={onChange}
       />,
     );
@@ -121,28 +122,6 @@ describe('ColorWheel', () => {
     expect(id).toBe('primary');
     expect(hueDistance(hueOf(value), (start.h ?? 0) + 90)).toBeCloseTo(0, -0.5);
     expect(oklchOf(value).l).toBeCloseTo(start.l, 2);
-  });
-
-  it('moves the nearest handle when the wheel background is pressed', () => {
-    const onChange = vi.fn<(id: string, value: string) => void>();
-    render(
-      <ColorWheel
-        handles={[
-          { id: 'primary', label: 'Primary', value: PRIMARY, kind: 'main' },
-          { id: 'accent', label: 'Accent', value: '#a9396e', kind: 'linked' },
-        ]}
-        label="Theme colours"
-        onChange={onChange}
-      />,
-    );
-    const wheel = placeWheel();
-    const accent = pointPosition({ hue: hueOf('#a9396e') + 5, chroma: oklchOf('#a9396e').c }, 0.2);
-    fireEvent.pointerDown(wheel, {
-      button: 0,
-      clientX: accent.x * 200,
-      clientY: accent.y * 200,
-    });
-    expect(onChange).toHaveBeenCalledWith('accent', expect.stringMatching(/^#[0-9a-f]{6}$/));
   });
 
   it('moves to a new controlled value without calling onChange', () => {
@@ -254,5 +233,19 @@ describe('ColorWheel', () => {
     fireEvent.pointerDown(wheel, { button: 0, clientX: 10, clientY: 100 });
     expect(onChange).not.toHaveBeenCalled();
     expect(handle).toBeDisabled();
+  });
+
+  it('outlines the gamut edge in the content colour', () => {
+    const { container } = render(
+      <ColorWheel
+        handles={[{ id: 'primary', label: 'Primary', value: PRIMARY }]}
+        label="Theme colours"
+        maxChroma={0.2}
+        onChange={() => undefined}
+      />,
+    );
+    const outline = container.querySelector('[data-gamut-outline] path');
+    expect(outline).toHaveClass('stroke-base-content');
+    expect(outline?.getAttribute('d')).toMatch(/^M.+Z$/);
   });
 });

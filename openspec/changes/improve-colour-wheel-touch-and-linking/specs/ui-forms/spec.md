@@ -44,12 +44,17 @@ With `maxChroma="auto"`, the default, the rim SHALL sit at 1.5 times the highest
 
 ### Requirement: ColorWheel picks the handle under the pointer
 
-Each handle SHALL have a pointer target at least 44 CSS px across, centred on it. A press inside one or more targets SHALL grab the main handle among them if there is one, else the closest. A press outside every target SHALL move the main handle to that point, or the nearest handle when no handle is main.
+Each handle SHALL have a pointer target at least 44 CSS px across, centred on it. A press on a drawn handle SHALL grab that handle. Otherwise a press inside one or more targets SHALL grab the main handle among them if there is one, else the closest. A press outside every target SHALL move the main handle to that point, or the nearest handle when no handle is main.
 
 #### Scenario: Finger lands between handles
 
 - **WHEN** the main handle and a linked handle are 30 px apart and the user presses 15 px from the main handle, towards the linked one
 - **THEN** the main handle moves and the linked handle's `onChange` is not called
+
+#### Scenario: Press on a drawn handle
+
+- **WHEN** a linked handle is drawn 24 px from the main handle and the user presses the centre of the linked handle
+- **THEN** the linked handle is grabbed, even though the press is inside the main handle's target
 
 #### Scenario: Press on empty wheel
 

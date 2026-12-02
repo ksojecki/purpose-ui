@@ -1,43 +1,51 @@
 import { useEffect, useRef } from 'react';
 import { converter } from 'culori';
-import { inSrgb } from '../../internal/theme-generator/color';
-import { pointAt } from './wheelGeometry';
+import { edgeAt, gamutEdge, HUE_STEPS } from './gamutEdge';
+import { pointAt, pointPosition } from './wheelGeometry';
 
 const toRgb = converter('rgb');
-const OUT_OF_GAMUT_ALPHA = 150;
-const HUE_STEPS = 360;
 const MAX_PIXEL_RATIO = 2;
 
 /** Backing pixels per CSS pixel, so the wheel stays sharp on HiDPI screens without a 4× repaint on 3× phones. */
 const pixelRatio = () => Math.min(Math.max(globalThis.devicePixelRatio || 1, 1), MAX_PIXEL_RATIO);
 
-/** Largest in-sRGB chroma for each whole hue at one lightness. */
-function gamutEdge(lightness: number, maxChroma: number) {
-  return Array.from({ length: HUE_STEPS }, (_, hue) => {
-    let low = 0;
-    let high = maxChroma;
-    if (inSrgb(lightness, high, hue)) {
-      return high;
-    }
-    for (let iteration = 0; iteration < 16; iteration += 1) {
-      const mid = (low + high) / 2;
-      if (inSrgb(lightness, mid, hue)) {
-        low = mid;
-      } else {
-        high = mid;
-      }
-    }
-    return low;
-  });
-}
 const channel = (value: number) => Math.round(Math.min(Math.max(value, 0), 1) * 255);
 
 /** Hex rounding moves a dragged handle's lightness by a hair; whole percents keep the slice from repainting on every move. */
-const drawnLightness = (lightness: number) => Math.round(lightness * 100) / 100;
+export const drawnLightness = (lightness: number) => Math.round(lightness * 100) / 100;
 
-/** The hue × chroma slice at one lightness; past the sRGB edge each hue shows its nearest displayable colour, faded. */
+/** RGBA pixels of the slice, `size` × `size`; points outside the wheel or the sRGB edge stay transparent. */
+export function paintSlice(size: number, lightness: number, maxChroma: number) {
+  const data = new Uint8ClampedArray(size * size * 4);
+  const edge = gamutEdge(lightness);
+  for (let row = 0; row < size; row += 1) {
+    for (let column = 0; column < size; column += 1) {
+      const x = (column + 0.5) / size;
+      const y = (row + 0.5) / size;
+      if (Math.hypot(x - 0.5, y - 0.5) > 0.5) {
+        continue;
+      }
+      const { hue, chroma } = pointAt(x, y, maxChroma);
+      if (chroma > edgeAt(edge, hue)) {
+        continue;
+      }
+      const rgb = toRgb({ mode: 'oklch', l: lightness, c: chroma, h: hue });
+      const offset = (row * size + column) * 4;
+      data[offset] = channel(rgb.r);
+      data[offset + 1] = channel(rgb.g);
+      data[offset + 2] = channel(rgb.b);
+      data[offset + 3] = 255;
+    }
+  }
+  return data;
+}
+
+/**
+ * The hue × chroma slice at one lightness. Points past the sRGB edge stay transparent, so the
+ * wheel's surface shows through; `GamutOutline` marks the edge.
+ */
 export function WheelCanvas({
-  lightness: exactLightness,
+  lightness,
   maxChroma,
   pixels: cssPixels,
 }: {
@@ -46,34 +54,15 @@ export function WheelCanvas({
   pixels: number;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const lightness = drawnLightness(exactLightness);
   const pixels = Math.round(cssPixels * pixelRatio());
 
   useEffect(() => {
     const context = ref.current?.getContext('2d');
-    if (!context) {
+    if (!context || pixels <= 0) {
       return;
     }
-    const edge = gamutEdge(lightness, maxChroma);
     const image = context.createImageData(pixels, pixels);
-    for (let row = 0; row < pixels; row += 1) {
-      for (let column = 0; column < pixels; column += 1) {
-        const x = (column + 0.5) / pixels;
-        const y = (row + 0.5) / pixels;
-        if (Math.hypot(x - 0.5, y - 0.5) > 0.5) {
-          continue;
-        }
-        const { hue, chroma } = pointAt(x, y, maxChroma);
-        const limit = edge[Math.round(hue) % HUE_STEPS];
-        const inside = chroma <= limit;
-        const rgb = toRgb({ mode: 'oklch', l: lightness, c: inside ? chroma : limit, h: hue });
-        const offset = (row * pixels + column) * 4;
-        image.data[offset] = channel(rgb.r);
-        image.data[offset + 1] = channel(rgb.g);
-        image.data[offset + 2] = channel(rgb.b);
-        image.data[offset + 3] = inside ? 255 : OUT_OF_GAMUT_ALPHA;
-      }
-    }
+    image.data.set(paintSlice(pixels, lightness, maxChroma));
     context.putImageData(image, 0, 0);
   }, [lightness, maxChroma, pixels]);
 
@@ -85,5 +74,36 @@ export function WheelCanvas({
       ref={ref}
       width={pixels}
     />
+  );
+}
+
+/** SVG path of the sRGB edge in wheel-box fractions; hues where the edge passes the rim follow the rim. */
+export function gamutPath(lightness: number, maxChroma: number) {
+  const edge = gamutEdge(lightness);
+  const points = Array.from({ length: HUE_STEPS }, (_, hue) => {
+    const { x, y } = pointPosition({ hue, chroma: edgeAt(edge, hue) }, maxChroma);
+    return `${x.toFixed(4)} ${y.toFixed(4)}`;
+  });
+  return `M${points.join('L')}Z`;
+}
+
+/** Outline of the sRGB gamut at one lightness, in the theme's content colour. */
+export function GamutOutline({ lightness, maxChroma }: { lightness: number; maxChroma: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 size-full overflow-visible"
+      data-gamut-outline=""
+      viewBox="0 0 1 1"
+    >
+      <path
+        className="fill-none stroke-base-content"
+        d={gamutPath(lightness, maxChroma)}
+        strokeLinejoin="round"
+        strokeOpacity={0.45}
+        strokeWidth={1.5}
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
   );
 }

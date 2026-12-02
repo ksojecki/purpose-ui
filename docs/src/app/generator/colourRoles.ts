@@ -112,3 +112,40 @@ export function withBaseLightness(config: ThemeConfigInput, lightness: number): 
     harmony: { ...harmony, base: formatHex(inRgb({ ...base, l: lightness })) },
   };
 }
+
+/** Below this chroma a seed's hue is noise, so a drag adds chroma instead of scaling it. */
+const GREY_CHROMA = 0.005;
+
+type Oklch = NonNullable<ReturnType<typeof toOklch>>;
+
+/** The base after a seed moves from `before` to `after`: same turn, chroma scaled by the same ratio. */
+function turnedBase(base: Oklch, before: Oklch, after: Oklch) {
+  const turn = (after.h ?? 0) - (before.h ?? 0);
+  let chroma = base.c + (after.c - before.c);
+  if (before.c >= GREY_CHROMA) {
+    chroma = base.c * (after.c / before.c);
+  }
+  const hue = (base.h ?? before.h ?? 0) + turn;
+  return formatHex(inRgb({ mode: 'oklch', l: base.l, c: Math.max(chroma, 0), h: hue }));
+}
+
+/**
+ * The config after a linked seed's handle is dragged to `value`: the base turns by the seed's hue
+ * change and its chroma scales by the seed's chroma change, at the base's lightness. Nothing is
+ * pinned. Without a harmony the seed is pinned.
+ */
+export function turnHarmony(
+  config: ThemeConfigInput,
+  seeds: Seeds,
+  role: ColorRole,
+  value: string,
+): ThemeConfigInput {
+  const harmony = config.harmony;
+  const base = harmony && toOklch(harmony.base);
+  const before = toOklch(roleValue(config, seeds, role));
+  const after = toOklch(value);
+  if (!harmony || !base || !before || !after) {
+    return pinRole(config, role, value);
+  }
+  return { ...config, harmony: { ...harmony, base: turnedBase(base, before, after) } };
+}
