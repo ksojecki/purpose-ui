@@ -45,6 +45,25 @@ describe('Popover', () => {
     ).toBe('true');
   });
 
+  it('ignores toggle events from nested details', () => {
+    const onOpenChange = vi.fn<(open: boolean) => void>();
+    render(
+      <Popover onOpenChange={onOpenChange} trigger="Filters">
+        <details open>
+          <summary>More</summary>
+          Walking time counts from your address.
+        </details>
+      </Popover>,
+    );
+
+    fireEvent(
+      screen.getByText('More').closest('details') as HTMLElement,
+      Object.assign(new Event('toggle'), { newState: 'closed' }),
+    );
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it('opens and closes the panel when the parent sets open', () => {
     const { rerender } = renderPopover({ open: true });
     const panel = getPanel();

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type ToggleEvent } from 'react';
 import { Button, type ButtonSize, type ButtonTone } from '../actions/Button';
 import type { ActionPurpose } from '../internal/purpose';
 import { joinClassNames } from '../internal/classNames';
@@ -91,7 +91,11 @@ export function Dropdown({
   const panelRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
 
-  function handleToggle(event: { newState: string }) {
+  function handleToggle(event: ToggleEvent<HTMLDivElement>) {
+    // React bubbles toggle events, so a nested popover or <details> would report here too.
+    if (event.target !== event.currentTarget) {
+      return;
+    }
     const isOpen = event.newState === 'open';
     setOpen(isOpen);
     onOpenChange?.(isOpen);
