@@ -1,0 +1,75 @@
+// Packs the built library, installs the tarball into an empty project and runs both bins from
+// node_modules/.bin, so a missing `dist` file or a wrong `bin` path fails before publishing.
+// Run after `pnpm build`.
+import { execFileSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const repoRoot = resolve(import.meta.dirname, '..');
+
+function run(command, args, cwd) {
+  return execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+}
+
+function packLibrary(destination) {
+  run('npm', ['pack', '--pack-destination', destination], repoRoot);
+  const tarball = readdirSync(destination).find((name) => name.endsWith('.tgz'));
+  if (tarball === undefined) {
+    throw new Error('npm pack produced no tarball');
+  }
+  return join(destination, tarball);
+}
+
+function expectFile(path) {
+  if (!existsSync(path)) {
+    throw new Error(`expected ${path} to exist`);
+  }
+}
+
+function main() {
+  const workdir = mkdtempSync(join(tmpdir(), 'purpose-ui-bins-'));
+  try {
+    const tarball = packLibrary(workdir);
+    const consumer = join(workdir, 'consumer');
+    mkdirSync(consumer);
+    writeFileSync(
+      join(consumer, 'package.json'),
+      JSON.stringify({ name: 'consumer', private: true }),
+    );
+    run(
+      'npm',
+      ['install', '--no-audit', '--no-fund', '--ignore-scripts', '--legacy-peer-deps', tarball],
+      consumer,
+    );
+
+    const themeBin = join(consumer, 'node_modules', '.bin', 'purpose-ui-theme');
+    run(themeBin, ['init'], consumer);
+    expectFile(join(consumer, 'purpose-ui.theme.json'));
+    run(themeBin, ['build', 'purpose-ui.theme.json', '-o', 'smoke.theme.css'], consumer);
+    expectFile(join(consumer, 'smoke.theme.css'));
+    if (readFileSync(join(consumer, 'smoke.theme.css'), 'utf8').trim() === '') {
+      throw new Error('purpose-ui-theme build wrote an empty file');
+    }
+    run(themeBin, ['check', 'purpose-ui.theme.json', '-o', 'smoke.theme.css'], consumer);
+
+    const skillsBin = join(consumer, 'node_modules', '.bin', 'purpose-ui-skills');
+    run(skillsBin, ['sync'], consumer);
+    expectFile(join(consumer, '.agents', 'skills'));
+    run(skillsBin, ['sync', '--check'], consumer);
+
+    process.stdout.write('packed bins smoke test passed\n');
+  } finally {
+    rmSync(workdir, { force: true, recursive: true });
+  }
+}
+
+main();

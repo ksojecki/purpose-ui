@@ -107,6 +107,7 @@
   },
   "scripts": {
     "build": "vite build && tsc -p tsconfig.lib.json",
+    "test:bins": "node scripts/packedBinsSmoke.mjs",
     "changeset": "changeset",
     "format": "oxfmt --write",
     "format:check": "oxfmt --check",
