@@ -9,7 +9,7 @@ export default function ExpandToggleLabel() {
   const visible = expanded ? accounts : accounts.slice(0, 2);
   return (
     <div className="grid max-w-xs gap-2">
-      <ul className="grid gap-1" id={listId}>
+      <ul className="grid gap-1" id={listId} role="list">
         {visible.map((account) => (
           <li key={account}>{account}</li>
         ))}
