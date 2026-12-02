@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router';
 import { SideNav, SideNavLink, SideNavSection } from './SideNav';
 
@@ -49,6 +49,10 @@ function desktopList(container: HTMLElement) {
 }
 
 describe('SideNav', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('renders a named landmark with sections named by their titles', () => {
     const { container } = renderNav();
 
@@ -82,6 +86,24 @@ describe('SideNav', () => {
     expect(within(dialog).getByText('Documentation').id).toBe(
       dialog.getAttribute('aria-labelledby'),
     );
+    expect(within(dialog).getByRole('navigation', { name: 'Documentation' })).toBeTruthy();
+  });
+
+  it('closes the drawer when the viewport reaches the inline breakpoint', () => {
+    const query = Object.assign(new EventTarget(), { matches: false });
+    const matchMedia = vi.fn<(media: string) => typeof query>(() => query);
+    vi.stubGlobal('matchMedia', matchMedia);
+    const { container } = renderNav();
+    const dialog = container.querySelector('dialog') as HTMLDialogElement;
+    fireEvent.click(screen.getByRole('button', { name: 'Browse docs' }));
+
+    query.matches = true;
+    act(() => {
+      query.dispatchEvent(new Event('change'));
+    });
+
+    expect(matchMedia).toHaveBeenCalledWith('(min-width: 64rem)');
+    expect(dialog).not.toHaveAttribute('open');
   });
 
   it('closes the drawer when the route changes', () => {

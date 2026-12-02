@@ -5,14 +5,14 @@ export default function SideNavBasic() {
     <div className="w-60">
       <SideNav label="Settings" openLabel="Settings menu">
         <SideNavSection title="Account">
-          <SideNavLink end to="/">
+          <SideNavLink end to=".">
             Profile
           </SideNavLink>
-          <SideNavLink to="/security/">Security</SideNavLink>
+          <SideNavLink to="security">Security</SideNavLink>
         </SideNavSection>
         <SideNavSection title="Workspace">
-          <SideNavLink to="/members/">Members</SideNavLink>
-          <SideNavLink to="/billing/">Billing</SideNavLink>
+          <SideNavLink to="members">Members</SideNavLink>
+          <SideNavLink to="billing">Billing</SideNavLink>
         </SideNavSection>
       </SideNav>
     </div>

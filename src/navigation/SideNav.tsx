@@ -7,8 +7,13 @@ import { TbMenu2, TbX } from '../icons';
 export interface SideNavProps {
   /** `SideNavSection` elements. */
   children: ReactNode;
+  /** Classes for the navigation landmark, such as margins. */
   className?: string;
-  /** @default 'Close' */
+  /**
+   * Accessible name of the drawer's close button.
+   *
+   * @default 'Close'
+   */
   closeLabel?: string;
   /** Accessible name of the navigation landmark and heading of the drawer. */
   label: string;
@@ -24,6 +29,7 @@ export interface SideNavSectionProps {
 }
 
 export interface SideNavLinkProps {
+  /** Text of the link. */
   children: ReactNode;
   /**
    * Match the route only when it is exactly `to`.
@@ -31,12 +37,15 @@ export interface SideNavLinkProps {
    * @default false
    */
   end?: boolean;
+  /** Route the link opens, as for a `react-router` `NavLink`. */
   to: To;
 }
 
 const LINK_CLASS_NAME =
   '-ml-px block border-l-2 py-1.5 pr-2 pl-3 text-sm leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 const ACTIVE_LINK_CLASS_NAME = 'border-primary font-semibold text-base-content';
+/** Tailwind's `lg` breakpoint, from which the sections render inline. */
+const INLINE_QUERY = '(min-width: 64rem)';
 const IDLE_LINK_CLASS_NAME =
   'border-transparent text-base-content/75 hover:border-base-content/40 hover:text-base-content';
 
@@ -51,6 +60,21 @@ function useDrawer() {
       dialog.current?.close();
     }
   }, [key]);
+  useEffect(() => {
+    const query = open ? window.matchMedia?.(INLINE_QUERY) : undefined;
+    if (query === undefined) {
+      return undefined;
+    }
+    const closeWhenInline = () => {
+      if (query.matches) {
+        dialog.current?.close();
+      }
+    };
+    query.addEventListener('change', closeWhenInline);
+    return () => {
+      query.removeEventListener('change', closeWhenInline);
+    };
+  }, [open]);
   const show = () => {
     const element = dialog.current;
     element?.showModal();
@@ -108,7 +132,7 @@ export function SideNav({
         onClose={onClosed}
         ref={dialog}
       >
-        <div className="modal-box flex w-80 max-w-[85vw] flex-col gap-4 p-0">
+        <div className="modal-box flex h-dvh max-h-dvh w-80 max-w-[85vw] flex-col gap-4 p-0">
           <div className="flex items-center justify-between gap-2 border-b border-base-300 py-2 pr-2 pl-4">
             <p className="font-semibold" id={headingId}>
               {label}
@@ -117,7 +141,9 @@ export function SideNav({
               <IconButton icon={<TbX />} label={closeLabel} size="sm" type="submit" />
             </form>
           </div>
-          <div className="overflow-y-auto px-4 pb-6">{children}</div>
+          <nav aria-labelledby={headingId} className="overflow-y-auto px-4 pb-6">
+            {children}
+          </nav>
         </div>
         <form aria-hidden="true" className="modal-backdrop" method="dialog">
           <button tabIndex={-1} type="submit">
