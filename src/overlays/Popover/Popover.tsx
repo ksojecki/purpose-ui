@@ -38,6 +38,7 @@ export interface PopoverProps {
   triggerPurpose?: ActionPurpose;
   /** Explicit trigger tone; wins over the tone of `triggerPurpose`. */
   triggerTone?: ButtonTone;
+  /** Trigger button size; `xs` suits a help button next to a label. */
   triggerSize?: ButtonSize;
   /**
    * Square trigger, for an icon.
