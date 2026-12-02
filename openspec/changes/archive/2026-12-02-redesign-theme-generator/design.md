@@ -22,7 +22,7 @@
 
 ### Workbench layout
 
-The page keeps the guide intro, then renders the generator as a two-column grid at `lg`: controls `minmax(20rem, 26rem)`, preview `1fr` with `position: sticky; top` and `max-height: calc(100dvh - …)`. Below `lg` the preview comes first, sticky at the top, capped at `50dvh` with its own scroll, showing one scheme behind a `SegmentedControl` (Light/Dark); at `xl` a third option, Both, shows the panes side by side and is the default.
+The page keeps the guide intro, then renders the generator as a two-column grid at `lg`: controls `minmax(20rem, 26rem)`, preview `1fr` with `position: sticky; top` and `max-height: calc(100dvh - …)`. Below `lg` the preview comes first, sticky at the top, capped at `50dvh` with its own scroll, showing one scheme behind a `SegmentedControl` (Light/Dark); at `lg` a third option, Both, stacks the light and dark panes in the scrolling preview column. Light is the default. The docs shell caps the page at `max-w-6xl`, so the preview column is too narrow for two panes side by side.
 
 Guide frontmatter gains `layout: wide`; `GuideView` passes it to `DocsArticle`, which then skips the contents column. Alternative considered: a dedicated route outside the guides. Rejected; the page would lose the guide nav entry, prerender and search wiring for little gain.
 
@@ -59,7 +59,7 @@ The wheel is controlled and knows nothing about harmonies: the generator maps se
 
 Rendering: a `<canvas>` draws the hue × chroma slice once per lightness change (ImageData, about 60k pixels at `lg`, under 5 ms), with out-of-sRGB pixels drawn at reduced opacity over a neutral fill, so the gamut edge is visible in both schemes. Handles and link lines are absolutely positioned elements and an SVG on top, so focus rings, hover and dashed outlines use theme tokens (`--color-base-100` border, `--color-base-content` outline) and not fixed colours. Alternative considered: CSS `conic-gradient(in oklch …)` with a radial overlay. It is cheap but cannot show the gamut edge, and the overlay greys the hue non-perceptually.
 
-Input: pointer events with `setPointerCapture` on the wheel; a press on the wheel background moves the nearest handle, so hitting a small handle is not required. Each handle is a `role="slider"` with `aria-valuetext` "hue 210°, chroma 0.12", `aria-valuenow` the hue, and the key map from the spec; Home/End are not used. The hex fields in the role list remain the text alternative.
+Input: pointer events with `setPointerCapture` on the wheel; a press on the wheel background moves the nearest handle, so hitting a small handle is not required. Each handle is a native `<input type="range">` (role `slider`, value the hue) with `aria-valuetext` "hue 210°, chroma 0.12", and the key map from the spec; Home/End are not used. The hex fields in the role list remain the text alternative.
 
 Colour maths: `ColorWheel` imports `oklchOf` and `hexOf` from `src/internal/theme-generator/color.ts`; out-of-gamut drops use the same chroma reduction `hexOf` already does. That pulls `culori` into the `forms` chunk; it is already a hard dependency, and the forms entry gains about 10 kB min+gz only for apps that import `ColorWheel`, since the build keeps components tree-shakeable.
 

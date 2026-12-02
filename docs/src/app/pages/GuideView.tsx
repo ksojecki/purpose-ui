@@ -17,7 +17,7 @@ export function GuideView({ page }: { page: GuidePage }) {
       headings={page.headings}
       wide={page.layout === 'wide'}
     >
-      <MdxBody Content={page.Content} />
+      <MdxBody Content={page.Content} wide={page.layout === 'wide'} />
     </DocsArticle>
   );
 }

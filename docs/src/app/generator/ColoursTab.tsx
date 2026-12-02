@@ -154,6 +154,7 @@ export function ColoursTab({
             onClick={() => onChange(resetToHarmony(config))}
             size="sm"
             type="button"
+            variant="outline"
           >
             Reset to harmony
           </Button>

@@ -4,10 +4,31 @@ import { inSrgb } from '../../internal/theme-generator/color';
 import { pointAt } from './wheelGeometry';
 
 const toRgb = converter('rgb');
-const OUT_OF_GAMUT_ALPHA = 64;
+const OUT_OF_GAMUT_ALPHA = 150;
+const HUE_STEPS = 360;
+
+/** Largest in-sRGB chroma for each whole hue at one lightness. */
+function gamutEdge(lightness: number, maxChroma: number) {
+  return Array.from({ length: HUE_STEPS }, (_, hue) => {
+    let low = 0;
+    let high = maxChroma;
+    if (inSrgb(lightness, high, hue)) {
+      return high;
+    }
+    for (let i = 0; i < 16; i += 1) {
+      const mid = (low + high) / 2;
+      if (inSrgb(lightness, mid, hue)) {
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+    return low;
+  });
+}
 const channel = (value: number) => Math.round(Math.min(Math.max(value, 0), 1) * 255);
 
-/** The hue × chroma slice at one lightness; colours outside sRGB are drawn faint. */
+/** The hue × chroma slice at one lightness; past the sRGB edge each hue shows its nearest displayable colour, faded. */
 export function WheelCanvas({
   lightness,
   maxChroma,
@@ -24,6 +45,7 @@ export function WheelCanvas({
     if (!context) {
       return;
     }
+    const edge = gamutEdge(lightness, maxChroma);
     const image = context.createImageData(pixels, pixels);
     for (let row = 0; row < pixels; row += 1) {
       for (let column = 0; column < pixels; column += 1) {
@@ -33,12 +55,14 @@ export function WheelCanvas({
           continue;
         }
         const { hue, chroma } = pointAt(x, y, maxChroma);
-        const rgb = toRgb({ mode: 'oklch', l: lightness, c: chroma, h: hue });
+        const limit = edge[Math.round(hue) % HUE_STEPS];
+        const inside = chroma <= limit;
+        const rgb = toRgb({ mode: 'oklch', l: lightness, c: inside ? chroma : limit, h: hue });
         const offset = (row * pixels + column) * 4;
         image.data[offset] = channel(rgb.r);
         image.data[offset + 1] = channel(rgb.g);
         image.data[offset + 2] = channel(rgb.b);
-        image.data[offset + 3] = inSrgb(lightness, chroma, hue) ? 255 : OUT_OF_GAMUT_ALPHA;
+        image.data[offset + 3] = inside ? 255 : OUT_OF_GAMUT_ALPHA;
       }
     }
     context.putImageData(image, 0, 0);

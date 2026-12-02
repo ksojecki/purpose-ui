@@ -6,8 +6,8 @@ import { contrastSummary, PreviewApp } from './GeneratorSections';
 
 type PreviewView = 'light' | 'dark' | 'both';
 
-/** Tailwind's `xl`, where both schemes fit side by side. */
-const WIDE_QUERY = '(min-width: 80rem)';
+/** Tailwind's `lg`, where the preview has the full screen height beside the controls. */
+const WIDE_QUERY = '(min-width: 64rem)';
 
 function subscribeWide(onChange: () => void) {
   const query = matchMedia(WIDE_QUERY);
@@ -33,7 +33,7 @@ export function PreviewStage({
   theme: GeneratedTheme;
 }) {
   const wide = useWide();
-  const [view, setView] = useState<PreviewView>('both');
+  const [view, setView] = useState<PreviewView>('light');
   const shown = !wide && view === 'both' ? 'light' : view;
   const failures = theme.report.some((pair) => !pair.pass);
   const options = [
@@ -60,7 +60,7 @@ export function PreviewStage({
           </button>
         </p>
       </div>
-      <div className={shown === 'both' ? 'grid gap-4 xl:grid-cols-2' : 'grid'}>
+      <div className="grid gap-4">
         {shown !== 'dark' && <PreviewApp scheme="light" tokens={theme.light} />}
         {shown !== 'light' && <PreviewApp scheme="dark" tokens={theme.dark} />}
       </div>
