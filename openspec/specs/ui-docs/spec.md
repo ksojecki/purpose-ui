@@ -102,3 +102,12 @@ The generator page SHALL offer "Use on this site", which saves the current theme
 
 - **WHEN** no custom theme is saved
 - **THEN** the Theme menu shows a link to the theme generator page in place of "Custom"
+
+### Requirement: Docs sidebar works on every screen width
+
+The docs SHALL render their page navigation with `SideNav`: a sticky sidebar from the `lg` breakpoint, and below it a Browse docs button above the page content that opens the navigation in a drawer. The navigation SHALL not be repeated after the page content.
+
+#### Scenario: Phone reader
+
+- **WHEN** the reader opens a component page at 375px and activates Browse docs
+- **THEN** a drawer lists every guide and component page with the current page marked, and following a link closes it
