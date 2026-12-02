@@ -1,5 +1,17 @@
 # @ksojecki/purpose-ui-docs
 
+## 0.6.0
+
+### Minor Changes
+
+- 2ec5749: Add `ColorWheel` to `@ksojecki/purpose-ui/forms`: an OKLCH hue circle with draggable, keyboard-operable handles for picking related colours. The theme generator now keeps its preview on screen beside the controls, groups the controls in tabs and edits the harmony on the wheel.
+
+### Patch Changes
+
+- 2ec5749: Docs: live examples no longer pick up the page's prose styles, so lists in previews lose the stray bullets and indentation.
+- 2ec5749: Draw the `ColorWheel` canvas at the screen's pixel ratio (up to 2×) so it stays sharp on HiDPI displays. In the theme generator, make the sample navbar inert so its brand link no longer drops the share hash, and keep focused controls below the sticky preview on small screens.
+- 2fc3542: Docs: the theme generator shows the light and dark previews together on wide screens by default. Narrow screens still show one at a time.
+
 ## 0.5.0
 
 ### Minor Changes
