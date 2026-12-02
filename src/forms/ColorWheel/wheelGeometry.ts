@@ -62,3 +62,49 @@ export function steppedHex(value: string, step: WheelStep, maxChroma: number) {
   }
   return value.toLowerCase();
 }
+
+/** A point on the wheel as fractions of the wheel box. */
+export interface WheelSpot {
+  x: number;
+  y: number;
+}
+
+interface Spreadable {
+  id: string;
+  kind: 'main' | 'linked' | 'free';
+  spot: WheelSpot;
+}
+
+const mainFirst = <Item extends Spreadable>(items: readonly Item[]) => [
+  ...items.filter((item) => item.kind === 'main'),
+  ...items.filter((item) => item.kind !== 'main'),
+];
+
+/**
+ * Display spots for handles. Handles closer than `gap` (a fraction of the wheel box) to an
+ * anchor are placed on a ring of radius `gap` around it, starting along the hue direction, so
+ * none hides another. The main handle, or the first in a group, keeps its true spot.
+ */
+export function spreadHandles(items: readonly Spreadable[], gap: number) {
+  const spots = new Map<string, WheelSpot>();
+  for (const anchor of mainFirst(items)) {
+    if (spots.has(anchor.id)) {
+      continue;
+    }
+    spots.set(anchor.id, anchor.spot);
+    const crowd = items.filter(
+      (item) =>
+        !spots.has(item.id) &&
+        Math.hypot(item.spot.x - anchor.spot.x, item.spot.y - anchor.spot.y) < gap,
+    );
+    const radial = Math.atan2(anchor.spot.y - 0.5, anchor.spot.x - 0.5);
+    crowd.forEach((item, index) => {
+      const angle = radial + Math.PI / 2 + (index * 2 * Math.PI) / (crowd.length + 1);
+      spots.set(item.id, {
+        x: anchor.spot.x + gap * Math.cos(angle),
+        y: anchor.spot.y + gap * Math.sin(angle),
+      });
+    });
+  }
+  return spots;
+}
