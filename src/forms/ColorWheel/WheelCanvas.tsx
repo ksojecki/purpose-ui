@@ -6,6 +6,10 @@ import { pointAt } from './wheelGeometry';
 const toRgb = converter('rgb');
 const OUT_OF_GAMUT_ALPHA = 150;
 const HUE_STEPS = 360;
+const MAX_PIXEL_RATIO = 2;
+
+/** Backing pixels per CSS pixel, so the wheel stays sharp on HiDPI screens without a 4× repaint on 3× phones. */
+const pixelRatio = () => Math.min(Math.max(globalThis.devicePixelRatio || 1, 1), MAX_PIXEL_RATIO);
 
 /** Largest in-sRGB chroma for each whole hue at one lightness. */
 function gamutEdge(lightness: number, maxChroma: number) {
@@ -35,7 +39,7 @@ const drawnLightness = (lightness: number) => Math.round(lightness * 100) / 100;
 export function WheelCanvas({
   lightness: exactLightness,
   maxChroma,
-  pixels,
+  pixels: cssPixels,
 }: {
   lightness: number;
   maxChroma: number;
@@ -43,6 +47,7 @@ export function WheelCanvas({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const lightness = drawnLightness(exactLightness);
+  const pixels = Math.round(cssPixels * pixelRatio());
 
   useEffect(() => {
     const context = ref.current?.getContext('2d');
