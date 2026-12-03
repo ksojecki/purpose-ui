@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { codeToHtml } from 'shiki';
 import type { Plugin } from 'vite';
+import { highlightCode } from './highlightCode.ts';
 
 const QUERY = '?highlighted';
 
@@ -16,11 +16,7 @@ export function highlightedSource(): Plugin {
       const file = id.slice(0, -QUERY.length);
       this.addWatchFile(file);
       const source = (await readFile(file, 'utf8')).trim();
-      const html = await codeToHtml(source, {
-        lang: 'tsx',
-        themes: { light: 'github-light', dark: 'github-dark' },
-        defaultColor: false,
-      });
+      const html = await highlightCode(source, 'tsx');
       return `export const html = ${JSON.stringify(html)};\nexport const source = ${JSON.stringify(source)};`;
     },
   };
