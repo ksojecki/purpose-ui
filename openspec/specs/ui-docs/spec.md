@@ -22,7 +22,7 @@ The docs SHALL have a page at `/theme-generator/` (`sojecki.pl/ui/theme-generato
 
 ### Requirement: Theme generator is easy to find
 
-The site header SHALL show a Build a theme button on every docs page that opens the theme generator. The generator page SHALL introduce itself with a one-line hint and no other prose above the generator.
+The site header SHALL show a Build a theme button on every docs page that opens the theme generator. The generator page SHALL show only its title above the generator, with no eyebrow, description or other prose.
 
 #### Scenario: Header button
 
