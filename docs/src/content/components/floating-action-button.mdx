@@ -1,0 +1,22 @@
+---
+title: FloatingActionButton
+description: An icon button fixed to a corner of the viewport for the main action of a page.
+group: actions
+components: [FloatingActionButton]
+---
+
+Use a floating action button for the one action a page is mostly about, such as writing a new message. It is an icon-only button, so `label` is required and becomes its accessible name and tooltip. It stays in view while the page scrolls.
+
+Keep one per page. For several related actions, use a toolbar or `ButtonGroup`.
+
+## Default
+
+By default the button is fixed to the bottom end corner and uses the `confirm` purpose. The examples on this page add `className="absolute!"` so the button stays inside the preview box.
+
+<Example name="floating-action-button/basic" />
+
+## Purpose and placement
+
+`purpose` sets the colour and `placement` picks the corner: `bottom-end`, `bottom-start`, `top-end` or `top-start`.
+
+<Example name="floating-action-button/purposes" />
