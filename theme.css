@@ -414,6 +414,20 @@ body {
   --animate-fade-in: fade-in var(--motion-base) var(--motion-ease) both;
   --animate-slide-up: slide-up var(--motion-base) var(--motion-ease) both;
   --animate-scale-in: scale-in var(--motion-base) var(--motion-ease) both;
+  --animate-drawer-start: drawer-start var(--motion-base) var(--motion-ease) both;
+  --animate-drawer-end: drawer-end var(--motion-base) var(--motion-ease) both;
+
+  @keyframes drawer-start {
+    from {
+      translate: -100% 0;
+    }
+  }
+
+  @keyframes drawer-end {
+    from {
+      translate: 100% 0;
+    }
+  }
 
   @keyframes fade-in {
     from {

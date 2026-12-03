@@ -104,6 +104,7 @@ Each line starts with the components it describes.
 ### overlays
 
 - `ModalWindow`, `NativeDialog`: dialogs (`size`: `sm`, `md`, `lg`).
+- `Drawer`: side panel for navigation or filters, controlled with `open` and `onOpenChange` (`side`: `start`, `end`).
 - `ConsentBanner`, `ConsentSettings`: cookie consent.
 - `Popover`: help text or a short form in a panel that opens from a button; use `Dropdown` for a menu.
 
