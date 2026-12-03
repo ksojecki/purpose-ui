@@ -30,13 +30,30 @@ describe('Legend', () => {
     });
   });
 
-  it('clamps the bar width and falls back to a neutral colour', () => {
+  it('clamps the bar width and falls back to the chart colour for its position', () => {
     render(<Legend items={items} />);
     const rent = screen.getAllByRole('listitem')[1];
     const bar = rent.querySelector<HTMLElement>('[aria-hidden="true"] > div');
 
     expect(bar).toHaveStyle({ width: '100%' });
-    expect(bar).toHaveClass('bg-base-content/40');
+    expect(bar?.style.backgroundColor).toBe('var(--chart-2, var(--color-neutral))');
+  });
+
+  it('colours items without a colour with --chart-1 to --chart-6 in order, repeating', () => {
+    const plain = Array.from({ length: 7 }, (_, index) => ({ label: `Item ${index + 1}` }));
+    render(<Legend items={plain} />);
+    const dots = screen
+      .getAllByRole('listitem')
+      .map((item) => item.querySelector<HTMLElement>('.rounded-full')?.style.backgroundColor);
+    expect(dots).toEqual([
+      'var(--chart-1, var(--color-neutral))',
+      'var(--chart-2, var(--color-neutral))',
+      'var(--chart-3, var(--color-neutral))',
+      'var(--chart-4, var(--color-neutral))',
+      'var(--chart-5, var(--color-neutral))',
+      'var(--chart-6, var(--color-neutral))',
+      'var(--chart-1, var(--color-neutral))',
+    ]);
   });
 
   it('shows a custom swatch in place of the dot, hidden from screen readers', () => {

@@ -48,6 +48,31 @@
   --elevation-2: 0 2px 4px rgb(15 23 42 / 0.06), 0 6px 14px rgb(15 23 42 / 0.08);
   --elevation-3: 0 8px 12px -4px rgb(15 23 42 / 0.1), 0 20px 28px -8px rgb(15 23 42 / 0.14);
   --surface-highlight: rgb(255 255 255 / 0.5);
+
+  /* derived:start (scripts/palette-tokens.mts) */
+  --color-primary-ink: #2f6b7a;
+  --color-secondary-ink: #5a5f9a;
+  --color-accent-ink: #995327;
+  --color-neutral-ink: #2f3742;
+  --color-info-ink: #2f67a3;
+  --color-success-ink: #33714d;
+  --color-warning-ink: #8d5d00;
+  --color-error-ink: #ae3e3b;
+  --chart-1: #00758b;
+  --chart-1-content: #f7fdff;
+  --chart-2: #848bd4;
+  --chart-2-content: #14151f;
+  --chart-3: #aa6237;
+  --chart-3-content: #fffbf8;
+  --chart-4: #385f17;
+  --chart-4-content: #f9fdf7;
+  --chart-5: #dc8ebb;
+  --chart-5-content: #1d1218;
+  --chart-6: #786100;
+  --chart-6-content: #fefcf4;
+  --role-soft-share: 16%;
+  --highlight-share: 28%;
+  /* derived:end */
 }
 
 @plugin "daisyui/theme" {
@@ -100,4 +125,29 @@
   --surface-highlight: rgb(255 255 255 / 0.04);
   /* Read by `--overlay-backdrop` in theme.css. */
   --overlay-scrim: rgb(0 0 0 / 0.5);
+
+  /* derived:start (scripts/palette-tokens.mts) */
+  --color-primary-ink: #7fbfcf;
+  --color-secondary-ink: #a3a8e0;
+  --color-accent-ink: #e0a47e;
+  --color-neutral-ink: #bcc4ce;
+  --color-info-ink: #7aabdf;
+  --color-success-ink: #72b78c;
+  --color-warning-ink: #d9ab5a;
+  --color-error-ink: #ef8a85;
+  --chart-1: #4db4cc;
+  --chart-1-content: #0b181c;
+  --chart-2: #7579bb;
+  --chart-2-content: #14151f;
+  --chart-3: #f1ac80;
+  --chart-3-content: #1d140d;
+  --chart-4: #78a060;
+  --chart-4-content: #12180f;
+  --chart-5: #9f5b80;
+  --chart-5-content: #fffafc;
+  --chart-6: #ccb66a;
+  --chart-6-content: #19160b;
+  --role-soft-share: 22%;
+  --highlight-share: 34%;
+  /* derived:end */
 }

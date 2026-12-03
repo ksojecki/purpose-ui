@@ -6,6 +6,7 @@ export default function ButtonTones() {
       <div className="flex flex-wrap gap-2">
         <Button tone="primary">Primary</Button>
         <Button tone="secondary">Secondary</Button>
+        <Button tone="accent">Accent</Button>
         <Button tone="neutral">Neutral</Button>
         <Button tone="ghost">Ghost</Button>
       </div>

@@ -41,6 +41,7 @@ const LINK_TONE_CLASS_NAMES: Record<ButtonTone, string> = {
   default: '',
   primary: 'link-primary',
   secondary: 'link-secondary',
+  accent: 'link-accent',
   ghost: '',
   neutral: 'link-neutral',
   info: 'link-info',

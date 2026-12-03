@@ -36,6 +36,23 @@ function setup(initial = value) {
 }
 
 describe('ThemeSettings', () => {
+  it('shows the tint slider only with a tint label and sets the tint', () => {
+    const onChange = setup();
+    expect(screen.queryByRole('slider')).toBeNull();
+
+    render(
+      <ThemeSettings
+        labels={{ ...labels, tint: 'Odcień tła' }}
+        onChange={onChange}
+        value={value}
+      />,
+    );
+    const slider = screen.getByRole('slider', { name: 'Odcień tła' });
+    expect(slider).toHaveValue('25');
+    fireEvent.change(slider, { target: { value: '60' } });
+    expect(onChange).toHaveBeenLastCalledWith({ ...value, tint: 60 });
+  });
+
   it('keeps pinned seeds when the base colour changes', () => {
     const onChange = setup();
     expect(screen.getByLabelText('Wybierz kolor bazowy')).toHaveAttribute('type', 'color');

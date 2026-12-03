@@ -9,7 +9,14 @@ describe('Progress', () => {
     expect(meter.value).toBe(50);
     expect(meter.max).toBe(200);
     expect(meter.classList.contains('progress')).toBe(true);
-    expect(meter.classList.contains('progress-neutral')).toBe(true);
+    expect(meter.classList.contains('progress-accent')).toBe(true);
+  });
+
+  it('keeps the base ink for purpose="neutral"', () => {
+    render(<Progress label="Plain" purpose="neutral" value={10} />);
+    expect(screen.getByRole('progressbar', { name: 'Plain' }).className).toBe(
+      'progress progress-neutral',
+    );
   });
 
   it('clamps the value into [0, max] with the default max of 100', () => {

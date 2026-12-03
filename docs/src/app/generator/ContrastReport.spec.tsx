@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ContrastReport } from './GeneratorSections';
+import { ContrastReport, ContrastStatus } from './ContrastDialog';
 import { generated, STARTER_CONFIG } from './generatorConfig';
 
 describe('ContrastReport', () => {
@@ -15,5 +15,22 @@ describe('ContrastReport', () => {
     expect(first.getByText(report[0].ratio.toFixed(2))).toBeInTheDocument();
     expect(first.getByText(String(report[0].threshold))).toBeInTheDocument();
     expect(screen.getAllByText('Pass')).toHaveLength(report.length);
+  });
+});
+
+describe('ContrastStatus', () => {
+  const report = generated(STARTER_CONFIG).theme?.report ?? [];
+
+  it('shows a plain report button, not a success mark, when every pair passes', () => {
+    render(<ContrastStatus report={report} target="AA" />);
+    const button = screen.getByRole('button', { name: 'Contrast report' });
+    expect(button).toHaveClass('btn-ghost');
+    expect(button).not.toHaveClass('btn-success');
+  });
+
+  it('warns how many pairs miss the target', () => {
+    const failing = report.map((pair, index) => (index < 2 ? { ...pair, pass: false } : pair));
+    render(<ContrastStatus report={failing} target="AA" />);
+    expect(screen.getByRole('button', { name: '2 pairs miss AA' })).toHaveClass('btn-warning');
   });
 });

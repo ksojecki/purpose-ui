@@ -100,7 +100,7 @@ describe('form controls', () => {
     const { rerender } = render(<Checkbox controlSize="xs" label="Accept terms" />);
 
     const checkbox = screen.getByLabelText('Accept terms') as HTMLInputElement;
-    expect(checkbox.className).toBe('checkbox checkbox-xs');
+    expect(checkbox.className).toBe('checkbox checkbox-xs checkbox-accent');
     expect(checkbox.checked).toBe(false);
     fireEvent.click(checkbox);
     expect(checkbox.checked).toBe(true);

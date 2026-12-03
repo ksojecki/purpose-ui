@@ -30,6 +30,9 @@ describe('StepList', () => {
       expect(item.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     }
     expect(active.querySelector('.loading')).toHaveAttribute('aria-hidden', 'true');
+    expect(active.querySelector('.loading')).toHaveClass(
+      'text-[var(--color-accent-ink,var(--color-accent))]',
+    );
   });
 
   it('translates the status words', () => {

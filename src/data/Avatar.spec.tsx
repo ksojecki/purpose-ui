@@ -65,7 +65,22 @@ describe('Avatar', () => {
     const fallback = within(avatar).getByText(letters);
     expect(screen.getAllByRole('img')).toEqual([avatar]);
     expect(fallback).toHaveAttribute('aria-hidden', 'true');
-    expect(fallback).toHaveClass('bg-neutral', 'text-neutral-content');
+    expect(fallback.style.backgroundColor).toMatch(
+      /^var\(--chart-[1-6], var\(--color-neutral\)\)$/,
+    );
+    const slot = /--chart-(\d)/.exec(fallback.style.backgroundColor)?.[1];
+    expect(fallback.style.color).toBe(`var(--chart-${slot}-content, var(--color-neutral-content))`);
+  });
+
+  it('gives the same name the same chart colour', () => {
+    render(
+      <>
+        <Avatar name="Anna Nowak" />
+        <Avatar name="Anna Nowak" />
+      </>,
+    );
+    const [first, second] = screen.getAllByText('AN');
+    expect(first.style.backgroundColor).toBe(second.style.backgroundColor);
   });
 
   it.each<[AvatarSize | undefined, string, string]>([

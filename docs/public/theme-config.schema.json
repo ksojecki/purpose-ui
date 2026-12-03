@@ -79,6 +79,13 @@
       "enum": ["AA", "AAA"],
       "default": "AA"
     },
+    "tint": {
+      "description": "How strongly base surfaces take neutral's hue, 0 to 100.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 25
+    },
     "shape": {
       "type": "object",
       "additionalProperties": false,
@@ -204,7 +211,29 @@
         "elevation-2",
         "elevation-3",
         "surface-highlight",
-        "overlay-scrim"
+        "overlay-scrim",
+        "color-primary-ink",
+        "color-secondary-ink",
+        "color-accent-ink",
+        "color-neutral-ink",
+        "color-info-ink",
+        "color-success-ink",
+        "color-warning-ink",
+        "color-error-ink",
+        "chart-1",
+        "chart-1-content",
+        "chart-2",
+        "chart-2-content",
+        "chart-3",
+        "chart-3-content",
+        "chart-4",
+        "chart-4-content",
+        "chart-5",
+        "chart-5-content",
+        "chart-6",
+        "chart-6-content",
+        "role-soft-share",
+        "highlight-share"
       ]
     }
   }

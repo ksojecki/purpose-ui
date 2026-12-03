@@ -34,6 +34,13 @@ const MAX_L = 0.9;
 const MONO_STEP = 0.12;
 const NEUTRAL_L = 0.3;
 const NEUTRAL_C = 0.02;
+/** Secondary is calmer than primary: less chroma, a little lighter. */
+const SECONDARY_CHROMA = 0.7;
+const COMPLEMENTARY_SECONDARY_CHROMA = 0.5;
+const SECONDARY_LIFT = 0.06;
+/** Accent is the loudest role, up to this chroma (and the sRGB gamut). */
+const ACCENT_CHROMA = 1.25;
+const MAX_ACCENT_C = 0.3;
 
 const clampL = (l: number) => Math.min(MAX_L, Math.max(MIN_L, l));
 const rotate = (hue: number | undefined, offset: number) =>
@@ -45,7 +52,10 @@ function step(l: number, direction: 1 | -1) {
   return next >= MIN_L && next <= MAX_L ? next : l - direction * 2 * MONO_STEP;
 }
 
-/** Primary, secondary, accent and neutral seeds from a base colour, by rotating its OKLCH hue. */
+/**
+ * Primary, secondary, accent and neutral seeds from a base colour. Secondary and accent take the
+ * scheme's hue offsets; secondary is calmer and lighter than primary, accent more chromatic.
+ */
 export function harmonySeeds(base: string, scheme: HarmonyScheme): Record<SeedRole, string> {
   const { l: rawL, c, h } = oklchOf(base);
   const l = clampL(rawL);
@@ -59,10 +69,12 @@ export function harmonySeeds(base: string, scheme: HarmonyScheme): Record<SeedRo
       neutral,
     };
   }
+  const secondaryChroma =
+    scheme === 'complementary' ? COMPLEMENTARY_SECONDARY_CHROMA : SECONDARY_CHROMA;
   return {
     primary: normalizeHex(base),
-    secondary: hexOf(l, scheme === 'complementary' ? c * 0.5 : c, rotate(h, secondaryOffset)),
-    accent: hexOf(l, c, rotate(h, accentOffset)),
+    secondary: hexOf(clampL(l + SECONDARY_LIFT), c * secondaryChroma, rotate(h, secondaryOffset)),
+    accent: hexOf(l, Math.min(MAX_ACCENT_C, c * ACCENT_CHROMA), rotate(h, accentOffset)),
     neutral,
   };
 }

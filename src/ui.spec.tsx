@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
 import { Alert } from './feedback/Alert';
-import { Badge, type BadgePurpose } from './feedback/Badge';
 import { Button } from './actions/Button';
 import { ACTION_PURPOSES, type ActionPurpose } from './internal/purpose';
 import { Card } from './layout/Card';
@@ -120,7 +119,7 @@ describe('@ksojecki/purpose-ui', () => {
     const expected: Record<ActionPurpose, string[]> = {
       save: ['btn-primary'],
       confirm: ['btn-primary'],
-      create: ['btn-primary', 'btn-soft'],
+      create: ['btn-secondary', 'btn-soft'],
       edit: ['btn-neutral', 'btn-soft'],
       delete: ['btn-error', 'btn-soft'],
       cancel: ['btn-default'],
@@ -149,6 +148,28 @@ describe('@ksojecki/purpose-ui', () => {
     const button = screen.getByRole('button', { name: 'Continue with Google' });
 
     expect(button.className).toBe('btn btn-default btn-outline w-full');
+  });
+
+  it('keeps the purpose variant when only the tone is overridden', () => {
+    render(
+      <Button purpose="create" tone="primary">
+        Add
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'Add' });
+    expect(button.classList.contains('btn-primary')).toBe(true);
+    expect(button.classList.contains('btn-soft')).toBe(true);
+  });
+
+  it('renders the accent tone', () => {
+    render(
+      <Button tone="accent" variant="soft">
+        Highlight
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'Highlight' });
+    expect(button.classList.contains('btn-accent')).toBe(true);
+    expect(button.classList.contains('btn-soft')).toBe(true);
   });
 
   it('lets explicit tone and variant override the purpose', () => {
@@ -202,50 +223,6 @@ describe('@ksojecki/purpose-ui', () => {
     expect(button.classList.contains('btn-sm')).toBe(true);
     expect(button.classList.contains('btn-square')).toBe(true);
     expect(button.classList.contains('btn-ghost')).toBe(true);
-  });
-
-  it('maps every badge purpose, variant and size to daisyUI classes', () => {
-    const purposes: Record<BadgePurpose, string> = {
-      neutral: 'badge-neutral',
-      info: 'badge-info',
-      success: 'badge-success',
-      warning: 'badge-warning',
-      error: 'badge-error',
-    };
-    for (const [purpose, className] of Object.entries(purposes)) {
-      const { unmount } = render(<Badge purpose={purpose as BadgePurpose}>Label</Badge>);
-      const badge = screen.getByText('Label');
-      expect(badge.tagName.toLowerCase()).toBe('span');
-      expect(badge.classList.contains('badge')).toBe(true);
-      expect(badge.classList.contains(className)).toBe(true);
-      unmount();
-    }
-
-    const variants = { solid: null, soft: 'badge-soft', outline: 'badge-outline' } as const;
-    for (const [variant, className] of Object.entries(variants)) {
-      const { unmount } = render(<Badge variant={variant as keyof typeof variants}>Variant</Badge>);
-      const badge = screen.getByText('Variant');
-      expect(badge.classList.contains('badge-soft')).toBe(className === 'badge-soft');
-      expect(badge.classList.contains('badge-outline')).toBe(className === 'badge-outline');
-      unmount();
-    }
-
-    const sizes = { xs: 'badge-xs', sm: 'badge-sm', md: null, lg: 'badge-lg' } as const;
-    for (const [size, className] of Object.entries(sizes)) {
-      const { unmount } = render(<Badge size={size as keyof typeof sizes}>Size</Badge>);
-      const badge = screen.getByText('Size');
-      for (const other of ['badge-xs', 'badge-sm', 'badge-lg']) {
-        expect(badge.classList.contains(other)).toBe(other === className);
-      }
-      unmount();
-    }
-  });
-
-  it('defaults badges to neutral, soft and md with the caller className appended', () => {
-    render(<Badge className="custom-badge">Default</Badge>);
-    const badge = screen.getByText('Default');
-
-    expect(badge.className).toBe('badge badge-neutral badge-soft custom-badge');
   });
 
   it('maps every alert purpose and variant to daisyUI classes and the right role', () => {

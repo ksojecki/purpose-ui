@@ -38,7 +38,7 @@ export function Switch({
           aria-invalid={error ? true : props['aria-invalid']}
           className={joinClassNames(
             'toggle toggle-sm',
-            error ? 'toggle-error' : undefined,
+            error ? 'toggle-error' : 'toggle-accent',
             className,
           )}
           id={controlId}

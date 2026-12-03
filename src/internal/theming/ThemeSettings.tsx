@@ -1,4 +1,5 @@
 import { ColorInput } from '../../forms/ColorInput';
+import { Range } from '../../forms/Range';
 import { SegmentedControl } from '../../forms/SegmentedControl';
 import { Select } from '../../forms/Select';
 import { joinClassNames } from '../classNames';
@@ -6,6 +7,7 @@ import {
   HARMONY_SCHEMES,
   RADIUS_PRESETS,
   SEED_ROLES,
+  DEFAULT_TINT,
   ThemeConfigError,
   defaultThemeConfig,
   isOneOf,
@@ -31,6 +33,8 @@ export interface ThemeSettingsLabels {
   /** Contrast target group. */
   contrast: string;
   contrastTargets: Record<ContrastTarget, string>;
+  /** Surface tint slider. The slider is shown only when this label is set. */
+  tint?: string;
   /** Accessible name of the swatch list. */
   swatches: string;
   roles: Record<SeedRole, string>;
@@ -70,9 +74,30 @@ function formState(value: ThemeConfigInput) {
   };
 }
 
+function TintField({
+  label,
+  onChange,
+  value,
+}: {
+  label: string;
+  onChange: (tint: number) => void;
+  value: number;
+}) {
+  return (
+    <div className="flex flex-col gap-1 sm:col-span-2">
+      <div aria-hidden="true" className="flex justify-between text-sm">
+        <span>{label}</span>
+        <span className="tabular-nums">{value}</span>
+      </div>
+      <Range label={label} max={100} min={0} onChange={onChange} value={value} />
+    </div>
+  );
+}
+
 /**
- * A settings form for a stored theme: base colour, colour-harmony scheme, corner radius and contrast
- * target, with swatches of the derived seeds. Pair it with `useStoredTheme`.
+ * A settings form for a stored theme: base colour, colour-harmony scheme, corner radius, contrast
+ * target and, when `labels.tint` is set, surface tint, with swatches of the derived seeds. Pair it
+ * with `useStoredTheme`.
  *
  * @example
  * ```tsx
@@ -133,6 +158,13 @@ export function ThemeSettings({ value, onChange, labels, className }: ThemeSetti
         }))}
         value={value.contrast ?? 'AA'}
       />
+      {labels.tint === undefined ? null : (
+        <TintField
+          label={labels.tint}
+          onChange={(tint) => onChange({ ...value, tint })}
+          value={value.tint ?? DEFAULT_TINT}
+        />
+      )}
       <ul aria-label={labels.swatches} className="flex flex-wrap gap-4 sm:col-span-2" role="list">
         {SEED_ROLES.map((role) => (
           <li className="flex items-center gap-2" key={role}>

@@ -2,6 +2,7 @@ import { BUILT_IN_PALETTES, themeStyleText } from '@ksojecki/purpose-ui/theming'
 import {
   generateTheme,
   parseThemeConfig,
+  SEED_ROLES,
   STATUS_ROLES,
   ThemeConfigError,
   type ThemeConfigInput,
@@ -96,11 +97,30 @@ export function generated(config: ThemeConfigInput) {
   }
 }
 
+/**
+ * The soft fills and highlight that `theme.css` mixes from the role colours. `theme.css` declares
+ * them on `[data-theme]`, where they resolve against the site palette, so the preview redeclares them.
+ */
+function softTokens() {
+  const roles = [...SEED_ROLES, ...STATUS_ROLES];
+  return {
+    ...Object.fromEntries(
+      roles.map((role) => [
+        `--color-${role}-soft`,
+        `color-mix(in oklab, var(--color-${role}) var(--role-soft-share), var(--color-base-100))`,
+      ]),
+    ),
+    '--color-highlight':
+      'color-mix(in oklab, var(--color-accent) var(--highlight-share), var(--color-base-100))',
+  };
+}
+
 /** Token custom properties for a preview pane, scoped to the element instead of the document. */
 export function previewStyle(tokens: ThemeTokens, scheme: 'light' | 'dark'): CSSProperties {
   return {
     ...Object.fromEntries(Object.entries(tokens).map(([token, value]) => [`--${token}`, value])),
     '--focus-ring-color': 'color-mix(in srgb, var(--color-primary) 70%, transparent)',
+    ...softTokens(),
     colorScheme: scheme,
   } as CSSProperties;
 }

@@ -23,6 +23,11 @@ const RadioGroupHarness = () => {
 };
 
 describe('Radio', () => {
+  it('uses the accent colour when checked', () => {
+    render(<Radio label="Yes" name="q" value="yes" />);
+    expect(screen.getByLabelText('Yes').classList.contains('radio-accent')).toBe(true);
+  });
+
   it('shows the error as an alert and links it from the radio', () => {
     render(<Radio error="Pick one" label="Yes" name="q" value="yes" />);
 

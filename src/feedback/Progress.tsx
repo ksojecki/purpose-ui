@@ -16,9 +16,8 @@ export interface ProgressProps extends Omit<ComponentPropsWithoutRef<'progress'>
   /** Position of a thin tick over the bar, in the same unit as `max`. Clamped into [0, max]. */
   marker?: number;
   /**
-   * Semantic meaning of the meter. Colour is derived from it.
-   *
-   * @default 'neutral'
+   * Semantic meaning of the meter. Colour is derived from it; without one the bar uses the accent
+   * colour, and `neutral` keeps it in the base ink.
    */
   purpose?: ProgressPurpose;
   /** Current amount. Clamped into [0, max]. */
@@ -49,7 +48,7 @@ export const Progress = ({
   label,
   marker,
   max = 100,
-  purpose = 'neutral',
+  purpose,
   value,
   ...rest
 }: ProgressProps) => {
@@ -57,7 +56,11 @@ export const Progress = ({
     <progress
       {...rest}
       aria-label={label}
-      className={joinClassNames('progress', PROGRESS_PURPOSE_CLASS_NAMES[purpose], className)}
+      className={joinClassNames(
+        'progress',
+        purpose ? PROGRESS_PURPOSE_CLASS_NAMES[purpose] : 'progress-accent',
+        className,
+      )}
       max={max}
       value={clamp(value, max)}
     />

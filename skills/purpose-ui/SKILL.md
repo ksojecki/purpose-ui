@@ -20,7 +20,9 @@ Use `@ksojecki/purpose-ui` for every pattern it covers. Docs with live examples 
 
 - `ActionPurpose` (`Button`, `Link`, icon actions): `save`, `cancel`, `delete`, `create`, `edit`, `confirm`, `neutral`
 - `StatusPurpose` (`Alert`): `info`, `success`, `warning`, `error`
-- `BadgePurpose` (`Badge`) and `ProgressPurpose` (`Progress`): `StatusPurpose` plus `neutral`
+- `BadgePurpose` (`Badge`): `StatusPurpose` plus `neutral`, `tag` (a category, secondary colour) and `highlight` (new or featured, accent colour)
+- `ProgressPurpose` (`Progress`): `StatusPurpose` plus `neutral`; without a purpose the bar uses the accent colour
+- `Button` `tone` adds `accent` for a one-off emphasis no purpose covers; `create` renders as a soft secondary button
 - `RangePurpose` (`Range`): `primary` plus `StatusPurpose`
 
 ## Layout: plain first

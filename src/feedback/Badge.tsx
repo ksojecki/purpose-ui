@@ -2,7 +2,8 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import type { StatusPurpose } from '../internal/purpose';
 import { joinClassNames } from '../internal/classNames';
 
-export type BadgePurpose = StatusPurpose | 'neutral';
+/** `tag` labels a category (secondary); `highlight` marks something new or featured (accent). */
+export type BadgePurpose = StatusPurpose | 'neutral' | 'tag' | 'highlight';
 export type BadgeSize = 'xs' | 'sm' | 'md' | 'lg';
 export type BadgeVariant = 'solid' | 'soft' | 'outline';
 
@@ -27,6 +28,8 @@ const BADGE_PURPOSE_CLASS_NAMES: Record<BadgePurpose, string> = {
   success: 'badge-success',
   warning: 'badge-warning',
   error: 'badge-error',
+  tag: 'badge-secondary',
+  highlight: 'badge-accent',
 };
 
 const BADGE_VARIANT_CLASS_NAMES: Record<BadgeVariant, string> = {
@@ -43,7 +46,7 @@ const BADGE_SIZE_CLASS_NAMES: Record<BadgeSize, string> = {
 };
 
 /**
- * Shared status label. Use `purpose` for meaning, never a colour class.
+ * Shared status or category label. Use `purpose` for meaning, never a colour class.
  *
  * @example
  * ```tsx

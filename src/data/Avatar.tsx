@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { TbUser } from 'react-icons/tb';
 import { joinClassNames } from '../internal/classNames';
+import { chartSlotForText } from '../internal/chartColour';
 import { initials } from '../internal/initials';
 
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -43,6 +44,7 @@ function AvatarContent({ name, src }: Pick<AvatarProps, 'name' | 'src'>) {
   }, []);
 
   const letters = status === 'loaded' ? '' : initials(name);
+  const slot = chartSlotForText(name);
 
   return (
     <>
@@ -60,7 +62,11 @@ function AvatarContent({ name, src }: Pick<AvatarProps, 'name' | 'src'>) {
       {status !== 'loaded' ? (
         <span
           aria-hidden="true"
-          className="flex size-full items-center justify-center bg-neutral font-semibold text-neutral-content"
+          className="flex size-full items-center justify-center font-semibold"
+          style={{
+            backgroundColor: `var(--chart-${slot}, var(--color-neutral))`,
+            color: `var(--chart-${slot}-content, var(--color-neutral-content))`,
+          }}
         >
           {letters || <TbUser className="size-3/5" />}
         </span>

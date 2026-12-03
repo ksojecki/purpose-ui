@@ -11,11 +11,14 @@ import {
 } from './roles';
 import { isHexColor, normalizeHex } from '../hex';
 import { HARMONY_SCHEMES, harmonySeeds, type ThemeHarmony } from './harmony';
+import { isObject, isOneOf, unknownKeys, type Issues } from './configChecks';
 import { THEME_TOKENS } from './tokens';
 
 export * from './roles';
 export { HARMONY_SCHEMES, harmonySeeds, type HarmonyScheme, type ThemeHarmony } from './harmony';
 export { isHexColor, normalizeHex } from '../hex';
+
+export { isOneOf } from './configChecks';
 
 export const THEME_CONFIG_VERSION = 1;
 export const THEME_CONFIG_SCHEMA_URL = 'https://sojecki.pl/ui/theme-config.schema.json';
@@ -46,6 +49,8 @@ export interface ThemeConfig {
   colors: Record<SeedRole, string> & Partial<Record<StatusRole, string>>;
   /** @default 'AA' */
   contrast?: ContrastTarget;
+  /** How strongly base surfaces take neutral's hue, 0 to 100. @default 25 */
+  tint?: number;
   shape?: ThemeShape;
   /** Token values (names without `--`) used verbatim instead of the derived ones. */
   overrides?: Partial<Record<Scheme, Record<string, string>>>;
@@ -100,34 +105,11 @@ const TOP_LEVEL_KEYS = [
   'harmony',
   'colors',
   'contrast',
+  'tint',
   'shape',
   'overrides',
 ];
 const COLOR_KEYS: readonly string[] = [...SEED_ROLES, ...STATUS_ROLES];
-
-type Issues = ThemeConfigIssue[];
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-export function isOneOf<T extends string | number>(
-  values: readonly T[],
-  value: unknown,
-): value is T {
-  return values.some((candidate) => candidate === value);
-}
-
-function unknownKeys(
-  value: Record<string, unknown>,
-  allowed: readonly string[],
-  path: string,
-  issues: Issues,
-) {
-  for (const key of Object.keys(value).filter((name) => !allowed.includes(name))) {
-    issues.push({ path: path ? `${path}.${key}` : key, message: 'Unknown field.' });
-  }
-}
 
 function parseName(value: unknown, issues: Issues) {
   if (typeof value === 'string' && NAME.test(value) && !value.endsWith('-dark')) {
@@ -207,6 +189,20 @@ function parseContrast(value: unknown, issues: Issues): ContrastTarget | undefin
     return value;
   }
   issues.push({ path: 'contrast', message: 'Expected "AA" or "AAA".' });
+  return undefined;
+}
+
+/** Tint used when a config leaves it out. */
+export const DEFAULT_TINT = 25;
+
+function parseTint(value: unknown, issues: Issues): number | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 100) {
+    return value;
+  }
+  issues.push({ path: 'tint', message: 'Expected a whole number from 0 to 100.' });
   return undefined;
 }
 
@@ -323,6 +319,7 @@ export function parseThemeConfig(input: unknown): ThemeConfig {
   const name = parseName(input.name, issues);
   const { harmony, colors } = parseSeeds(input, issues);
   const contrast = parseContrast(input.contrast, issues);
+  const tint = parseTint(input.tint, issues);
   const shape = parseShape(input.shape, issues);
   const overrides = parseOverrides(input.overrides, issues);
   if (issues.length > 0) {
@@ -335,6 +332,7 @@ export function parseThemeConfig(input: unknown): ThemeConfig {
     ...(harmony ? { harmony } : {}),
     colors,
     ...(contrast ? { contrast } : {}),
+    ...(tint === undefined ? {} : { tint }),
     ...(shape ? { shape } : {}),
     ...(overrides ? { overrides } : {}),
   };

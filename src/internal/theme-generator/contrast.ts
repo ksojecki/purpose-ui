@@ -1,6 +1,6 @@
 import { formatHex } from 'culori';
-import { contrastRatio, mixOver, oklchOf } from './color';
-import { THEME_TOKENS, type ThemeTokens } from './tokens';
+import { contrastRatio, mixOklab, mixOver, oklchOf } from './color';
+import { CHART_SLOTS, THEME_TOKENS, type ThemeTokens } from './tokens';
 import type { ContrastTarget, Scheme, ThemeConfig } from './config';
 import { SEED_ROLES, STATUS_ROLES } from './roles';
 
@@ -67,6 +67,29 @@ function requiredPairs(tokens: ThemeTokens, threshold: number): PairSpec[] {
       threshold,
       'text',
     ],
+    ...[...SEED_ROLES, ...STATUS_ROLES].flatMap((role): PairSpec[] => [
+      [
+        `${role}-ink on base-100`,
+        tokens[`color-${role}-ink`],
+        tokens['color-base-100'],
+        threshold,
+        'text',
+      ],
+      [
+        `${role}-ink on base-200`,
+        tokens[`color-${role}-ink`],
+        tokens['color-base-200'],
+        threshold,
+        'text',
+      ],
+    ]),
+    ...CHART_SLOTS.map((slot): PairSpec => [
+      `chart-${slot}-content on chart-${slot}`,
+      tokens[`chart-${slot}-content`],
+      tokens[`chart-${slot}`],
+      threshold,
+      'text',
+    ]),
     [
       'control-border on base-100',
       tokens['control-border'],
@@ -116,6 +139,90 @@ function resolveAlias(value: string | undefined, tokens: ThemeTokens) {
   return current;
 }
 
+/** A colour token followed through its aliases, or undefined when the result is not an opaque colour. */
+export function measurableColour(token: keyof ThemeTokens, tokens: ThemeTokens) {
+  const value = resolveAlias(tokens[token], tokens);
+  return isOpaqueColor(value) ? value : undefined;
+}
+
+/**
+ * A share token such as `role-soft-share`, following aliases to a plain percentage from 0% to 100%.
+ * Anything else (a calc(), a unit, a shared variable) cannot be measured here, so it gives undefined.
+ */
+function shareOf(token: 'role-soft-share' | 'highlight-share', tokens: ThemeTokens) {
+  const value = resolveAlias(tokens[token], tokens) ?? '';
+  // CSS number syntax: optional sign, a leading-dot fraction such as `.5`, and an exponent.
+  const match = /^[ \t\n\r\f]*([+-]?(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?)%[ \t\n\r\f]*$/i.exec(value);
+  if (!match) {
+    return undefined;
+  }
+  const percent = Number(match[1]);
+  return percent >= 0 && percent <= 100 ? percent / 100 : undefined;
+}
+
+/**
+ * `foreground` on `color-mix(in oklab, top share, bottom)`, measured on the unrounded mix the browser
+ * paints. A colour or share that cannot be read makes the pair fail with ratio 0.
+ */
+function mixPair(
+  scheme: Scheme,
+  name: string,
+  foreground: string | undefined,
+  mix: { top: string | undefined; share: number | undefined; bottom: string | undefined },
+  threshold: number,
+): ContrastPair {
+  const { top, share, bottom } = mix;
+  if (
+    share === undefined ||
+    !isOpaqueColor(foreground) ||
+    !isOpaqueColor(top) ||
+    !isOpaqueColor(bottom)
+  ) {
+    return measure(scheme, [name, foreground, undefined, threshold, 'text']);
+  }
+  const painted = mixOklab(top, share, bottom);
+  const ratio = contrastRatio(foreground, painted);
+  return {
+    scheme,
+    name,
+    foreground,
+    background: formatHex(painted),
+    ratio,
+    threshold,
+    pass: ratio >= threshold,
+    kind: 'text',
+  };
+}
+
+/** Each role's ink on its soft token, and base-content on the selection highlight, as `theme.css` paints them. */
+function mixPairs(scheme: Scheme, tokens: ThemeTokens, threshold: number): ContrastPair[] {
+  const bottom = resolveAlias(tokens['color-base-100'], tokens);
+  const softShare = shareOf('role-soft-share', tokens);
+  const soft = [...SEED_ROLES, ...STATUS_ROLES].map((role) =>
+    mixPair(
+      scheme,
+      `${role}-ink on ${role}-soft`,
+      resolveAlias(tokens[`color-${role}-ink`], tokens),
+      { top: resolveAlias(tokens[`color-${role}`], tokens), share: softShare, bottom },
+      threshold,
+    ),
+  );
+  const highlight = mixPair(
+    scheme,
+    'base-content on highlight',
+    resolveAlias(tokens['color-base-content'], tokens),
+    {
+      top: resolveAlias(tokens['color-accent'], tokens),
+      share: shareOf('highlight-share', tokens),
+      bottom,
+    },
+    threshold,
+  );
+  // At 0% the highlight is base-100 itself, so selected text looks unselected even though it reads.
+  const invisible = highlight.pass && highlight.background === formatHex(bottom);
+  return [...soft, invisible ? { ...highlight, pass: false } : highlight];
+}
+
 export function contrastReport(
   config: ThemeConfig,
   scheme: Scheme,
@@ -133,9 +240,13 @@ export function contrastReport(
       kind,
     ]),
   );
+  const withSoft = [
+    ...report,
+    ...mixPairs(scheme, tokens, TEXT_THRESHOLD[config.contrast ?? 'AA']),
+  ];
   if (!isOpaqueColor(primary) || !isOpaqueColor(base100)) {
     return [
-      ...report,
+      ...withSoft,
       measure(scheme, [
         'focus ring on base-100',
         undefined,
@@ -149,7 +260,7 @@ export function contrastReport(
   const ring = mixOver(primary, FOCUS_RING_SHARE, base100);
   const ratio = contrastRatio(ring, base100);
   return [
-    ...report,
+    ...withSoft,
     {
       scheme,
       name: 'focus ring on base-100',

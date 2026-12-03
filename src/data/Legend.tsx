@@ -1,4 +1,5 @@
 import type { Key, ReactNode } from 'react';
+import { chartColour } from '../internal/chartColour';
 import { joinClassNames } from '../internal/classNames';
 
 export interface LegendItem {
@@ -6,7 +7,7 @@ export interface LegendItem {
   key?: Key;
   /** Series name. */
   label: ReactNode;
-  /** Any CSS colour, such as `var(--color-primary)` or a category colour. Fills the dot and the share bar. */
+  /** Any CSS colour, such as a category colour. Fills the dot and the share bar. Defaults to the theme's chart colours in order (`--chart-1` to `--chart-6`). */
   color?: string;
   /** Marker shown in place of the dot, such as a line sample. Hidden from screen readers. */
   swatch?: ReactNode;
@@ -60,11 +61,8 @@ export function Legend({ items, label, formatShare = defaultFormatShare, classNa
             {item.swatch === undefined ? (
               <span
                 aria-hidden="true"
-                className={joinClassNames(
-                  'size-2 shrink-0 rounded-full',
-                  item.color === undefined ? 'bg-base-content/40' : undefined,
-                )}
-                style={{ backgroundColor: item.color }}
+                className="size-2 shrink-0 rounded-full"
+                style={{ backgroundColor: item.color ?? chartColour(index) }}
               />
             ) : (
               <span aria-hidden="true" className="flex shrink-0 items-center">
@@ -84,13 +82,10 @@ export function Legend({ items, label, formatShare = defaultFormatShare, classNa
           {item.share === undefined ? null : (
             <div aria-hidden="true" className="mt-1.5 h-1 overflow-hidden rounded-full bg-base-200">
               <div
-                className={joinClassNames(
-                  'h-full rounded-full',
-                  item.color === undefined ? 'bg-base-content/40' : undefined,
-                )}
+                className="h-full rounded-full"
                 style={{
                   width: `${Math.min(100, Math.max(0, item.share))}%`,
-                  backgroundColor: item.color,
+                  backgroundColor: item.color ?? chartColour(index),
                 }}
               />
             </div>

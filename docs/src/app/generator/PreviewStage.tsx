@@ -1,10 +1,20 @@
-import { Badge } from '@ksojecki/purpose-ui/feedback';
-import { SegmentedControl } from '@ksojecki/purpose-ui/forms';
-import type { GeneratedTheme } from '@ksojecki/purpose-ui/theme-generator';
-import { useSyncExternalStore } from 'react';
-import { contrastSummary, PreviewApp } from './GeneratorSections';
+import { SegmentedControl, Switch } from '@ksojecki/purpose-ui/forms';
+import type { GeneratedTheme, ThemeTokens } from '@ksojecki/purpose-ui/theme-generator';
+import { useSyncExternalStore, type ReactNode } from 'react';
+import { BudgetScreen } from './BudgetScreen';
+import { previewStyle } from './generatorConfig';
+import { ShowRolesContext } from './RoleLabel';
+import { TokensScreen } from './TokensScreen';
+import { WorkspaceScreen } from './WorkspaceScreen';
 
 export type PreviewView = 'light' | 'dark' | 'both';
+export type PreviewScreen = 'budget' | 'workspace' | 'tokens';
+
+export interface PreviewOptions {
+  view: PreviewView;
+  screen: PreviewScreen;
+  showRoles: boolean;
+}
 
 /** Tailwind's `lg`, where the preview has the full screen height beside the controls. */
 const WIDE_QUERY = '(min-width: 64rem)';
@@ -22,24 +32,57 @@ const useWide = () =>
     () => false,
   );
 
-/** The scheme switch, the contrast line and the sample app in the chosen schemes. */
-export function PreviewStage({
-  onShowContrast,
-  onViewChange,
-  target,
-  theme,
-  view,
+const SCREENS = [
+  { value: 'budget', label: 'Budget' },
+  { value: 'workspace', label: 'Workspace' },
+  { value: 'tokens', label: 'Tokens' },
+];
+
+function screenContent(screen: PreviewScreen, scheme: string, tokens: ThemeTokens): ReactNode {
+  if (screen === 'workspace') {
+    return <WorkspaceScreen scheme={scheme} />;
+  }
+  if (screen === 'tokens') {
+    return <TokensScreen scheme={scheme} tokens={tokens} />;
+  }
+  return <BudgetScreen scheme={scheme} />;
+}
+
+/** One sample screen in one scheme of the theme, applied to this element only. */
+function PreviewPane({
+  scheme,
+  screen,
+  tokens,
 }: {
-  onShowContrast: () => void;
-  onViewChange: (view: PreviewView) => void;
-  target: string;
+  scheme: 'light' | 'dark';
+  screen: PreviewScreen;
+  tokens: ThemeTokens;
+}) {
+  const label = scheme === 'light' ? 'Light' : 'Dark';
+  return (
+    <figure
+      aria-label={`${label} preview`}
+      className="@container flex min-w-0 flex-col overflow-hidden rounded-box border border-(--paper-border) bg-base-100 text-base-content"
+      style={previewStyle(tokens, scheme)}
+    >
+      {screenContent(screen, label, tokens)}
+    </figure>
+  );
+}
+
+/** Screen, scheme and Show roles switches above the sample screen in the chosen schemes. */
+export function PreviewStage({
+  onOptionsChange,
+  options,
+  theme,
+}: {
+  onOptionsChange: (options: PreviewOptions) => void;
+  options: PreviewOptions;
   theme: GeneratedTheme;
-  view: PreviewView;
 }) {
   const wide = useWide();
-  const shown = !wide && view === 'both' ? 'light' : view;
-  const failures = theme.report.some((pair) => !pair.pass);
-  const options = [
+  const shown = !wide && options.view === 'both' ? 'light' : options.view;
+  const schemes = [
     { value: 'light', label: 'Light' },
     { value: 'dark', label: 'Dark' },
     ...(wide ? [{ value: 'both', label: 'Both' }] : []),
@@ -47,26 +90,37 @@ export function PreviewStage({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <SegmentedControl
+          label="Preview screen"
+          onChange={(next) => onOptionsChange({ ...options, screen: next as PreviewScreen })}
+          options={SCREENS}
+          size="sm"
+          value={options.screen}
+        />
         <SegmentedControl
           label="Preview scheme"
-          onChange={(next) => onViewChange(next as PreviewView)}
-          options={options}
+          onChange={(next) => onOptionsChange({ ...options, view: next as PreviewView })}
+          options={schemes}
           size="sm"
           value={shown}
         />
-        <p className="flex items-center gap-2 text-sm">
-          <Badge purpose={failures ? 'warning' : 'success'}>{failures ? 'Check' : 'Pass'}</Badge>
-          {contrastSummary(theme.report, target)}.
-          <button className="link" onClick={onShowContrast} type="button">
-            Contrast report
-          </button>
-        </p>
+        <Switch
+          checked={options.showRoles}
+          label="Show roles"
+          onChange={(event) => onOptionsChange({ ...options, showRoles: event.target.checked })}
+        />
       </div>
-      <div className="grid gap-4">
-        {shown !== 'dark' && <PreviewApp scheme="light" tokens={theme.light} />}
-        {shown !== 'light' && <PreviewApp scheme="dark" tokens={theme.dark} />}
-      </div>
+      <ShowRolesContext value={options.showRoles}>
+        <div className="grid gap-4">
+          {shown !== 'dark' && (
+            <PreviewPane scheme="light" screen={options.screen} tokens={theme.light} />
+          )}
+          {shown !== 'light' && (
+            <PreviewPane scheme="dark" screen={options.screen} tokens={theme.dark} />
+          )}
+        </div>
+      </ShowRolesContext>
     </div>
   );
 }

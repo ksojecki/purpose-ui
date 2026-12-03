@@ -46,7 +46,12 @@ const ICON_CLASS_NAME = 'size-4 shrink-0';
 function StatusIcon({ status }: { status: StepStatus }) {
   switch (status) {
     case 'active':
-      return <Spinner className="shrink-0" size="xs" />;
+      return (
+        <Spinner
+          className="shrink-0 text-[var(--color-accent-ink,var(--color-accent))]"
+          size="xs"
+        />
+      );
     case 'done':
       return (
         <TbCircleCheck

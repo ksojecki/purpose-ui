@@ -69,12 +69,28 @@ Load the generated file in place of a shipped palette, with the setup from [Comp
 
 Components use daisyUI colour tokens (`primary`, `base-100`, `base-content`, `error` and the rest) plus a few shared ones from `theme.css`:
 
-| Token                                                              | Use                                     |
-| ------------------------------------------------------------------ | --------------------------------------- |
-| `--paper-border`, `--paper-shadow`                                 | Borders and shadows of cards and sheets |
-| `--ink-muted`                                                      | Secondary text                          |
-| `--focus-ring-color`                                               | Focus outlines                          |
-| `--motion-fast`, `--motion-base`, `--motion-slow`, `--motion-ease` | Durations and easing                    |
+| Token                                                              | Use                                                         |
+| ------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `--paper-border`, `--paper-shadow`                                 | Borders and shadows of cards and sheets                     |
+| `--ink-muted`                                                      | Secondary text                                              |
+| `--focus-ring-color`                                               | Focus outlines                                              |
+| `--color-<role>-soft`                                              | Soft fills: soft buttons and badges, the active menu item   |
+| `--color-<role>-ink`                                               | Role colour as text on base-100, base-200 and the soft fill |
+| `--chart-1` … `--chart-6`, `--chart-n-content`                     | Series colours and text on them                             |
+| `--color-highlight`                                                | Text selection and `mark`                                   |
+| `--motion-fast`, `--motion-base`, `--motion-slow`, `--motion-ease` | Durations and easing                                        |
+
+`<role>` is `primary`, `secondary`, `accent`, `neutral`, `info`, `success`, `warning` or `error`. Each palette defines `ink`, `chart` and the `--role-soft-share` and `--highlight-share` mix ratios; `theme.css` computes the soft fills and the highlight from them with `color-mix()`, so a palette that changes a role colour gets matching soft fills.
+
+### Which role paints what
+
+| Role      | Where it shows                                                                                        |
+| --------- | ----------------------------------------------------------------------------------------------------- |
+| primary   | Save and confirm buttons, links, the active side-nav and menu item                                    |
+| secondary | Create buttons, `tag` badges, the selected tab underline                                              |
+| accent    | Checked checkboxes, switches and radios, progress, the active step, selected date, `highlight` badges |
+| neutral   | Navbar, tooltips, edit buttons, surface tint                                                          |
+| status    | Alerts, toasts, status badges and the error state of fields                                           |
 
 Never use hex values or palette classes in apps. If a colour is missing, add a token to each palette, in light and dark.
 
@@ -95,6 +111,8 @@ Build a theme on the [theme generator](/theme-generator/) page, or write the con
   "colors": { "accent": "#a65f33" }
 }
 ```
+
+`tint` (0 to 100, default 25) sets how much of the neutral hue the base surfaces and the navbar take: 0 gives grey surfaces, 100 a clearly tinted page.
 
 The schemes are `monochromatic`, `analogous`, `complementary`, `split-complementary`, `triadic` and `tetradic`. A config with `harmony` needs `@ksojecki/purpose-ui` 0.5.0 or later. Build the CSS and check contrast with the CLI:
 

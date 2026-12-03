@@ -4,7 +4,7 @@ import {
   type STATUS_ROLES,
   type ThemeConfigInput,
 } from '@ksojecki/purpose-ui/theme-generator';
-import { converter, formatHex, toGamut } from 'culori';
+import { converter, displayable, formatHex, toGamut } from 'culori';
 
 export type ColorRole = (typeof SEED_ROLES)[number] | (typeof STATUS_ROLES)[number];
 export type Seeds = Partial<Record<ColorRole, string>> | undefined;
@@ -110,6 +110,50 @@ export function withBaseLightness(config: ThemeConfigInput, lightness: number): 
   return {
     ...config,
     harmony: { ...harmony, base: formatHex(inRgb({ ...base, l: lightness })) },
+  };
+}
+
+/** Highest OKLCH chroma sRGB can show at a lightness and hue, to within 0.001. */
+export function maxChroma(lightness: number, hue: number) {
+  let low = 0;
+  let high = 0.4;
+  while (high - low > 0.001) {
+    const middle = (low + high) / 2;
+    if (displayable({ mode: 'oklch', l: lightness, c: middle, h: hue })) {
+      low = middle;
+    } else {
+      high = middle;
+    }
+  }
+  return low;
+}
+
+/** The harmony base's chroma as a share (0–1) of the most sRGB holds at its hue and lightness. */
+export function baseVividness(config: ThemeConfigInput) {
+  const base = toOklch(config.harmony?.base ?? FALLBACK);
+  if (!base) {
+    return 0;
+  }
+  const limit = maxChroma(base.l, base.h ?? 0);
+  return limit === 0 ? 0 : Math.min(1, base.c / limit);
+}
+
+/** The config with the harmony base at a share (0–1) of the most chroma sRGB holds, same hue and lightness. */
+export function withBaseVividness(config: ThemeConfigInput, share: number): ThemeConfigInput {
+  const harmony = config.harmony;
+  const base = harmony && toOklch(harmony.base);
+  if (!harmony || !base) {
+    return config;
+  }
+  // A grey base has no hue of its own; 0 keeps raising chroma predictable.
+  const hue = base.h ?? 0;
+  const chroma = maxChroma(base.l, hue) * share;
+  return {
+    ...config,
+    harmony: {
+      ...harmony,
+      base: formatHex(inRgb({ mode: 'oklch', l: base.l, c: chroma, h: hue })),
+    },
   };
 }
 

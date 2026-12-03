@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
@@ -21,6 +22,35 @@ describe('Link', () => {
     const ghost = screen.getByRole('link', { name: 'Ghost' });
     expect(ghost.className).toBe('link');
     expect(ghost.className).not.toContain('link-ghost');
+  });
+
+  it('renders the accent tone class', () => {
+    renderLink(
+      <Link tone="accent" to="/new">
+        New
+      </Link>,
+    );
+    expect(screen.getByRole('link', { name: 'New' }).className).toBe('link link-accent');
+  });
+
+  it('paints link text with the role ink in theme.css', () => {
+    const css = readFileSync('theme.css', 'utf8');
+    for (const tone of [
+      'primary',
+      'secondary',
+      'accent',
+      'neutral',
+      'info',
+      'success',
+      'warning',
+      'error',
+    ]) {
+      expect(css).toMatch(
+        new RegExp(
+          `\\.link-${tone},\\s*\\.link-${tone}:hover \\{\\s*color: var\\(--color-${tone}-ink, var\\(--color-${tone}\\)\\);`,
+        ),
+      );
+    }
   });
 
   it('accepts a location object for `to`', () => {
