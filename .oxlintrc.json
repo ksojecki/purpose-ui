@@ -135,6 +135,12 @@
       }
     },
     {
+      "files": ["src/forms/Calendar.tsx"],
+      "rules": {
+        "jsx-a11y/no-noninteractive-element-to-interactive-role": "off"
+      }
+    },
+    {
       "files": [".agents/skills/*/scripts/*.{mjs,js,ts}"],
       "rules": {
         "no-console": "off",

@@ -26,3 +26,4 @@ export * from './FormActions';
 export { DatePicker } from './DatePicker';
 export * from './TimePicker';
 export * from './SwatchPicker';
+export * from './Calendar';
