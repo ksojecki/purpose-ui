@@ -72,3 +72,20 @@ export function isOutsideRange(iso: string, min?: string, max?: string): boolean
   }
   return max !== undefined && iso > max;
 }
+
+/** First day of the month, as `YYYY-MM-DD`, that lies inside `min` and `max`. Undefined when the whole month is outside them. */
+export function firstEnabledDay(
+  year: number,
+  month: number,
+  totalDays: number,
+  min?: string,
+  max?: string,
+): string | undefined {
+  for (let day = 1; day <= totalDays; day += 1) {
+    const iso = formatIsoDate({ year, month, day });
+    if (!isOutsideRange(iso, min, max)) {
+      return iso;
+    }
+  }
+  return undefined;
+}

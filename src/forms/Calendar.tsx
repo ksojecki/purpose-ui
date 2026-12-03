@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import {
   addMonths,
   daysInMonth,
@@ -13,6 +13,7 @@ import {
   FALLBACK_MONTH,
   buildWeeks,
   clampToRange,
+  firstEnabledDay,
   isOutsideRange,
   targetForKey,
   utcDate,
@@ -76,6 +77,7 @@ function MonthHeader({
   onStep,
 }: MonthHeaderProps) {
   const title = new Intl.DateTimeFormat(locale, {
+    calendar: 'gregory',
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
@@ -199,10 +201,20 @@ interface DayCellProps {
   disabled: boolean;
   tabbable: boolean;
   onSelect: (iso: string) => void;
+  onFocusDay: (iso: string) => void;
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>, day: DateParts) => void;
 }
 
-function DayCell({ date, label, selected, disabled, tabbable, onSelect, onKeyDown }: DayCellProps) {
+function DayCell({
+  date,
+  label,
+  selected,
+  disabled,
+  tabbable,
+  onSelect,
+  onFocusDay,
+  onKeyDown,
+}: DayCellProps) {
   const iso = formatIsoDate(date);
   const className = selected
     ? 'btn btn-sm btn-square btn-primary size-9'
@@ -216,6 +228,7 @@ function DayCell({ date, label, selected, disabled, tabbable, onSelect, onKeyDow
         data-date={iso}
         disabled={disabled}
         onClick={() => onSelect(iso)}
+        onFocus={() => onFocusDay(iso)}
         onKeyDown={(event) => onKeyDown(event, date)}
         tabIndex={tabbable ? 0 : -1}
         type="button"
@@ -224,6 +237,35 @@ function DayCell({ date, label, selected, disabled, tabbable, onSelect, onKeyDow
       </button>
     </td>
   );
+}
+
+/** Day labels use the Gregorian calendar whatever the locale, because the grid and its values are Gregorian. */
+function dayLabelFormat(locale: string) {
+  return new Intl.DateTimeFormat(locale, {
+    calendar: 'gregory',
+    dateStyle: 'full',
+    timeZone: 'UTC',
+  });
+}
+
+interface TabStopOptions {
+  shown: { year: number; month: number };
+  shownMonth: string;
+  totalDays: number;
+  value: string;
+  min?: string;
+  max?: string;
+}
+
+/** The one day in the tab order: the day that last had focus, else the selected day, else the first enabled day. */
+function useTabStop({ shown, shownMonth, totalDays, value, min, max }: TabStopOptions) {
+  const [focusedDay, setFocusedDay] = useState('');
+  const isEnabledInMonth = (iso: string) =>
+    iso.startsWith(shownMonth) && !isOutsideRange(iso, min, max);
+  const candidate = [focusedDay, value].find((iso) => isEnabledInMonth(iso));
+  const tabStop = candidate ?? firstEnabledDay(shown.year, shown.month, totalDays, min, max);
+
+  return { tabStop, setFocusedDay };
 }
 
 /**
@@ -266,20 +308,16 @@ export function Calendar({
     weekStartsOn,
     onMonthChange,
   });
-  const tabStop = value.startsWith(shownMonth)
-    ? value
-    : formatIsoDate(clampToRange(firstDay, minDate, maxDate));
+  const totalDays = daysInMonth(shown.year, shown.month);
+  const { tabStop, setFocusedDay } = useTabStop({ shown, shownMonth, totalDays, value, min, max });
 
   const handleStep = (amount: number) => {
     const moved = addMonths(firstDay, amount);
     onMonthChange(formatIsoMonth(moved.year, moved.month));
   };
 
-  const dayFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' });
-  const weeks = buildWeeks(
-    weekOffset(firstDay, weekStartsOn),
-    daysInMonth(shown.year, shown.month),
-  );
+  const dayFormat = dayLabelFormat(locale);
+  const weeks = buildWeeks(weekOffset(firstDay, weekStartsOn), totalDays);
 
   return (
     <div className="inline-flex flex-col gap-2">
@@ -310,6 +348,7 @@ export function Calendar({
                     disabled={isOutsideRange(iso, min, max)}
                     key={iso}
                     label={dayFormat.format(utcDate(date))}
+                    onFocusDay={setFocusedDay}
                     onKeyDown={handleKeyDown}
                     onSelect={onValueChange}
                     selected={iso === value}

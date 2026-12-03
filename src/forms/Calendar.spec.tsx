@@ -8,6 +8,7 @@ interface HarnessProps {
   initialMonth?: string;
   min?: string;
   max?: string;
+  locale?: string;
   onValueChange?: (value: string) => void;
   onMonthChange?: (month: string) => void;
 }
@@ -17,6 +18,7 @@ function Harness({
   initialMonth = '2026-03',
   min,
   max,
+  locale = 'en-GB',
   onValueChange,
   onMonthChange,
 }: HarnessProps) {
@@ -25,7 +27,7 @@ function Harness({
 
   return (
     <Calendar
-      locale="en-GB"
+      locale={locale}
       max={max}
       min={min}
       month={month}
@@ -48,6 +50,14 @@ function press(key: string) {
 
 function day(dateText: string) {
   return screen.getByRole('button', { name: new RegExp(`, ${dateText}$`) });
+}
+
+function gregorianFarsi(options: Intl.DateTimeFormatOptions) {
+  return new Intl.DateTimeFormat('fa-IR', {
+    calendar: 'gregory',
+    timeZone: 'UTC',
+    ...options,
+  }).format(new Date(Date.UTC(2026, 2, 31)));
 }
 
 describe('Calendar', () => {
@@ -115,6 +125,66 @@ describe('Calendar', () => {
     render(<Harness />);
 
     expect(day('1 March 2026').getAttribute('tabindex')).toBe('0');
+  });
+
+  it('gives the tab stop to the first enabled day when the selected day is out of range', () => {
+    render(<Harness initialValue="2026-03-05" min="2026-03-10" />);
+
+    expect(day('5 March 2026').getAttribute('tabindex')).toBe('-1');
+    expect(day('10 March 2026').getAttribute('tabindex')).toBe('0');
+    const tabbableDays = screen
+      .getAllByRole('button')
+      .filter((button) => button.hasAttribute('data-date'))
+      .filter((button) => button.getAttribute('tabindex') === '0');
+    expect(tabbableDays).toHaveLength(1);
+  });
+
+  it('keeps a tab stop in a month that is partly out of range', () => {
+    render(<Harness initialMonth="2026-04" min="2026-04-20" />);
+
+    expect(day('20 April 2026').getAttribute('tabindex')).toBe('0');
+  });
+
+  it('moves the tab stop with focus in both directions', () => {
+    render(<Harness initialValue="2026-03-14" />);
+
+    day('14 March 2026').focus();
+    press('ArrowRight');
+    expect(day('15 March 2026').getAttribute('tabindex')).toBe('0');
+    expect(day('14 March 2026').getAttribute('tabindex')).toBe('-1');
+
+    press('ArrowLeft');
+    press('ArrowLeft');
+    expect(day('13 March 2026').getAttribute('tabindex')).toBe('0');
+    expect(day('15 March 2026').getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('keeps the tab stop on the focused day after a keyboard month change', () => {
+    render(<Harness initialValue="2026-03-31" />);
+
+    day('31 March 2026').focus();
+    press('ArrowRight');
+
+    expect(day('1 April 2026').getAttribute('tabindex')).toBe('0');
+  });
+
+  it('names days and months in the Gregorian calendar for a locale with another default', () => {
+    const defaultCalendar = new Intl.DateTimeFormat('fa-IR', {
+      dateStyle: 'full',
+      timeZone: 'UTC',
+    }).format(new Date(Date.UTC(2026, 2, 31)));
+    const expectedLabel = gregorianFarsi({ dateStyle: 'full' });
+    expect(expectedLabel).not.toBe(defaultCalendar);
+
+    render(<Harness locale="fa-IR" />);
+
+    expect(screen.getByRole('button', { name: expectedLabel }).getAttribute('data-date')).toBe(
+      '2026-03-31',
+    );
+    expect(screen.getByRole('grid').getAttribute('aria-labelledby')).not.toBeNull();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(
+      gregorianFarsi({ month: 'long', year: 'numeric' }),
+    );
   });
 
   describe('keyboard', () => {
