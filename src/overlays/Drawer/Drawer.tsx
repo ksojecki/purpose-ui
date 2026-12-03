@@ -55,6 +55,8 @@ export const Drawer = ({
   children,
 }: DrawerProps) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
 
   useLayoutEffect(() => {
@@ -63,16 +65,26 @@ export const Drawer = ({
       return;
     }
     if (open && !dialog.open) {
+      openerRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
       showDialog(dialog);
+      // Start inside the panel so Enter cannot activate the backdrop.
+      panelRef.current?.focus();
     }
     if (!open && dialog.open) {
       closeDialog(dialog);
+      // The platform restores focus too, but not when the panel itself held focus in every browser.
+      if (openerRef.current?.isConnected) {
+        openerRef.current.focus();
+      }
+      openerRef.current = null;
     }
   }, [open]);
 
   return (
     <dialog
       aria-labelledby={titleId}
+      data-drawer=""
       className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-base-content/40 open:flex"
       onCancel={(event) => {
         event.preventDefault();
@@ -80,15 +92,10 @@ export const Drawer = ({
       }}
       ref={dialogRef}
     >
-      <button
-        aria-hidden="true"
-        className="absolute inset-0 cursor-default"
-        onClick={() => onOpenChange(false)}
-        tabIndex={-1}
-        type="button"
-      />
       <div
-        className={`relative flex h-full w-80 max-w-full flex-col gap-4 overflow-y-auto bg-base-100 p-6 text-base-content shadow-xl ${SIDE_CLASS_NAMES[side]}`}
+        className={`relative z-10 flex h-full w-80 max-w-full flex-col gap-4 overflow-y-auto bg-base-100 p-6 text-base-content shadow-xl outline-none ${SIDE_CLASS_NAMES[side]}`}
+        ref={panelRef}
+        tabIndex={-1}
       >
         <Heading id={titleId} level={3}>
           {title}
@@ -102,6 +109,14 @@ export const Drawer = ({
         />
         {children}
       </div>
+      <button
+        aria-hidden="true"
+        className="absolute inset-0 z-0 cursor-default"
+        onClick={() => onOpenChange(false)}
+        onMouseDown={(event) => event.preventDefault()}
+        tabIndex={-1}
+        type="button"
+      />
     </dialog>
   );
 };

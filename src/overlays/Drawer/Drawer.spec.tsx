@@ -123,9 +123,53 @@ describe('Drawer', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(dialog.hasAttribute('open')).toBe(false);
-    // The native dialog restores focus to the opener; jsdom does not, so the opener must still be focusable and unchanged.
-    expect(document.activeElement === opener || document.activeElement === document.body).toBe(
-      true,
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('moves initial focus into the panel, not the backdrop', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Filters' });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement?.getAttribute('aria-hidden')).toBeNull();
+  });
+
+  it('keeps the backdrop after the panel so native focus selection reaches the panel first', () => {
+    const { container } = render(
+      <Drawer onOpenChange={vi.fn<(open: boolean) => void>()} open title="Filters">
+        <p>Content</p>
+      </Drawer>,
     );
+
+    const dialog = container.querySelector('dialog');
+    expect(dialog?.lastElementChild?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('does not let a pointer press on the backdrop take focus, but still closes on click', () => {
+    const onOpenChange = vi.fn<(open: boolean) => void>();
+    const { container } = render(
+      <Drawer onOpenChange={onOpenChange} open title="Filters">
+        <p>Content</p>
+      </Drawer>,
+    );
+    const backdrop = container.querySelector('dialog')?.lastElementChild as HTMLElement;
+
+    const pressNotPrevented = fireEvent.mouseDown(backdrop);
+    fireEvent.click(backdrop);
+
+    expect(pressNotPrevented).toBe(false);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  // jsdom has no layout or :has() scroll locking, so the CSS rule is only checked as a marker the rule targets.
+  it('marks the dialog so the root scroll lock applies while it is open', () => {
+    const { container } = render(
+      <Drawer onOpenChange={vi.fn<(open: boolean) => void>()} open title="Filters">
+        <p>Content</p>
+      </Drawer>,
+    );
+
+    expect(container.querySelector('dialog')?.hasAttribute('data-drawer')).toBe(true);
   });
 });

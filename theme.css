@@ -451,6 +451,14 @@ body {
 }
 
 /*
+ * showModal() makes the page inert but still lets it scroll, so lock the root while a Drawer is open.
+ * The selector follows the dialog's open state, so unmounting needs no cleanup.
+ */
+:root:has(dialog[data-drawer][open]) {
+  overflow: hidden;
+}
+
+/*
  * Secondary buttons resemble a label printed on paper.
  */
 .btn-ghost:hover {
