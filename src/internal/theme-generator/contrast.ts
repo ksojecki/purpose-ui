@@ -151,12 +151,13 @@ export function measurableColour(token: keyof ThemeTokens, tokens: ThemeTokens) 
  */
 function shareOf(token: 'role-soft-share' | 'highlight-share', tokens: ThemeTokens) {
   const value = resolveAlias(tokens[token], tokens) ?? '';
-  const match = /^[ \t\n\r\f]*(\d+(?:\.\d+)?)%[ \t\n\r\f]*$/.exec(value);
+  // CSS number syntax: optional sign, a leading-dot fraction such as `.5`, and an exponent.
+  const match = /^[ \t\n\r\f]*([+-]?(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?)%[ \t\n\r\f]*$/i.exec(value);
   if (!match) {
     return undefined;
   }
   const percent = Number(match[1]);
-  return percent <= 100 ? percent / 100 : undefined;
+  return percent >= 0 && percent <= 100 ? percent / 100 : undefined;
 }
 
 /**

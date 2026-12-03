@@ -23,6 +23,10 @@ function pairNamed(config: ThemeConfig, scheme: 'light' | 'dark', name: string) 
   );
 }
 
+function withHighlightShare(value: string): ThemeConfig {
+  return { ...generic, overrides: { dark: { 'highlight-share': value } } };
+}
+
 describe('mixed backgrounds in the contrast report', () => {
   it('follows an aliased soft share to its percentage', () => {
     const config: ThemeConfig = {
@@ -45,6 +49,13 @@ describe('mixed backgrounds in the contrast report', () => {
     const pair = pairNamed(config, 'light', 'primary-ink on primary-soft');
     expect(pair?.ratio).toBe(0);
     expect(pair?.pass).toBe(false);
+  });
+
+  it.each(['.5%', '+0.5%', '5e-1%'])('reads %s as the same share as 0.5%%', (share) => {
+    const pair = pairNamed(withHighlightShare(share), 'dark', 'base-content on highlight');
+    const plain = pairNamed(withHighlightShare('0.5%'), 'dark', 'base-content on highlight');
+    expect(pair?.ratio).toBe(plain?.ratio);
+    expect(pair?.ratio ?? 0).toBeGreaterThan(0);
   });
 
   it('measures the unrounded mix the browser paints', () => {
