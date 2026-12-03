@@ -4,6 +4,7 @@ import { Dropdown } from '@ksojecki/purpose-ui/navigation';
 import type { ThemeConfigInput } from '@ksojecki/purpose-ui/theme-generator';
 import { useStoredTheme } from '@ksojecki/purpose-ui/theming';
 import { useEffect, useRef, useState } from 'react';
+import { CodeBlock } from '../code/CodeBlock';
 import { DocsLink } from '../mdx/DocsLink';
 import { applyThemeChoice, CUSTOM_THEME_KEY } from '../theme/themeChoice';
 import { useCustomTheme } from '../theme/ThemeMenu';
@@ -100,7 +101,10 @@ export function UseOnSiteCheckbox({ config, valid }: { config: ThemeConfigInput;
 
 /** Removes the saved Custom palette and switches the site back to generic; hidden when none is saved. */
 function RemoveCustomTheme() {
-  const stored = useStoredTheme({ setDataTheme: false, storageKey: CUSTOM_THEME_KEY });
+  const stored = useStoredTheme({
+    setDataTheme: false,
+    storageKey: CUSTOM_THEME_KEY,
+  });
   const { choice } = useCustomTheme();
   if (stored.config === null) {
     return null;
@@ -193,9 +197,7 @@ export function ExportMenu({
           onChange={(event) => void load(event.target.files?.[0])}
         />
         <RemoveCustomTheme />
-        <pre className="docs-code overflow-x-auto text-xs">
-          <code>{cliSnippet(config.name)}</code>
-        </pre>
+        <CodeBlock language="sh" source={cliSnippet(config.name)} />
         <p className="text-sm">
           To switch themes at runtime, see{' '}
           <DocsLink href="/theming/#runtime-themes">Theming</DocsLink>.
