@@ -87,6 +87,7 @@ Each line starts with the components it describes.
 - `Card`: a framed repeated item.
 - `Divider`: a separator between plain sections.
 - `Disclosure`: content that opens and closes.
+- `Carousel`: a row of items that snap into place, with previous and next buttons.
 - `BottomSheet`: a panel that slides up on small screens.
 - `PublicLayout`, `Navbar`, `Footer`: the application shell and its parts.
 

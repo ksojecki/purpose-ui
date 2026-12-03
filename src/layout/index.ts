@@ -4,6 +4,7 @@
  * @module @ksojecki/purpose-ui/layout
  */
 export * from './BottomSheet';
+export * from './Carousel';
 export * from './Card';
 export * from './Disclosure';
 export * from './Divider';
