@@ -70,6 +70,15 @@ describe('parseThemeConfig', () => {
     ]);
   });
 
+  it('keeps a heading colour and names an unknown one', () => {
+    expect(parseThemeConfig({ ...minimal, headingColor: 'secondary' }).headingColor).toBe(
+      'secondary',
+    );
+    expect(issuesOf({ ...minimal, headingColor: 'accent' })).toEqual([
+      { path: 'headingColor', message: 'Expected "neutral", "primary" or "secondary".' },
+    ]);
+  });
+
   it('rejects an unknown version', () => {
     expect(issuesOf({ ...minimal, version: 2 })).toEqual([
       { path: 'version', message: 'This package version supports config version 1.' },
@@ -199,6 +208,8 @@ describe('theme-config.schema.json', () => {
     ['unknown navbar', { ...minimal, navbar: 'brand' }],
     ['primary navbar', { ...minimal, navbarColor: 'primary' }],
     ['unknown navbar colour', { ...minimal, navbarColor: 'accent' }],
+    ['secondary headings', { ...minimal, headingColor: 'secondary' }],
+    ['unknown heading colour', { ...minimal, headingColor: 'accent' }],
     ['bad radius preset', { ...minimal, shape: { radius: 'pill' } }],
     ['radius too large', { ...minimal, shape: { radius: { selector: 9, field: 0, box: 0 } } }],
     ['radius missing box', { ...minimal, shape: { radius: { selector: 1, field: 1 } } }],

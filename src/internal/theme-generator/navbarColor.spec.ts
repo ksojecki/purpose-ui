@@ -27,6 +27,26 @@ const hueOf = (value: string | undefined) => oklchOf(value ?? '#000').h ?? 0;
 const chromaOf = (value: string | undefined) => oklchOf(value ?? '#000').c;
 const hueGap = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
 
+const starterNavbar = (navbarColor: NavbarColor) =>
+  generateTheme(
+    parseThemeConfig({
+      version: 1,
+      name: 'starter',
+      harmony: { base: '#2f6b7a', scheme: 'analogous' },
+      navbarColor,
+    }),
+  ).light['navbar-bg'];
+
+const withHeading = (headingColor?: 'neutral' | 'primary' | 'secondary') =>
+  generateTheme(
+    parseThemeConfig({
+      version: 1,
+      name: 'headings',
+      colors: COLORS,
+      ...(headingColor ? { headingColor } : {}),
+    }),
+  );
+
 describe('navbar colour', () => {
   it('keeps the neutral navbar by default', () => {
     expect(themeWith(undefined).light['navbar-bg']).toBe(themeWith('neutral').light['navbar-bg']);
@@ -59,5 +79,39 @@ describe('navbar colour', () => {
     );
     expect(pairs).toHaveLength(2);
     expect(pairs.every((pair) => pair.pass)).toBe(true);
+  });
+
+  it('visibly changes the starter palette, whose seeds share one hue', () => {
+    const neutral = oklchOf(starterNavbar('neutral') ?? '#000');
+    for (const role of ['primary', 'secondary'] as const) {
+      const navbar = oklchOf(starterNavbar(role) ?? '#000');
+      const distance = Math.hypot(navbar.l - neutral.l, navbar.c - neutral.c);
+      expect(distance).toBeGreaterThan(0.1);
+    }
+  });
+
+  it('keeps a grey seed grey instead of inventing a hue', () => {
+    const { light } = generateTheme(
+      parseThemeConfig({
+        version: 1,
+        name: 'grey',
+        colors: { ...COLORS, primary: '#777777' },
+        navbarColor: 'primary',
+      }),
+    );
+    expect(chromaOf(light['navbar-bg'])).toBeLessThan(0.02);
+  });
+});
+
+describe('heading colour', () => {
+  it('leaves the heading tokens out by default and for neutral', () => {
+    expect(withHeading().light['heading-ink']).toBeUndefined();
+    expect(withHeading('neutral').dark['nav-marker']).toBeUndefined();
+  });
+
+  it('points headings and the side nav marker at the chosen ink', () => {
+    const { light, dark } = withHeading('secondary');
+    expect(light['heading-ink']).toBe('var(--color-secondary-ink)');
+    expect(dark['nav-marker']).toBe('var(--color-secondary-ink)');
   });
 });

@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { Heading } from '../typography/Heading';
 import { joinClassNames } from '../internal/classNames';
-import { SECONDARY_INK_TEXT } from '../internal/roleInk';
+import { EYEBROW_INK_TEXT } from '../internal/layoutInk';
 import { Paragraph } from '../typography/Paragraph';
 
 export interface PageHeaderProps extends Omit<ComponentPropsWithoutRef<'header'>, 'title'> {
@@ -64,7 +64,7 @@ export function PageHeader({
             <div
               className={joinClassNames(
                 'text-sm font-medium uppercase tracking-[0.16em]',
-                SECONDARY_INK_TEXT,
+                EYEBROW_INK_TEXT,
               )}
             >
               {eyebrow}

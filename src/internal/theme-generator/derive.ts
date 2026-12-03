@@ -208,7 +208,7 @@ function surfaceTokens(config: ThemeConfig, ctx: SchemeContext): ThemeTokens {
       ctx.base100,
       ctx.base200,
     ]),
-    ...navbarTokens(config, ctx.scheme, neutral),
+    ...navbarTokens(config, ctx.scheme, neutral, ctx.threshold),
     'control-border': neutralInk(ctx, 0.03, BASE_L[ctx.scheme][300], BOUNDARY_THRESHOLD, [
       ctx.base100,
     ]),
@@ -237,6 +237,16 @@ const DARK_SHADOW_TOKENS: ThemeTokens = {
   'overlay-scrim': 'rgb(0 0 0 / 0.5)',
 };
 
+/** Heading and side nav marker tokens; left out for neutral, so components keep their own colours. */
+function headingTokens(config: ThemeConfig): ThemeTokens {
+  const source = config.headingColor ?? 'neutral';
+  if (source === 'neutral') {
+    return {};
+  }
+  const ink = `var(--color-${source}-ink)`;
+  return { 'heading-ink': ink, 'nav-marker': ink };
+}
+
 function deriveScheme(config: ThemeConfig, scheme: Scheme): ThemeTokens {
   const ctx = schemeContext(config, scheme);
   const roles = roleTokens(config, ctx);
@@ -249,6 +259,7 @@ function deriveScheme(config: ThemeConfig, scheme: Scheme): ThemeTokens {
     ...(scheme === 'light' ? lightShadowTokens(ctx) : DARK_SHADOW_TOKENS),
     ...inkTokens(roles, ctx),
     ...chartTokens(config.colors, scheme, ctx.threshold),
+    ...headingTokens(config),
     ...shareTokens(scheme, {
       accent: roles['color-accent'] ?? ctx.base100,
       base100: ctx.base100,

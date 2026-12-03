@@ -17,3 +17,7 @@ export type NavbarStyle = (typeof NAVBAR_STYLES)[number];
 /** Seed whose hue colours the navbar. */
 export const NAVBAR_COLORS = ['neutral', 'primary', 'secondary'] as const;
 export type NavbarColor = (typeof NAVBAR_COLORS)[number];
+
+/** Seed whose ink colours section headings, eyebrows, side nav titles and the side nav marker. */
+export const HEADING_COLORS = ['neutral', 'primary', 'secondary'] as const;
+export type HeadingColor = (typeof HEADING_COLORS)[number];

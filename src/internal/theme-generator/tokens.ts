@@ -37,6 +37,8 @@ export const THEME_TOKENS = [
   ...CHART_SLOTS.flatMap((slot) => [`chart-${slot}`, `chart-${slot}-content`] as const),
   'role-soft-share',
   'highlight-share',
+  'heading-ink',
+  'nav-marker',
 ] as const;
 
 export type ThemeToken = (typeof THEME_TOKENS)[number];

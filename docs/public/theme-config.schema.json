@@ -96,6 +96,11 @@
       "enum": ["neutral", "primary", "secondary"],
       "default": "neutral"
     },
+    "headingColor": {
+      "description": "Seed whose ink colours section titles, page header eyebrows, side nav titles and the side nav marker. neutral keeps the palette's own text colours.",
+      "enum": ["neutral", "primary", "secondary"],
+      "default": "neutral"
+    },
     "shape": {
       "type": "object",
       "additionalProperties": false,
@@ -243,7 +248,9 @@
         "chart-6",
         "chart-6-content",
         "role-soft-share",
-        "highlight-share"
+        "highlight-share",
+        "heading-ink",
+        "nav-marker"
       ]
     }
   }

@@ -116,7 +116,9 @@ Build a theme on the [theme generator](/theme-generator/) page, or write the con
 
 `navbar` is `strong` (the default, a dark navbar) or `light`, a pale navbar with dark text. In the dark scheme a light navbar sits just above the page background.
 
-`navbarColor` picks the hue: `neutral` (the default) follows the neutral seed and `tint`, while `primary` or `secondary` gives a deep shade of that colour for a strong navbar and a pale tint of it for a light one. The navbar text always meets the contrast target.
+`navbarColor` picks the hue: `neutral` (the default) follows the neutral seed and `tint`. With `primary` or `secondary` a strong navbar takes that colour near its own lightness, darkened only as far as the navbar text needs to meet the contrast target, and a light navbar takes a pale tint of it. Muted seeds are lifted to a visible chroma; a grey seed keeps a grey navbar.
+
+`headingColor` (`neutral`, `primary` or `secondary`, default `neutral`) colours `Section` titles, `PageHeader` eyebrows, `SideNav` section titles and the current `SideNav` link's marker with that seed's ink. It sets the `--heading-ink` and `--nav-marker` tokens; `neutral` leaves them out, so those elements keep their usual colours. A hand-written palette can set the same two tokens.
 
 The schemes are `monochromatic`, `analogous`, `complementary`, `split-complementary`, `triadic` and `tetradic`. A config with `harmony` needs `@ksojecki/purpose-ui` 0.5.0 or later. Build the CSS and check contrast with the CLI:
 

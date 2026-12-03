@@ -54,7 +54,7 @@ Every palette and scheme SHALL define `--color-highlight`, the accent mixed into
 
 ### Requirement: Secondary marks creation, tags and the active tab
 
-`Button` and `Link asButton` with `purpose="create"` SHALL use the secondary tone with the soft variant. The active `Tabs` tab SHALL be marked with a secondary indicator. `Badge` SHALL accept `purpose="tag"`, rendered with `--color-secondary-soft` and `--color-secondary-ink`. The `Section` title, the `PageHeader` eyebrow, `SideNavSection` titles and the rail marker of the current `SideNavLink` SHALL use `--color-secondary-ink`.
+`Button` and `Link asButton` with `purpose="create"` SHALL use the secondary tone with the soft variant. The active `Tabs` tab SHALL be marked with a secondary indicator. `Badge` SHALL accept `purpose="tag"`, rendered with `--color-secondary-soft` and `--color-secondary-ink`.
 
 #### Scenario: Create and save side by side
 
@@ -68,7 +68,7 @@ Every palette and scheme SHALL define `--color-highlight`, the accent mixed into
 
 #### Scenario: Section title
 
-- **WHEN** `<Section title="Address">` renders
+- **WHEN** `<Section title="Address">` renders in a generated theme with `headingColor: secondary`
 - **THEN** its heading text is `--color-secondary-ink`
 
 ### Requirement: Accent marks checked, current and highlighted states
@@ -87,7 +87,7 @@ A checked `Checkbox`, `Progress` with no purpose, and the selected day in `DateP
 
 ### Requirement: Primary marks the main action, links and the current place
 
-Solid primary SHALL stay on `save` and `confirm`, `Range` and the focus ring. Text links SHALL use `--color-primary-ink`. The current item in `SideNav` and `Menu` SHALL use `--color-primary-soft` with `--color-primary-ink` text.
+Solid primary SHALL stay on `save` and `confirm`, `Range` and the focus ring. Text links SHALL use `--color-primary-ink`. The current item in `SideNav` and `Menu` SHALL use `--color-primary-soft` with `--color-primary-ink` text. The current `SideNav` item's rail marker SHALL be primary unless the theme sets `--nav-marker`.
 
 #### Scenario: Link on a pale primary
 
@@ -97,7 +97,7 @@ Solid primary SHALL stay on `save` and `confirm`, `Range` and the focus ring. Te
 #### Scenario: Current side nav item
 
 - **WHEN** `SideNav` renders with the Calendar link current
-- **THEN** that item has a primary-soft background, primary-ink text and a secondary-ink rail marker, and keeps `aria-current="page"`
+- **THEN** that item has a primary-soft background and primary-ink text, and keeps `aria-current="page"`
 
 ### Requirement: Neutral paints the navbar, edit actions and tooltips
 
@@ -121,3 +121,17 @@ The navbar SHALL use `--navbar-bg`, which follows neutral's hue unless a generat
 
 - **WHEN** two `Avatar`s fall back to initials for "Anna Nowak"
 - **THEN** both use the same chart colour
+
+### Requirement: Themes can colour headings and the side nav marker
+
+`Section` titles, `PageHeader` eyebrows and `SideNavSection` titles SHALL use `--heading-ink` when the theme sets it, and otherwise keep their own colours: inherited text, half-strength and 70% base content. The current `SideNavLink` marker SHALL use `--nav-marker` when set. Built-in palettes SHALL NOT set these tokens.
+
+#### Scenario: Palette without the tokens
+
+- **WHEN** the `budget` palette is active and `<Section title="Address">` renders
+- **THEN** the title has the inherited text colour
+
+#### Scenario: Generated theme with secondary headings
+
+- **WHEN** a generated theme has `headingColor: secondary`
+- **THEN** `Section` titles and the current side nav marker use `--color-secondary-ink`

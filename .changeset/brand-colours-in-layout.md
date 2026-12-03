@@ -2,7 +2,11 @@
 '@ksojecki/purpose-ui': minor
 ---
 
-Primary and secondary now show in more of the layout.
+Generated themes can show primary and secondary in more of the layout.
 
-- Theme configs take `navbarColor`: `neutral` (the default), `primary` or `secondary`. A strong navbar takes a deep shade of that colour and a light navbar a pale tint, and the navbar text still meets the contrast target. The theme generator has a "Navbar colour" control.
-- `Section` titles, the `PageHeader` eyebrow, `SideNavSection` titles and the current `SideNavLink`'s rail marker use `--color-secondary-ink`.
+- `navbarColor`: `neutral` (the default), `primary` or `secondary`.
+  - A strong navbar takes that colour near its own lightness, darkened only as far as the navbar text needs. A light navbar takes a pale tint.
+  - Muted seeds are lifted to a visible chroma.
+- `headingColor`: `neutral` (the default), `primary` or `secondary`. It sets the new `--heading-ink` and `--nav-marker` tokens, which colour `Section` titles, `PageHeader` eyebrows, `SideNavSection` titles and the current `SideNavLink` marker.
+  - Palettes that leave these tokens out, including the built-in ones, look as before.
+- The theme generator has "Navbar colour" and "Heading colour" controls.

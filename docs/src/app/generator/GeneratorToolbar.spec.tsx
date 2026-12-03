@@ -1,10 +1,13 @@
 import type { ThemeConfigInput } from '@ksojecki/purpose-ui/theme-generator';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { clearStoredTheme, storeTheme } from '@ksojecki/purpose-ui/theming';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { applyThemeChoice, CUSTOM_THEME_KEY } from '../theme/themeChoice';
 import { GeneratorToolbar } from './GeneratorToolbar';
 import { generated, STARTER_CONFIG } from './generatorConfig';
+import { LIVE_THEME_KEY } from './liveTheme';
 
-function renderToolbar(config: ThemeConfigInput, valid = true) {
+function toolbar(config: ThemeConfigInput, valid = true) {
   const { theme, css } = generated(config);
   return (
     <MemoryRouter>
@@ -19,39 +22,81 @@ function renderToolbar(config: ThemeConfigInput, valid = true) {
   );
 }
 
+const useOnSite = () => screen.getByRole('checkbox', { name: 'Use on this site' });
+const siteTheme = () => document.documentElement.dataset.theme;
+
 describe('GeneratorToolbar', () => {
+  beforeEach(() => {
+    document.documentElement.dataset.theme = 'generic';
+  });
+
   afterEach(() => {
+    clearStoredTheme(CUSTOM_THEME_KEY);
     localStorage.clear();
     delete document.documentElement.dataset.theme;
   });
 
   it('applies the theme to the site from the toolbar, without opening Export', () => {
-    render(renderToolbar(STARTER_CONFIG));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Use on this site' }));
-    expect(document.documentElement.dataset.theme).toBe(STARTER_CONFIG.name);
+    render(toolbar(STARTER_CONFIG));
+    fireEvent.click(useOnSite());
+    expect(siteTheme()).toBe(STARTER_CONFIG.name);
+    expect(useOnSite()).toBeChecked();
   });
 
-  it('keeps the site in step with later changes while checked', () => {
-    const { rerender } = render(renderToolbar(STARTER_CONFIG));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Use on this site' }));
-    rerender(renderToolbar({ ...STARTER_CONFIG, name: 'renamed' }));
-    expect(document.documentElement.dataset.theme).toBe('renamed');
-    expect(localStorage.getItem('ui-docs-custom-theme')).toContain('renamed');
+  it('keeps the site in step with later changes while checked', async () => {
+    const { rerender } = render(toolbar(STARTER_CONFIG));
+    fireEvent.click(useOnSite());
+    rerender(toolbar({ ...STARTER_CONFIG, name: 'renamed' }));
+    await waitFor(() => expect(siteTheme()).toBe('renamed'));
+    expect(localStorage.getItem(CUSTOM_THEME_KEY)).toContain('renamed');
   });
 
   it('switches the site back to its earlier palette when unchecked', () => {
-    document.documentElement.dataset.theme = 'budget';
-    const { rerender } = render(renderToolbar(STARTER_CONFIG));
-    const checkbox = screen.getByRole('checkbox', { name: 'Use on this site' });
-    fireEvent.click(checkbox);
-    fireEvent.click(checkbox);
-    rerender(renderToolbar({ ...STARTER_CONFIG, name: 'renamed' }));
-    expect(document.documentElement.dataset.theme).toBe('budget');
-    expect(checkbox).not.toBeChecked();
+    applyThemeChoice({ palette: 'budget', scheme: 'light' });
+    render(toolbar(STARTER_CONFIG));
+    fireEvent.click(useOnSite());
+    fireEvent.click(useOnSite());
+    expect(siteTheme()).toBe('budget');
+    expect(useOnSite()).not.toBeChecked();
+    expect(localStorage.getItem(CUSTOM_THEME_KEY)).toBeNull();
+  });
+
+  it('restores the custom theme saved before when unchecked', async () => {
+    const earlier = { ...STARTER_CONFIG, name: 'earlier' };
+    storeTheme(CUSTOM_THEME_KEY, earlier, 'light');
+    applyThemeChoice({ palette: 'custom', scheme: 'light' }, 'earlier');
+    const { rerender } = render(toolbar(STARTER_CONFIG));
+    fireEvent.click(useOnSite());
+    rerender(toolbar({ ...STARTER_CONFIG, name: 'edited' }));
+    await waitFor(() => expect(siteTheme()).toBe('edited'));
+    fireEvent.click(useOnSite());
+    expect(siteTheme()).toBe('earlier');
+    expect(localStorage.getItem(CUSTOM_THEME_KEY)).toContain('earlier');
+  });
+
+  it('shows the box checked again after leaving and coming back', () => {
+    const first = render(toolbar(STARTER_CONFIG));
+    fireEvent.click(useOnSite());
+    first.unmount();
+    render(toolbar(STARTER_CONFIG));
+    expect(useOnSite()).toBeChecked();
+  });
+
+  it('stops following edits once the custom theme is removed', async () => {
+    const { rerender } = render(toolbar(STARTER_CONFIG));
+    fireEvent.click(useOnSite());
+    // The Export panel is a native popover, closed in jsdom, so its button is found among hidden ones.
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Remove custom theme' }));
+    expect(localStorage.getItem(LIVE_THEME_KEY)).toBeNull();
+    expect(useOnSite()).not.toBeChecked();
+    rerender(toolbar({ ...STARTER_CONFIG, name: 'after' }));
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    expect(siteTheme()).toBe('generic');
+    expect(localStorage.getItem(CUSTOM_THEME_KEY)).toBeNull();
   });
 
   it('disables it while the config has errors', () => {
-    render(renderToolbar(STARTER_CONFIG, false));
-    expect(screen.getByRole('checkbox', { name: 'Use on this site' })).toBeDisabled();
+    render(toolbar(STARTER_CONFIG, false));
+    expect(useOnSite()).toBeDisabled();
   });
 });
