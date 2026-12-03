@@ -54,7 +54,7 @@ Every palette and scheme SHALL define `--color-highlight`, the accent mixed into
 
 ### Requirement: Secondary marks creation, tags and the active tab
 
-`Button` and `Link asButton` with `purpose="create"` SHALL use the secondary tone with the soft variant. The active `Tabs` tab SHALL be marked with a secondary indicator. `Badge` SHALL accept `purpose="tag"`, rendered with `--color-secondary-soft` and `--color-secondary-ink`.
+`Button` and `Link asButton` with `purpose="create"` SHALL use the secondary tone with the soft variant. The active `Tabs` tab SHALL be marked with a secondary indicator. `Badge` SHALL accept `purpose="tag"`, rendered with `--color-secondary-soft` and `--color-secondary-ink`. The `Section` title, the `PageHeader` eyebrow, `SideNavSection` titles and the rail marker of the current `SideNavLink` SHALL use `--color-secondary-ink`.
 
 #### Scenario: Create and save side by side
 
@@ -65,6 +65,11 @@ Every palette and scheme SHALL define `--color-highlight`, the accent mixed into
 
 - **WHEN** `<Badge purpose="tag">Home</Badge>` renders
 - **THEN** its background is `--color-secondary-soft` and its text is `--color-secondary-ink`
+
+#### Scenario: Section title
+
+- **WHEN** `<Section title="Address">` renders
+- **THEN** its heading text is `--color-secondary-ink`
 
 ### Requirement: Accent marks checked, current and highlighted states
 
@@ -92,15 +97,15 @@ Solid primary SHALL stay on `save` and `confirm`, `Range` and the focus ring. Te
 #### Scenario: Current side nav item
 
 - **WHEN** `SideNav` renders with the Calendar link current
-- **THEN** that item has a primary-soft background and primary-ink text, and keeps `aria-current="page"`
+- **THEN** that item has a primary-soft background, primary-ink text and a secondary-ink rail marker, and keeps `aria-current="page"`
 
 ### Requirement: Neutral paints the navbar, edit actions and tooltips
 
-The navbar SHALL use `--navbar-bg`, which follows neutral's hue. `purpose="edit"` SHALL stay a soft neutral button. `Tooltip` SHALL use the neutral fill with neutral content.
+The navbar SHALL use `--navbar-bg`, which follows neutral's hue unless a generated theme sets `navbarColor`. `purpose="edit"` SHALL stay a soft neutral button. `Tooltip` SHALL use the neutral fill with neutral content.
 
 #### Scenario: Neutral pinned to a warm grey
 
-- **WHEN** neutral is pinned to `#4a3f35` and primary is blue
+- **WHEN** neutral is pinned to `#4a3f35`, primary is blue and `navbarColor` is not set
 - **THEN** the navbar background has the neutral's hue, not primary's
 
 ### Requirement: Chart colours paint data series and initials

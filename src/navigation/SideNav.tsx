@@ -3,6 +3,7 @@ import { NavLink, useLocation, type To } from 'react-router';
 import { Button } from '../actions/Button';
 import { IconButton } from '../actions/IconButton';
 import { TbMenu2, TbX } from '../icons';
+import { SECONDARY_INK_BORDER, SECONDARY_INK_TEXT } from '../internal/roleInk';
 
 export interface SideNavProps {
   /** `SideNavSection` elements. */
@@ -43,8 +44,7 @@ export interface SideNavLinkProps {
 
 const LINK_CLASS_NAME =
   '-ml-px block border-l-2 py-1.5 pr-2 pl-3 text-sm leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
-const ACTIVE_LINK_CLASS_NAME =
-  'border-primary bg-(--color-primary-soft) font-semibold text-[var(--color-primary-ink,var(--color-primary))]';
+const ACTIVE_LINK_CLASS_NAME = `${SECONDARY_INK_BORDER} bg-(--color-primary-soft) font-semibold text-[var(--color-primary-ink,var(--color-primary))]`;
 /** Tailwind's `lg` breakpoint, from which the sections render inline. */
 const INLINE_QUERY = '(min-width: 64rem)';
 const IDLE_LINK_CLASS_NAME =
@@ -173,7 +173,7 @@ export function SideNavSection({ children, title }: SideNavSectionProps) {
     <div className="mt-6 first:mt-0">
       {title === undefined ? null : (
         <p
-          className="mb-2 pl-3.5 text-xs font-semibold tracking-wide text-base-content/70 uppercase"
+          className={`mb-2 pl-3.5 text-xs font-semibold tracking-wide uppercase ${SECONDARY_INK_TEXT}`}
           id={titleId}
         >
           {title}
@@ -193,7 +193,7 @@ export function SideNavSection({ children, title }: SideNavSectionProps) {
 
 /**
  * Router link in a `SideNavSection`. While its route matches it gets `aria-current="page"`
- * and a primary marker on the section rail.
+ * and a secondary marker on the section rail.
  *
  * @example
  * ```tsx

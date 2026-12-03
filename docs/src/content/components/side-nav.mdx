@@ -5,7 +5,7 @@ group: navigation
 components: [SideNav, SideNavSection, SideNavLink]
 ---
 
-Put `SideNavLink` router links in titled `SideNavSection` groups inside one `SideNav`. A link whose route matches gets `aria-current="page"`, a primary marker on the section rail and a `primary-soft` background with `primary-ink` text. This site's sidebar is a `SideNav`.
+Put `SideNavLink` router links in titled `SideNavSection` groups inside one `SideNav`. A link whose route matches gets `aria-current="page"`, a `secondary-ink` marker on the section rail and a `primary-soft` background with `primary-ink` text. Section titles use `secondary-ink` too. This site's sidebar is a `SideNav`.
 
 From the `lg` breakpoint the sections render inline, so place `SideNav` in a sidebar column and make that column sticky if the page is long. Below `lg` only a button labelled `openLabel` is shown; it opens the sections in a drawer from the start edge. Narrow this window, or open the page on a phone, to see it.
 

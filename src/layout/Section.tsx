@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { Heading } from '../typography/Heading';
 import { joinClassNames } from '../internal/classNames';
+import { SECONDARY_INK_TEXT } from '../internal/roleInk';
 import { Paragraph } from '../typography/Paragraph';
 
 export interface SectionProps extends Omit<ComponentPropsWithoutRef<'section'>, 'title'> {
@@ -55,7 +56,7 @@ export function Section({
         )}
       >
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <Heading className="font-semibold" level={2}>
+          <Heading className={joinClassNames('font-semibold', SECONDARY_INK_TEXT)} level={2}>
             {title}
           </Heading>
           {description !== undefined ? <Paragraph tone="muted">{description}</Paragraph> : null}

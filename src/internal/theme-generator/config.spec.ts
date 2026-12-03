@@ -62,6 +62,14 @@ describe('parseThemeConfig', () => {
     ]);
   });
 
+  it('keeps a navbar colour and names an unknown one', () => {
+    expect(parseThemeConfig({ ...minimal, navbarColor: 'primary' }).navbarColor).toBe('primary');
+    expect(parseThemeConfig(minimal).navbarColor).toBeUndefined();
+    expect(issuesOf({ ...minimal, navbarColor: 'accent' })).toEqual([
+      { path: 'navbarColor', message: 'Expected "neutral", "primary" or "secondary".' },
+    ]);
+  });
+
   it('rejects an unknown version', () => {
     expect(issuesOf({ ...minimal, version: 2 })).toEqual([
       { path: 'version', message: 'This package version supports config version 1.' },
@@ -189,6 +197,8 @@ describe('theme-config.schema.json', () => {
     ['strong navbar', { ...minimal, navbar: 'strong' }],
     ['light navbar', { ...minimal, navbar: 'light' }],
     ['unknown navbar', { ...minimal, navbar: 'brand' }],
+    ['primary navbar', { ...minimal, navbarColor: 'primary' }],
+    ['unknown navbar colour', { ...minimal, navbarColor: 'accent' }],
     ['bad radius preset', { ...minimal, shape: { radius: 'pill' } }],
     ['radius too large', { ...minimal, shape: { radius: { selector: 9, field: 0, box: 0 } } }],
     ['radius missing box', { ...minimal, shape: { radius: { selector: 1, field: 1 } } }],

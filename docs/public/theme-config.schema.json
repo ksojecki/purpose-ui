@@ -91,6 +91,11 @@
       "enum": ["strong", "light"],
       "default": "strong"
     },
+    "navbarColor": {
+      "description": "Seed whose hue colours the navbar: neutral, or a deep shade (strong) or pale tint (light) of primary or secondary.",
+      "enum": ["neutral", "primary", "secondary"],
+      "default": "neutral"
+    },
     "shape": {
       "type": "object",
       "additionalProperties": false,

@@ -7,16 +7,11 @@ import {
   measurableColour,
   type ContrastPair,
 } from './contrast';
-import {
-  DEFAULT_TINT,
-  type NavbarStyle,
-  type RadiusValues,
-  type Scheme,
-  type ThemeConfig,
-} from './config';
+import { DEFAULT_TINT, type RadiusValues, type Scheme, type ThemeConfig } from './config';
 import { SCHEMES, SEED_ROLES, STATUS_ROLES, type ColorRole } from './roles';
 import { chartTokens } from './chartTokens';
 import { inkTokens, shareTokens } from './inkTokens';
+import { navbarTokens } from './navbarTokens';
 import { contentFor, nearestPassing, seedOf, walk, type Seed } from './lightness';
 import type { ThemeTokens } from './tokens';
 
@@ -29,10 +24,6 @@ const DARK_CHROMA_SHARE = 0.9;
 /** Base-100 chroma at `tint: 100`; base-200, base-300 and paper scale from it. */
 const MAX_SURFACE_C = 0.045;
 const MAX_PAPER_C = 0.06;
-const NAVBAR_MIN_C = 0.03;
-const NAVBAR_TINT_C = 0.04;
-/** A grey neutral keeps a grey navbar: navbar chroma stays within this multiple of neutral's. */
-const NAVBAR_NEUTRAL_SHARE = 3.5;
 /** Hues of the generic palette's status colours, used when a config leaves one out. */
 const DEFAULT_STATUS_HUES: Record<(typeof STATUS_ROLES)[number], number> = {
   info: 250,
@@ -206,40 +197,10 @@ function shapeTokens(config: ThemeConfig): ThemeTokens {
   };
 }
 
-function navbarChroma(config: ThemeConfig, neutral: Seed) {
-  const share = (config.tint ?? DEFAULT_TINT) / 100;
-  return Math.min(NAVBAR_MIN_C + NAVBAR_TINT_C * share, neutral.c * NAVBAR_NEUTRAL_SHARE);
-}
-
-/** Navbar lightness: background and content for each style and scheme. */
-const NAVBAR_L: Record<NavbarStyle, Record<Scheme, { bg: number; content: number }>> = {
-  strong: { light: { bg: 0.3, content: 0.97 }, dark: { bg: 0.17, content: 0.93 } },
-  // Light sits between base-200 and base-100 in light mode, and just above base-100 in dark mode.
-  light: { light: { bg: 0.97, content: 0.26 }, dark: { bg: 0.29, content: 0.93 } },
-};
-/** A pale navbar takes half the chroma, so it reads as a tinted surface rather than a colour. */
-const LIGHT_NAVBAR_C_SHARE = 0.5;
-
-function navbarTokens(
-  config: ThemeConfig,
-  scheme: Scheme,
-  chroma: number,
-  hue: number | undefined,
-) {
-  const style = config.navbar ?? 'strong';
-  const { bg, content } = NAVBAR_L[style][scheme];
-  const bgC = style === 'light' ? chroma * LIGHT_NAVBAR_C_SHARE : chroma;
-  return {
-    'navbar-bg': hexOf(bg, bgC, hue),
-    'navbar-content': hexOf(content, Math.min(chroma, style === 'light' ? 0.02 : 0.01), hue),
-  };
-}
-
 function surfaceTokens(config: ThemeConfig, ctx: SchemeContext): ThemeTokens {
   const light = ctx.scheme === 'light';
   const { neutral } = ctx;
   const paperC = Math.min(ctx.surfaceC * 1.4, MAX_PAPER_C);
-  const navbarC = navbarChroma(config, neutral);
   return {
     'paper-dark': hexOf(light ? 0.915 : 0.35, paperC, neutral.h),
     'paper-border': hexOf(light ? 0.82 : 0.39, paperC, neutral.h),
@@ -247,7 +208,7 @@ function surfaceTokens(config: ThemeConfig, ctx: SchemeContext): ThemeTokens {
       ctx.base100,
       ctx.base200,
     ]),
-    ...navbarTokens(config, ctx.scheme, navbarC, neutral.h),
+    ...navbarTokens(config, ctx.scheme, neutral),
     'control-border': neutralInk(ctx, 0.03, BASE_L[ctx.scheme][300], BOUNDARY_THRESHOLD, [
       ctx.base100,
     ]),

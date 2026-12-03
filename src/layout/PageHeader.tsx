@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { Heading } from '../typography/Heading';
 import { joinClassNames } from '../internal/classNames';
+import { SECONDARY_INK_TEXT } from '../internal/roleInk';
 import { Paragraph } from '../typography/Paragraph';
 
 export interface PageHeaderProps extends Omit<ComponentPropsWithoutRef<'header'>, 'title'> {
@@ -60,7 +61,12 @@ export function PageHeader({
       >
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           {eyebrow !== undefined ? (
-            <div className="text-sm font-medium uppercase tracking-[0.16em] text-base-content/50">
+            <div
+              className={joinClassNames(
+                'text-sm font-medium uppercase tracking-[0.16em]',
+                SECONDARY_INK_TEXT,
+              )}
+            >
               {eyebrow}
             </div>
           ) : null}
