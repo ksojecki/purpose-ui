@@ -21,7 +21,9 @@ export interface SegmentedControlProps {
   value: string;
 }
 
-const TRACK_CLASS_NAME = 'gap-1 rounded-field border border-(--control-border) bg-base-200 p-1';
+const TRACK_CLASS_NAME = 'gap-0.5 rounded-field border border-(--control-border) bg-base-200 p-0.5';
+// The track's 1px border and 2px padding come out of each option, so the control is as tall as a Button of the same size.
+const OPTION_CLASS_NAME = 'h-[calc(var(--size)-6px)]';
 
 /**
  * Single-selection toggle group: a bordered track with the selected option as a bordered sheet-coloured pill.
@@ -57,7 +59,9 @@ export const SegmentedControl = ({
       return (
         <Button
           aria-pressed={selected}
-          className={fullWidth ? 'flex-1 px-1 whitespace-nowrap' : undefined}
+          className={
+            fullWidth ? `${OPTION_CLASS_NAME} flex-1 px-1 whitespace-nowrap` : OPTION_CLASS_NAME
+          }
           disabled={option.disabled}
           key={option.value}
           onClick={() => onChange(option.value)}

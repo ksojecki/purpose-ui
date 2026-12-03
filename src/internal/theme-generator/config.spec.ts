@@ -54,6 +54,14 @@ describe('parseThemeConfig', () => {
     ]);
   });
 
+  it('keeps a navbar style and names an unknown one', () => {
+    expect(parseThemeConfig({ ...minimal, navbar: 'light' }).navbar).toBe('light');
+    expect(parseThemeConfig(minimal).navbar).toBeUndefined();
+    expect(issuesOf({ ...minimal, navbar: 'brand' })).toEqual([
+      { path: 'navbar', message: 'Expected "strong" or "light".' },
+    ]);
+  });
+
   it('rejects an unknown version', () => {
     expect(issuesOf({ ...minimal, version: 2 })).toEqual([
       { path: 'version', message: 'This package version supports config version 1.' },
@@ -178,6 +186,9 @@ describe('theme-config.schema.json', () => {
     ['tint negative', { ...minimal, tint: -1 }],
     ['fractional tint', { ...minimal, tint: 12.5 }],
     ['tint as text', { ...minimal, tint: '25' }],
+    ['strong navbar', { ...minimal, navbar: 'strong' }],
+    ['light navbar', { ...minimal, navbar: 'light' }],
+    ['unknown navbar', { ...minimal, navbar: 'brand' }],
     ['bad radius preset', { ...minimal, shape: { radius: 'pill' } }],
     ['radius too large', { ...minimal, shape: { radius: { selector: 9, field: 0, box: 0 } } }],
     ['radius missing box', { ...minimal, shape: { radius: { selector: 1, field: 1 } } }],

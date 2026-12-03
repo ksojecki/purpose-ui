@@ -1,4 +1,4 @@
-import { ColorWheel, type ColorWheelHandle } from '@ksojecki/purpose-ui/forms';
+import { ColorWheel, SegmentedControl, type ColorWheelHandle } from '@ksojecki/purpose-ui/forms';
 import type { ReactNode } from 'react';
 import {
   SEED_ROLES,
@@ -62,7 +62,7 @@ function KeptValuesNote({ config }: { config: ThemeConfigInput }) {
   return <p className="text-sm">Has {kept.join(' and ')}, kept from the loaded config.</p>;
 }
 
-/** Every theme control in one column: wheel, harmony, sliders, seeds, status colours and shape. */
+/** Every theme control in one column: wheel, harmony, sliders, seeds, status colours, shape and navbar. */
 export function ControlRail({ config, onChange, seeds }: RailProps) {
   const handles = wheelHandles(config, seeds);
   const moveHandle = (id: string, value: string) => {
@@ -103,6 +103,20 @@ export function ControlRail({ config, onChange, seeds }: RailProps) {
       </RailGroup>
       <RailGroup title="Shape">
         <ShapeControls config={config} onChange={onChange} />
+      </RailGroup>
+      <RailGroup title="Navbar">
+        <SegmentedControl
+          label="Navbar style"
+          onChange={(next) =>
+            onChange({ ...config, navbar: next === 'light' ? 'light' : 'strong' })
+          }
+          options={[
+            { value: 'strong', label: 'Strong' },
+            { value: 'light', label: 'Light' },
+          ]}
+          size="sm"
+          value={config.navbar ?? 'strong'}
+        />
       </RailGroup>
       <KeptValuesNote config={config} />
     </div>

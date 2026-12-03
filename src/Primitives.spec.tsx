@@ -306,6 +306,22 @@ describe('SegmentedControl', () => {
     );
   });
 
+  it('takes the track padding and border out of each option, so it matches a Button of its size', () => {
+    render(
+      <SegmentedControl
+        label="View"
+        onChange={() => undefined}
+        options={[{ value: 'list', label: 'List' }]}
+        size="sm"
+        value="list"
+      />,
+    );
+    expect(screen.getByRole('group', { name: 'View' }).className).toContain('p-0.5');
+    const option = screen.getByRole('button', { name: 'List' });
+    expect(option.className).toContain('btn-sm');
+    expect(option.className).toContain('h-[calc(var(--size)-6px)]');
+  });
+
   it('shares the container width equally when fullWidth is set', () => {
     render(
       <SegmentedControl

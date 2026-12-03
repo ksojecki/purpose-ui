@@ -241,7 +241,7 @@ The chroma of `--color-base-100`, `-200` and `-300`, `--paper-dark` and `--paper
 
 ### Requirement: Navbar follows neutral
 
-`--navbar-bg` and `--navbar-content` SHALL take neutral's hue. Navbar chroma SHALL rise with `tint` from 0.03 to 0.07, and SHALL stay within 3.5 times neutral's chroma, so a grey neutral gives a grey navbar. Their pair SHALL meet the contrast target.
+`--navbar-bg` and `--navbar-content` SHALL take neutral's hue. Navbar chroma SHALL rise with `tint` from 0.03 to 0.07, and SHALL stay within 3.5 times neutral's chroma, so a grey neutral gives a grey navbar. A `light` navbar background SHALL take half that chroma. Focused controls on the navbar, outside popovers, SHALL be outlined in `--navbar-content`. Their pair SHALL meet the contrast target.
 
 #### Scenario: Grey neutral
 
@@ -271,3 +271,17 @@ Generated themes SHALL define the soft, ink, chart and highlight tokens describe
 
 - **WHEN** `overrides.dark` sets `color-base-content` and leaves `highlight-share` unset
 - **THEN** the dark highlight share is sized against the overridden base-content, and an overridden `highlight-share` is kept as given
+
+### Requirement: Config chooses a strong or light navbar
+
+The config SHALL accept an optional top-level `navbar`, `strong` or `light`, default `strong`. Any other value SHALL be a config issue at path `navbar`. `strong` SHALL keep the dark navbar. `light` SHALL give the light scheme a navbar lighter than base-200 with dark content, and the dark scheme a navbar lighter than base-100. Both styles SHALL take neutral's hue and meet the contrast target.
+
+#### Scenario: Light navbar
+
+- **WHEN** a config with `navbar: "light"` is generated with target AA
+- **THEN** the light `--navbar-bg` has OKLCH lightness above 0.9, `--navbar-content` is darker than it, and the `navbar-content on navbar-bg` pair passes in both schemes
+
+#### Scenario: Unknown navbar style
+
+- **WHEN** a config has `navbar: "brand"`
+- **THEN** parsing fails with an issue at `navbar`

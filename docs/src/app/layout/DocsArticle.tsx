@@ -13,8 +13,9 @@ interface DocsArticleProps {
 /** Page header, body and, on wide screens, the contents list beside the body. */
 export function DocsArticle({ children, header, headings, wide = false }: DocsArticleProps) {
   if (wide) {
+    // Tools start right under their title; prose pages keep the larger gap.
     return (
-      <article className="flex flex-col gap-8">
+      <article className="flex flex-col gap-4">
         {header}
         <div className="flex min-w-0 flex-col gap-6">{children}</div>
       </article>

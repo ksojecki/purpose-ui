@@ -117,6 +117,16 @@ describe('ControlRail', () => {
     );
   });
 
+  it('switches the navbar between strong and light', () => {
+    render(<Harness />);
+    const navbar = screen.getByRole('group', { name: 'Navbar style' });
+    expect(navbar).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Light' }));
+    expect(seen.config.navbar).toBe('light');
+    fireEvent.click(screen.getByRole('button', { name: 'Strong' }));
+    expect(seen.config.navbar).toBe('strong');
+  });
+
   it('keeps loaded overrides and says so while the harmony changes', () => {
     const loaded = { ...STARTER_CONFIG, overrides: { dark: { 'color-primary': '#88ccdd' } } };
     render(<Harness initial={loaded} />);

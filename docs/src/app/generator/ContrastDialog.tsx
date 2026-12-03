@@ -63,7 +63,7 @@ export function ContrastReport({ report, target }: { report: ContrastPair[]; tar
   );
 }
 
-/** The button that opens the report: a warning when pairs miss the target, otherwise a plain link to it. */
+/** The button that opens the report: a warning when pairs miss the target, otherwise an outline button like Export. */
 function StatusButton({
   failing,
   onOpen,
@@ -82,7 +82,7 @@ function StatusButton({
     );
   }
   return (
-    <Button onClick={onOpen} size="sm" tone="ghost" type="button">
+    <Button onClick={onOpen} size="sm" type="button" variant="outline">
       Contrast report
     </Button>
   );

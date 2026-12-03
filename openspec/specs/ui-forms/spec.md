@@ -376,3 +376,12 @@ With `size="fluid"`, the wheel SHALL fill its container's width up to 352 CSS px
 
 - **WHEN** the container of a fluid wheel narrows from 343 px to 240 px
 - **THEN** the wheel shrinks to 240 px and redraws without blurring, and the handles stay on their colours
+
+### Requirement: SegmentedControl matches button height
+
+A `SegmentedControl` SHALL be as tall as a `Button` of the same `size`, track border and padding included, so it lines up with inputs and buttons in a toolbar.
+
+#### Scenario: Small toolbar
+
+- **WHEN** a `SegmentedControl size="sm"` sits next to a `Button size="sm"`
+- **THEN** both are 32 px tall
