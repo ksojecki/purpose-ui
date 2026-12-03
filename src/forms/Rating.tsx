@@ -1,4 +1,4 @@
-import { useId, useRef, type KeyboardEvent } from "react";
+import { useId, useRef, type KeyboardEvent } from 'react';
 
 export interface RatingProps {
   /** Accessible name of the rating group, for example "Rate this recipe". */
@@ -23,8 +23,8 @@ export interface RatingProps {
 
 const STAR_SIZE = 24;
 const STAR_POINTS =
-  "12,1.5 15.1,8.3 22.5,9.1 17,14.1 18.5,21.4 12,17.7 5.5,21.4 7,14.1 1.5,9.1 8.9,8.3";
-const STAR_CLASS_NAME = "mask mask-star-2 h-6 w-6";
+  '12,1.5 15.1,8.3 22.5,9.1 17,14.1 18.5,21.4 12,17.7 5.5,21.4 7,14.1 1.5,9.1 8.9,8.3';
+const STAR_CLASS_NAME = 'mask mask-star-2 h-6 w-6';
 
 function clampScore(score: number, max: number): number {
   return Math.min(Math.max(score, 1), max);
@@ -32,23 +32,23 @@ function clampScore(score: number, max: number): number {
 
 function starColorClassName(isFilled: boolean): string {
   if (isFilled) {
-    return "bg-accent";
+    return 'bg-accent';
   }
-  return "bg-base-300";
+  return 'bg-base-300';
 }
 
 function starFillClassName(isFilled: boolean): string {
   if (isFilled) {
-    return "fill-accent";
+    return 'fill-accent';
   }
-  return "fill-base-300";
+  return 'fill-base-300';
 }
 
 function scoreFromKey(key: string, value: number): number | null {
-  if (key === "ArrowRight" || key === "ArrowUp") {
+  if (key === 'ArrowRight' || key === 'ArrowUp') {
     return value + 1;
   }
-  if (key === "ArrowLeft" || key === "ArrowDown") {
+  if (key === 'ArrowLeft' || key === 'ArrowDown') {
     return value - 1;
   }
   return null;
@@ -63,13 +63,7 @@ function scoreFromKey(key: string, value: number): number | null {
  * <Rating label="Rate this recipe" onValueChange={setScore} value={score} />
  * ```
  */
-export function Rating({
-  label,
-  max = 5,
-  onValueChange,
-  readOnly = false,
-  value,
-}: RatingProps) {
+export function Rating({ label, max = 5, onValueChange, readOnly = false, value }: RatingProps) {
   const name = useId();
   const starRefs = useRef<Array<HTMLInputElement | null>>([]);
   const scores = Array.from({ length: max }, (_, index) => index + 1);
