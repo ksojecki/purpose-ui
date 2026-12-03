@@ -139,6 +139,12 @@ function resolveAlias(value: string | undefined, tokens: ThemeTokens) {
   return current;
 }
 
+/** A colour token followed through its aliases, or undefined when the result is not an opaque colour. */
+export function measurableColour(token: keyof ThemeTokens, tokens: ThemeTokens) {
+  const value = resolveAlias(tokens[token], tokens);
+  return isOpaqueColor(value) ? value : undefined;
+}
+
 /**
  * A share token such as `role-soft-share`, following aliases to a plain percentage from 0% to 100%.
  * Anything else (a calc(), a unit, a shared variable) cannot be measured here, so it gives undefined.

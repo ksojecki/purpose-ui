@@ -266,3 +266,8 @@ Generated themes SHALL define the soft, ink, chart and highlight tokens describe
 
 - **WHEN** a config with a white harmony base is generated with target AAA
 - **THEN** the report has `base-content on highlight` for both schemes, and the generated highlight share is low enough that it passes
+
+#### Scenario: Highlight with an overridden colour
+
+- **WHEN** `overrides.dark` sets `color-base-content` and leaves `highlight-share` unset
+- **THEN** the dark highlight share is sized against the overridden base-content, and an overridden `highlight-share` is kept as given

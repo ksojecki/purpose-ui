@@ -4,6 +4,7 @@ import {
   FOCUS_RING_SHARE,
   TEXT_THRESHOLD,
   contrastReport,
+  measurableColour,
   type ContrastPair,
 } from './contrast';
 import { DEFAULT_TINT, type RadiusValues, type Scheme, type ThemeConfig } from './config';
@@ -250,7 +251,7 @@ function deriveScheme(config: ThemeConfig, scheme: Scheme): ThemeTokens {
   const ctx = schemeContext(config, scheme);
   const roles = roleTokens(config, ctx);
   const base = baseTokens(ctx);
-  return {
+  const derived: ThemeTokens = {
     ...roles,
     ...base,
     ...shapeTokens(config),
@@ -264,8 +265,36 @@ function deriveScheme(config: ThemeConfig, scheme: Scheme): ThemeTokens {
       baseContent: base['color-base-content'] ?? '#000',
       threshold: ctx.threshold,
     }),
-    ...config.overrides?.[scheme],
   };
+  return withOverrides(derived, config.overrides?.[scheme], ctx);
+}
+
+/**
+ * Applies the scheme's overrides. Unless the highlight share is overridden too, it is sized again
+ * against the final accent, base-100 and base-content, so an overridden colour gets a share it reads on.
+ */
+function withOverrides(
+  derived: ThemeTokens,
+  overrides: ThemeTokens | undefined,
+  ctx: SchemeContext,
+): ThemeTokens {
+  const merged = { ...derived, ...overrides };
+  if (!overrides || overrides['highlight-share'] !== undefined) {
+    return merged;
+  }
+  const accent = measurableColour('color-accent', merged);
+  const base100 = measurableColour('color-base-100', merged);
+  const baseContent = measurableColour('color-base-content', merged);
+  if (!accent || !base100 || !baseContent) {
+    return merged;
+  }
+  const { 'highlight-share': highlightShare } = shareTokens(ctx.scheme, {
+    accent,
+    base100,
+    baseContent,
+    threshold: ctx.threshold,
+  });
+  return { ...merged, 'highlight-share': highlightShare };
 }
 
 /**
