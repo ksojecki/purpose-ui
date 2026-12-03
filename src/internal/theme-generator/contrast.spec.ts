@@ -88,4 +88,22 @@ describe('mixed backgrounds in the contrast report', () => {
     };
     expect(pairNamed(config, 'dark', 'base-content on highlight')?.pass).toBe(false);
   });
+
+  it('fails a highlight that is the page background, which hides the selection', () => {
+    const config: ThemeConfig = {
+      ...generic,
+      overrides: {
+        light: {
+          'color-base-100': '#fff',
+          'color-base-200': '#fff',
+          'color-base-300': '#fff',
+          'color-base-content': '#767676',
+          'color-accent': '#000',
+        },
+      },
+    };
+    const theme = generateTheme(config);
+    expect(theme.light['highlight-share']).toBe('0%');
+    expect(pairNamed(config, 'light', 'base-content on highlight')?.pass).toBe(false);
+  });
 });

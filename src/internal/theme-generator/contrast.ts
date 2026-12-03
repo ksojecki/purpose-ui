@@ -218,7 +218,9 @@ function mixPairs(scheme: Scheme, tokens: ThemeTokens, threshold: number): Contr
     },
     threshold,
   );
-  return [...soft, highlight];
+  // At 0% the highlight is base-100 itself, so selected text looks unselected even though it reads.
+  const invisible = highlight.pass && highlight.background === formatHex(bottom);
+  return [...soft, invisible ? { ...highlight, pass: false } : highlight];
 }
 
 export function contrastReport(

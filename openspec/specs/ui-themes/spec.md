@@ -255,7 +255,7 @@ The chroma of `--color-base-100`, `-200` and `-300`, `--paper-dark` and `--paper
 
 ### Requirement: Generated themes include the role tokens
 
-Generated themes SHALL define the soft, ink, chart and highlight tokens described in `ui-colour-roles`, and the contrast report SHALL list each ink pair and each chart content pair for both schemes. Pairs on a mixed background (soft tokens, the highlight) SHALL be measured on the unrounded mix, with shares followed through `var()` aliases; a share that is not a plain percentage fails.
+Generated themes SHALL define the soft, ink, chart and highlight tokens described in `ui-colour-roles`, and the contrast report SHALL list each ink pair and each chart content pair for both schemes. Pairs on a mixed background (soft tokens, the highlight) SHALL be measured on the unrounded mix, with shares followed through `var()` aliases; a share that is not a plain percentage fails. A highlight identical to base-100 fails, since the selection would not show.
 
 #### Scenario: Report lists ink pairs
 
