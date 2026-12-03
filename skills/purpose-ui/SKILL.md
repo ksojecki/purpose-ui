@@ -38,6 +38,7 @@ Each line starts with the components it describes.
 - `Button`: a labelled action; set `purpose` and `type`.
 - `ButtonGroup`: buttons that belong together.
 - `IconButton`: an icon-only action; always pass an accessible `label`.
+- `FloatingActionButton`: the main action of a page as an icon button fixed to a viewport corner; pass `label` and `placement`.
 - `ExpandToggle`: a chevron button with `aria-expanded` that shows and hides content elsewhere; pass `controls`.
 - `CopyButton`: an icon button that copies `value` to the clipboard and announces the result; pass a specific `label` such as "Copy link".
 - `EditButton`, `DeleteButton`, `NewButton`: icon actions with a fixed purpose and icon.
@@ -51,11 +52,13 @@ Each line starts with the components it describes.
 - `Metric`, `MetricGroup`: a labelled value and a row of them.
 - `Legend`: a key for a chart or map; items with `color` or `swatch`, and optional `value` and `share` bars.
 - `Avatar`: an image or initials for a person.
+- `Timeline`: events in order with connectors (`items` with `title`, `time`, `dateTime`, `description`, `icon`, `purpose`, `status`); `orientation="horizontal"` for a row. Set `status` so state is not only colour.
 
 ### feedback
 
 - `Alert`: a status message with a `StatusPurpose`.
 - `Badge`: a short status label.
+- `Status`: a small coloured dot for a state; give it a `label` or put the state in text beside it.
 - `Toast`, `ToastRegion`: transient notifications and the region that announces them.
 - `ToastProvider`, `useToast`: a toast queue with auto-hide and a visible limit; call `useToast().show()` from any component.
 - `Progress`, `Spinner`, `Skeleton`: determinate progress, indeterminate wait, and a loading placeholder.
@@ -75,7 +78,9 @@ Each line starts with the components it describes.
 - `NumberInput`: a number field with a `number | null` value and an optional `unit` suffix such as g or zł.
 - `DatePicker`, `TimePicker`: date and time entry.
 - `Calendar`: a visible month grid that picks one day (`value`, `month`, `onValueChange`, `onMonthChange`, `min`, `max`, `locale`); full keyboard map.
+- `Rating`: a star score as a radio group with arrow keys, or a `readOnly` image such as "4 out of 5".
 - `SegmentedControl`: one choice from a few options shown side by side.
+- `FilterGroup`: filter options where none may be selected, with a reset control; use `SegmentedControl` when one must always be chosen.
 - `FilterBar`, `FilterRow`: filters above a list or table.
 - `FormActions`: the submit and cancel row of a form.
 
@@ -85,9 +90,12 @@ Each line starts with the components it describes.
 - `PageContainer`: the width and padding of page content.
 - `PageHeader`: page title, description and actions.
 - `Section`: a titled block of a page.
+- `Hero`: the introduction at the top of a page, with optional media.
 - `Card`: a framed repeated item.
+- `Indicator`: a badge pinned to a corner of another element (`content`, `placement`, `label`, `hidden`).
 - `Divider`: a separator between plain sections.
 - `Disclosure`: content that opens and closes.
+- `Carousel`: a row of items that snap into place, with previous and next buttons.
 - `BottomSheet`: a panel that slides up on small screens.
 - `PublicLayout`, `Navbar`, `Footer`: the application shell and its parts.
 
@@ -98,6 +106,7 @@ Each line starts with the components it describes.
 - `Tabs`: tabs that switch between panels on one page (`items` with `id`, `label`, `content`; controlled `value`). Use `SegmentedControl` to change a value in place.
 - `Menu`, `MenuItem`, `MenuButton`, `MenuTitle`, `MenuNavLink`: vertical menus.
 - `SideNav`, `SideNavSection`, `SideNavLink`: sidebar navigation for docs or settings pages; below `lg` it is a button that opens a drawer.
+- `Dock`: bottom navigation bar of icon and label links for the main sections of an app on a phone.
 - `Dropdown`: a menu that opens from a trigger.
 - `NavMenu`, `NavMenuItem`, `NavMenuColumn`: site navigation.
 - `Pagination`: previous and next buttons with the page status for a paged list.
@@ -105,6 +114,7 @@ Each line starts with the components it describes.
 ### overlays
 
 - `ModalWindow`, `NativeDialog`: dialogs (`size`: `sm`, `md`, `lg`).
+- `Drawer`: side panel for navigation or filters, controlled with `open` and `onOpenChange` (`side`: `start`, `end`).
 - `ConsentBanner`, `ConsentSettings`: cookie consent.
 - `Popover`: help text or a short form in a panel that opens from a button; use `Dropdown` for a menu.
 

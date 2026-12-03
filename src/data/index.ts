@@ -9,3 +9,4 @@ export * from './DataTable';
 export * from './Metric';
 export * from './Legend';
 export * from './DescriptionList';
+export * from './Timeline';

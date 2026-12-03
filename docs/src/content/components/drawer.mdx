@@ -1,0 +1,18 @@
+---
+title: Drawer
+description: A side panel on the native dialog element, for navigation or filters.
+group: overlays
+components: [Drawer]
+---
+
+Control it with `open` and `onOpenChange`. Focus stays inside the panel, the page behind it is inert, and focus returns to the opener on close. Escape, the close button and a click on the backdrop call `onOpenChange(false)`.
+
+## Usage
+
+<Example name="drawer/basic" />
+
+## Side
+
+`side` sets the edge the panel slides in from: `start` (default) or `end`. The slide does not animate when the user prefers reduced motion.
+
+<Example name="drawer/end" />
