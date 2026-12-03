@@ -92,6 +92,15 @@ describe('ControlRail', () => {
     expect(Math.abs((after.h ?? 0) - (before.h ?? 0))).toBeLessThan(2);
   });
 
+  it('keeps stepping Vividness when hex rounding maps a step back to the same base', () => {
+    render(<Harness />);
+    const slider = screen.getByRole('slider', { name: 'Vividness' });
+    for (let value = Number((slider as HTMLInputElement).value) + 1; value <= 100; value += 1) {
+      fireEvent.change(slider, { target: { value: String(value) } });
+      expect((slider as HTMLInputElement).value).toBe(String(value));
+    }
+  });
+
   it('sets the tint', () => {
     render(<Harness />);
     fireEvent.change(screen.getByRole('slider', { name: 'Tint' }), { target: { value: '70' } });

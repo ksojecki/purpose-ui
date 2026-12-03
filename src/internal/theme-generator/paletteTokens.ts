@@ -35,7 +35,12 @@ function derivedPaletteTokens(
   return {
     ...inkTokens(palette, ctx),
     ...chartTokens(colours, scheme, ctx.threshold),
-    ...shareTokens(scheme),
+    ...shareTokens(scheme, {
+      accent: colours.accent,
+      base100: ctx.base100,
+      baseContent: read('color-base-content'),
+      threshold: ctx.threshold,
+    }),
   };
 }
 

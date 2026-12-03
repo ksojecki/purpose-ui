@@ -33,3 +33,22 @@ describe('pressed soft buttons in theme.css', () => {
     }
   });
 });
+
+describe('link colours in theme.css', () => {
+  it("sets role ink inside daisyUI's link layer, below text colour utilities", () => {
+    const block = css.slice(css.indexOf('@layer daisyui.l1.l2 {'));
+    expect(css).toMatch(/@layer utilities \{\s*@layer daisyui\.l1\.l2 \{\s*\.link-primary,/);
+    expect(block).toMatch(
+      /\.link-primary,\s*\.link-primary:hover \{\s*color: var\(--color-primary-ink, var\(--color-primary\)\);/,
+    );
+    expect(css).not.toMatch(/^\.link-primary \{/m);
+  });
+});
+
+describe('checked radio and switch colours in theme.css', () => {
+  it('paints the checked dot and knob with the accent ink, which reads on base-100', () => {
+    expect(css).toMatch(
+      /\.radio-accent,\s*\.toggle-accent:checked,\s*\.toggle-accent\[aria-checked='true'\] \{\s*--input-color: var\(--color-accent-ink, var\(--color-accent\)\);/,
+    );
+  });
+});

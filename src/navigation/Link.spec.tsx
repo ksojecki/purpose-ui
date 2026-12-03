@@ -47,7 +47,7 @@ describe('Link', () => {
     ]) {
       expect(css).toMatch(
         new RegExp(
-          `\\.link-${tone} \\{\\s*color: var\\(--color-${tone}-ink, var\\(--color-${tone}\\)\\);`,
+          `\\.link-${tone},\\s*\\.link-${tone}:hover \\{\\s*color: var\\(--color-${tone}-ink, var\\(--color-${tone}\\)\\);`,
         ),
       );
     }

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { generated, STARTER_CONFIG } from './generatorConfig';
 import { PreviewStage, type PreviewOptions } from './PreviewStage';
@@ -54,6 +54,11 @@ describe('PreviewStage', () => {
     expect(label).toHaveAttribute('aria-hidden', 'true');
     const autopay = screen.getByRole('checkbox', { name: 'Autopay' });
     expect(roleLabelOf(autopay)).toHaveTextContent('accent');
+  });
+
+  it('keeps the sample payments link from replacing the shared theme in the hash', () => {
+    renderStage();
+    expect(fireEvent.click(screen.getByRole('link', { name: 'See all payments' }))).toBe(false);
   });
 
   it('shows no role labels by default', () => {

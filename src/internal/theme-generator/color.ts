@@ -71,20 +71,23 @@ export function rgbAlpha(color: string, alpha: number) {
   return `rgb(${channel(rgb.r)} ${channel(rgb.g)} ${channel(rgb.b)} / ${alpha})`;
 }
 
-/** `color-mix(in oklab, top share, bottom)` for opaque colours, as hex. */
-export function mixOklab(top: string, share: number, bottom: string) {
+/**
+ * `color-mix(in oklab, top share, bottom)` for opaque colours. The channels stay unrounded, as the
+ * browser paints them; a hex copy could pass a contrast check that the painted colour misses.
+ */
+export function mixOklab(top: string, share: number, bottom: string): Color {
   const lab = converter('oklab');
   const a = lab(parse(top));
   const b = lab(parse(bottom));
   if (!a || !b) {
     throw new Error(`Not a colour: ${top} or ${bottom}`);
   }
-  return formatHex({
+  return {
     mode: 'oklab',
     l: a.l * share + b.l * (1 - share),
     a: a.a * share + b.a * (1 - share),
     b: a.b * share + b.b * (1 - share),
-  });
+  };
 }
 
 /** OKLab distance between two colours. */

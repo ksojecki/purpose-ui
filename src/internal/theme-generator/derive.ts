@@ -249,15 +249,21 @@ const DARK_SHADOW_TOKENS: ThemeTokens = {
 function deriveScheme(config: ThemeConfig, scheme: Scheme): ThemeTokens {
   const ctx = schemeContext(config, scheme);
   const roles = roleTokens(config, ctx);
+  const base = baseTokens(ctx);
   return {
     ...roles,
-    ...baseTokens(ctx),
+    ...base,
     ...shapeTokens(config),
     ...surfaceTokens(config, ctx),
     ...(scheme === 'light' ? lightShadowTokens(ctx) : DARK_SHADOW_TOKENS),
     ...inkTokens(roles, ctx),
     ...chartTokens(config.colors, scheme, ctx.threshold),
-    ...shareTokens(scheme),
+    ...shareTokens(scheme, {
+      accent: roles['color-accent'] ?? ctx.base100,
+      base100: ctx.base100,
+      baseContent: base['color-base-content'] ?? '#000',
+      threshold: ctx.threshold,
+    }),
     ...config.overrides?.[scheme],
   };
 }

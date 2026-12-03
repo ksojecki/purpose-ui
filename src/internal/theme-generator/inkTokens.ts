@@ -36,9 +36,30 @@ export function inkTokens(roles: ThemeTokens, ctx: InkContext): ThemeTokens {
   return tokens;
 }
 
-export function shareTokens(scheme: Scheme): ThemeTokens {
+/** Colours the highlight share depends on: selected text is base-content on accent mixed into base-100. */
+export interface HighlightColours {
+  accent: string;
+  base100: string;
+  baseContent: string;
+  threshold: number;
+}
+
+/** The scheme's highlight share in whole percent, lowered until base-content still reads on the mix. */
+function highlightPercent(scheme: Scheme, colours: HighlightColours) {
+  const { accent, base100, baseContent, threshold } = colours;
+  let percent = Math.round(HIGHLIGHT_SHARE[scheme] * 100);
+  while (
+    percent > 0 &&
+    contrastRatio(baseContent, mixOklab(accent, percent / 100, base100)) < threshold
+  ) {
+    percent -= 1;
+  }
+  return percent;
+}
+
+export function shareTokens(scheme: Scheme, highlight: HighlightColours): ThemeTokens {
   return {
     'role-soft-share': `${Math.round(ROLE_SOFT_SHARE[scheme] * 100)}%`,
-    'highlight-share': `${Math.round(HIGHLIGHT_SHARE[scheme] * 100)}%`,
+    'highlight-share': `${highlightPercent(scheme, highlight)}%`,
   };
 }

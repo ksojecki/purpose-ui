@@ -68,12 +68,12 @@ Every palette and scheme SHALL define `--color-highlight`, the accent mixed into
 
 ### Requirement: Accent marks checked, current and highlighted states
 
-Checked `Checkbox`, `Switch` and `Radio`, `Progress` with no purpose, and the selected day in `DatePicker` SHALL use the accent fill with accent content. The active `StepList` marker SHALL use `--color-accent-ink`. `Badge` SHALL accept `purpose="highlight"` in accent.
+A checked `Checkbox`, `Progress` with no purpose, and the selected day in `DatePicker` SHALL use the accent fill with accent content. A checked `Switch` knob and `Radio` dot sit on base-100 and SHALL use `--color-accent-ink`, so a pale accent stays visible. The active `StepList` marker SHALL use `--color-accent-ink`. `Badge` SHALL accept `purpose="highlight"` in accent.
 
 #### Scenario: Checked switch
 
-- **WHEN** a `Switch` is on
-- **THEN** its track is `--color-accent` and its knob is `--color-accent-content`
+- **WHEN** a `Switch` is on in a palette with a pale yellow accent
+- **THEN** its knob and border are `--color-accent-ink`, which reaches the contrast target on base-100
 
 #### Scenario: Active step
 

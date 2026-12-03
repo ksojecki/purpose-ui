@@ -334,37 +334,63 @@ body {
   background: var(--color-accent);
 }
 
-/* Text links use the role ink, which reaches the text contrast target on the page. */
-.link-primary {
-  color: var(--color-primary-ink, var(--color-primary));
-}
+/*
+ * Text links use the role ink, which reaches the text contrast target on the page. The rules sit
+ * in daisyUI's own link layer, so they replace its colours (hover included) while a text colour
+ * utility on the same element, such as text-primary-content in a brand navbar, still wins.
+ */
+@layer utilities {
+  @layer daisyui.l1.l2 {
+    .link-primary,
+    .link-primary:hover {
+      color: var(--color-primary-ink, var(--color-primary));
+    }
 
-.link-secondary {
-  color: var(--color-secondary-ink, var(--color-secondary));
-}
+    .link-secondary,
+    .link-secondary:hover {
+      color: var(--color-secondary-ink, var(--color-secondary));
+    }
 
-.link-accent {
-  color: var(--color-accent-ink, var(--color-accent));
-}
+    .link-accent,
+    .link-accent:hover {
+      color: var(--color-accent-ink, var(--color-accent));
+    }
 
-.link-neutral {
-  color: var(--color-neutral-ink, var(--color-neutral));
-}
+    .link-neutral,
+    .link-neutral:hover {
+      color: var(--color-neutral-ink, var(--color-neutral));
+    }
 
-.link-info {
-  color: var(--color-info-ink, var(--color-info));
-}
+    .link-info,
+    .link-info:hover {
+      color: var(--color-info-ink, var(--color-info));
+    }
 
-.link-success {
-  color: var(--color-success-ink, var(--color-success));
-}
+    .link-success,
+    .link-success:hover {
+      color: var(--color-success-ink, var(--color-success));
+    }
 
-.link-warning {
-  color: var(--color-warning-ink, var(--color-warning));
-}
+    .link-warning,
+    .link-warning:hover {
+      color: var(--color-warning-ink, var(--color-warning));
+    }
 
-.link-error {
-  color: var(--color-error-ink, var(--color-error));
+    .link-error,
+    .link-error:hover {
+      color: var(--color-error-ink, var(--color-error));
+    }
+
+    /*
+     * A checked radio dot and switch knob sit on base-100, so they use the accent ink, which reads
+     * there; a pale accent fill such as a road-sign yellow would all but vanish on white.
+     */
+    .radio-accent,
+    .toggle-accent:checked,
+    .toggle-accent[aria-checked='true'] {
+      --input-color: var(--color-accent-ink, var(--color-accent));
+    }
+  }
 }
 
 @layer components {

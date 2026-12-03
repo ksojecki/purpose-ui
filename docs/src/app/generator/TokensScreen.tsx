@@ -1,5 +1,5 @@
 import { SEED_ROLES, STATUS_ROLES, type ThemeTokens } from '@ksojecki/purpose-ui/theme-generator';
-import { wcagContrast } from 'culori';
+import { parse, wcagContrast } from 'culori';
 import { ROLE_LABELS } from './colourRoles';
 
 const CHART_SLOTS = [1, 2, 3, 4, 5, 6] as const;
@@ -16,6 +16,14 @@ function Chip({ colour, label }: { colour: string; label: string }) {
       {label}
     </span>
   );
+}
+
+/** The ink's ratio on base-100, or a dash when either is a value such as `var(--…)` that culori cannot read. */
+function ratioLabel(ink: string, base: string) {
+  if (!parse(ink) || !parse(base)) {
+    return 'Aa –';
+  }
+  return `Aa ${wcagContrast(ink, base).toFixed(2)}:1`;
 }
 
 /** Each role's fill, soft and ink with the ink's ratio on base-100, then the chart colours and surfaces. */
@@ -65,7 +73,7 @@ export function TokensScreen({ scheme, tokens }: { scheme: string; tokens: Theme
                   <span className="sr-only">{`${role} soft`}</span>
                 </td>
                 <td className="py-1 font-semibold" style={{ color: `var(--color-${role}-ink)` }}>
-                  {`Aa ${wcagContrast(ink, base).toFixed(2)}:1`}
+                  {ratioLabel(ink, base)}
                 </td>
               </tr>
             );

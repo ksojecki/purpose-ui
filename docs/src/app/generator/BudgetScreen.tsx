@@ -141,7 +141,10 @@ export function BudgetScreen({ scheme }: { scheme: string }) {
         <PaymentsTable scheme={scheme} />
         <p className="text-sm">
           <RoleLabel token="primary-ink">
-            <Link to="#">See all payments</Link>
+            {/* A sample link: following it would replace the shared theme in the URL hash. */}
+            <Link onClick={(event) => event.preventDefault()} to="#">
+              See all payments
+            </Link>
           </RoleLabel>
         </p>
       </div>
