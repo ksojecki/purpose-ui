@@ -77,6 +77,7 @@ Each line starts with the components it describes.
 - `SwatchPicker`: one colour from a fixed palette, as native radios; options take `label`, `color` (any CSS background), `description` and `marked`.
 - `NumberInput`: a number field with a `number | null` value and an optional `unit` suffix such as g or zł.
 - `DatePicker`, `TimePicker`: date and time entry.
+- `Rating`: a star score as a radio group with arrow keys, or a `readOnly` image such as "4 out of 5".
 - `SegmentedControl`: one choice from a few options shown side by side.
 - `FilterGroup`: filter options where none may be selected, with a reset control; use `SegmentedControl` when one must always be chosen.
 - `FilterBar`, `FilterRow`: filters above a list or table.
