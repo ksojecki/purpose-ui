@@ -546,6 +546,13 @@ summary:focus-visible,
   outline-color: var(--navbar-content);
 }
 
+/* From md the megamenu root is the inline bar, though it keeps popover for phones: its own triggers sit on the navbar. */
+@media (width >= 48rem) {
+  .paper-navbar .megamenu > :focus-visible {
+    outline-color: var(--navbar-content);
+  }
+}
+
 /* Navbar button rules skip popover panels rendered inside the navbar. */
 .paper-navbar .btn-ghost:not([popover] *) {
   color: var(--navbar-content);

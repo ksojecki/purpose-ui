@@ -59,4 +59,10 @@ describe('navbar focus in theme.css', () => {
       /\.paper-navbar :focus-visible:not\(\[popover\] \*\) \{\s*outline-color: var\(--navbar-content\);/,
     );
   });
+
+  it('does the same for megamenu triggers from md, where the megamenu is the inline bar', () => {
+    expect(css).toMatch(
+      /@media \(width >= 48rem\) \{\s*\.paper-navbar \.megamenu > :focus-visible \{\s*outline-color: var\(--navbar-content\);/,
+    );
+  });
 });
