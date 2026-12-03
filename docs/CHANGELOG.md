@@ -1,5 +1,11 @@
 # @ksojecki/purpose-ui-docs
 
+## 0.10.0
+
+### Patch Changes
+
+- 4bb6a1d: The theme generator's "Use on this site" is now a checkbox. While it is checked, the docs site follows every change to the theme. Unchecking it returns the site to the palette it showed before.
+
 ## 0.9.0
 
 No changes in this release.
