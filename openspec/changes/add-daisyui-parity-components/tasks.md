@@ -2,8 +2,8 @@
 
 ## 1. Group set-up
 
-- [ ] 1.1 Branch from `main` (AGENTS.md) and add a `src/layout/index.ts` export check; verify `pnpm typecheck` passes with no new components yet
-- [ ] 1.2 Add a `ui-layout` entry to the docs navigation if the docs list groups, and verify `pnpm build` then `pnpm docs:test` still pass
+- [x] 1.1 Branch from `main` (AGENTS.md) and add a `src/layout/index.ts` export check; verify `pnpm typecheck` passes with no new components yet
+- [x] 1.2 Add a `ui-layout` entry to the docs navigation if the docs list groups, and verify `pnpm build` then `pnpm docs:test` still pass
 
 ## 2. Status
 
@@ -84,8 +84,8 @@
 
 ## 13. Fieldset coverage
 
-- [ ] 13.1 Document `Field` without `controlId` as the fieldset and legend pattern in `docs/src/content/components/field.mdx`, with a grouped-radios example; verify `pnpm docs:test` passes
-- [ ] 13.2 Add a `Field` spec asserting the group is named by its legend; verify `pnpm test` passes
+- [x] 13.1 Document `Field` without `controlId` as the fieldset and legend pattern in `docs/src/content/components/field.mdx`, with a grouped-radios example; verify `pnpm docs:test` passes
+- [x] 13.2 Add a `Field` spec asserting the group is named by its legend; verify `pnpm test` passes
 
 ## 14. Integration
 
