@@ -18,6 +18,7 @@ export * from './ColorWheel';
 export * from './FileInput';
 export * from './Switch';
 export * from './SegmentedControl';
+export * from './FilterGroup';
 export * from './FilterBar';
 export * from './FilterRow';
 export * from './FormActions';

@@ -42,10 +42,10 @@
 
 ## 7. FilterGroup
 
-- [ ] 7.1 Implement `FilterGroup` in `src/forms/FilterGroup.tsx` (optional selection with reset control), with JSDoc on the component and every prop, and export it from `src/forms/index.ts`; verify `pnpm typecheck` passes
-- [ ] 7.2 Add `src/forms/FilterGroup.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `FilterGroup` in the delta spec; verify `pnpm test` passes
-- [ ] 7.3 Add `docs/src/content/components/filter-group.mdx` and `docs/src/examples/filter-group/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
-- [ ] 7.4 Add `FilterGroup` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
+- [x] 7.1 Implement `FilterGroup` in `src/forms/FilterGroup.tsx` (optional selection with reset control), with JSDoc on the component and every prop, and export it from `src/forms/index.ts`; verify `pnpm typecheck` passes
+- [x] 7.2 Add `src/forms/FilterGroup.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `FilterGroup` in the delta spec; verify `pnpm test` passes
+- [x] 7.3 Add `docs/src/content/components/filter-group.mdx` and `docs/src/examples/filter-group/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
+- [x] 7.4 Add `FilterGroup` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
 
 ## 8. Dock
 
