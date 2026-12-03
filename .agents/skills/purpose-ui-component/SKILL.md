@@ -5,7 +5,7 @@ description: Add or change a component in the purpose-ui library, with its expor
 
 # Add or change a purpose-ui component
 
-Work on a branch from `next` and open the PR against `next`. Follow `AGENTS.md`; this skill is the order of work.
+Work on a branch from `main` and open the PR against `main`. Follow `AGENTS.md`; this skill is the order of work.
 
 1. **Plan.** A new component or a prop change is an API change: propose it with `/openspec-propose` in `openspec/`, or in the `ksojecki` store when web-projects or another repository needs code too.
 2. **Implement.**
