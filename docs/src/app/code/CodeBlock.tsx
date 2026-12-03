@@ -69,13 +69,13 @@ export function CodeBlock({ html, source, language = 'text' }: CodeBlockProps) {
           tabIndex={0}
         />
       )}
-      {copy === 'idle' ? null : (
-        <ToastRegion>
+      <ToastRegion>
+        {copy === 'idle' ? null : (
           <Toast purpose={copy === 'copied' ? 'success' : 'error'}>
             {copy === 'copied' ? 'Code copied' : 'Copying failed'}
           </Toast>
-        </ToastRegion>
-      )}
+        )}
+      </ToastRegion>
     </div>
   );
 }

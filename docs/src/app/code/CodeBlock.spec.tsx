@@ -28,4 +28,12 @@ describe('CodeBlock', () => {
     expect(writeText).toHaveBeenCalledWith('pnpm install');
     expect(await screen.findByText('Code copied')).toBeInTheDocument();
   });
+
+  it('keeps the live region mounted so the confirmation is announced', () => {
+    render(<CodeBlock source="pnpm install" />);
+    const region = document.querySelector('output');
+
+    expect(region).not.toBeNull();
+    expect(region).toBeEmptyDOMElement();
+  });
 });

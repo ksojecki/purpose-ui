@@ -20,9 +20,14 @@ function download(name: string, type: string, text: string) {
   URL.revokeObjectURL(url);
 }
 
-/** The CLI command and stylesheet imports for a theme called `name`. */
-export function cliSnippet(name: string) {
-  return `npx purpose-ui-theme build ${name}.json -o src/${name}.theme.css\n\n/* app.css */\n@import 'tailwindcss';\n@import '@ksojecki/purpose-ui/styles/generic.css';\n@import './${name}.theme.css';`;
+/** The shell command that builds the stylesheet for a theme called `name`. */
+export function buildCommand(name: string) {
+  return `npx purpose-ui-theme build ${name}.json -o src/${name}.theme.css`;
+}
+
+/** The stylesheet imports that load the generated theme. */
+export function stylesheetImports(name: string) {
+  return `/* app.css */\n@import 'tailwindcss';\n@import '@ksojecki/purpose-ui/styles/generic.css';\n@import './${name}.theme.css';`;
 }
 
 /** Wait after the last edit before saving, so dragging a slider or typing does not rebuild every step. */
@@ -197,7 +202,8 @@ export function ExportMenu({
           onChange={(event) => void load(event.target.files?.[0])}
         />
         <RemoveCustomTheme />
-        <CodeBlock language="sh" source={cliSnippet(config.name)} />
+        <CodeBlock language="sh" source={buildCommand(config.name)} />
+        <CodeBlock language="css" source={stylesheetImports(config.name)} />
         <p className="text-sm">
           To switch themes at runtime, see{' '}
           <DocsLink href="/theming/#runtime-themes">Theming</DocsLink>.
