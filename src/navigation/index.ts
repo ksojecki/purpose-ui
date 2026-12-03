@@ -11,3 +11,4 @@ export * from './Breadcrumbs';
 export * from './Pagination';
 export * from './Tabs';
 export * from './SideNav';
+export * from './Dock';
