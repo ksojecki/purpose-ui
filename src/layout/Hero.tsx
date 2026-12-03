@@ -59,7 +59,9 @@ export function Hero({
         </Heading>
         {children}
       </div>
-      {hasMedia ? <div className="flex min-w-0 flex-1 justify-center">{media}</div> : null}
+      {hasMedia ? (
+        <div className="flex min-w-0 flex-1 justify-center self-stretch md:self-auto">{media}</div>
+      ) : null}
     </section>
   );
 }
