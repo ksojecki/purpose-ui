@@ -102,7 +102,7 @@ export function ThemeMenu() {
         ))}
         {customName === undefined && (
           <MenuItem>
-            <Link to={GENERATOR_PATH}>Create your own</Link>
+            <Link to={GENERATOR_PATH}>Build a theme</Link>
           </MenuItem>
         )}
       </NavMenuColumn>

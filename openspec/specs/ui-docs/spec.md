@@ -20,6 +20,15 @@ The docs SHALL have a page at `/theme-generator/` (`sojecki.pl/ui/theme-generato
 - **WHEN** the reader loads a config with `overrides.dark` and then changes the harmony
 - **THEN** the rail says the config has overrides, the preview applies them, and the downloaded config still contains them
 
+### Requirement: Theme generator is easy to find
+
+The site header SHALL show a Build a theme button on every docs page that opens the theme generator. The generator page SHALL introduce itself with a one-line hint and no other prose above the generator.
+
+#### Scenario: Header button
+
+- **WHEN** the reader is on any docs page
+- **THEN** the site header shows a Build a theme button that opens the theme generator
+
 ### Requirement: Preview shows components in both schemes
 
 The page SHALL preview the generated light and dark themes, both at once on wide screens and one at a time behind a light/dark switch on narrow screens. Each preview SHALL use the package's own components, on the screens described in "Preview has three sample screens". The docs site's own theme SHALL stay unchanged.
