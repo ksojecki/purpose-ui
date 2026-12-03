@@ -91,7 +91,8 @@ describe('harmonySeeds', () => {
     ).toEqual([]);
   });
 
-  it('meets AA for random bases in every scheme', () => {
+  // About 1,200 full themes: it took 4.6 s of the default 5 s on CI runners, so it gets its own budget.
+  it('meets AA for random bases in every scheme', { timeout: 20_000 }, () => {
     let seed = 42;
     const random = () => {
       seed = (seed * 1_103_515_245 + 12_345) % 2 ** 31;
