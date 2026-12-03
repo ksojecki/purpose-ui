@@ -97,7 +97,7 @@ export function Carousel({
         ref={listRef}
         role="list"
         onScroll={syncIndexWithScroll}
-        className="flex min-w-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto"
+        className="relative flex min-w-0 flex-1 snap-x snap-mandatory gap-4 overflow-x-auto"
       >
         {items.map((item, index) => (
           <li key={index} className="w-full shrink-0 snap-start">
