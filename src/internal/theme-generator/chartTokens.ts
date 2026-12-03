@@ -12,6 +12,8 @@ const CHART_L: Record<Scheme, readonly number[]> = {
 };
 /** Hues closer than this count as the same chart hue. */
 const CHART_HUE_GAP = 12;
+/** Gaps that differ by less than this many degrees count as equal, so float noise between runtimes cannot pick a different one. */
+const GAP_TOLERANCE = 0.01;
 /** Chart fills below this lightness move darker to fit text, above it lighter. */
 const CHART_MIDDLE_L = 0.6;
 
@@ -20,8 +22,8 @@ function hueDistance(a: number, b: number) {
   return Math.min(diff, 360 - diff);
 }
 
-/** The middle of the widest gap between the given hues, going round the wheel. */
-function widestGapMiddle(hues: number[]) {
+/** The middle of the widest gap between the given hues, going round the wheel; the first of equal gaps wins. */
+export function widestGapMiddle(hues: number[]) {
   const sorted = [...hues];
   sorted.sort((a, b) => a - b);
   let widest = -1;
@@ -29,7 +31,7 @@ function widestGapMiddle(hues: number[]) {
   sorted.forEach((hue, index) => {
     const isLast = index === sorted.length - 1;
     const next = isLast ? sorted[0] + 360 : sorted[index + 1];
-    if (next - hue > widest) {
+    if (next - hue > widest + GAP_TOLERANCE) {
       widest = next - hue;
       middle = (hue + widest / 2) % 360;
     }
