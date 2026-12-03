@@ -1,0 +1,22 @@
+---
+title: Timeline
+description: Events in order with a connector between them.
+group: data
+components: [Timeline]
+---
+
+Pass the events as `items`. Each has a `title` and can add a `time`, a `description`, an `icon`, a `purpose` and a `status`. The list renders a native `<ol>` with `role="list"`, so screen readers announce the number of events. Give it an `aria-label` that says what the history is for.
+
+Give an item a `dateTime` and its `time` renders in a `<time>` element. Without `dateTime` the time is plain text.
+
+## Vertical
+
+Events stack top to bottom by default. The last item has no connector. An item's `purpose` colours its marker with the matching theme token. Colour alone is not enough, so set `status` to put the state in the item's text, such as "Done" or "Delayed".
+
+<Example name="timeline/vertical" />
+
+## Horizontal
+
+`orientation="horizontal"` lays the events in a row. Use it for a few short steps; the vertical layout suits long titles and descriptions.
+
+<Example name="timeline/horizontal" />
