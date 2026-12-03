@@ -1,5 +1,12 @@
 # @ksojecki/purpose-ui-docs
 
+## 0.11.0
+
+### Patch Changes
+
+- ddff88d: Document `Field` without `controlId` as the fieldset and legend pattern for a group of radios.
+- a6e210e: Every code sample in the docs now uses one code block with syntax highlighting and a copy button. Shell commands get a "Terminal" label.
+
 ## 0.10.0
 
 ### Patch Changes
