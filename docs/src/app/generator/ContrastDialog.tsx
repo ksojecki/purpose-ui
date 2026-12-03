@@ -1,6 +1,7 @@
 import { Button } from '@ksojecki/purpose-ui/actions';
 import { Table } from '@ksojecki/purpose-ui/data';
 import { Alert, Badge } from '@ksojecki/purpose-ui/feedback';
+import { TbAlertTriangle } from '@ksojecki/purpose-ui/icons';
 import { ModalWindow, type ModalWindowApi } from '@ksojecki/purpose-ui/overlays';
 import type { ContrastPair } from '@ksojecki/purpose-ui/theme-generator';
 import { Paragraph } from '@ksojecki/purpose-ui/typography';
@@ -62,21 +63,42 @@ export function ContrastReport({ report, target }: { report: ContrastPair[]; tar
   );
 }
 
+/** The button that opens the report: a warning when pairs miss the target, otherwise a plain link to it. */
+function StatusButton({
+  failing,
+  onOpen,
+  summary,
+}: {
+  failing: boolean;
+  onOpen: () => void;
+  summary: string;
+}) {
+  if (failing) {
+    return (
+      <Button onClick={onOpen} size="sm" tone="warning" type="button" variant="soft">
+        <TbAlertTriangle aria-hidden="true" />
+        {summary}
+      </Button>
+    );
+  }
+  return (
+    <Button onClick={onOpen} size="sm" tone="ghost" type="button">
+      Contrast report
+    </Button>
+  );
+}
+
 /** The contrast status as a button that opens the full report in a dialog. */
 export function ContrastStatus({ report, target }: { report: ContrastPair[]; target: string }) {
   const dialog = useRef<ModalWindowApi>(null);
   const failing = report.some((pair) => !pair.pass);
   return (
     <>
-      <Button
-        onClick={() => dialog.current?.show()}
-        size="sm"
-        tone={failing ? 'warning' : 'success'}
-        type="button"
-        variant="soft"
-      >
-        {contrastSummary(report, target)}
-      </Button>
+      <StatusButton
+        failing={failing}
+        onOpen={() => dialog.current?.show()}
+        summary={contrastSummary(report, target)}
+      />
       <ModalWindow api={dialog} size="lg" title="Contrast report">
         <ContrastReport report={report} target={target} />
       </ModalWindow>

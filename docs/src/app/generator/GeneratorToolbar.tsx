@@ -29,11 +29,11 @@ export function GeneratorToolbar({
         value={config.name}
       />
       <SegmentedControl
-        label="Contrast target"
+        label="WCAG contrast target"
         onChange={(next) => onChange({ ...config, contrast: next === 'AAA' ? 'AAA' : 'AA' })}
         options={[
-          { value: 'AA', label: 'AA' },
-          { value: 'AAA', label: 'AAA' },
+          { value: 'AA', label: 'AA · 4.5:1' },
+          { value: 'AAA', label: 'AAA · 7:1' },
         ]}
         size="sm"
         value={target}

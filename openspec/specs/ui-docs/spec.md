@@ -181,12 +181,17 @@ The generator SHALL keep the preview visible while the reader changes any contro
 
 ### Requirement: Contrast status shows beside the preview
 
-The toolbar SHALL show a contrast status in text: that every pair meets the target, or how many pairs miss it. Activating it SHALL open the contrast report.
+The toolbar SHALL show the WCAG contrast target with its text ratio (AA 4.5:1, AAA 7:1). When pairs miss the target it SHALL show a warning that says how many, never a success mark; when every pair passes it SHALL show only a plain Contrast report button. Activating either SHALL open the contrast report.
+
+#### Scenario: Every pair passes
+
+- **WHEN** every pair meets AA
+- **THEN** the toolbar shows a plain Contrast report button and no success colour or check
 
 #### Scenario: Failing pairs
 
 - **WHEN** an override makes two pairs miss AA
-- **THEN** the status says "2 pairs miss AA", and activating it opens the report with those two pairs first
+- **THEN** a warning says "2 pairs miss AA", and activating it opens the report with those two pairs first
 
 ### Requirement: Seeds are unlinked from the harmony on purpose
 
