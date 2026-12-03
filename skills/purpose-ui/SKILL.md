@@ -85,6 +85,7 @@ Each line starts with the components it describes.
 - `PageHeader`: page title, description and actions.
 - `Section`: a titled block of a page.
 - `Card`: a framed repeated item.
+- `Indicator`: a badge pinned to a corner of another element (`content`, `placement`, `label`, `hidden`).
 - `Divider`: a separator between plain sections.
 - `Disclosure`: content that opens and closes.
 - `BottomSheet`: a panel that slides up on small screens.
