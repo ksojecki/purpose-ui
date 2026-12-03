@@ -84,6 +84,7 @@ Each line starts with the components it describes.
 - `PageContainer`: the width and padding of page content.
 - `PageHeader`: page title, description and actions.
 - `Section`: a titled block of a page.
+- `Hero`: the introduction at the top of a page, with optional media.
 - `Card`: a framed repeated item.
 - `Divider`: a separator between plain sections.
 - `Disclosure`: content that opens and closes.
