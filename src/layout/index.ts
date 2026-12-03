@@ -15,3 +15,4 @@ export * from './PageHeader';
 export * from './PublicLayout';
 export * from './Section';
 export { Page } from './Page';
+export * from './Indicator';

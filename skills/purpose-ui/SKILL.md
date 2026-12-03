@@ -90,6 +90,7 @@ Each line starts with the components it describes.
 - `Section`: a titled block of a page.
 - `Hero`: the introduction at the top of a page, with optional media.
 - `Card`: a framed repeated item.
+- `Indicator`: a badge pinned to a corner of another element (`content`, `placement`, `label`, `hidden`).
 - `Divider`: a separator between plain sections.
 - `Disclosure`: content that opens and closes.
 - `BottomSheet`: a panel that slides up on small screens.

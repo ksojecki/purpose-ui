@@ -14,10 +14,10 @@
 
 ## 3. Indicator
 
-- [ ] 3.1 Implement `Indicator` in `src/layout/Indicator.tsx` (`placement`, `label`, `hidden`), with JSDoc on the component and every prop, and export it from `src/layout/index.ts`; verify `pnpm typecheck` passes
-- [ ] 3.2 Add `src/layout/Indicator.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `Indicator` in the delta spec; verify `pnpm test` passes
-- [ ] 3.3 Add `docs/src/content/components/indicator.mdx` and `docs/src/examples/indicator/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
-- [ ] 3.4 Add `Indicator` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
+- [x] 3.1 Implement `Indicator` in `src/layout/Indicator.tsx` (`placement`, `label`, `hidden`), with JSDoc on the component and every prop, and export it from `src/layout/index.ts`; verify `pnpm typecheck` passes
+- [x] 3.2 Add `src/layout/Indicator.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `Indicator` in the delta spec; verify `pnpm test` passes
+- [x] 3.3 Add `docs/src/content/components/indicator.mdx` and `docs/src/examples/indicator/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
+- [x] 3.4 Add `Indicator` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
 
 ## 4. FloatingActionButton
 
