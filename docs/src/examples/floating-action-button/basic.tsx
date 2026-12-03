@@ -6,7 +6,7 @@ export default function FloatingActionButtonBasic() {
     <div className="relative h-40 overflow-hidden rounded-box border border-base-300">
       <p className="p-4 text-sm">Page content. The button sits in the bottom end corner.</p>
       <FloatingActionButton
-        className="absolute"
+        className="absolute!"
         icon={<TbPlus />}
         label="New message"
         onClick={() => undefined}

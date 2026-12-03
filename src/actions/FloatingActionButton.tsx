@@ -1,10 +1,9 @@
-import type { ReactNode } from "react";
-import type { ActionPurpose } from "../internal/purpose";
-import { joinClassNames } from "../internal/classNames";
-import { IconButton } from "./IconButton";
+import type { ReactNode } from 'react';
+import type { ActionPurpose } from '../internal/purpose';
+import { joinClassNames } from '../internal/classNames';
+import { IconButton } from './IconButton';
 
-export type FloatingActionButtonPlacement =
-  "bottom-end" | "bottom-start" | "top-end" | "top-start";
+export type FloatingActionButtonPlacement = 'bottom-end' | 'bottom-start' | 'top-end' | 'top-start';
 
 export interface FloatingActionButtonProps {
   /** Icon shown inside the button. */
@@ -30,10 +29,10 @@ export interface FloatingActionButtonProps {
 }
 
 const PLACEMENT_CLASSES: Record<FloatingActionButtonPlacement, string> = {
-  "bottom-end": "bottom-4 end-4",
-  "bottom-start": "bottom-4 start-4",
-  "top-end": "top-4 end-4",
-  "top-start": "top-4 start-4",
+  'bottom-end': 'bottom-4 end-4',
+  'bottom-start': 'bottom-4 start-4',
+  'top-end': 'top-4 end-4',
+  'top-start': 'top-4 start-4',
 };
 
 /**
@@ -48,15 +47,15 @@ const PLACEMENT_CLASSES: Record<FloatingActionButtonPlacement, string> = {
 export function FloatingActionButton({
   icon,
   label,
-  purpose = "confirm",
-  placement = "bottom-end",
+  purpose = 'confirm',
+  placement = 'bottom-end',
   onClick,
   className,
 }: FloatingActionButtonProps) {
   return (
     <IconButton
       className={joinClassNames(
-        "btn-circle fixed z-20 shadow-lg",
+        'btn-circle fixed z-20 shadow-lg',
         PLACEMENT_CLASSES[placement],
         className,
       )}
