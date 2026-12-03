@@ -195,3 +195,23 @@ jobs:
           fi
           awk -v heading="## $VERSION" '$0 == heading { found = 1; next } found && /^## / { exit } found' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           gh release create "$tag" --target "$SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+
+  notify-site:
+    needs: [gate, publish-npm]
+    if: needs.publish-npm.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Ask sojecki.pl to pin the new docs
+        env:
+          # Fine-grained token with Contents: read and write on ksojecki/sojecki.pl only.
+          GH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+          VERSION: ${{ needs.gate.outputs.version }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::SITE_DISPATCH_TOKEN is not set; sojecki.pl picks up $VERSION through Dependabot instead."
+            exit 0
+          fi
+          gh api repos/ksojecki/sojecki.pl/dispatches \
+            -f event_type=purpose-ui-published \
+            -f "client_payload[version]=$VERSION"
