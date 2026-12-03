@@ -27,13 +27,15 @@ describe('MdxBody', () => {
     expect(container.querySelectorAll('table').length).toBeGreaterThan(0);
   });
 
-  it('lets code blocks scroll instead of widening the page', () => {
+  it('renders fenced code with the shared code block', () => {
     const { container } = renderPage('/getting-started/');
-    const blocks = [...container.querySelectorAll('pre')];
+    const blocks = [...container.querySelectorAll('.docs-code')];
 
     expect(blocks.length).toBeGreaterThan(0);
     expect(blocks.every((block) => block.classList.contains('overflow-x-auto'))).toBe(true);
-    expect(blocks.every((block) => block.tabIndex === 0)).toBe(true);
+    expect(blocks.every((block) => (block as HTMLElement).tabIndex === 0)).toBe(true);
+    expect(container.querySelectorAll('[data-shell="true"]').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('button[aria-label="Copy code"]').length).toBe(blocks.length);
   });
 
   it('resolves relative links against the page path', () => {

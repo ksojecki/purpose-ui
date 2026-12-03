@@ -98,6 +98,7 @@ Each line starts with the components it describes.
 - `Tabs`: tabs that switch between panels on one page (`items` with `id`, `label`, `content`; controlled `value`). Use `SegmentedControl` to change a value in place.
 - `Menu`, `MenuItem`, `MenuButton`, `MenuTitle`, `MenuNavLink`: vertical menus.
 - `SideNav`, `SideNavSection`, `SideNavLink`: sidebar navigation for docs or settings pages; below `lg` it is a button that opens a drawer.
+- `Dock`: bottom navigation bar of icon and label links for the main sections of an app on a phone.
 - `Dropdown`: a menu that opens from a trigger.
 - `NavMenu`, `NavMenuItem`, `NavMenuColumn`: site navigation.
 - `Pagination`: previous and next buttons with the page status for a paged list.

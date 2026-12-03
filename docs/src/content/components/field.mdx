@@ -11,6 +11,12 @@ components: [Field, FieldMessage, FieldMessages]
 
 <Example name="field/basic" />
 
+## Group of controls
+
+Leave out `controlId` and `Field` renders a `<fieldset>` with its `label` as the `<legend>`. Screen readers announce the group name before each radio or checkbox inside it. The hint and error describe the whole group.
+
+<Example name="field/group" />
+
 ## Messages
 
 `FieldMessage` is one hint or error line. `FieldMessages` renders both, with the ids that `fieldDescribedBy(controlId)` returns, so a custom control can reference them.
