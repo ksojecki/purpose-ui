@@ -71,7 +71,10 @@ export const Indicator = ({
           purpose={purpose}
           size="sm"
           variant="solid"
-          className={joinClassNames('indicator-item', INDICATOR_PLACEMENT_CLASS_NAMES[placement])}
+          className={joinClassNames(
+            'indicator-item pointer-events-none',
+            INDICATOR_PLACEMENT_CLASS_NAMES[placement],
+          )}
           {...accessibleProps}
         >
           {content}
