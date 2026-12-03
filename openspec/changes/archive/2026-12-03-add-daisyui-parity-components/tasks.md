@@ -89,10 +89,10 @@
 
 ## 14. Integration
 
-- [ ] 14.1 Add a changeset (`pnpm changeset`, `minor`) listing the new components; verify `.changeset/*.md` names `@ksojecki/purpose-ui`
-- [ ] 14.2 Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm pack`, `pnpm test:bins` and `pnpm docs:test`; verify all exit 0
-- [ ] 14.3 Install the packed archive in a clean consumer and import each new component and its CSS; verify the consumer builds
-- [ ] 14.4 Run the `component-api-review` and `docs-site-audit` skills; verify no new overlap, overflow or contrast findings
+- [x] 14.1 Add a changeset (`pnpm changeset`, `minor`) listing the new components; verify `.changeset/*.md` names `@ksojecki/purpose-ui`
+- [x] 14.2 Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm pack`, `pnpm test:bins` and `pnpm docs:test`; verify all exit 0
+- [x] 14.3 Install the packed archive in a clean consumer and import each new component and its CSS; verify the consumer builds
+- [x] 14.4 Run the `component-api-review` and `docs-site-audit` skills; verify no new overlap, overflow or contrast findings
 
 ## Workflow follow-up
 
