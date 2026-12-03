@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Button, type ButtonSize } from '../actions/Button';
 import type { SegmentedOption } from './SegmentedControl';
 
@@ -41,24 +42,40 @@ export const FilterGroup = ({
   resetLabel,
   size,
   value,
-}: FilterGroupProps) => (
-  <fieldset aria-label={label} className="flex flex-wrap items-center gap-2">
-    {options.map((option) => (
-      <Button
-        aria-pressed={option.value === value}
-        disabled={option.disabled}
-        key={option.value}
-        onClick={() => onChange(option.value)}
-        size={size}
-        tone={option.value === value ? 'primary' : 'ghost'}
-      >
-        {option.label}
-      </Button>
-    ))}
-    {value === '' ? null : (
-      <Button onClick={() => onChange('')} size={size} tone="ghost">
-        {resetLabel}
-      </Button>
-    )}
-  </fieldset>
-);
+}: FilterGroupProps) => {
+  const groupRef = useRef<HTMLFieldSetElement>(null);
+
+  // The reset button disappears once the value clears, so move focus to an option first.
+  const reset = () => {
+    const optionButtons =
+      groupRef.current?.querySelectorAll<HTMLButtonElement>('button[aria-pressed]');
+    const selectedButton = groupRef.current?.querySelector<HTMLButtonElement>(
+      'button[aria-pressed="true"]:not(:disabled)',
+    );
+    const firstEnabledButton = Array.from(optionButtons ?? []).find((button) => !button.disabled);
+    (selectedButton ?? firstEnabledButton)?.focus();
+    onChange('');
+  };
+
+  return (
+    <fieldset aria-label={label} className="flex flex-wrap items-center gap-2" ref={groupRef}>
+      {options.map((option) => (
+        <Button
+          aria-pressed={option.value === value}
+          disabled={option.disabled}
+          key={option.value}
+          onClick={() => onChange(option.value)}
+          size={size}
+          tone={option.value === value ? 'primary' : 'ghost'}
+        >
+          {option.label}
+        </Button>
+      ))}
+      {value === '' ? null : (
+        <Button onClick={reset} size={size} tone="ghost">
+          {resetLabel}
+        </Button>
+      )}
+    </fieldset>
+  );
+};

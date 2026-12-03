@@ -58,6 +58,12 @@ describe('FilterGroup', () => {
     expect(screen.queryByRole('button', { name: 'Clear status' })).toBeNull();
   });
 
+  it('moves focus to the selected option when the reset control is used', () => {
+    render(<Harness initial="open" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear status' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open' }));
+  });
+
   it('renders native buttons that take keyboard focus', () => {
     render(<Harness initial="open" />);
     const buttons = screen.getAllByRole('button');
