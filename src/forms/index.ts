@@ -16,6 +16,7 @@ export * from './Range';
 export * from './ColorInput';
 export * from './ColorWheel';
 export * from './FileInput';
+export * from './Rating';
 export * from './Switch';
 export * from './SegmentedControl';
 export * from './FilterBar';

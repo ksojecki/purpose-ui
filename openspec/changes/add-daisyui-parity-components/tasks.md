@@ -35,10 +35,10 @@
 
 ## 6. Rating
 
-- [ ] 6.1 Implement `Rating` in `src/forms/Rating.tsx` (radio group, arrow keys, `readOnly` image), with JSDoc on the component and every prop, and export it from `src/forms/index.ts`; verify `pnpm typecheck` passes
-- [ ] 6.2 Add `src/forms/Rating.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `Rating` in the delta spec; verify `pnpm test` passes
-- [ ] 6.3 Add `docs/src/content/components/rating.mdx` and `docs/src/examples/rating/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
-- [ ] 6.4 Add `Rating` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
+- [x] 6.1 Implement `Rating` in `src/forms/Rating.tsx` (radio group, arrow keys, `readOnly` image), with JSDoc on the component and every prop, and export it from `src/forms/index.ts`; verify `pnpm typecheck` passes
+- [x] 6.2 Add `src/forms/Rating.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `Rating` in the delta spec; verify `pnpm test` passes
+- [x] 6.3 Add `docs/src/content/components/rating.mdx` and `docs/src/examples/rating/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
+- [x] 6.4 Add `Rating` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
 
 ## 7. FilterGroup
 
