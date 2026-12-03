@@ -2,7 +2,7 @@
 
 Goal: an app author (or an agent) names the intent, such as save, print, go back or retry, and gets the right component, icon, colour and behaviour without picking a tone.
 
-Each phase below becomes one OpenSpec change. Phases 0 and 1 come before `add-daisyui-parity-components` is applied, because every new parity component takes a `purpose` and should use the new model.
+Each phase below is one OpenSpec change in `openspec/changes/`: `align-colour-roles`, `purpose-model-v2`, `add-intent-actions`, `add-state-components`, `add-intent-inputs-and-chrome`, `intent-catalogue` and `remove-deprecated-action-props`. Phases 0 and 1 come before `add-daisyui-parity-components` is applied, because every new parity component takes a `purpose` and should use the new model.
 
 ## What the code shows today (December 2026)
 
@@ -27,14 +27,14 @@ web-projects side (apps and libs, `.tsx`):
 
 ## Colour role rules (to publish in SKILL.md and the Theming guide)
 
-| Role | Means | Painted by |
-| --- | --- | --- |
-| primary | the one main step on this screen; where you are; links | `save`, `confirm`, `proceed`; `Link`; current `SideNav`/`Menu` item; focus ring; `Range` |
-| secondary | adding and organising | `create`; tag badges; active tab; section headings when the theme asks |
-| accent | selected, current, new | checked controls; current step; highlight badge; selected day; text selection |
-| neutral | tools and chrome | `edit`, `utility` (print, download, export, share, copy, refresh), toggles; navbar; tooltips |
-| default / ghost | stepping back | `cancel`, `dismiss`, `back`, pagination |
-| info, success, warning, error | feedback about an outcome | alerts, status badges, `Amount` sign; `delete` (error); never for recovery or decoration |
+| Role                          | Means                                                  | Painted by                                                                                   |
+| ----------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| primary                       | the one main step on this screen; where you are; links | `save`, `confirm`, `proceed`; `Link`; current `SideNav`/`Menu` item; focus ring; `Range`     |
+| secondary                     | adding and organising                                  | `create`; tag badges; active tab; section headings when the theme asks                       |
+| accent                        | selected, current, new                                 | checked controls; current step; highlight badge; selected day; text selection                |
+| neutral                       | tools and chrome                                       | `edit`, `utility` (print, download, export, share, copy, refresh), toggles; navbar; tooltips |
+| default / ghost               | stepping back                                          | `cancel`, `dismiss`, `back`, pagination                                                      |
+| info, success, warning, error | feedback about an outcome                              | alerts, status badges, `Amount` sign; `delete` (error); never for recovery or decoration     |
 
 Two rules on top of the table:
 
@@ -43,7 +43,7 @@ Two rules on top of the table:
 
 ## Phase 0: make the existing roles consistent
 
-OpenSpec change `align-colour-roles` (purpose-ui, patch).
+OpenSpec change `align-colour-roles` (purpose-ui, minor).
 
 - `NewButton` takes `purpose="create"` and so becomes secondary soft, as the spec says. Same for any other icon action wrapper that hard-codes a tone.
 - Add a test that renders every `ActionPurpose` through `Button`, `IconButton` and `Link asButton` and checks the class against `ACTION_PURPOSES`, so wrappers cannot drift again.
@@ -63,7 +63,7 @@ OpenSpec change `purpose-model-v2` (purpose-ui, minor).
   - `toggle`: a two-state control. Neutral soft, with `aria-pressed`.
 - Add `emphasis?: 'high' | 'normal' | 'low'` to `Button`, `IconButton` and `Link asButton`. It maps to solid / soft / plain within the purpose's hue. `high` on a non-primary purpose keeps its hue (a solid error delete in a confirmation dialog stays legitimate).
 - Give each action purpose a default icon (`purpose` on `IconButton` no longer needs an `icon` for the common cases).
-- Mark `tone` and `variant` `@deprecated` in JSDoc on these four components, with the replacement named. Keep them working; remove in the next major.
+- Mark `tone` and `variant` `@deprecated` in JSDoc on these four components, with the replacement named. Keep them working; a later minor release removes them.
 - `Link` text links: drop `tone` for inline links (they are always primary ink); keep `purpose` only for `asButton`.
 - Spec: modify `ui-actions` and `ui-colour-roles`.
 
@@ -79,7 +79,7 @@ OpenSpec change `add-intent-actions` (purpose-ui, minor). Rule of thumb: an inte
 - `BackButton` / `BackLink`: `to` when known, history back otherwise; always labelled.
 - `CloseButton`: the dismiss X used by `ModalWindow`, `Drawer`, `Alert`, `BottomSheet`, so every close looks the same.
 - `ToggleButton`: `pressed` and `onPressedChange`, two icons or labels (covers Budget's ignore/include and show/hide).
-- Retire `EditButton`, `DeleteButton`, `NewButton` in favour of `IconButton purpose=...` once phase 1 gives default icons; keep them as thin deprecated aliases until the major.
+- Retire `EditButton`, `DeleteButton`, `NewButton` in favour of `IconButton purpose=...` once phase 1 gives default icons; keep them as thin deprecated aliases until the removal release.
 
 ## Phase 3: states and guards
 
@@ -99,7 +99,7 @@ OpenSpec change `add-intent-inputs-and-chrome` (purpose-ui, minor).
 - `SearchInput`: search icon, clear button, optional debounce, `type="search"` and `role="search"` wrapper.
 - `PasswordInput`: show/hide with `ToggleButton`; used by the web-platform auth pages.
 - `PeriodNavigator`: previous / label / next for months and years (Budget home and report pages); compact mode of `Pagination` covers numbered pages.
-- `Combobox` coverage check: the transport-heat-map `AddressCombobox` allowlist entry should go away; if `Combobox` lacks async options, add them here.
+- `Combobox` already handles async options; the `AddressCombobox` allowlist entry goes away in the web-projects migration.
 - `PageActions` (or `Toolbar`): lays out the actions in a `PageHeader`, enforces one primary, and moves the overflow into a "More" menu on narrow screens.
 - Print support: `PrintOnly` and `ScreenOnly` wrappers plus print rules in `theme.css` that hide `Navbar`, `SideNav`, `Footer`, `PageActions` and toasts and drop backgrounds. Recepturomat's recipe page is the first consumer.
 - `SkipLink` and `ExternalLink` (new-tab icon, `rel="noreferrer"`, "opens in a new tab" for screen readers).
@@ -115,19 +115,21 @@ OpenSpec change `intent-catalogue` (purpose-ui, minor) and a `ksojecki` store ch
 
 ## Order and sizing
 
-| Phase | Change | Repo | Bump | Rough size |
-| --- | --- | --- | --- | --- |
-| 0 | align-colour-roles | purpose-ui (+ small web-projects PR) | patch | small |
-| 1 | purpose-model-v2 | purpose-ui | minor | medium |
-| then | add-daisyui-parity-components (already proposed) | purpose-ui | minor | large |
-| 2 | add-intent-actions | purpose-ui | minor | medium |
-| 3 | add-state-components | purpose-ui | minor | medium |
-| 4 | add-intent-inputs-and-chrome | purpose-ui | minor | medium |
-| 5 | intent-catalogue + migration | both (`ksojecki` store) | minor | medium |
-| later | remove deprecated `tone`/`variant` and icon aliases | purpose-ui | major | small |
+| Phase | Change                                              | Repo                                 | Bump  | Rough size |
+| ----- | --------------------------------------------------- | ------------------------------------ | ----- | ---------- |
+| 0     | align-colour-roles                                  | purpose-ui (+ small web-projects PR) | minor | small      |
+| 1     | purpose-model-v2                                    | purpose-ui                           | minor | medium     |
+| then  | add-daisyui-parity-components (already proposed)    | purpose-ui                           | minor | large      |
+| 2     | add-intent-actions                                  | purpose-ui                           | minor | medium     |
+| 3     | add-state-components                                | purpose-ui                           | minor | medium     |
+| 4     | add-intent-inputs-and-chrome                        | purpose-ui                           | minor | medium     |
+| 5     | intent-catalogue + migration                        | both (`ksojecki` store)              | minor | medium     |
+| later | remove deprecated `tone`/`variant` and icon aliases | purpose-ui                           | minor | small      |
 
 ## Open questions
 
-1. Should `tone` survive the next major as an escape hatch, or go entirely? The plan assumes it goes from action components and stays on nothing app-facing.
-2. `Amount` needs a locale and currency source. Prop on each use, or a provider next to `ButtonSizeProvider`?
-3. Print: is a region print (`PrintButton target`) needed, or is whole-page print with print styles enough?
+The package is pre-1.0: every phase, including the breaking removal, ships as a minor release.
+
+1. Should `tone` go entirely? The plan assumes it leaves the action components and stays on nothing app-facing.
+2. `Amount` takes `currency` and an optional `locale` (falling back to the nearest `lang`), with no provider. Revisit if apps repeat the wrapper.
+3. Print: the changes plan whole-page print with print styles; a region print can follow if a page needs it.
