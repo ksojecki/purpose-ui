@@ -94,6 +94,7 @@ Each line starts with the components it describes.
 - `Indicator`: a badge pinned to a corner of another element (`content`, `placement`, `label`, `hidden`).
 - `Divider`: a separator between plain sections.
 - `Disclosure`: content that opens and closes.
+- `Carousel`: a row of items that snap into place, with previous and next buttons.
 - `BottomSheet`: a panel that slides up on small screens.
 - `PublicLayout`, `Navbar`, `Footer`: the application shell and its parts.
 
