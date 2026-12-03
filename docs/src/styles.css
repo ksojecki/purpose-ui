@@ -16,7 +16,12 @@
 .docs-code pre {
   padding: 1rem 3rem 1rem 1rem;
   border-radius: var(--radius-box);
-  background-color: var(--shiki-light-bg);
+  background-color: var(--shiki-light-bg, var(--color-base-200));
+}
+
+/* Room for the "Terminal" label above shell commands. */
+.docs-code[data-shell='true'] pre {
+  padding-top: 2.25rem;
 }
 
 .docs-code span {
@@ -24,7 +29,7 @@
 }
 
 [data-theme$='-dark'] .docs-code pre {
-  background-color: var(--shiki-dark-bg);
+  background-color: var(--shiki-dark-bg, var(--color-base-200));
 }
 
 [data-theme$='-dark'] .docs-code span {
