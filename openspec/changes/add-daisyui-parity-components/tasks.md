@@ -77,10 +77,10 @@
 
 ## 12. Calendar
 
-- [ ] 12.1 Implement `Calendar` in `src/forms/Calendar.tsx` (month grid, roving tabindex, full key map), with JSDoc on the component and every prop, and export it from `src/forms/index.ts`; verify `pnpm typecheck` passes
-- [ ] 12.2 Add `src/forms/Calendar.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `Calendar` in the delta spec; verify `pnpm test` passes
-- [ ] 12.3 Add `docs/src/content/components/calendar.mdx` and `docs/src/examples/calendar/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
-- [ ] 12.4 Add `Calendar` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
+- [x] 12.1 Implement `Calendar` in `src/forms/Calendar.tsx` (month grid, roving tabindex, full key map), with JSDoc on the component and every prop, and export it from `src/forms/index.ts`; verify `pnpm typecheck` passes
+- [x] 12.2 Add `src/forms/Calendar.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `Calendar` in the delta spec; verify `pnpm test` passes
+- [x] 12.3 Add `docs/src/content/components/calendar.mdx` and `docs/src/examples/calendar/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
+- [x] 12.4 Add `Calendar` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
 
 ## 13. Fieldset coverage
 

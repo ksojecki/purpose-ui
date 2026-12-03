@@ -74,6 +74,7 @@ Each line starts with the components it describes.
 - `SwatchPicker`: one colour from a fixed palette, as native radios; options take `label`, `color` (any CSS background), `description` and `marked`.
 - `NumberInput`: a number field with a `number | null` value and an optional `unit` suffix such as g or zł.
 - `DatePicker`, `TimePicker`: date and time entry.
+- `Calendar`: a visible month grid that picks one day (`value`, `month`, `onValueChange`, `onMonthChange`, `min`, `max`, `locale`); full keyboard map.
 - `SegmentedControl`: one choice from a few options shown side by side.
 - `FilterBar`, `FilterRow`: filters above a list or table.
 - `FormActions`: the submit and cancel row of a form.

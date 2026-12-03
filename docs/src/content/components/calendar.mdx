@@ -1,0 +1,31 @@
+---
+title: Calendar
+description: A visible month grid that picks one day. Values are ISO dates (YYYY-MM-DD).
+group: forms
+components: [Calendar]
+---
+
+`Calendar` shows a month on the page instead of in a popover, so use it when the date choice is the main task. For a date field in a form, use `DatePicker`. Both take and return `YYYY-MM-DD` strings.
+
+You control both the selected day (`value`) and the month on show (`month`, as `YYYY-MM`). `locale` sets the month and weekday names, and `weekStartsOn` sets the first column.
+
+## Usage
+
+<Example name="calendar/basic" />
+
+## Keyboard
+
+Only one day is in the tab order: the selected day, or the first day of the month. From there:
+
+- Arrow Left and Right move by a day, Arrow Up and Down by a week.
+- Home and End go to the start and end of the week.
+- PageUp and PageDown show the previous or next month and keep the day of the month where it fits.
+- Enter or Space selects the focused day.
+
+Arrow keys that leave the month call `onMonthChange` and keep focus on the new day.
+
+## Limits and translation
+
+`min` and `max` disable days outside the range. Pass translated `previousLabel` and `nextLabel` for the month buttons.
+
+<Example name="calendar/range" />
