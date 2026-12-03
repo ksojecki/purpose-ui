@@ -29,6 +29,38 @@ describe('Rating', () => {
     expect(onValueChange).toHaveBeenCalledWith(4);
   });
 
+  it('moves to the next star on Down Arrow and the previous star on Up Arrow', () => {
+    const onValueChange = vi.fn<(value: number) => void>();
+    render(<Rating label="Score" onValueChange={onValueChange} value={3} />);
+    const current = screen.getByRole('radio', { checked: true });
+
+    fireEvent.keyDown(current, { key: 'ArrowDown' });
+    expect(onValueChange).toHaveBeenLastCalledWith(4);
+
+    fireEvent.keyDown(current, { key: 'ArrowUp' });
+    expect(onValueChange).toHaveBeenLastCalledWith(2);
+  });
+
+  it('draws the focus ring on the unmasked label, not on the star shape', () => {
+    render(<Rating label="Score" value={3} />);
+    const star = screen.getByRole('radio', { name: '3 of 5' });
+    const label = star.closest('label');
+
+    expect(label?.className).toContain('has-focus-visible:outline-2');
+    expect(star.className).toContain('sr-only');
+    expect(star.className).not.toContain('mask');
+  });
+
+  it('draws empty stars hollow in forced colors', () => {
+    render(<Rating label="Score" value={1} />);
+    const polygons = screen
+      .getAllByRole('radio')
+      .map((radio) => radio.parentElement?.querySelector('polygon'));
+
+    expect(polygons[0]?.getAttribute('class')).toContain('forced-colors:fill-[CanvasText]');
+    expect(polygons[1]?.getAttribute('class')).toContain('forced-colors:fill-transparent');
+  });
+
   it('stops at the first star on Left Arrow', () => {
     const onValueChange = vi.fn<(value: number) => void>();
     render(<Rating label="Score" onValueChange={onValueChange} value={1} />);
