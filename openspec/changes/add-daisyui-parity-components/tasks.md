@@ -70,10 +70,10 @@
 
 ## 11. Hero
 
-- [ ] 11.1 Implement `Hero` in `src/layout/Hero.tsx` (`title`, `media`, `appearance="plain"` default), with JSDoc on the component and every prop, and export it from `src/layout/index.ts`; verify `pnpm typecheck` passes
-- [ ] 11.2 Add `src/layout/Hero.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `Hero` in the delta spec; verify `pnpm test` passes
-- [ ] 11.3 Add `docs/src/content/components/hero.mdx` and `docs/src/examples/hero/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
-- [ ] 11.4 Add `Hero` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
+- [x] 11.1 Implement `Hero` in `src/layout/Hero.tsx` (`title`, `media`, `appearance="plain"` default), with JSDoc on the component and every prop, and export it from `src/layout/index.ts`; verify `pnpm typecheck` passes
+- [x] 11.2 Add `src/layout/Hero.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `Hero` in the delta spec; verify `pnpm test` passes
+- [x] 11.3 Add `docs/src/content/components/hero.mdx` and `docs/src/examples/hero/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
+- [x] 11.4 Add `Hero` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
 
 ## 12. Calendar
 

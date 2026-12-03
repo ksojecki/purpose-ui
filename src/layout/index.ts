@@ -8,6 +8,7 @@ export * from './Card';
 export * from './Disclosure';
 export * from './Divider';
 export * from './Footer';
+export * from './Hero';
 export * from './Navbar';
 export * from './PageContainer';
 export * from './PageHeader';
