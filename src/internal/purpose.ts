@@ -15,7 +15,7 @@ export const ACTION_PURPOSES: Record<ActionPurpose, { tone: ButtonTone; variant:
   {
     save: { tone: 'primary', variant: 'solid' },
     confirm: { tone: 'primary', variant: 'solid' },
-    create: { tone: 'primary', variant: 'soft' },
+    create: { tone: 'secondary', variant: 'soft' },
     edit: { tone: 'neutral', variant: 'soft' },
     delete: { tone: 'error', variant: 'soft' },
     cancel: { tone: 'default', variant: 'solid' },

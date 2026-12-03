@@ -10,6 +10,12 @@ export default function BadgeBasic() {
         <Badge purpose="warning">Due soon</Badge>
         <Badge purpose="error">Overdue</Badge>
       </div>
+      <div className="flex flex-wrap gap-2">
+        <Badge purpose="tag" variant="soft">
+          Design
+        </Badge>
+        <Badge purpose="highlight">New</Badge>
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <Badge purpose="success" variant="soft">
           Soft

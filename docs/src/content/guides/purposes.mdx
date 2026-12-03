@@ -12,19 +12,19 @@ Most components take a `purpose` prop instead of a colour. Apps show save, delet
 
 [Button](../components/button/), [IconButton](../components/icon-button/), [Link](../components/link/) with `asButton` and the [Dropdown](../components/dropdown/) trigger take an `ActionPurpose`.
 
-| Purpose   | Tone      | Variant | Use for                     |
-| --------- | --------- | ------- | --------------------------- |
-| `save`    | `primary` | `solid` | Submitting a form           |
-| `confirm` | `primary` | `solid` | Confirming a step           |
-| `create`  | `primary` | `soft`  | Adding a new item           |
-| `edit`    | `neutral` | `soft`  | Opening an item for editing |
-| `delete`  | `error`   | `soft`  | Removing an item            |
-| `cancel`  | `default` | `solid` | Leaving without changes     |
-| `neutral` | `default` | `solid` | Anything else               |
+| Purpose   | Tone        | Variant | Use for                     |
+| --------- | ----------- | ------- | --------------------------- |
+| `save`    | `primary`   | `solid` | Submitting a form           |
+| `confirm` | `primary`   | `solid` | Confirming a step           |
+| `create`  | `secondary` | `soft`  | Adding a new item           |
+| `edit`    | `neutral`   | `soft`  | Opening an item for editing |
+| `delete`  | `error`     | `soft`  | Removing an item            |
+| `cancel`  | `default`   | `solid` | Leaving without changes     |
+| `neutral` | `default`   | `solid` | Anything else               |
 
 ## Status purposes
 
-`StatusPurpose` is `info`, `success`, `warning` or `error`. [Alert](../components/alert/), [Toast](../components/toast/) and [Metric](../components/metric/) take it. [Badge](../components/badge/) and [Progress](../components/progress/) take it together with `neutral`.
+`StatusPurpose` is `info`, `success`, `warning` or `error`. [Alert](../components/alert/), [Toast](../components/toast/) and [Metric](../components/metric/) take it. [Badge](../components/badge/) and [Progress](../components/progress/) take it together with `neutral`. Badge also takes `tag` (secondary) for a category and `highlight` (accent) for something new or featured. Progress without a `purpose` uses the accent colour.
 
 ```tsx
 import type { ActionPurpose, StatusPurpose } from '@ksojecki/purpose-ui/actions';

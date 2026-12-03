@@ -68,7 +68,11 @@ export function Radio({
         <input
           {...props}
           aria-describedby={fieldDescribedBy(controlId, hint, error, callerDescribedBy)}
-          className={joinClassNames('radio', RADIO_SIZE_CLASS_NAMES[controlSize], className)}
+          className={joinClassNames(
+            'radio radio-accent',
+            RADIO_SIZE_CLASS_NAMES[controlSize],
+            className,
+          )}
           id={controlId}
           type="radio"
         />

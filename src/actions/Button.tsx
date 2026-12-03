@@ -7,6 +7,7 @@ export type ButtonTone =
   | 'default'
   | 'primary'
   | 'secondary'
+  | 'accent'
   | 'ghost'
   | 'neutral'
   | 'info'
@@ -55,6 +56,7 @@ const BUTTON_TONE_CLASS_NAMES: Record<ButtonTone, string> = {
   default: 'btn-default',
   primary: 'btn-primary',
   secondary: 'btn-secondary',
+  accent: 'btn-accent',
   ghost: 'btn-ghost',
   neutral: 'btn-neutral',
   info: 'btn-info',

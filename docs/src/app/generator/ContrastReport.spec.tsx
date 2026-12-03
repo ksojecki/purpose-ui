@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ContrastReport } from './GeneratorSections';
+import { ContrastReport } from './ContrastDialog';
 import { generated, STARTER_CONFIG } from './generatorConfig';
 
 describe('ContrastReport', () => {

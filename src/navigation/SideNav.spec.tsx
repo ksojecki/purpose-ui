@@ -72,6 +72,15 @@ describe('SideNav', () => {
     expect(links.getByRole('link', { name: 'Get started' })).not.toHaveAttribute('aria-current');
   });
 
+  it('paints the current link with the primary soft tint and ink', () => {
+    const { container } = renderNav();
+    const current = within(desktopList(container)).getByRole('link', { name: 'Theming' });
+    expect(current).toHaveClass(
+      'bg-(--color-primary-soft)',
+      'text-[var(--color-primary-ink,var(--color-primary))]',
+    );
+  });
+
   it('opens the drawer from the button and reports the expanded state', () => {
     const { container } = renderNav();
     const button = screen.getByRole('button', { name: 'Browse docs' });

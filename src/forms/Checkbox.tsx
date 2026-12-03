@@ -47,7 +47,7 @@ export function Checkbox({
           className={joinClassNames(
             'checkbox',
             CHECKBOX_SIZE_CLASS_NAMES[controlSize],
-            error ? 'checkbox-error' : undefined,
+            error ? 'checkbox-error' : 'checkbox-accent',
             className,
           )}
           id={controlId}

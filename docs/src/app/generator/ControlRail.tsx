@@ -1,0 +1,110 @@
+import { ColorWheel, type ColorWheelHandle } from '@ksojecki/purpose-ui/forms';
+import type { ReactNode } from 'react';
+import {
+  SEED_ROLES,
+  STATUS_ROLES,
+  type ThemeConfigInput,
+} from '@ksojecki/purpose-ui/theme-generator';
+import { BaseSliders } from './BaseSliders';
+import {
+  pinRole,
+  setRoleColor,
+  turnHarmony,
+  wheelHandles,
+  type ColorRole,
+  type Seeds,
+} from './colourRoles';
+import { HarmonyPicker } from './HarmonyPicker';
+import { SeedSwatches } from './SeedSwatches';
+import { ShapeControls } from './ShapeControls';
+
+interface RailProps {
+  config: ThemeConfigInput;
+  onChange: (config: ThemeConfigInput) => void;
+  seeds: Seeds;
+}
+
+/** The wheel change for a handle: main moves the base, linked turns the harmony, free pins. */
+function wheelChange(
+  config: ThemeConfigInput,
+  seeds: Seeds,
+  handle: ColorWheelHandle,
+  value: string,
+) {
+  const role = handle.id as ColorRole;
+  if (handle.kind === 'linked') {
+    return turnHarmony(config, seeds, role, value);
+  }
+  if (handle.kind === 'free') {
+    return pinRole(config, role, value);
+  }
+  return setRoleColor(config, role, value);
+}
+
+function RailGroup({ children, title }: { children: ReactNode; title: string }) {
+  return (
+    <section className="flex flex-col gap-2 border-t border-(--paper-border) pt-3">
+      <h3 className="text-sm font-semibold">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/** Says which loaded values have no control of their own; they stay in the config and its exports. */
+function KeptValuesNote({ config }: { config: ThemeConfigInput }) {
+  const kept = [
+    Object.keys(config.overrides ?? {}).length > 0 && 'overrides',
+    typeof config.shape?.radius === 'object' && 'custom corners',
+  ].filter((item): item is string => typeof item === 'string');
+  if (kept.length === 0) {
+    return null;
+  }
+  return <p className="text-sm">Has {kept.join(' and ')}, kept from the loaded config.</p>;
+}
+
+/** Every theme control in one column: wheel, harmony, sliders, seeds, status colours and shape. */
+export function ControlRail({ config, onChange, seeds }: RailProps) {
+  const handles = wheelHandles(config, seeds);
+  const moveHandle = (id: string, value: string) => {
+    const handle = handles.find((item) => item.id === id);
+    if (handle) {
+      onChange(wheelChange(config, seeds, handle, value));
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <ColorWheel
+        className="items-center"
+        handles={handles}
+        label="Colour wheel"
+        onChange={moveHandle}
+        size="fluid"
+      />
+      <HarmonyPicker config={config} onChange={onChange} />
+      <BaseSliders config={config} onChange={onChange} />
+      <RailGroup title="Seeds">
+        <SeedSwatches
+          config={config}
+          label="Seed colours"
+          onChange={onChange}
+          roles={SEED_ROLES}
+          seeds={seeds}
+        />
+      </RailGroup>
+      <RailGroup title="Status">
+        <SeedSwatches
+          config={config}
+          label="Status colours"
+          onChange={onChange}
+          roles={STATUS_ROLES}
+          seeds={seeds}
+        />
+      </RailGroup>
+      <RailGroup title="Shape">
+        <ShapeControls config={config} onChange={onChange} />
+      </RailGroup>
+      <KeptValuesNote config={config} />
+    </div>
+  );
+}

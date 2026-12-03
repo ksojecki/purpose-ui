@@ -1,12 +1,7 @@
 import type { GeneratedTheme } from '../theme-generator/derive';
 import { SCHEMES, type Scheme } from '../theme-generator/roles';
+import { DERIVED_DECLARATIONS } from '../theme-generator/derivedCss';
 import { THEME_TOKENS } from '../theme-generator/tokens';
-
-// Same formulas as the `:root` rules in theme.css, redeclared so a nested scope gets its own values.
-const DERIVED = [
-  '--overlay-backdrop: var(--overlay-scrim, color-mix(in srgb, var(--color-base-content) 25%, transparent));',
-  '--focus-ring-color: color-mix(in srgb, var(--color-primary) 70%, transparent);',
-];
 
 function rule(theme: GeneratedTheme, scheme: Scheme) {
   const name = scheme === 'light' ? theme.name : `${theme.name}-dark`;
@@ -18,7 +13,7 @@ function rule(theme: GeneratedTheme, scheme: Scheme) {
     `[data-theme="${name}"] {`,
     `  color-scheme: ${scheme};`,
     ...lines,
-    ...DERIVED.map((line) => `  ${line}`),
+    ...DERIVED_DECLARATIONS.map((line) => `  ${line}`),
     '}',
   ].join('\n');
 }

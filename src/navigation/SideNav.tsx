@@ -43,7 +43,8 @@ export interface SideNavLinkProps {
 
 const LINK_CLASS_NAME =
   '-ml-px block border-l-2 py-1.5 pr-2 pl-3 text-sm leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
-const ACTIVE_LINK_CLASS_NAME = 'border-primary font-semibold text-base-content';
+const ACTIVE_LINK_CLASS_NAME =
+  'border-primary bg-(--color-primary-soft) font-semibold text-[var(--color-primary-ink,var(--color-primary))]';
 /** Tailwind's `lg` breakpoint, from which the sections render inline. */
 const INLINE_QUERY = '(min-width: 64rem)';
 const IDLE_LINK_CLASS_NAME =

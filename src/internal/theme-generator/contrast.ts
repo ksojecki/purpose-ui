@@ -1,6 +1,6 @@
 import { formatHex } from 'culori';
-import { contrastRatio, mixOver, oklchOf } from './color';
-import { THEME_TOKENS, type ThemeTokens } from './tokens';
+import { contrastRatio, mixOklab, mixOver, oklchOf } from './color';
+import { CHART_SLOTS, THEME_TOKENS, type ThemeTokens } from './tokens';
 import type { ContrastTarget, Scheme, ThemeConfig } from './config';
 import { SEED_ROLES, STATUS_ROLES } from './roles';
 
@@ -67,6 +67,29 @@ function requiredPairs(tokens: ThemeTokens, threshold: number): PairSpec[] {
       threshold,
       'text',
     ],
+    ...[...SEED_ROLES, ...STATUS_ROLES].flatMap((role): PairSpec[] => [
+      [
+        `${role}-ink on base-100`,
+        tokens[`color-${role}-ink`],
+        tokens['color-base-100'],
+        threshold,
+        'text',
+      ],
+      [
+        `${role}-ink on base-200`,
+        tokens[`color-${role}-ink`],
+        tokens['color-base-200'],
+        threshold,
+        'text',
+      ],
+    ]),
+    ...CHART_SLOTS.map((slot): PairSpec => [
+      `chart-${slot}-content on chart-${slot}`,
+      tokens[`chart-${slot}-content`],
+      tokens[`chart-${slot}`],
+      threshold,
+      'text',
+    ]),
     [
       'control-border on base-100',
       tokens['control-border'],
@@ -116,6 +139,26 @@ function resolveAlias(value: string | undefined, tokens: ThemeTokens) {
   return current;
 }
 
+/** Share of a role in its soft token, read from `role-soft-share` such as `16%`. */
+function softShare(tokens: ThemeTokens) {
+  const percent = Number.parseFloat(tokens['role-soft-share'] ?? '');
+  return Number.isFinite(percent) ? percent / 100 : 0;
+}
+
+/** Each role's ink on `color-mix(in oklab, role share, base-100)`, the soft token `theme.css` paints. */
+function softInkPairs(scheme: Scheme, tokens: ThemeTokens, threshold: number): ContrastPair[] {
+  const base100 = resolveAlias(tokens['color-base-100'], tokens);
+  return [...SEED_ROLES, ...STATUS_ROLES].map((role) => {
+    const fill = resolveAlias(tokens[`color-${role}`], tokens);
+    const ink = resolveAlias(tokens[`color-${role}-ink`], tokens);
+    const soft =
+      isOpaqueColor(fill) && isOpaqueColor(base100)
+        ? mixOklab(fill, softShare(tokens), base100)
+        : undefined;
+    return measure(scheme, [`${role}-ink on ${role}-soft`, ink, soft, threshold, 'text']);
+  });
+}
+
 export function contrastReport(
   config: ThemeConfig,
   scheme: Scheme,
@@ -133,9 +176,13 @@ export function contrastReport(
       kind,
     ]),
   );
+  const withSoft = [
+    ...report,
+    ...softInkPairs(scheme, tokens, TEXT_THRESHOLD[config.contrast ?? 'AA']),
+  ];
   if (!isOpaqueColor(primary) || !isOpaqueColor(base100)) {
     return [
-      ...report,
+      ...withSoft,
       measure(scheme, [
         'focus ring on base-100',
         undefined,
@@ -149,7 +196,7 @@ export function contrastReport(
   const ring = mixOver(primary, FOCUS_RING_SHARE, base100);
   const ratio = contrastRatio(ring, base100);
   return [
-    ...report,
+    ...withSoft,
     {
       scheme,
       name: 'focus ring on base-100',

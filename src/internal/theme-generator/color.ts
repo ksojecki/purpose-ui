@@ -71,6 +71,22 @@ export function rgbAlpha(color: string, alpha: number) {
   return `rgb(${channel(rgb.r)} ${channel(rgb.g)} ${channel(rgb.b)} / ${alpha})`;
 }
 
+/** `color-mix(in oklab, top share, bottom)` for opaque colours, as hex. */
+export function mixOklab(top: string, share: number, bottom: string) {
+  const lab = converter('oklab');
+  const a = lab(parse(top));
+  const b = lab(parse(bottom));
+  if (!a || !b) {
+    throw new Error(`Not a colour: ${top} or ${bottom}`);
+  }
+  return formatHex({
+    mode: 'oklab',
+    l: a.l * share + b.l * (1 - share),
+    a: a.a * share + b.a * (1 - share),
+    b: a.b * share + b.b * (1 - share),
+  });
+}
+
 /** OKLab distance between two colours. */
 export function deltaOklab(a: string, b: string) {
   const lab = converter('oklab');

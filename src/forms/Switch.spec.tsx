@@ -7,7 +7,7 @@ describe('Switch', () => {
 
     const toggle = screen.getByLabelText('Notifications');
     expect(toggle.getAttribute('type')).toBe('checkbox');
-    expect(toggle.className).toBe('toggle toggle-sm');
+    expect(toggle.className).toBe('toggle toggle-sm toggle-accent');
     expect(toggle.getAttribute('aria-invalid')).toBeNull();
     expect(toggle.getAttribute('aria-describedby')).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();

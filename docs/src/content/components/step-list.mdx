@@ -5,7 +5,7 @@ group: feedback
 components: [StepList]
 ---
 
-Use `StepList` to show where a multi-step job is: an import of several accounts, a batch of uploads, a setup checklist. Each item has a `status` of `pending`, `active`, `done` or `failed`, and optional `detail` text such as a row count.
+Use `StepList` to show where a multi-step job is: an import of several accounts, a batch of uploads, a setup checklist. The active step's spinner uses the accent colour; done steps use success and failed steps use error. Each item has a `status` of `pending`, `active`, `done` or `failed`, and optional `detail` text such as a row count.
 
 <Example name="step-list/import" />
 

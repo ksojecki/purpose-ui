@@ -1,4 +1,4 @@
-import { contrastRatio, hexOf, mixOver, oklchOf, rgbAlpha } from './color';
+import { contrastRatio, hexOf, mixOver, rgbAlpha } from './color';
 import {
   BOUNDARY_THRESHOLD,
   FOCUS_RING_SHARE,
@@ -6,18 +6,26 @@ import {
   contrastReport,
   type ContrastPair,
 } from './contrast';
-import type { RadiusValues, Scheme, ThemeConfig } from './config';
-import { SCHEMES, SEED_ROLES, STATUS_ROLES } from './roles';
+import { DEFAULT_TINT, type RadiusValues, type Scheme, type ThemeConfig } from './config';
+import { SCHEMES, SEED_ROLES, STATUS_ROLES, type ColorRole } from './roles';
+import { chartTokens } from './chartTokens';
+import { inkTokens, shareTokens } from './inkTokens';
+import { contentFor, nearestPassing, seedOf, walk, type Seed } from './lightness';
 import type { ThemeTokens } from './tokens';
 
-const STEP = 0.005;
-const MIN_L = 0.1;
-const MAX_L = 0.95;
-/** Below this chroma a seed's hue is noise. */
-const ACHROMATIC = 0.02;
-const DARK_FILL_L = 0.75;
-const DARK_CHROMA_SHARE = 0.85;
-
+/** Dark fills start at `DARK_FILL_BASE + DARK_FILL_SLOPE × seed L`, so lighter seeds stay lighter in dark. */
+const DARK_FILL_BASE = 0.62;
+const DARK_FILL_SLOPE = 0.25;
+const MAX_DARK_FILL_L = 0.85;
+const NEUTRAL_DARK_FILL_L = 0.75;
+const DARK_CHROMA_SHARE = 0.9;
+/** Base-100 chroma at `tint: 100`; base-200, base-300 and paper scale from it. */
+const MAX_SURFACE_C = 0.045;
+const MAX_PAPER_C = 0.06;
+const NAVBAR_MIN_C = 0.03;
+const NAVBAR_TINT_C = 0.04;
+/** A grey neutral keeps a grey navbar: navbar chroma stays within this multiple of neutral's. */
+const NAVBAR_NEUTRAL_SHARE = 3.5;
 /** Hues of the generic palette's status colours, used when a config leaves one out. */
 const DEFAULT_STATUS_HUES: Record<(typeof STATUS_ROLES)[number], number> = {
   info: 250,
@@ -49,65 +57,28 @@ export interface GeneratedTheme {
   report: ContrastPair[];
 }
 
-interface Seed {
-  l: number;
-  c: number;
-  h: number | undefined;
-}
-
-function seedOf(color: string): Seed {
-  const { l, c, h } = oklchOf(color);
-  return { l, c, h: c < ACHROMATIC ? (h ?? 0) : h };
-}
-
 function rem(value: number) {
   return value === 0 ? '0rem' : `${value}rem`;
 }
 
-/**
- * Walks lightness from `start` in both directions in `STEP`s, nearest first, and returns the first value whose
- * colour passes `test`. Returns undefined when nothing between `MIN_L` and `MAX_L` passes.
- */
-function nearestPassing(start: number, test: (l: number) => boolean) {
-  const steps = Math.ceil((MAX_L - MIN_L) / STEP);
-  for (let i = 0; i <= steps; i += 1) {
-    for (const l of i === 0 ? [start] : [start - i * STEP, start + i * STEP]) {
-      if (l >= MIN_L && l <= MAX_L && test(l)) {
-        return l;
-      }
-    }
-  }
-  return undefined;
-}
-
-/** Walks lightness from `start` towards `direction` until `test` passes; stops at the bound. */
-function walk(start: number, direction: 1 | -1, test: (l: number) => boolean) {
-  let l = Math.min(MAX_L, Math.max(MIN_L, start));
-  while (l >= MIN_L && l <= MAX_L) {
-    if (test(l)) {
-      return l;
-    }
-    l += direction * STEP;
-  }
-  return Math.min(MAX_L, Math.max(MIN_L, l));
-}
-
-function contentFor(h: number | undefined, c: number) {
-  return {
-    lightInk: hexOf(0.99, Math.min(c, 0.01), h),
-    darkInk: hexOf(0.2, Math.min(c, 0.02), h),
-  };
-}
-
 /** A role fill and its content colour; the content is re-chosen at every lightness so the pair stays readable. */
+function darkStart(role: ColorRole, seed: Seed) {
+  // Neutral's seed is dark on purpose (it tints light surfaces), so its dark fill keeps a fixed start.
+  if (role === 'neutral') {
+    return NEUTRAL_DARK_FILL_L;
+  }
+  return Math.min(MAX_DARK_FILL_L, DARK_FILL_BASE + DARK_FILL_SLOPE * seed.l);
+}
+
 function deriveRole(
   scheme: Scheme,
+  role: ColorRole,
   seed: Seed,
   threshold: number,
   extra: (fill: string) => boolean = () => true,
 ) {
   const c = scheme === 'light' ? seed.c : seed.c * DARK_CHROMA_SHARE;
-  const start = scheme === 'light' ? Math.min(seed.l, 0.62) : DARK_FILL_L;
+  const start = scheme === 'light' ? Math.min(seed.l, 0.62) : darkStart(role, seed);
   const { lightInk, darkInk } = contentFor(seed.h, c);
   const pick = (fill: string) =>
     contrastRatio(fill, lightInk) >= contrastRatio(fill, darkInk) ? lightInk : darkInk;
@@ -133,6 +104,8 @@ interface SchemeContext {
   scheme: Scheme;
   threshold: number;
   neutral: Seed;
+  /** Base-100 chroma from `tint`; other surfaces scale from it. */
+  surfaceC: number;
   base100: string;
   base200: string;
   base300: string;
@@ -142,15 +115,18 @@ interface SchemeContext {
 
 function schemeContext(config: ThemeConfig, scheme: Scheme): SchemeContext {
   const neutral = seedOf(config.colors.neutral);
-  const baseC = Math.min(neutral.c, 0.012);
+  const share = (config.tint ?? DEFAULT_TINT) / 100;
+  // At tint 50 a neutral's own chroma is used as is; the cap keeps a vivid pinned neutral near today's surfaces.
+  const surfaceC = Math.min(neutral.c * share * 2, MAX_SURFACE_C * share);
   const L = BASE_L[scheme];
   return {
     scheme,
     threshold: TEXT_THRESHOLD[config.contrast ?? 'AA'],
     neutral,
-    base100: hexOf(L[100], baseC, neutral.h),
-    base200: hexOf(L[200], baseC, neutral.h),
-    base300: hexOf(L[300], baseC, neutral.h),
+    surfaceC,
+    base100: hexOf(L[100], surfaceC, neutral.h),
+    base200: hexOf(L[200], surfaceC * 1.15, neutral.h),
+    base300: hexOf(L[300], surfaceC * 1.3, neutral.h),
     towardsInk: scheme === 'light' ? -1 : 1,
   };
 }
@@ -183,6 +159,7 @@ function roleTokens(config: ThemeConfig, ctx: SchemeContext): ThemeTokens {
       : defaultStatusSeed(role as (typeof STATUS_ROLES)[number], config);
     const { fill, content } = deriveRole(
       ctx.scheme,
+      role,
       seed,
       ctx.threshold,
       role === 'primary' ? focusRing : undefined,
@@ -222,11 +199,16 @@ function shapeTokens(config: ThemeConfig): ThemeTokens {
   };
 }
 
+function navbarChroma(config: ThemeConfig, neutral: Seed) {
+  const share = (config.tint ?? DEFAULT_TINT) / 100;
+  return Math.min(NAVBAR_MIN_C + NAVBAR_TINT_C * share, neutral.c * NAVBAR_NEUTRAL_SHARE);
+}
+
 function surfaceTokens(config: ThemeConfig, ctx: SchemeContext): ThemeTokens {
   const light = ctx.scheme === 'light';
   const { neutral } = ctx;
-  const paperC = Math.min(neutral.c, 0.02);
-  const primary = seedOf(config.colors.primary);
+  const paperC = Math.min(ctx.surfaceC * 1.4, MAX_PAPER_C);
+  const navbarC = navbarChroma(config, neutral);
   return {
     'paper-dark': hexOf(light ? 0.915 : 0.35, paperC, neutral.h),
     'paper-border': hexOf(light ? 0.82 : 0.39, paperC, neutral.h),
@@ -234,8 +216,8 @@ function surfaceTokens(config: ThemeConfig, ctx: SchemeContext): ThemeTokens {
       ctx.base100,
       ctx.base200,
     ]),
-    'navbar-bg': hexOf(light ? 0.3 : 0.17, Math.min(primary.c, 0.05), primary.h),
-    'navbar-content': hexOf(light ? 0.97 : 0.93, Math.min(primary.c, 0.01), primary.h),
+    'navbar-bg': hexOf(light ? 0.3 : 0.17, navbarC, neutral.h),
+    'navbar-content': hexOf(light ? 0.97 : 0.93, Math.min(navbarC, 0.01), neutral.h),
     'control-border': neutralInk(ctx, 0.03, BASE_L[ctx.scheme][300], BOUNDARY_THRESHOLD, [
       ctx.base100,
     ]),
@@ -266,12 +248,16 @@ const DARK_SHADOW_TOKENS: ThemeTokens = {
 
 function deriveScheme(config: ThemeConfig, scheme: Scheme): ThemeTokens {
   const ctx = schemeContext(config, scheme);
+  const roles = roleTokens(config, ctx);
   return {
-    ...roleTokens(config, ctx),
+    ...roles,
     ...baseTokens(ctx),
     ...shapeTokens(config),
     ...surfaceTokens(config, ctx),
     ...(scheme === 'light' ? lightShadowTokens(ctx) : DARK_SHADOW_TOKENS),
+    ...inkTokens(roles, ctx),
+    ...chartTokens(config.colors, scheme, ctx.threshold),
+    ...shareTokens(scheme),
     ...config.overrides?.[scheme],
   };
 }

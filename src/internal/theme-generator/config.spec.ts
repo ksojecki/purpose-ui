@@ -47,6 +47,13 @@ describe('parseThemeConfig', () => {
     ]);
   });
 
+  it('keeps a tint and names one out of range', () => {
+    expect(parseThemeConfig({ ...minimal, tint: 60 }).tint).toBe(60);
+    expect(issuesOf({ ...minimal, tint: 140 })).toEqual([
+      { path: 'tint', message: 'Expected a whole number from 0 to 100.' },
+    ]);
+  });
+
   it('rejects an unknown version', () => {
     expect(issuesOf({ ...minimal, version: 2 })).toEqual([
       { path: 'version', message: 'This package version supports config version 1.' },
@@ -145,6 +152,7 @@ describe('theme-config.schema.json', () => {
           error: '#b3433f',
         },
         contrast: 'AA',
+        tint: 40,
         shape: { radius: 'round', border: 1 },
         overrides: {
           light: { 'paper-shadow': '0 1px 2px rgb(0 0 0 / 0.1)' },
@@ -164,6 +172,12 @@ describe('theme-config.schema.json', () => {
     ['dark name', { ...minimal, name: 'acme-dark' }],
     ['uppercase name', { ...minimal, name: 'Acme' }],
     ['bad contrast', { ...minimal, contrast: 'A' }],
+    ['tint 0', { ...minimal, tint: 0 }],
+    ['tint 100', { ...minimal, tint: 100 }],
+    ['tint too large', { ...minimal, tint: 140 }],
+    ['tint negative', { ...minimal, tint: -1 }],
+    ['fractional tint', { ...minimal, tint: 12.5 }],
+    ['tint as text', { ...minimal, tint: '25' }],
     ['bad radius preset', { ...minimal, shape: { radius: 'pill' } }],
     ['radius too large', { ...minimal, shape: { radius: { selector: 9, field: 0, box: 0 } } }],
     ['radius missing box', { ...minimal, shape: { radius: { selector: 1, field: 1 } } }],

@@ -26,6 +26,29 @@ describe('harmonySeeds', () => {
     expect(hueDistance(oklchOf(seeds.accent).h ?? 0, base + accent)).toBeLessThan(3);
   });
 
+  it('makes secondary calmer and lighter and accent louder than primary', () => {
+    const seeds = harmonySeeds(BASE, 'analogous');
+    const primary = oklchOf(seeds.primary);
+    const secondary = oklchOf(seeds.secondary);
+    const accent = oklchOf(seeds.accent);
+    expect(secondary.l - primary.l).toBeCloseTo(0.06, 2);
+    expect(secondary.c).toBeLessThan(primary.c);
+    expect(accent.c).toBeGreaterThan(primary.c);
+    expect(accent.l).toBeCloseTo(primary.l, 2);
+  });
+
+  it('halves secondary chroma for complementary', () => {
+    const seeds = harmonySeeds(BASE, 'complementary');
+    expect(oklchOf(seeds.secondary).c / oklchOf(BASE).c).toBeCloseTo(0.5, 1);
+  });
+
+  it('keeps a vivid accent in sRGB at its offset hue', () => {
+    const base = '#ff0066';
+    const accent = oklchOf(harmonySeeds(base, 'triadic').accent);
+    expect(accent.c).toBeLessThanOrEqual(0.3);
+    expect(hueDistance(accent.h ?? 0, (oklchOf(base).h ?? 0) + 240)).toBeLessThan(3);
+  });
+
   it('steps lightness for monochromatic, keeping the hue', () => {
     const seeds = harmonySeeds(BASE, 'monochromatic');
     const base = oklchOf(BASE);

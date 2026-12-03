@@ -2,6 +2,9 @@ import { STATUS_ROLES, SEED_ROLES } from './roles';
 
 const ROLES = [...SEED_ROLES, ...STATUS_ROLES];
 
+/** Slots of the categorical chart palette, `--chart-1` to `--chart-6`. */
+export const CHART_SLOTS = [1, 2, 3, 4, 5, 6] as const;
+
 /** Generated tokens (without `--`), in the order the built-in `themes/*.css` palettes list them. */
 export const THEME_TOKENS = [
   ...ROLES.flatMap((role) => [`color-${role}`, `color-${role}-content`]),
@@ -30,6 +33,10 @@ export const THEME_TOKENS = [
   'elevation-3',
   'surface-highlight',
   'overlay-scrim',
+  ...ROLES.map((role) => `color-${role}-ink` as const),
+  ...CHART_SLOTS.flatMap((slot) => [`chart-${slot}`, `chart-${slot}-content`] as const),
+  'role-soft-share',
+  'highlight-share',
 ] as const;
 
 export type ThemeToken = (typeof THEME_TOKENS)[number];
@@ -41,6 +48,7 @@ export type ThemeTokens = Partial<Record<ThemeToken, string>>;
 export const OPAQUE_COLOR_TOKENS: readonly ThemeToken[] = THEME_TOKENS.filter(
   (token) =>
     token.startsWith('color-') ||
+    token.startsWith('chart-') ||
     [
       'paper-dark',
       'paper-border',
