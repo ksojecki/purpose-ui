@@ -29,7 +29,10 @@ export function SiteLayout() {
             <Link asButton purpose="create" size="sm" to={GENERATOR_PATH}>
               Build a theme
             </Link>
-            <Badge size="sm">v{PACKAGE_VERSION}</Badge>
+            {/* The footer also names the version; at 320 px the navbar has no room for it. */}
+            <Badge className="hidden sm:inline-flex" size="sm">
+              v{PACKAGE_VERSION}
+            </Badge>
           </div>
         }
         footerLinks={[{ external: true, label: 'Source on GitHub', to: REPOSITORY_URL }]}

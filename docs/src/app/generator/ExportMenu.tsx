@@ -23,37 +23,45 @@ export function cliSnippet(name: string) {
   return `npx purpose-ui-theme build ${name}.json -o src/${name}.theme.css\n\n/* app.css */\n@import 'tailwindcss';\n@import '@ksojecki/purpose-ui/styles/generic.css';\n@import './${name}.theme.css';`;
 }
 
-/** Saves the theme as this site's Custom palette, or removes it. */
-function SiteActions({ config, valid }: { config: ThemeConfigInput; valid: boolean }) {
+/** Saves the theme as this site's Custom palette and switches the site to it. */
+export function UseOnSiteButton({ config, valid }: { config: ThemeConfigInput; valid: boolean }) {
   const stored = useStoredTheme({ setDataTheme: false, storageKey: CUSTOM_THEME_KEY });
   const { choice } = useCustomTheme();
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button
-        disabled={!valid}
-        onClick={() => {
-          stored.setConfig(config);
-          applyThemeChoice({ ...choice, palette: 'custom' }, config.name);
-        }}
-        purpose="confirm"
-        size="sm"
-        type="button"
-      >
-        Use on this site
-      </Button>
-      {stored.config !== null && (
-        <Button
-          onClick={() => {
-            stored.clear();
-            applyThemeChoice({ ...choice, palette: 'generic' });
-          }}
-          size="sm"
-          type="button"
-        >
-          Remove custom theme
-        </Button>
-      )}
-    </div>
+    <Button
+      disabled={!valid}
+      onClick={() => {
+        stored.setConfig(config);
+        applyThemeChoice({ ...choice, palette: 'custom' }, config.name);
+      }}
+      purpose="confirm"
+      size="sm"
+      type="button"
+    >
+      Use on this site
+    </Button>
+  );
+}
+
+/** Removes the saved Custom palette and switches the site back to generic; hidden when none is saved. */
+function RemoveCustomTheme() {
+  const stored = useStoredTheme({ setDataTheme: false, storageKey: CUSTOM_THEME_KEY });
+  const { choice } = useCustomTheme();
+  if (stored.config === null) {
+    return null;
+  }
+  return (
+    <Button
+      className="self-start"
+      onClick={() => {
+        stored.clear();
+        applyThemeChoice({ ...choice, palette: 'generic' });
+      }}
+      size="sm"
+      type="button"
+    >
+      Remove custom theme
+    </Button>
   );
 }
 
@@ -70,13 +78,14 @@ export function ShareButton({ config, valid }: { config: ThemeConfigInput; valid
       }}
       size="sm"
       type="button"
+      variant="outline"
     >
       {copied ? 'Link copied' : 'Share'}
     </Button>
   );
 }
 
-/** Downloads, file loading, site use and the CLI snippet in one menu. */
+/** Downloads, file loading, removing the site theme and the CLI snippet in one menu. */
 export function ExportMenu({
   config,
   css,
@@ -127,7 +136,7 @@ export function ExportMenu({
           label="Load a config file"
           onChange={(event) => void load(event.target.files?.[0])}
         />
-        <SiteActions config={config} valid={valid} />
+        <RemoveCustomTheme />
         <pre className="docs-code overflow-x-auto text-xs">
           <code>{cliSnippet(config.name)}</code>
         </pre>

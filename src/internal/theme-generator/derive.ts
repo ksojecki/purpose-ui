@@ -7,7 +7,13 @@ import {
   measurableColour,
   type ContrastPair,
 } from './contrast';
-import { DEFAULT_TINT, type RadiusValues, type Scheme, type ThemeConfig } from './config';
+import {
+  DEFAULT_TINT,
+  type NavbarStyle,
+  type RadiusValues,
+  type Scheme,
+  type ThemeConfig,
+} from './config';
 import { SCHEMES, SEED_ROLES, STATUS_ROLES, type ColorRole } from './roles';
 import { chartTokens } from './chartTokens';
 import { inkTokens, shareTokens } from './inkTokens';
@@ -205,6 +211,30 @@ function navbarChroma(config: ThemeConfig, neutral: Seed) {
   return Math.min(NAVBAR_MIN_C + NAVBAR_TINT_C * share, neutral.c * NAVBAR_NEUTRAL_SHARE);
 }
 
+/** Navbar lightness: background and content for each style and scheme. */
+const NAVBAR_L: Record<NavbarStyle, Record<Scheme, { bg: number; content: number }>> = {
+  strong: { light: { bg: 0.3, content: 0.97 }, dark: { bg: 0.17, content: 0.93 } },
+  // Light sits between base-200 and base-100 in light mode, and just above base-100 in dark mode.
+  light: { light: { bg: 0.97, content: 0.26 }, dark: { bg: 0.29, content: 0.93 } },
+};
+/** A pale navbar takes half the chroma, so it reads as a tinted surface rather than a colour. */
+const LIGHT_NAVBAR_C_SHARE = 0.5;
+
+function navbarTokens(
+  config: ThemeConfig,
+  scheme: Scheme,
+  chroma: number,
+  hue: number | undefined,
+) {
+  const style = config.navbar ?? 'strong';
+  const { bg, content } = NAVBAR_L[style][scheme];
+  const bgC = style === 'light' ? chroma * LIGHT_NAVBAR_C_SHARE : chroma;
+  return {
+    'navbar-bg': hexOf(bg, bgC, hue),
+    'navbar-content': hexOf(content, Math.min(chroma, style === 'light' ? 0.02 : 0.01), hue),
+  };
+}
+
 function surfaceTokens(config: ThemeConfig, ctx: SchemeContext): ThemeTokens {
   const light = ctx.scheme === 'light';
   const { neutral } = ctx;
@@ -217,8 +247,7 @@ function surfaceTokens(config: ThemeConfig, ctx: SchemeContext): ThemeTokens {
       ctx.base100,
       ctx.base200,
     ]),
-    'navbar-bg': hexOf(light ? 0.3 : 0.17, navbarC, neutral.h),
-    'navbar-content': hexOf(light ? 0.97 : 0.93, Math.min(navbarC, 0.01), neutral.h),
+    ...navbarTokens(config, ctx.scheme, navbarC, neutral.h),
     'control-border': neutralInk(ctx, 0.03, BASE_L[ctx.scheme][300], BOUNDARY_THRESHOLD, [
       ctx.base100,
     ]),

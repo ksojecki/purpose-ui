@@ -3,7 +3,9 @@ import {
   SCHEMES,
   SEED_ROLES,
   STATUS_ROLES,
+  NAVBAR_STYLES,
   type ContrastTarget,
+  type NavbarStyle,
   type RadiusPreset,
   type Scheme,
   type SeedRole,
@@ -51,6 +53,8 @@ export interface ThemeConfig {
   contrast?: ContrastTarget;
   /** How strongly base surfaces take neutral's hue, 0 to 100. @default 25 */
   tint?: number;
+  /** Dark (`strong`) or pale (`light`) navbar. @default 'strong' */
+  navbar?: NavbarStyle;
   shape?: ThemeShape;
   /** Token values (names without `--`) used verbatim instead of the derived ones. */
   overrides?: Partial<Record<Scheme, Record<string, string>>>;
@@ -106,6 +110,7 @@ const TOP_LEVEL_KEYS = [
   'colors',
   'contrast',
   'tint',
+  'navbar',
   'shape',
   'overrides',
 ];
@@ -189,6 +194,14 @@ function parseContrast(value: unknown, issues: Issues): ContrastTarget | undefin
     return value;
   }
   issues.push({ path: 'contrast', message: 'Expected "AA" or "AAA".' });
+  return undefined;
+}
+
+function parseNavbar(value: unknown, issues: Issues): NavbarStyle | undefined {
+  if (value === undefined || isOneOf(NAVBAR_STYLES, value)) {
+    return value;
+  }
+  issues.push({ path: 'navbar', message: 'Expected "strong" or "light".' });
   return undefined;
 }
 
@@ -320,6 +333,7 @@ export function parseThemeConfig(input: unknown): ThemeConfig {
   const { harmony, colors } = parseSeeds(input, issues);
   const contrast = parseContrast(input.contrast, issues);
   const tint = parseTint(input.tint, issues);
+  const navbar = parseNavbar(input.navbar, issues);
   const shape = parseShape(input.shape, issues);
   const overrides = parseOverrides(input.overrides, issues);
   if (issues.length > 0) {
@@ -333,6 +347,7 @@ export function parseThemeConfig(input: unknown): ThemeConfig {
     colors,
     ...(contrast ? { contrast } : {}),
     ...(tint === undefined ? {} : { tint }),
+    ...(navbar ? { navbar } : {}),
     ...(shape ? { shape } : {}),
     ...(overrides ? { overrides } : {}),
   };

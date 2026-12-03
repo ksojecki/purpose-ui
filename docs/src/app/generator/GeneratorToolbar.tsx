@@ -1,9 +1,9 @@
 import { Input, SegmentedControl } from '@ksojecki/purpose-ui/forms';
 import type { ContrastPair, ThemeConfigInput } from '@ksojecki/purpose-ui/theme-generator';
 import { ContrastStatus } from './ContrastDialog';
-import { ExportMenu, ShareButton } from './ExportMenu';
+import { ExportMenu, ShareButton, UseOnSiteButton } from './ExportMenu';
 
-/** Name, contrast target and status, Share and Export above the rail and preview. */
+/** Name, contrast target and status, and the site, Share and Export actions above the rail and preview. */
 export function GeneratorToolbar({
   config,
   css,
@@ -19,7 +19,8 @@ export function GeneratorToolbar({
 }) {
   const target = config.contrast ?? 'AA';
   return (
-    <div className="flex flex-wrap items-end gap-3 border-b border-(--paper-border) pb-3">
+    // The name field's fieldset pads its bottom; dropping it lines the field up with the buttons.
+    <div className="flex flex-wrap items-end gap-3 border-b border-(--paper-border) pb-3 [&>.fieldset]:pb-0">
       <Input
         className="w-48"
         controlSize="sm"
@@ -39,7 +40,8 @@ export function GeneratorToolbar({
         value={target}
       />
       {report && <ContrastStatus report={report} target={target} />}
-      <div className="ms-auto flex gap-2">
+      <div className="flex flex-wrap gap-2 sm:ms-auto">
+        <UseOnSiteButton config={config} valid={css !== undefined} />
         <ShareButton config={config} valid={css !== undefined} />
         <ExportMenu config={config} css={css} onLoad={onChange} />
       </div>

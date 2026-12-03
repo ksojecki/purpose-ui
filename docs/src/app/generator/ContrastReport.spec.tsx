@@ -21,10 +21,11 @@ describe('ContrastReport', () => {
 describe('ContrastStatus', () => {
   const report = generated(STARTER_CONFIG).theme?.report ?? [];
 
-  it('shows a plain report button, not a success mark, when every pair passes', () => {
+  it('shows an outline report button, not a success mark, when every pair passes', () => {
     render(<ContrastStatus report={report} target="AA" />);
     const button = screen.getByRole('button', { name: 'Contrast report' });
-    expect(button).toHaveClass('btn-ghost');
+    expect(button).not.toHaveClass('btn-ghost');
+    expect(button).not.toHaveClass('btn-warning');
     expect(button).not.toHaveClass('btn-success');
   });
 
