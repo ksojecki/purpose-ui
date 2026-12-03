@@ -1,4 +1,4 @@
-import { contrastRatio, hexOf } from './color';
+import { contrastRatio, hexOf, mixOver } from './color';
 import { DEFAULT_TINT, type ThemeConfig } from './config';
 import { seedOf, walk, type Seed } from './lightness';
 import type { NavbarStyle, Scheme } from './roles';
@@ -56,6 +56,17 @@ const LIGHT_NAVBAR_C_SHARE = 0.5;
  */
 const LIGHT_ROLE_NAVBAR = { l: 0.92, share: 0.6 };
 
+/** Share of navbar-content in the current link's pill, as `theme.css` mixes it (in sRGB). */
+export const NAVBAR_ACTIVE_SHARE = 0.16;
+
+/** Navbar text reaches `threshold` on the bar and on the current link's pill. */
+function navbarTextReads(content: string, background: string, threshold: number) {
+  const pill = mixOver(content, NAVBAR_ACTIVE_SHARE, background);
+  return (
+    contrastRatio(content, background) >= threshold && contrastRatio(content, pill) >= threshold
+  );
+}
+
 /** Highest lightness a strong role navbar starts from, per scheme; dark mode keeps it deeper. */
 const STRONG_ROLE_MAX_L: Record<Scheme, number> = { light: 0.55, dark: 0.42 };
 const DARK_ROLE_STEP_DOWN = 0.12;
@@ -64,10 +75,8 @@ const DARK_ROLE_STEP_DOWN = 0.12;
 function strongRoleLightness(scheme: Scheme, seed: NavbarSeed, content: string, threshold: number) {
   const ownL = scheme === 'light' ? seed.l : seed.l - DARK_ROLE_STEP_DOWN;
   const start = Math.min(ownL, STRONG_ROLE_MAX_L[scheme]);
-  return walk(
-    start,
-    -1,
-    (l) => contrastRatio(content, hexOf(l, seed.chroma, seed.hue)) >= threshold,
+  return walk(start, -1, (l) =>
+    navbarTextReads(content, hexOf(l, seed.chroma, seed.hue), threshold),
   );
 }
 

@@ -3,6 +3,7 @@ import { contrastRatio, mixOklab, mixOver, oklchOf } from './color';
 import { CHART_SLOTS, THEME_TOKENS, type ThemeTokens } from './tokens';
 import type { ContrastTarget, Scheme, ThemeConfig } from './config';
 import { SEED_ROLES, STATUS_ROLES } from './roles';
+import { NAVBAR_ACTIVE_SHARE } from './navbarTokens';
 
 export const TEXT_THRESHOLD: Record<ContrastTarget, number> = { AA: 4.5, AAA: 7 };
 export const BOUNDARY_THRESHOLD = 3;
@@ -42,8 +43,42 @@ type PairSpec = [
   kind: ContrastPair['kind'],
 ];
 
+/** Heading and side nav marker pairs, for themes that set those tokens (from `headingColor` or overrides). */
+function headingPairs(tokens: ThemeTokens, threshold: number): PairSpec[] {
+  const pairs: PairSpec[] = [];
+  if (tokens['heading-ink'] !== undefined) {
+    pairs.push(
+      [
+        'heading-ink on base-100',
+        tokens['heading-ink'],
+        tokens['color-base-100'],
+        threshold,
+        'text',
+      ],
+      [
+        'heading-ink on base-200',
+        tokens['heading-ink'],
+        tokens['color-base-200'],
+        threshold,
+        'text',
+      ],
+    );
+  }
+  if (tokens['nav-marker'] !== undefined) {
+    pairs.push([
+      'nav-marker on base-100',
+      tokens['nav-marker'],
+      tokens['color-base-100'],
+      BOUNDARY_THRESHOLD,
+      'boundary',
+    ]);
+  }
+  return pairs;
+}
+
 function requiredPairs(tokens: ThemeTokens, threshold: number): PairSpec[] {
   return [
+    ...headingPairs(tokens, threshold),
     ...[...SEED_ROLES, ...STATUS_ROLES].map((role): PairSpec => [
       `${role}-content on ${role}`,
       tokens[`color-${role}-content`],
@@ -223,6 +258,28 @@ function mixPairs(scheme: Scheme, tokens: ThemeTokens, threshold: number): Contr
   return [...soft, invisible ? { ...highlight, pass: false } : highlight];
 }
 
+/** navbar-content on the current link's pill, which `theme.css` mixes from navbar-content in sRGB. */
+function navbarPillPair(scheme: Scheme, tokens: ThemeTokens, threshold: number): ContrastPair {
+  const content = resolveAlias(tokens['navbar-content'], tokens);
+  const bar = resolveAlias(tokens['navbar-bg'], tokens);
+  const name = 'navbar-content on navbar current link';
+  if (!isOpaqueColor(content) || !isOpaqueColor(bar)) {
+    return measure(scheme, [name, content, undefined, threshold, 'text']);
+  }
+  const pill = mixOver(content, NAVBAR_ACTIVE_SHARE, bar);
+  const ratio = contrastRatio(content, pill);
+  return {
+    scheme,
+    name,
+    foreground: content,
+    background: formatHex(pill),
+    ratio,
+    threshold,
+    pass: ratio >= threshold,
+    kind: 'text',
+  };
+}
+
 export function contrastReport(
   config: ThemeConfig,
   scheme: Scheme,
@@ -243,6 +300,7 @@ export function contrastReport(
   const withSoft = [
     ...report,
     ...mixPairs(scheme, tokens, TEXT_THRESHOLD[config.contrast ?? 'AA']),
+    navbarPillPair(scheme, tokens, TEXT_THRESHOLD[config.contrast ?? 'AA']),
   ];
   if (!isOpaqueColor(primary) || !isOpaqueColor(base100)) {
     return [

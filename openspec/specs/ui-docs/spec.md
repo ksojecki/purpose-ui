@@ -326,3 +326,17 @@ The generator's starter config SHALL set `navbarColor: primary` and `headingColo
 
 - **WHEN** the reader opens the generator with no saved draft or share link
 - **THEN** the Navbar colour control shows Primary and the Heading colour control shows Secondary
+
+### Requirement: Only a palette choice ends live mode
+
+Picking a palette other than Custom from the Theme menu, on any page, SHALL end "Use on this site". A generator tab whose page still shows another palette SHALL leave live mode in place.
+
+#### Scenario: Switch from a guide
+
+- **WHEN** live mode is on and the reader picks Budget from the Theme menu on a guide, then Custom, then returns to the generator
+- **THEN** "Use on this site" is unchecked
+
+#### Scenario: Second tab
+
+- **WHEN** live mode starts in one tab while another generator tab still shows Generic
+- **THEN** the second tab leaves the restore point stored

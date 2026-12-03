@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router';
 import { applyThemeChoice, CUSTOM_THEME_KEY } from '../theme/themeChoice';
 import { GeneratorToolbar } from './GeneratorToolbar';
 import { generated, STARTER_CONFIG } from './generatorConfig';
-import { LIVE_THEME_KEY } from './liveTheme';
+import { LIVE_THEME_KEY, startLive } from '../theme/liveTheme';
 
 function toolbar(config: ThemeConfigInput, valid = true) {
   const { theme, css } = generated(config);
@@ -93,6 +93,15 @@ describe('GeneratorToolbar', () => {
     await new Promise((resolve) => setTimeout(resolve, 250));
     expect(siteTheme()).toBe('generic');
     expect(localStorage.getItem(CUSTOM_THEME_KEY)).toBeNull();
+  });
+
+  it('leaves live mode alone in a tab that still shows another palette', () => {
+    // Another tab checked the box; this tab's document stays on generic until it reloads.
+    storeTheme(CUSTOM_THEME_KEY, STARTER_CONFIG, 'light');
+    startLive({ palette: 'generic', config: null });
+    render(toolbar(STARTER_CONFIG));
+    expect(useOnSite()).not.toBeChecked();
+    expect(localStorage.getItem(LIVE_THEME_KEY)).not.toBeNull();
   });
 
   it('disables it while the config has errors', () => {

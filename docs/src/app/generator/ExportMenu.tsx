@@ -8,7 +8,7 @@ import { DocsLink } from '../mdx/DocsLink';
 import { applyThemeChoice, CUSTOM_THEME_KEY } from '../theme/themeChoice';
 import { useCustomTheme } from '../theme/ThemeMenu';
 import { configJson, readConfigText, shareHash } from './generatorConfig';
-import { startLive, stopLive, useLiveTheme } from './liveTheme';
+import { startLive, stopLive, useLiveTheme } from '../theme/liveTheme';
 
 function download(name: string, type: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -44,13 +44,6 @@ export function UseOnSiteCheckbox({ config, valid }: { config: ThemeConfigInput;
   const live = useLiveTheme();
   const checked = live !== null && choice.palette === 'custom';
   const { scheme } = choice;
-
-  // Another palette picked from the Theme menu ends live mode.
-  useEffect(() => {
-    if (live !== null && choice.palette !== 'custom') {
-      stopLive();
-    }
-  }, [choice.palette, live]);
 
   useEffect(() => {
     if (!checked || !valid) {

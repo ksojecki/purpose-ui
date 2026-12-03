@@ -1,6 +1,6 @@
 import type { ThemeConfigInput } from '@ksojecki/purpose-ui/theme-generator';
 import { useMemo, useSyncExternalStore } from 'react';
-import { CUSTOM_THEME_KEY, PALETTES, type Palette } from '../theme/themeChoice';
+import { CUSTOM_THEME_KEY, PALETTES, type Palette } from './themeChoice';
 
 /** Set while "Use on this site" is checked; holds what the site showed before, for unchecking. */
 export const LIVE_THEME_KEY = `${CUSTOM_THEME_KEY}-live`;

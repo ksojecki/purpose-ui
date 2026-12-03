@@ -103,6 +103,28 @@ describe('navbar colour', () => {
   });
 });
 
+describe('navbar current link', () => {
+  it.each(['AA', 'AAA'] as const)(
+    'keeps the current link readable on a strong grey-seed navbar at %s',
+    (contrast) => {
+      const theme = generateTheme(
+        parseThemeConfig({
+          version: 1,
+          name: 'grey',
+          colors: { ...COLORS, primary: '#777777' },
+          contrast,
+          navbarColor: 'primary',
+        }),
+      );
+      const pairs = theme.report.filter(
+        (pair) => pair.name === 'navbar-content on navbar current link',
+      );
+      expect(pairs).toHaveLength(2);
+      expect(pairs.every((pair) => pair.pass)).toBe(true);
+    },
+  );
+});
+
 describe('heading colour', () => {
   it('leaves the heading tokens out by default and for neutral', () => {
     expect(withHeading().light['heading-ink']).toBeUndefined();
@@ -113,5 +135,33 @@ describe('heading colour', () => {
     const { light, dark } = withHeading('secondary');
     expect(light['heading-ink']).toBe('var(--color-secondary-ink)');
     expect(dark['nav-marker']).toBe('var(--color-secondary-ink)');
+  });
+
+  it('checks heading and marker overrides for contrast', () => {
+    const theme = generateTheme(
+      parseThemeConfig({
+        version: 1,
+        name: 'headings',
+        colors: COLORS,
+        overrides: { light: { 'heading-ink': '#ffffff', 'nav-marker': '#fefefe' } },
+      }),
+    );
+    const failing = theme.report
+      .filter((pair) => pair.scheme === 'light' && !pair.pass)
+      .map((pair) => pair.name);
+    expect(failing).toEqual(
+      expect.arrayContaining([
+        'heading-ink on base-100',
+        'heading-ink on base-200',
+        'nav-marker on base-100',
+      ]),
+    );
+  });
+
+  it('measures the secondary ink it points headings at', () => {
+    const pair = withHeading('secondary').report.find(
+      (entry) => entry.scheme === 'dark' && entry.name === 'heading-ink on base-200',
+    );
+    expect(pair?.pass).toBe(true);
   });
 });
