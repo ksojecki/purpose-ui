@@ -1,0 +1,14 @@
+---
+title: FilterGroup
+description: A group of filter options where none may be selected, with a reset control.
+group: forms
+components: [FilterGroup]
+---
+
+Each option is a toggle button with `aria-pressed`, grouped in a `fieldset` named by `label`. An empty `value` means no filter. While a value is selected, a reset button named by `resetLabel` appears and calls `onChange` with an empty string. Tab moves between buttons; Enter or Space activates one.
+
+Pick `SegmentedControl` instead when one option must always be selected.
+
+## Usage
+
+<Example name="filter-group/basic" />
