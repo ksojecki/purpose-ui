@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { oklchOf } from './color';
+import { contrastRatio, mixOver, oklchOf } from './color';
 import { parseThemeConfig, type ContrastTarget } from './config';
 import { generateTheme } from './derive';
+import { NAVBAR_ACTIVE_SHARE } from './navbarTokens';
 import type { NavbarColor, NavbarStyle } from './roles';
+
+const NAVBAR_CASES = (['neutral', 'primary', 'secondary'] as const).flatMap((color) =>
+  (['strong', 'light'] as const).map((style) => [color, style] as const),
+);
 
 const COLORS = { primary: '#c2410c', secondary: '#7c3aed', accent: '#0f766e', neutral: '#64748b' };
 
@@ -117,10 +122,30 @@ describe('navbar current link', () => {
         }),
       );
       const pairs = theme.report.filter(
-        (pair) => pair.name === 'navbar-content on navbar current link',
+        (pair) => pair.name === 'navbar-content on textured navbar and current link',
       );
       expect(pairs).toHaveLength(2);
       expect(pairs.every((pair) => pair.pass)).toBe(true);
+    },
+  );
+
+  it.each(NAVBAR_CASES)(
+    'measures the texture under the current link for %s %s navbars at AAA',
+    (navbarColor, navbar) => {
+      const theme = themeWith(navbarColor, navbar, 'AAA');
+      for (const scheme of ['light', 'dark'] as const) {
+        const tokens = theme[scheme];
+        const content = tokens['navbar-content'] ?? '';
+        const bar = tokens['navbar-bg'] ?? '';
+        const pair = theme.report.find(
+          (candidate) =>
+            candidate.scheme === scheme &&
+            candidate.name === 'navbar-content on textured navbar and current link',
+        );
+        const plainPill = contrastRatio(content, mixOver(content, NAVBAR_ACTIVE_SHARE, bar));
+        expect(pair?.ratio).toBeLessThanOrEqual(plainPill);
+        expect(pair?.pass).toBe(true);
+      }
     },
   );
 });

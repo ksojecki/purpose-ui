@@ -1,3 +1,4 @@
+import { formatHex } from 'culori';
 import { contrastRatio, hexOf, mixOver } from './color';
 import { DEFAULT_TINT, type ThemeConfig } from './config';
 import { seedOf, walk, type Seed } from './lightness';
@@ -59,11 +60,48 @@ const LIGHT_ROLE_NAVBAR = { l: 0.92, share: 0.6 };
 /** Share of navbar-content in the current link's pill, as `theme.css` mixes it (in sRGB). */
 export const NAVBAR_ACTIVE_SHARE = 0.16;
 
-/** Navbar text reaches `threshold` on the bar and on the current link's pill. */
+/**
+ * White and black layers of the `.paper-navbar` texture in `theme.css`, as alpha shares. Where they
+ * overlap they lighten or darken the bar the most: a fleck, a stripe and the top or bottom of the sheen.
+ */
+const TEXTURE_WHITE = [0.035, 0.012, 0.035];
+const TEXTURE_BLACK = [0.025, 0.045];
+
+function layered(bar: string, color: string, shares: number[]) {
+  return shares.reduce((current, share) => formatHex(mixOver(color, share, current)), bar);
+}
+
+/**
+ * Every background navbar text can sit on: the bar at its lightest and darkest through the texture,
+ * each with and without the current link's pill.
+ */
+export function navbarBackgrounds(content: string, bar: string) {
+  const textured = [
+    bar,
+    layered(bar, '#ffffff', TEXTURE_WHITE),
+    layered(bar, '#000000', TEXTURE_BLACK),
+  ];
+  return textured.flatMap((surface) => [
+    surface,
+    formatHex(mixOver(content, NAVBAR_ACTIVE_SHARE, surface)),
+  ]);
+}
+
+/** The background under navbar text with the lowest contrast, and that contrast. */
+export function hardestNavbarBackground(content: string, bar: string) {
+  return navbarBackgrounds(content, bar).reduce(
+    (hardest, candidate) => {
+      const ratio = contrastRatio(content, candidate);
+      return ratio < hardest.ratio ? { background: candidate, ratio } : hardest;
+    },
+    { background: bar, ratio: Number.POSITIVE_INFINITY },
+  );
+}
+
+/** Navbar text reaches `threshold` on every background it can sit on. */
 function navbarTextReads(content: string, background: string, threshold: number) {
-  const pill = mixOver(content, NAVBAR_ACTIVE_SHARE, background);
-  return (
-    contrastRatio(content, background) >= threshold && contrastRatio(content, pill) >= threshold
+  return navbarBackgrounds(content, background).every(
+    (surface) => contrastRatio(content, surface) >= threshold,
   );
 }
 
@@ -112,9 +150,16 @@ export function navbarTokens(
   const style = config.navbar ?? 'strong';
   const contentL = NAVBAR_L[style][scheme].content;
   const content = hexOf(contentL, Math.min(seed.chroma, style === 'light' ? 0.02 : 0.01), seed.hue);
-  const background = navbarBackground(style, scheme, seed, content, threshold);
+  const planned = navbarBackground(style, scheme, seed, content, threshold);
+  // Move the bar away from its text until the text reads on every background the texture and the
+  // current link's pill paint; most themes already pass and keep the planned lightness.
+  const reads = (candidate: number) =>
+    navbarTextReads(content, hexOf(candidate, planned.c, seed.hue), threshold);
+  const awayFromText = contentL > planned.l ? -1 : 1;
+  // `walk` clamps its start to MAX_L, so a passing pale navbar above it keeps its own lightness.
+  const l = reads(planned.l) ? planned.l : walk(planned.l, awayFromText, reads);
   return {
-    'navbar-bg': hexOf(background.l, background.c, seed.hue),
+    'navbar-bg': hexOf(l, planned.c, seed.hue),
     'navbar-content': content,
   };
 }

@@ -3,7 +3,7 @@ import { contrastRatio, mixOklab, mixOver, oklchOf } from './color';
 import { CHART_SLOTS, THEME_TOKENS, type ThemeTokens } from './tokens';
 import type { ContrastTarget, Scheme, ThemeConfig } from './config';
 import { SEED_ROLES, STATUS_ROLES } from './roles';
-import { NAVBAR_ACTIVE_SHARE } from './navbarTokens';
+import { hardestNavbarBackground } from './navbarTokens';
 
 export const TEXT_THRESHOLD: Record<ContrastTarget, number> = { AA: 4.5, AAA: 7 };
 export const BOUNDARY_THRESHOLD = 3;
@@ -258,21 +258,23 @@ function mixPairs(scheme: Scheme, tokens: ThemeTokens, threshold: number): Contr
   return [...soft, invisible ? { ...highlight, pass: false } : highlight];
 }
 
-/** navbar-content on the current link's pill, which `theme.css` mixes from navbar-content in sRGB. */
+/**
+ * navbar-content on its hardest background: the bar lightened or darkened by the paper texture, with
+ * or without the current link's pill, as `theme.css` paints them.
+ */
 function navbarPillPair(scheme: Scheme, tokens: ThemeTokens, threshold: number): ContrastPair {
   const content = resolveAlias(tokens['navbar-content'], tokens);
   const bar = resolveAlias(tokens['navbar-bg'], tokens);
-  const name = 'navbar-content on navbar current link';
+  const name = 'navbar-content on textured navbar and current link';
   if (!isOpaqueColor(content) || !isOpaqueColor(bar)) {
     return measure(scheme, [name, content, undefined, threshold, 'text']);
   }
-  const pill = mixOver(content, NAVBAR_ACTIVE_SHARE, bar);
-  const ratio = contrastRatio(content, pill);
+  const { background, ratio } = hardestNavbarBackground(content, bar);
   return {
     scheme,
     name,
     foreground: content,
-    background: formatHex(pill),
+    background,
     ratio,
     threshold,
     pass: ratio >= threshold,
