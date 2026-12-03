@@ -52,3 +52,11 @@ describe('checked radio and switch colours in theme.css', () => {
     );
   });
 });
+
+describe('navbar focus in theme.css', () => {
+  it('outlines focused navbar controls in navbar-content, outside popovers', () => {
+    expect(css).toMatch(
+      /\.paper-navbar :focus-visible:not\(\[popover\] \*\) \{\s*outline-color: var\(--navbar-content\);/,
+    );
+  });
+});

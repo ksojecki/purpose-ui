@@ -241,7 +241,7 @@ The chroma of `--color-base-100`, `-200` and `-300`, `--paper-dark` and `--paper
 
 ### Requirement: Navbar follows neutral
 
-`--navbar-bg` and `--navbar-content` SHALL take neutral's hue. Navbar chroma SHALL rise with `tint` from 0.03 to 0.07, and SHALL stay within 3.5 times neutral's chroma, so a grey neutral gives a grey navbar. A `light` navbar background SHALL take half that chroma. Their pair SHALL meet the contrast target.
+`--navbar-bg` and `--navbar-content` SHALL take neutral's hue. Navbar chroma SHALL rise with `tint` from 0.03 to 0.07, and SHALL stay within 3.5 times neutral's chroma, so a grey neutral gives a grey navbar. A `light` navbar background SHALL take half that chroma. Focused controls on the navbar, outside popovers, SHALL be outlined in `--navbar-content`. Their pair SHALL meet the contrast target.
 
 #### Scenario: Grey neutral
 
