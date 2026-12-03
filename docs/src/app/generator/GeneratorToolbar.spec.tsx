@@ -104,6 +104,18 @@ describe('GeneratorToolbar', () => {
     expect(localStorage.getItem(LIVE_THEME_KEY)).not.toBeNull();
   });
 
+  it('does not overwrite the applied theme when the generator opens with another config', async () => {
+    const violet = { ...STARTER_CONFIG, name: 'violet' };
+    storeTheme(CUSTOM_THEME_KEY, violet, 'light');
+    applyThemeChoice({ palette: 'custom', scheme: 'light' }, 'violet');
+    startLive({ palette: 'generic', config: null });
+    render(toolbar(STARTER_CONFIG));
+    expect(useOnSite()).toBeChecked();
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    expect(siteTheme()).toBe('violet');
+    expect(localStorage.getItem(CUSTOM_THEME_KEY)).toContain('violet');
+  });
+
   it('disables it while the config has errors', () => {
     render(toolbar(STARTER_CONFIG, false));
     expect(useOnSite()).toBeDisabled();

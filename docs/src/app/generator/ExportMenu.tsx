@@ -3,7 +3,7 @@ import { Checkbox, FileInput } from '@ksojecki/purpose-ui/forms';
 import { Dropdown } from '@ksojecki/purpose-ui/navigation';
 import type { ThemeConfigInput } from '@ksojecki/purpose-ui/theme-generator';
 import { useStoredTheme } from '@ksojecki/purpose-ui/theming';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DocsLink } from '../mdx/DocsLink';
 import { applyThemeChoice, CUSTOM_THEME_KEY } from '../theme/themeChoice';
 import { useCustomTheme } from '../theme/ThemeMenu';
@@ -44,12 +44,16 @@ export function UseOnSiteCheckbox({ config, valid }: { config: ThemeConfigInput;
   const live = useLiveTheme();
   const checked = live !== null && choice.palette === 'custom';
   const { scheme } = choice;
+  // The config the site already shows. Opening the generator mounts a starter or draft config that
+  // may differ from the saved theme, so only a later edit is saved.
+  const applied = useRef(config);
 
   useEffect(() => {
-    if (!checked || !valid) {
+    if (!checked || !valid || config === applied.current) {
       return undefined;
     }
     const timer = setTimeout(() => {
+      applied.current = config;
       setConfig(config);
       applyThemeChoice({ palette: 'custom', scheme }, config.name);
     }, LIVE_DELAY_MS);
@@ -58,6 +62,7 @@ export function UseOnSiteCheckbox({ config, valid }: { config: ThemeConfigInput;
 
   function start() {
     const snapshot = { palette: choice.palette, config: savedConfig };
+    applied.current = config;
     setConfig(config);
     applyThemeChoice({ palette: 'custom', scheme }, config.name);
     startLive(snapshot);
