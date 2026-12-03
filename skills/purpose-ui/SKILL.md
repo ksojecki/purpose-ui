@@ -38,6 +38,7 @@ Each line starts with the components it describes.
 - `Button`: a labelled action; set `purpose` and `type`.
 - `ButtonGroup`: buttons that belong together.
 - `IconButton`: an icon-only action; always pass an accessible `label`.
+- `FloatingActionButton`: the main action of a page as an icon button fixed to a viewport corner; pass `label` and `placement`.
 - `ExpandToggle`: a chevron button with `aria-expanded` that shows and hides content elsewhere; pass `controls`.
 - `CopyButton`: an icon button that copies `value` to the clipboard and announces the result; pass a specific `label` such as "Copy link".
 - `EditButton`, `DeleteButton`, `NewButton`: icon actions with a fixed purpose and icon.

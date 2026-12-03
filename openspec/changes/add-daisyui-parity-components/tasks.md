@@ -21,10 +21,10 @@
 
 ## 4. FloatingActionButton
 
-- [ ] 4.1 Implement `FloatingActionButton` in `src/actions/FloatingActionButton.tsx` (`icon`, required `label`, `purpose`, `placement`), with JSDoc on the component and every prop, and export it from `src/actions/index.ts`; verify `pnpm typecheck` passes
-- [ ] 4.2 Add `src/actions/FloatingActionButton.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `FloatingActionButton` in the delta spec; verify `pnpm test` passes
-- [ ] 4.3 Add `docs/src/content/components/floating-action-button.mdx` and `docs/src/examples/floating-action-button/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
-- [ ] 4.4 Add `FloatingActionButton` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
+- [x] 4.1 Implement `FloatingActionButton` in `src/actions/FloatingActionButton.tsx` (`icon`, required `label`, `purpose`, `placement`), with JSDoc on the component and every prop, and export it from `src/actions/index.ts`; verify `pnpm typecheck` passes
+- [x] 4.2 Add `src/actions/FloatingActionButton.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `FloatingActionButton` in the delta spec; verify `pnpm test` passes
+- [x] 4.3 Add `docs/src/content/components/floating-action-button.mdx` and `docs/src/examples/floating-action-button/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
+- [x] 4.4 Add `FloatingActionButton` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
 
 ## 5. Timeline
 
