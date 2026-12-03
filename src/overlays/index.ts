@@ -7,3 +7,4 @@ export * from './ModalWindow';
 export * from './ConsentBanner';
 export * from './ConsentSettings';
 export * from './Popover';
+export * from './Drawer';
