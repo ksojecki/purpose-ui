@@ -1,0 +1,18 @@
+---
+title: Dock
+description: Bottom navigation bar for the main sections of an app on small screens.
+group: navigation
+components: [Dock]
+---
+
+`Dock` is a bar of router links fixed to the bottom of its container. Each item has an icon and a text label. The item whose route matches gets `aria-current="page"` and the primary colour. Set `end` on an item that points at a parent route, such as the home page, so it does not match every child route.
+
+Use it for three to five top-level sections on a phone. For many pages in a few groups, use [SideNav](../side-nav/); for a site's top navigation, use [NavMenu](../nav-menu/). The bar is fixed to the viewport by default; this page's example puts it in a positioned box so it stays in the page.
+
+## Usage
+
+<Example name="dock/basic" />
+
+## Accessibility
+
+`label` names the navigation landmark. Each link is named by its text and the icon is hidden from screen readers. Items are at least 44px high. Tab moves between items and Enter follows a link.

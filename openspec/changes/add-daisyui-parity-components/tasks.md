@@ -2,8 +2,8 @@
 
 ## 1. Group set-up
 
-- [ ] 1.1 Branch from `main` (AGENTS.md) and add a `src/layout/index.ts` export check; verify `pnpm typecheck` passes with no new components yet
-- [ ] 1.2 Add a `ui-layout` entry to the docs navigation if the docs list groups, and verify `pnpm build` then `pnpm docs:test` still pass
+- [x] 1.1 Branch from `main` (AGENTS.md) and add a `src/layout/index.ts` export check; verify `pnpm typecheck` passes with no new components yet
+- [x] 1.2 Add a `ui-layout` entry to the docs navigation if the docs list groups, and verify `pnpm build` then `pnpm docs:test` still pass
 
 ## 2. Status
 
@@ -49,10 +49,10 @@
 
 ## 8. Dock
 
-- [ ] 8.1 Implement `Dock` in `src/navigation/Dock.tsx` (`<nav>` landmark, `aria-current`, 44px targets), with JSDoc on the component and every prop, and export it from `src/navigation/index.ts`; verify `pnpm typecheck` passes
-- [ ] 8.2 Add `src/navigation/Dock.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `Dock` in the delta spec; verify `pnpm test` passes
-- [ ] 8.3 Add `docs/src/content/components/dock.mdx` and `docs/src/examples/dock/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
-- [ ] 8.4 Add `Dock` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
+- [x] 8.1 Implement `Dock` in `src/navigation/Dock.tsx` (`<nav>` landmark, `aria-current`, 44px targets), with JSDoc on the component and every prop, and export it from `src/navigation/index.ts`; verify `pnpm typecheck` passes
+- [x] 8.2 Add `src/navigation/Dock.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `Dock` in the delta spec; verify `pnpm test` passes
+- [x] 8.3 Add `docs/src/content/components/dock.mdx` and `docs/src/examples/dock/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
+- [x] 8.4 Add `Dock` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
 
 ## 9. Drawer
 
@@ -84,8 +84,8 @@
 
 ## 13. Fieldset coverage
 
-- [ ] 13.1 Document `Field` without `controlId` as the fieldset and legend pattern in `docs/src/content/components/field.mdx`, with a grouped-radios example; verify `pnpm docs:test` passes
-- [ ] 13.2 Add a `Field` spec asserting the group is named by its legend; verify `pnpm test` passes
+- [x] 13.1 Document `Field` without `controlId` as the fieldset and legend pattern in `docs/src/content/components/field.mdx`, with a grouped-radios example; verify `pnpm docs:test` passes
+- [x] 13.2 Add a `Field` spec asserting the group is named by its legend; verify `pnpm test` passes
 
 ## 14. Integration
 

@@ -2,6 +2,7 @@ import { MDXProvider } from '@mdx-js/react';
 import { Heading, Paragraph, Prose } from '@ksojecki/purpose-ui/typography';
 import { Table } from '@ksojecki/purpose-ui/data';
 import type { ComponentType, ReactNode } from 'react';
+import { CodeBlock, type CodeBlockProps } from '../code/CodeBlock';
 import { Example } from '../examples/Example';
 import { ThemeGenerator } from '../generator/ThemeGenerator';
 import { DocsLink } from './DocsLink';
@@ -34,11 +35,9 @@ export const mdxComponents = {
     </Heading>
   ),
   p: ({ children }: ChildrenProps) => <Paragraph>{children}</Paragraph>,
-  // A long line scrolls inside the block instead of widening the page; focusable so keys can scroll it.
-  pre: ({ children }: ChildrenProps) => (
-    <pre className="overflow-x-auto" tabIndex={0}>
-      {children}
-    </pre>
+  // Fenced code arrives with `html`, `source` and `language` from `vite/rehypeCodeBlocks.ts`.
+  pre: ({ html, language, source }: CodeBlockProps) => (
+    <CodeBlock html={html} language={language} source={source} />
   ),
   table: ({ children }: ChildrenProps) => <Table>{children}</Table>,
   ProseSection,
