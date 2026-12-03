@@ -81,6 +81,15 @@ describe('SideNav', () => {
     );
   });
 
+  it("takes the rail marker and section titles from the theme's tokens", () => {
+    const { container } = renderNav();
+    const current = within(desktopList(container)).getByRole('link', { name: 'Theming' });
+    expect(current).toHaveClass('border-[color:var(--nav-marker,var(--color-primary))]');
+    expect(within(desktopList(container)).getByText('Guides')).toHaveClass(
+      'text-[var(--heading-ink,color-mix(in_oklab,var(--color-base-content)_70%,transparent))]',
+    );
+  });
+
   it('opens the drawer from the button and reports the expanded state', () => {
     const { container } = renderNav();
     const button = screen.getByRole('button', { name: 'Browse docs' });

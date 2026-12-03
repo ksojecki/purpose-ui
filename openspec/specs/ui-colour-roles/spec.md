@@ -66,6 +66,11 @@ Every palette and scheme SHALL define `--color-highlight`, the accent mixed into
 - **WHEN** `<Badge purpose="tag">Home</Badge>` renders
 - **THEN** its background is `--color-secondary-soft` and its text is `--color-secondary-ink`
 
+#### Scenario: Section title
+
+- **WHEN** `<Section title="Address">` renders in a generated theme with `headingColor: secondary`
+- **THEN** its heading text is `--color-secondary-ink`
+
 ### Requirement: Accent marks checked, current and highlighted states
 
 A checked `Checkbox`, `Progress` with no purpose, and the selected day in `DatePicker` SHALL use the accent fill with accent content. A checked `Switch` knob and `Radio` dot sit on base-100 and SHALL use `--color-accent-ink`, so a pale accent stays visible. The active `StepList` marker SHALL use `--color-accent-ink`. `Badge` SHALL accept `purpose="highlight"` in accent.
@@ -82,7 +87,7 @@ A checked `Checkbox`, `Progress` with no purpose, and the selected day in `DateP
 
 ### Requirement: Primary marks the main action, links and the current place
 
-Solid primary SHALL stay on `save` and `confirm`, `Range` and the focus ring. Text links SHALL use `--color-primary-ink`. The current item in `SideNav` and `Menu` SHALL use `--color-primary-soft` with `--color-primary-ink` text.
+Solid primary SHALL stay on `save` and `confirm`, `Range` and the focus ring. Text links SHALL use `--color-primary-ink`. The current item in `SideNav` and `Menu` SHALL use `--color-primary-soft` with `--color-primary-ink` text. The current `SideNav` item's rail marker SHALL be primary unless the theme sets `--nav-marker`.
 
 #### Scenario: Link on a pale primary
 
@@ -96,11 +101,11 @@ Solid primary SHALL stay on `save` and `confirm`, `Range` and the focus ring. Te
 
 ### Requirement: Neutral paints the navbar, edit actions and tooltips
 
-The navbar SHALL use `--navbar-bg`, which follows neutral's hue. `purpose="edit"` SHALL stay a soft neutral button. `Tooltip` SHALL use the neutral fill with neutral content.
+The navbar SHALL use `--navbar-bg`, which follows neutral's hue unless a generated theme sets `navbarColor`. `purpose="edit"` SHALL stay a soft neutral button. `Tooltip` SHALL use the neutral fill with neutral content.
 
 #### Scenario: Neutral pinned to a warm grey
 
-- **WHEN** neutral is pinned to `#4a3f35` and primary is blue
+- **WHEN** neutral is pinned to `#4a3f35`, primary is blue and `navbarColor` is not set
 - **THEN** the navbar background has the neutral's hue, not primary's
 
 ### Requirement: Chart colours paint data series and initials
@@ -116,3 +121,17 @@ The navbar SHALL use `--navbar-bg`, which follows neutral's hue. `purpose="edit"
 
 - **WHEN** two `Avatar`s fall back to initials for "Anna Nowak"
 - **THEN** both use the same chart colour
+
+### Requirement: Themes can colour headings and the side nav marker
+
+`Section` titles, `PageHeader` eyebrows and `SideNavSection` titles SHALL use `--heading-ink` when the theme sets it, and otherwise keep their own colours: inherited text, half-strength and 70% base content. The current `SideNavLink` marker SHALL use `--nav-marker` when set. Built-in palettes SHALL NOT set these tokens.
+
+#### Scenario: Palette without the tokens
+
+- **WHEN** the `budget` palette is active and `<Section title="Address">` renders
+- **THEN** the title has the inherited text colour
+
+#### Scenario: Generated theme with secondary headings
+
+- **WHEN** a generated theme has `headingColor: secondary`
+- **THEN** `Section` titles and the current side nav marker use `--color-secondary-ink`

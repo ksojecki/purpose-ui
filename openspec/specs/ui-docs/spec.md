@@ -110,11 +110,11 @@ The theme generator page SHALL offer a base colour and a harmony scheme above th
 
 ### Requirement: A custom theme can restyle the whole docs site
 
-The generator page SHALL offer "Use on this site", which saves the current theme in the browser and switches the site to it. The header Theme menu SHALL list "Custom" in the palette column when a custom theme is saved; picking it SHALL restyle every page, in light and dark. The page SHALL offer to remove the saved theme, which switches the site back to `generic`. The site SHALL apply a saved custom theme before first paint.
+The generator page SHALL offer a "Use on this site" checkbox; checking it SHALL save the current theme in the browser and switch the site to it. The header Theme menu SHALL list "Custom" in the palette column when a custom theme is saved; picking it SHALL restyle every page, in light and dark. The page SHALL offer to remove the saved theme, which switches the site back to `generic`. The site SHALL apply a saved custom theme before first paint.
 
 #### Scenario: Restyle the site
 
-- **WHEN** the reader clicks "Use on this site" and opens a component page
+- **WHEN** the reader checks "Use on this site" and opens a component page
 - **THEN** its examples, navigation and code blocks use the custom theme
 
 #### Scenario: Persist across visits
@@ -228,7 +228,7 @@ Below the `lg` breakpoint the generator's colour wheel SHALL fill the width of t
 
 ### Requirement: Generator controls sit in one rail
 
-The generator SHALL show its controls in one rail beside the preview, in this order: wheel, harmony, Lightness, Vividness and Tint sliders, seed swatches, status colours, corner preset, border width and navbar style. The name, contrast target, contrast status and the "Use on this site", Share and Export actions SHALL sit in a toolbar above. The rail SHALL show no hint text under controls.
+The generator SHALL show its controls in one rail beside the preview, in this order: wheel, harmony, Lightness, Vividness and Tint sliders, seed swatches, status colours, corner preset, border width, navbar style and colour, and heading colour. The name, contrast target, contrast status and the "Use on this site" checkbox and the Share and Export actions SHALL sit in a toolbar above. The rail SHALL show no hint text under controls.
 
 #### Scenario: All controls without tabs
 
@@ -284,3 +284,59 @@ The preview SHALL offer a "Show roles" toggle that labels each coloured element 
 
 - **WHEN** the reader turns on Show roles on the Budget screen
 - **THEN** the Add button is labelled `secondary-soft` and the checked switch `accent`
+
+### Requirement: Use on this site follows the generator
+
+While "Use on this site" is checked, each valid change in the generator SHALL be saved and applied to the site within 150 ms of the last edit. The checked state SHALL be stored in the browser with what the site showed before. Clearing the checkbox SHALL restore that palette and any custom theme saved before. Removing the custom theme or picking another palette SHALL end live mode.
+
+#### Scenario: Follow edits
+
+- **WHEN** "Use on this site" is checked and the reader changes a seed colour
+- **THEN** the site switches to the edited theme without another click
+
+#### Scenario: Stop using it
+
+- **WHEN** the site used a saved custom theme, the reader checks the box, edits and then clears it
+- **THEN** the site returns to the custom theme saved before
+
+#### Scenario: Come back later
+
+- **WHEN** the reader checks the box, leaves the generator and returns
+- **THEN** the box is still checked
+
+#### Scenario: Remove while live
+
+- **WHEN** the box is checked and the reader removes the custom theme from Export
+- **THEN** the box clears and later edits do not save a theme
+
+### Requirement: Docs section headings use secondary
+
+Section headings (`h2`) in docs pages SHALL use `--heading-ink` when the active theme sets it, and otherwise keep the text colour.
+
+#### Scenario: Secondary on a component page
+
+- **WHEN** a custom theme with `headingColor: secondary` and a violet secondary is in use and the reader opens a component page
+- **THEN** its "Usage" heading is violet
+
+### Requirement: Generator starts with brand colours in the layout
+
+The generator's starter config SHALL set `navbarColor: primary` and `headingColor: secondary`, so a new theme shows both seeds in the navbar and headings.
+
+#### Scenario: Fresh generator
+
+- **WHEN** the reader opens the generator with no saved draft or share link
+- **THEN** the Navbar colour control shows Primary and the Heading colour control shows Secondary
+
+### Requirement: Only a palette choice ends live mode
+
+Picking a palette other than Custom from the Theme menu, on any page, SHALL end "Use on this site". A generator tab whose page still shows another palette SHALL leave live mode in place.
+
+#### Scenario: Switch from a guide
+
+- **WHEN** live mode is on and the reader picks Budget from the Theme menu on a guide, then Custom, then returns to the generator
+- **THEN** "Use on this site" is unchecked
+
+#### Scenario: Second tab
+
+- **WHEN** live mode starts in one tab while another generator tab still shows Generic
+- **THEN** the second tab leaves the restore point stored

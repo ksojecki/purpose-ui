@@ -241,7 +241,7 @@ The chroma of `--color-base-100`, `-200` and `-300`, `--paper-dark` and `--paper
 
 ### Requirement: Navbar follows neutral
 
-`--navbar-bg` and `--navbar-content` SHALL take neutral's hue. Navbar chroma SHALL rise with `tint` from 0.03 to 0.07, and SHALL stay within 3.5 times neutral's chroma, so a grey neutral gives a grey navbar. A `light` navbar background SHALL take half that chroma. Focused controls on the navbar, outside popovers, SHALL be outlined in `--navbar-content`. Their pair SHALL meet the contrast target.
+By default `--navbar-bg` and `--navbar-content` SHALL take neutral's hue. Navbar chroma SHALL then rise with `tint` from 0.03 to 0.07, and SHALL stay within 3.5 times neutral's chroma, so a grey neutral gives a grey navbar. A `light` navbar background SHALL take half that chroma. Focused controls on the navbar, outside popovers, SHALL be outlined in `--navbar-content`. Their pair SHALL meet the contrast target.
 
 #### Scenario: Grey neutral
 
@@ -285,3 +285,58 @@ The config SHALL accept an optional top-level `navbar`, `strong` or `light`, def
 
 - **WHEN** a config has `navbar: "brand"`
 - **THEN** parsing fails with an issue at `navbar`
+
+### Requirement: Navbar can take primary or secondary
+
+A config MAY set `navbarColor` to `neutral`, `primary` or `secondary`; any other value SHALL be a config issue. With `primary` or `secondary`, navbar chroma SHALL be the seed's chroma raised to at least 0.09 and capped at 0.12, except that a seed below 0.02 SHALL keep its own chroma.
+
+#### Scenario: Primary navbar
+
+- **WHEN** primary is `#c2410c` and `navbarColor` is `primary`
+- **THEN** `--navbar-bg` has a hue within 8° of primary's in light and dark, with more chroma than the neutral navbar
+
+#### Scenario: Starter palette
+
+- **WHEN** the seeds come from base `#2f6b7a` with the analogous harmony and `navbarColor` is `primary`
+- **THEN** `--navbar-bg` differs from the neutral navbar by more than 0.1 in OKLCH lightness and chroma
+
+#### Scenario: Unknown navbar colour
+
+- **WHEN** `navbarColor` is `accent`
+- **THEN** parsing reports `navbarColor: Expected "neutral", "primary" or "secondary".`
+
+### Requirement: Role navbars keep the seed's lightness where they can
+
+With `navbarColor` set to `primary` or `secondary`, a `strong` navbar SHALL start at the seed's lightness (light mode, at most 0.55) or 0.12 below it (dark mode, at most 0.42) and darken until the navbar text meets the contrast target. A `light` navbar SHALL sit at L 0.92 in light mode with 60% of the chroma.
+
+#### Scenario: Mid-tone primary
+
+- **WHEN** primary is `#2f6b7a` and the navbar is strong at AA
+- **THEN** the light-mode `--navbar-bg` is lighter than the neutral navbar and its text reaches 4.5:1
+
+### Requirement: Heading colour sets the heading tokens
+
+A config MAY set `headingColor` to `neutral`, `primary` or `secondary`; any other value SHALL be a config issue. With `primary` or `secondary`, both schemes SHALL set `--heading-ink` and `--nav-marker` to `var(--color-<role>-ink)`. With `neutral` or no value they SHALL be left out.
+
+#### Scenario: Secondary headings
+
+- **WHEN** `headingColor` is `secondary`
+- **THEN** light and dark set `--heading-ink: var(--color-secondary-ink)` and `--nav-marker: var(--color-secondary-ink)`
+
+### Requirement: Navbar current link meets the contrast target
+
+The contrast report SHALL include `navbar-content` on the current-link pill, which is 16% `navbar-content` mixed over `navbar-bg` in sRGB. Generated navbars SHALL pass it in both schemes.
+
+#### Scenario: Grey primary navbar
+
+- **WHEN** primary is `#777777`, `navbarColor` is `primary`, the navbar is strong and the target is AA
+- **THEN** the current-link pair passes in light and dark
+
+### Requirement: Heading tokens are measured
+
+When a theme sets `--heading-ink`, the report SHALL measure it on base-100 and base-200 at the text target. When it sets `--nav-marker`, the report SHALL measure it on base-100 at 3:1. Aliases SHALL be followed to the final colour.
+
+#### Scenario: Unreadable override
+
+- **WHEN** a light override sets `heading-ink` to `#ffffff`
+- **THEN** `heading-ink on base-100` and `heading-ink on base-200` fail

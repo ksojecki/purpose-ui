@@ -22,8 +22,9 @@ function ProseSection({ children }: ChildrenProps) {
 export const mdxComponents = {
   a: DocsLink,
   Example,
+  // Section headings follow the theme's `--heading-ink`, set from `headingColor` in generated themes.
   h2: ({ children, id }: HeadingProps) => (
-    <Heading id={id} level={2}>
+    <Heading className="text-[var(--heading-ink,currentColor)]" id={id} level={2}>
       {children}
     </Heading>
   ),

@@ -18,6 +18,7 @@ import {
   type Palette,
   type Scheme,
 } from './themeChoice';
+import { stopLive } from './liveTheme';
 
 const PALETTE_LABELS: Record<Palette, string> = {
   budget: 'Budget',
@@ -92,6 +93,10 @@ export function ThemeMenu() {
             <MenuButton
               aria-pressed={palette === choice.palette}
               onClick={() => {
+                // Picking another palette ends "Use on this site"; its restore point no longer applies.
+                if (palette !== 'custom') {
+                  stopLive();
+                }
                 applyThemeChoice({ ...choice, palette }, customName);
               }}
               type="button"

@@ -1,13 +1,14 @@
 import { Button } from '@ksojecki/purpose-ui/actions';
-import { FileInput } from '@ksojecki/purpose-ui/forms';
+import { Checkbox, FileInput } from '@ksojecki/purpose-ui/forms';
 import { Dropdown } from '@ksojecki/purpose-ui/navigation';
 import type { ThemeConfigInput } from '@ksojecki/purpose-ui/theme-generator';
 import { useStoredTheme } from '@ksojecki/purpose-ui/theming';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DocsLink } from '../mdx/DocsLink';
 import { applyThemeChoice, CUSTOM_THEME_KEY } from '../theme/themeChoice';
 import { useCustomTheme } from '../theme/ThemeMenu';
 import { configJson, readConfigText, shareHash } from './generatorConfig';
+import { startLive, stopLive, useLiveTheme } from '../theme/liveTheme';
 
 function download(name: string, type: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -23,23 +24,77 @@ export function cliSnippet(name: string) {
   return `npx purpose-ui-theme build ${name}.json -o src/${name}.theme.css\n\n/* app.css */\n@import 'tailwindcss';\n@import '@ksojecki/purpose-ui/styles/generic.css';\n@import './${name}.theme.css';`;
 }
 
-/** Saves the theme as this site's Custom palette and switches the site to it. */
-export function UseOnSiteButton({ config, valid }: { config: ThemeConfigInput; valid: boolean }) {
-  const stored = useStoredTheme({ setDataTheme: false, storageKey: CUSTOM_THEME_KEY });
+/** Wait after the last edit before saving, so dragging a slider or typing does not rebuild every step. */
+const LIVE_DELAY_MS = 150;
+
+/**
+ * While checked, saves every valid change as this site's Custom palette and keeps the site on it.
+ * Unchecking restores what the site showed before: its palette and any custom theme saved then.
+ */
+export function UseOnSiteCheckbox({ config, valid }: { config: ThemeConfigInput; valid: boolean }) {
+  const {
+    clear,
+    config: savedConfig,
+    setConfig,
+  } = useStoredTheme({
+    setDataTheme: false,
+    storageKey: CUSTOM_THEME_KEY,
+  });
   const { choice } = useCustomTheme();
+  const live = useLiveTheme();
+  const checked = live !== null && choice.palette === 'custom';
+  const { scheme } = choice;
+  // The config the site already shows. Opening the generator mounts a starter or draft config that
+  // may differ from the saved theme, so only a later edit is saved.
+  const applied = useRef(config);
+
+  useEffect(() => {
+    if (!checked || !valid || config === applied.current) {
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      applied.current = config;
+      setConfig(config);
+      applyThemeChoice({ palette: 'custom', scheme }, config.name);
+    }, LIVE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [checked, config, scheme, setConfig, valid]);
+
+  function start() {
+    const snapshot = { palette: choice.palette, config: savedConfig };
+    applied.current = config;
+    setConfig(config);
+    applyThemeChoice({ palette: 'custom', scheme }, config.name);
+    startLive(snapshot);
+  }
+
+  function stop() {
+    if (live === null) {
+      return;
+    }
+    stopLive();
+    if (live.config === null) {
+      clear();
+    } else {
+      setConfig(live.config);
+    }
+    applyThemeChoice({ palette: live.palette, scheme }, live.config?.name);
+  }
+
   return (
-    <Button
-      disabled={!valid}
-      onClick={() => {
-        stored.setConfig(config);
-        applyThemeChoice({ ...choice, palette: 'custom' }, config.name);
+    <Checkbox
+      checked={checked}
+      controlSize="sm"
+      disabled={!valid && !checked}
+      label="Use on this site"
+      onChange={(event) => {
+        if (event.target.checked) {
+          start();
+        } else {
+          stop();
+        }
       }}
-      purpose="confirm"
-      size="sm"
-      type="button"
-    >
-      Use on this site
-    </Button>
+    />
   );
 }
 
@@ -54,6 +109,7 @@ function RemoveCustomTheme() {
     <Button
       className="self-start"
       onClick={() => {
+        stopLive();
         stored.clear();
         applyThemeChoice({ ...choice, palette: 'generic' });
       }}

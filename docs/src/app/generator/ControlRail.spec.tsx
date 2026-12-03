@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ThemeConfigInput } from '@ksojecki/purpose-ui/theme-generator';
 import { converter } from 'culori';
 import { useEffect, useState } from 'react';
@@ -125,6 +125,29 @@ describe('ControlRail', () => {
     expect(seen.config.navbar).toBe('light');
     fireEvent.click(screen.getByRole('button', { name: 'Strong' }));
     expect(seen.config.navbar).toBe('strong');
+  });
+
+  it('colours the navbar from neutral, primary or secondary', () => {
+    render(<Harness />);
+    const colour = within(screen.getByRole('group', { name: 'Navbar colour' }));
+    fireEvent.click(colour.getByRole('button', { name: 'Primary' }));
+    expect(seen.config.navbarColor).toBe('primary');
+    fireEvent.click(colour.getByRole('button', { name: 'Secondary' }));
+    expect(seen.config.navbarColor).toBe('secondary');
+    const secondaryNavbar = generated(seen.config).theme?.light['navbar-bg'];
+    fireEvent.click(colour.getByRole('button', { name: 'Neutral' }));
+    expect(seen.config.navbarColor).toBe('neutral');
+    expect(generated(seen.config).theme?.light['navbar-bg']).not.toBe(secondaryNavbar);
+  });
+
+  it('colours headings from neutral, primary or secondary', () => {
+    render(<Harness />);
+    const colour = within(screen.getByRole('group', { name: 'Heading colour' }));
+    fireEvent.click(colour.getByRole('button', { name: 'Primary' }));
+    expect(seen.config.headingColor).toBe('primary');
+    expect(generated(seen.config).theme?.light['heading-ink']).toBe('var(--color-primary-ink)');
+    fireEvent.click(colour.getByRole('button', { name: 'Neutral' }));
+    expect(generated(seen.config).theme?.light['heading-ink']).toBeUndefined();
   });
 
   it('keeps loaded overrides and says so while the harmony changes', () => {

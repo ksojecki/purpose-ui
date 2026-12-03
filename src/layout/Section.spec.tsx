@@ -16,4 +16,11 @@ describe('Section', () => {
     expect(section?.classList.contains('custom')).toBe(true);
     expect(screen.getByRole('heading', { name: 'Accounts' })).toBeTruthy();
   });
+
+  it("colours the title from the theme's heading ink, inheriting when the theme leaves it out", () => {
+    render(<Section title="Address">Body</Section>);
+    expect(screen.getByRole('heading', { name: 'Address' })).toHaveClass(
+      'text-[var(--heading-ink,currentColor)]',
+    );
+  });
 });

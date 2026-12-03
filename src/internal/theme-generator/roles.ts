@@ -13,3 +13,11 @@ export type ContrastTarget = 'AA' | 'AAA';
 /** `strong` is a dark navbar in both schemes; `light` is a pale one with dark text. */
 export const NAVBAR_STYLES = ['strong', 'light'] as const;
 export type NavbarStyle = (typeof NAVBAR_STYLES)[number];
+
+/** Seed whose hue colours the navbar. */
+export const NAVBAR_COLORS = ['neutral', 'primary', 'secondary'] as const;
+export type NavbarColor = (typeof NAVBAR_COLORS)[number];
+
+/** Seed whose ink colours section headings, eyebrows, side nav titles and the side nav marker. */
+export const HEADING_COLORS = ['neutral', 'primary', 'secondary'] as const;
+export type HeadingColor = (typeof HEADING_COLORS)[number];

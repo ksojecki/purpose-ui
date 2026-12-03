@@ -1,7 +1,10 @@
 import { clearStoredTheme, removeTheme, storeTheme } from '@ksojecki/purpose-ui/theming';
-import { act, renderHook } from '@testing-library/react';
+import { NavMenu } from '@ksojecki/purpose-ui/navigation';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
-import { useCustomTheme } from './ThemeMenu';
+import { LIVE_THEME_KEY, startLive } from './liveTheme';
+import { ThemeMenu, useCustomTheme } from './ThemeMenu';
 import { CUSTOM_THEME_KEY, STORAGE_KEY } from './themeChoice';
 
 const harmony = { base: '#2f6b7a', scheme: 'analogous' } as const;
@@ -34,5 +37,36 @@ describe('useCustomTheme', () => {
     expect(root.dataset.theme).toBe('second-dark');
     expect(result.current.choice).toEqual({ palette: 'custom', scheme: 'dark' });
     expect(localStorage.getItem(STORAGE_KEY)).toBe(saved);
+  });
+});
+
+function renderMenu() {
+  return render(
+    <MemoryRouter>
+      <NavMenu label="Site">
+        <ThemeMenu />
+      </NavMenu>
+    </MemoryRouter>,
+  );
+}
+
+describe('ThemeMenu', () => {
+  it('ends "Use on this site" when another palette is picked, on any page', () => {
+    storeTheme(CUSTOM_THEME_KEY, { version: 1, name: 'mine', harmony }, 'light');
+    root.dataset.theme = 'mine';
+    startLive({ palette: 'generic', config: null });
+    renderMenu();
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Budget' }));
+    expect(localStorage.getItem(LIVE_THEME_KEY)).toBeNull();
+    expect(root.dataset.theme).toBe('budget');
+  });
+
+  it('keeps it when Custom itself is picked', () => {
+    storeTheme(CUSTOM_THEME_KEY, { version: 1, name: 'mine', harmony }, 'light');
+    root.dataset.theme = 'mine';
+    startLive({ palette: 'generic', config: null });
+    renderMenu();
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Custom' }));
+    expect(localStorage.getItem(LIVE_THEME_KEY)).not.toBeNull();
   });
 });

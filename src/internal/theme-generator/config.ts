@@ -3,8 +3,9 @@ import {
   SCHEMES,
   SEED_ROLES,
   STATUS_ROLES,
-  NAVBAR_STYLES,
   type ContrastTarget,
+  type HeadingColor,
+  type NavbarColor,
   type NavbarStyle,
   type RadiusPreset,
   type Scheme,
@@ -14,6 +15,7 @@ import {
 import { isHexColor, normalizeHex } from '../hex';
 import { HARMONY_SCHEMES, harmonySeeds, type ThemeHarmony } from './harmony';
 import { isObject, isOneOf, unknownKeys, type Issues } from './configChecks';
+import { parseLayout } from './layoutConfig';
 import { THEME_TOKENS } from './tokens';
 
 export * from './roles';
@@ -55,6 +57,13 @@ export interface ThemeConfig {
   tint?: number;
   /** Dark (`strong`) or pale (`light`) navbar. @default 'strong' */
   navbar?: NavbarStyle;
+  /** Seed whose hue colours the navbar. @default 'neutral' */
+  navbarColor?: NavbarColor;
+  /**
+   * Seed whose ink colours section titles, eyebrows, side nav titles and the side nav marker.
+   * `neutral` keeps the palette's own text colours. @default 'neutral'
+   */
+  headingColor?: HeadingColor;
   shape?: ThemeShape;
   /** Token values (names without `--`) used verbatim instead of the derived ones. */
   overrides?: Partial<Record<Scheme, Record<string, string>>>;
@@ -111,6 +120,8 @@ const TOP_LEVEL_KEYS = [
   'contrast',
   'tint',
   'navbar',
+  'navbarColor',
+  'headingColor',
   'shape',
   'overrides',
 ];
@@ -194,14 +205,6 @@ function parseContrast(value: unknown, issues: Issues): ContrastTarget | undefin
     return value;
   }
   issues.push({ path: 'contrast', message: 'Expected "AA" or "AAA".' });
-  return undefined;
-}
-
-function parseNavbar(value: unknown, issues: Issues): NavbarStyle | undefined {
-  if (value === undefined || isOneOf(NAVBAR_STYLES, value)) {
-    return value;
-  }
-  issues.push({ path: 'navbar', message: 'Expected "strong" or "light".' });
   return undefined;
 }
 
@@ -333,7 +336,7 @@ export function parseThemeConfig(input: unknown): ThemeConfig {
   const { harmony, colors } = parseSeeds(input, issues);
   const contrast = parseContrast(input.contrast, issues);
   const tint = parseTint(input.tint, issues);
-  const navbar = parseNavbar(input.navbar, issues);
+  const layout = parseLayout(input, issues);
   const shape = parseShape(input.shape, issues);
   const overrides = parseOverrides(input.overrides, issues);
   if (issues.length > 0) {
@@ -347,7 +350,7 @@ export function parseThemeConfig(input: unknown): ThemeConfig {
     colors,
     ...(contrast ? { contrast } : {}),
     ...(tint === undefined ? {} : { tint }),
-    ...(navbar ? { navbar } : {}),
+    ...layout,
     ...(shape ? { shape } : {}),
     ...(overrides ? { overrides } : {}),
   };

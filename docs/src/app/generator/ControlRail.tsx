@@ -41,6 +41,21 @@ function wheelChange(
   return setRoleColor(config, role, value);
 }
 
+type LayoutColor = NonNullable<ThemeConfigInput['navbarColor']>;
+
+const LAYOUT_COLOR_OPTIONS = [
+  { value: 'neutral', label: 'Neutral' },
+  { value: 'primary', label: 'Primary' },
+  { value: 'secondary', label: 'Secondary' },
+];
+
+function layoutColorOf(value: string): LayoutColor {
+  if (value === 'primary' || value === 'secondary') {
+    return value;
+  }
+  return 'neutral';
+}
+
 function RailGroup({ children, title }: { children: ReactNode; title: string }) {
   return (
     <section className="flex flex-col gap-2 border-t border-(--paper-border) pt-3">
@@ -116,6 +131,22 @@ export function ControlRail({ config, onChange, seeds }: RailProps) {
           ]}
           size="sm"
           value={config.navbar ?? 'strong'}
+        />
+        <SegmentedControl
+          label="Navbar colour"
+          onChange={(next) => onChange({ ...config, navbarColor: layoutColorOf(next) })}
+          options={LAYOUT_COLOR_OPTIONS}
+          size="sm"
+          value={config.navbarColor ?? 'neutral'}
+        />
+      </RailGroup>
+      <RailGroup title="Headings">
+        <SegmentedControl
+          label="Heading colour"
+          onChange={(next) => onChange({ ...config, headingColor: layoutColorOf(next) })}
+          options={LAYOUT_COLOR_OPTIONS}
+          size="sm"
+          value={config.headingColor ?? 'neutral'}
         />
       </RailGroup>
       <KeptValuesNote config={config} />

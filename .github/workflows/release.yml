@@ -200,8 +200,30 @@ jobs:
     needs: [gate, publish-npm]
     if: needs.publish-npm.result == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions: {}
+    env:
+      HAS_DISPATCH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN != '' }}
     steps:
+      # npm can take several minutes to serve a new version of the docs package, and sojecki.pl's
+      # workflow waits only a few. Dispatch once the registry serves it.
+      - name: Wait for the docs on npm
+        # Without the token there is nothing to send, so the wait is skipped too.
+        if: env.HAS_DISPATCH_TOKEN == 'true'
+        env:
+          DOCS_PACKAGE: '@ksojecki/purpose-ui-docs'
+          VERSION: ${{ needs.gate.outputs.version }}
+        run: |
+          for attempt in $(seq 1 80); do
+            if [ "$(npm view "$DOCS_PACKAGE@$VERSION" version --registry https://registry.npmjs.org 2> /dev/null)" = "$VERSION" ]; then
+              echo "npm serves $DOCS_PACKAGE@$VERSION."
+              exit 0
+            fi
+            echo "Waiting for $DOCS_PACKAGE@$VERSION on npm (attempt $attempt)."
+            sleep 30
+          done
+          echo "::error::npm did not serve $DOCS_PACKAGE@$VERSION within 40 minutes; run sojecki.pl's Docs release workflow by hand."
+          exit 1
       - name: Ask sojecki.pl to pin the new docs
         env:
           # Fine-grained token with Contents: read and write on ksojecki/sojecki.pl only.
