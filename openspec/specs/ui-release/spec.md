@@ -53,6 +53,16 @@ A stable version SHALL be published only for a `main` commit produced by merging
 - **WHEN** a `main` commit that did not come from the Version packages PR carries a version not yet on npmjs
 - **THEN** the release workflow publishes nothing
 
+#### Scenario: A later push finishes a missed release
+
+- **WHEN** a `main` push finds that the current version was set by a merged Version packages PR, is not on npmjs, and only `.github/` or `openspec/` changed since that merge
+- **THEN** the release workflow publishes that version and tags the Version packages merge commit `v<version>`
+
+#### Scenario: A missed release after other changes
+
+- **WHEN** a `main` push finds a Version packages version not on npmjs, and files outside `.github/` and `openspec/` changed since its merge
+- **THEN** the release workflow fails without publishing or creating a GitHub release, and names the merge commit to publish from
+
 #### Scenario: Prerelease reaches the stable publish step
 
 - **WHEN** the stable publish job runs with a `package.json` version that contains a prerelease identifier
