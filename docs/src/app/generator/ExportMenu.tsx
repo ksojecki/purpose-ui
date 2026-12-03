@@ -4,6 +4,7 @@ import { Dropdown } from '@ksojecki/purpose-ui/navigation';
 import type { ThemeConfigInput } from '@ksojecki/purpose-ui/theme-generator';
 import { useStoredTheme } from '@ksojecki/purpose-ui/theming';
 import { useEffect, useRef, useState } from 'react';
+import { CodeBlock } from '../code/CodeBlock';
 import { DocsLink } from '../mdx/DocsLink';
 import { applyThemeChoice, CUSTOM_THEME_KEY } from '../theme/themeChoice';
 import { useCustomTheme } from '../theme/ThemeMenu';
@@ -19,9 +20,14 @@ function download(name: string, type: string, text: string) {
   URL.revokeObjectURL(url);
 }
 
-/** The CLI command and stylesheet imports for a theme called `name`. */
-export function cliSnippet(name: string) {
-  return `npx purpose-ui-theme build ${name}.json -o src/${name}.theme.css\n\n/* app.css */\n@import 'tailwindcss';\n@import '@ksojecki/purpose-ui/styles/generic.css';\n@import './${name}.theme.css';`;
+/** The shell command that builds the stylesheet for a theme called `name`. */
+export function buildCommand(name: string) {
+  return `npx purpose-ui-theme build ${name}.json -o src/${name}.theme.css`;
+}
+
+/** The stylesheet imports that load the generated theme. */
+export function stylesheetImports(name: string) {
+  return `/* app.css */\n@import 'tailwindcss';\n@import '@ksojecki/purpose-ui/styles/generic.css';\n@import './${name}.theme.css';`;
 }
 
 /** Wait after the last edit before saving, so dragging a slider or typing does not rebuild every step. */
@@ -100,7 +106,10 @@ export function UseOnSiteCheckbox({ config, valid }: { config: ThemeConfigInput;
 
 /** Removes the saved Custom palette and switches the site back to generic; hidden when none is saved. */
 function RemoveCustomTheme() {
-  const stored = useStoredTheme({ setDataTheme: false, storageKey: CUSTOM_THEME_KEY });
+  const stored = useStoredTheme({
+    setDataTheme: false,
+    storageKey: CUSTOM_THEME_KEY,
+  });
   const { choice } = useCustomTheme();
   if (stored.config === null) {
     return null;
@@ -193,9 +202,8 @@ export function ExportMenu({
           onChange={(event) => void load(event.target.files?.[0])}
         />
         <RemoveCustomTheme />
-        <pre className="docs-code overflow-x-auto text-xs">
-          <code>{cliSnippet(config.name)}</code>
-        </pre>
+        <CodeBlock language="sh" source={buildCommand(config.name)} />
+        <CodeBlock language="css" source={stylesheetImports(config.name)} />
         <p className="text-sm">
           To switch themes at runtime, see{' '}
           <DocsLink href="/theming/#runtime-themes">Theming</DocsLink>.
