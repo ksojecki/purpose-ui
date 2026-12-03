@@ -56,6 +56,7 @@ Each line starts with the components it describes.
 
 - `Alert`: a status message with a `StatusPurpose`.
 - `Badge`: a short status label.
+- `Status`: a small coloured dot for a state; give it a `label` or put the state in text beside it.
 - `Toast`, `ToastRegion`: transient notifications and the region that announces them.
 - `ToastProvider`, `useToast`: a toast queue with auto-hide and a visible limit; call `useToast().show()` from any component.
 - `Progress`, `Spinner`, `Skeleton`: determinate progress, indeterminate wait, and a loading placeholder.

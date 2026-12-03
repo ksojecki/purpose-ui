@@ -7,10 +7,10 @@
 
 ## 2. Status
 
-- [ ] 2.1 Implement `Status` in `src/feedback/Status.tsx` (`purpose` and `size`; `label` makes it an image, otherwise hidden), with JSDoc on the component and every prop, and export it from `src/feedback/index.ts`; verify `pnpm typecheck` passes
-- [ ] 2.2 Add `src/feedback/Status.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `Status` in the delta spec; verify `pnpm test` passes
-- [ ] 2.3 Add `docs/src/content/components/status.mdx` and `docs/src/examples/status/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
-- [ ] 2.4 Add `Status` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
+- [x] 2.1 Implement `Status` in `src/feedback/Status.tsx` (`purpose` and `size`; `label` makes it an image, otherwise hidden), with JSDoc on the component and every prop, and export it from `src/feedback/index.ts`; verify `pnpm typecheck` passes
+- [x] 2.2 Add `src/feedback/Status.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `Status` in the delta spec; verify `pnpm test` passes
+- [x] 2.3 Add `docs/src/content/components/status.mdx` and `docs/src/examples/status/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
+- [x] 2.4 Add `Status` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
 
 ## 3. Indicator
 
