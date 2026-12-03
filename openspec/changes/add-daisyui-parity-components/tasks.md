@@ -28,10 +28,10 @@
 
 ## 5. Timeline
 
-- [ ] 5.1 Implement `Timeline` in `src/data/Timeline.tsx` (vertical and horizontal, item `purpose`, `<time>` output), with JSDoc on the component and every prop, and export it from `src/data/index.ts`; verify `pnpm typecheck` passes
-- [ ] 5.2 Add `src/data/Timeline.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `Timeline` in the delta spec; verify `pnpm test` passes
-- [ ] 5.3 Add `docs/src/content/components/timeline.mdx` and `docs/src/examples/timeline/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
-- [ ] 5.4 Add `Timeline` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
+- [x] 5.1 Implement `Timeline` in `src/data/Timeline.tsx` (vertical and horizontal, item `purpose`, `<time>` output), with JSDoc on the component and every prop, and export it from `src/data/index.ts`; verify `pnpm typecheck` passes
+- [x] 5.2 Add `src/data/Timeline.spec.tsx` covering role and accessible name, keyboard use, each `purpose` where it has one, and every scenario for `Timeline` in the delta spec; verify `pnpm test` passes
+- [x] 5.3 Add `docs/src/content/components/timeline.mdx` and `docs/src/examples/timeline/`, check each example in light and dark in every palette, and verify `pnpm build` then `pnpm docs:test` pass
+- [x] 5.4 Add `Timeline` under its group heading in `skills/purpose-ui/SKILL.md`; verify `docs/src/app/skills.spec.ts` passes
 
 ## 6. Rating
 

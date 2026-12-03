@@ -51,6 +51,7 @@ Each line starts with the components it describes.
 - `Metric`, `MetricGroup`: a labelled value and a row of them.
 - `Legend`: a key for a chart or map; items with `color` or `swatch`, and optional `value` and `share` bars.
 - `Avatar`: an image or initials for a person.
+- `Timeline`: events in order with connectors (`items` with `title`, `time`, `dateTime`, `description`, `icon`, `purpose`, `status`); `orientation="horizontal"` for a row. Set `status` so state is not only colour.
 
 ### feedback
 
