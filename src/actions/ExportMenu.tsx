@@ -54,7 +54,7 @@ function focusButton(buttons: HTMLButtonElement[], index: number) {
 
 /**
  * Menu button that saves the data in one of several file formats. A `utility` action.
- * Enter or Space on the trigger opens the menu, the arrow keys, Home and End move between formats and Escape closes it.
+ * Enter or Space on the trigger opens the menu and focuses the first format, the arrow keys, Home and End move between formats and Escape closes it.
  *
  * @example
  * ```tsx
@@ -90,6 +90,12 @@ export function ExportMenu({
     onExportResult?.(result, format);
   }
 
+  function focusFirstFormat(open: boolean) {
+    if (open) {
+      menuRef.current?.querySelector('button')?.focus();
+    }
+  }
+
   function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
     const buttons = Array.from(menuRef.current?.querySelectorAll('button') ?? []);
     const current = buttons.findIndex((button) => button === document.activeElement);
@@ -114,6 +120,7 @@ export function ExportMenu({
         className={className}
         closeOnSelect
         disabled={disabled || exporting}
+        onOpenChange={focusFirstFormat}
         trigger={
           <>
             <TbFileExport />

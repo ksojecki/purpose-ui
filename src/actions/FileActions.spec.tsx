@@ -160,6 +160,20 @@ describe('ExportMenu', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Export failed');
   });
 
+  it('focuses the first format when the menu opens', () => {
+    renderMenu([
+      { label: 'CSV', filename: 'a.csv', getFile: () => Promise.resolve(new Blob()) },
+      { label: 'JSON', filename: 'a.json', getFile: () => Promise.resolve(new Blob()) },
+    ]);
+    const panel = screen.getByRole('button', { name: 'CSV', hidden: true }).closest('[popover]');
+    // jsdom has no popover, so the panel becomes a plain element and the toggle event is dispatched by hand.
+    panel?.removeAttribute('popover');
+
+    fireEvent(panel as Element, Object.assign(new Event('toggle'), { newState: 'open' }));
+
+    expect(screen.getByRole('button', { name: 'CSV', hidden: true })).toHaveFocus();
+  });
+
   it('moves focus between formats with the arrow keys, Home and End', () => {
     renderMenu([
       { label: 'CSV', filename: 'a.csv', getFile: () => Promise.resolve(new Blob()) },

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TbPrinter } from '../icons';
 import { IntentButton, type IntentActionProps } from '../internal/IntentButton';
 
@@ -35,17 +35,27 @@ export function PrintButton({
   ...props
 }: PrintButtonProps) {
   const [preparing, setPreparing] = useState(false);
+  const [printRequests, setPrintRequests] = useState(0);
 
-  async function print() {
-    if (onBeforePrint) {
-      setPreparing(true);
-      try {
-        await onBeforePrint();
-      } finally {
-        setPreparing(false);
-      }
+  // Print from an effect, so state the `onBeforePrint` callback set is in the DOM first.
+  useEffect(() => {
+    if (printRequests > 0) {
+      window.print();
     }
-    window.print();
+  }, [printRequests]);
+
+  async function prepareAndPrint() {
+    if (!onBeforePrint) {
+      window.print();
+      return;
+    }
+    setPreparing(true);
+    try {
+      await onBeforePrint();
+      setPrintRequests((count) => count + 1);
+    } finally {
+      setPreparing(false);
+    }
   }
 
   return (
@@ -54,7 +64,7 @@ export function PrintButton({
       icon={<TbPrinter />}
       isLoading={isLoading || preparing}
       label={label}
-      onClick={() => void print()}
+      onClick={() => void prepareAndPrint()}
       purpose="utility"
     />
   );

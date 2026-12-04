@@ -6,6 +6,7 @@
 export * from './Link';
 export * from './BackLink';
 export * from './Menu';
+export * from './MenuNavLink';
 export * from './Dropdown';
 export * from './NavMenu';
 export * from './Breadcrumbs';

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { BackButton } from './BackButton';
 import { CloseButton } from './CloseButton';
@@ -212,5 +213,37 @@ describe('BackButton', () => {
     Reflect.deleteProperty(window, 'navigation');
 
     expect(back).toHaveBeenCalledTimes(1);
+  });
+});
+
+function Steps() {
+  const [steps, setSteps] = useState(['Mix']);
+  return (
+    <>
+      <ul data-testid="steps">
+        {steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ul>
+      <PrintButton onBeforePrint={() => setSteps(['Mix', 'Fry', 'Serve'])} />
+    </>
+  );
+}
+
+describe('PrintButton and rendered content', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('prints after the state set in onBeforePrint is in the DOM', async () => {
+    const stepsSeenWhilePrinting: number[] = [];
+    vi.spyOn(window, 'print').mockImplementation(() => {
+      stepsSeenWhilePrinting.push(screen.getByTestId('steps').children.length);
+    });
+    render(<Steps />);
+
+    await click(screen.getByRole('button', { name: 'Print' }));
+
+    expect(stepsSeenWhilePrinting).toEqual([3]);
   });
 });
