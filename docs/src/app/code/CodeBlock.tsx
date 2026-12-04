@@ -50,7 +50,7 @@ export function CodeBlock({ html, source, language = 'text' }: CodeBlockProps) {
       <div className="absolute top-2 right-2">
         {/* Solid chip: long lines scroll underneath the button instead of running through the icon. */}
         <IconButton
-          className="border border-base-300 bg-base-100 shadow-sm"
+          className="border border-(--hairline) bg-base-100 shadow-sm"
           icon={<TbCopy />}
           label="Copy code"
           onClick={() => void copySource()}

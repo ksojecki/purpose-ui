@@ -33,7 +33,7 @@ export const Disclosure = ({
     {...rest}
     className={joinClassNames(
       'collapse collapse-arrow',
-      bordered ? 'border border-base-300' : undefined,
+      bordered ? 'border border-(--hairline)' : undefined,
       className,
     )}
     open={open}

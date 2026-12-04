@@ -27,7 +27,7 @@ function SectionLinks() {
  */
 export function DocsHeader() {
   return (
-    <header className="border-b border-base-300 bg-base-100" data-print="hide">
+    <header className="border-b border-(--hairline) bg-base-100" data-print="hide">
       <PageContainer className="flex h-16 items-center gap-2 px-4 md:px-6" width="wide">
         <Link className="text-lg font-semibold text-base-content no-underline" to="/">
           {BRAND}

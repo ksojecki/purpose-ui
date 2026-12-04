@@ -5,6 +5,7 @@
 `theme.css` holds every shared surface, control and motion rule; `themes/*.css` and generated palettes hold colours plus a few depth tokens (`--paper-shadow`, `--elevation-*`, `--surface-highlight`). A prototype stylesheet scoped to `[data-style='modern']` restyled the built docs site using only palette tokens and was approved as the new look. This change folds it into `theme.css` unscoped and names it default.
 
 A review of the prototype found:
+
 - The alert rule matched solid alerts too.
 - Toasts and blocking errors would turn pale.
 - Soft warning and soft error were about 5× closer in hue than solid ones.
@@ -44,12 +45,14 @@ The decisions below address each.
    - `surface-highlight`: `transparent`.
 
    The built-in palettes are edited by hand to the same values, and a test compares generated and built-in values. The card shadow reads `--paper-shadow`, so a palette override still controls it.
+
 4. **Focus stays 3px.** The existing rules stay:
    - 3px outline in `--focus-ring-color`, 2px offset;
    - one ring per field wrapper;
    - the navbar rule using `--navbar-content`.
 
    The prototype's 2px primary-ink outline and the field halo are dropped. A focused field also sets `border-color: var(--color-primary-ink)` as a second cue. The new focus rules must not outrank `.paper-navbar :focus-visible`: keep their specificity at or below it, or place them before it.
+
 5. **Pressed default tone keeps its edge.** `.btn-default[aria-pressed='true']` keeps `border-color: var(--control-border)` after the hairline rule, which covers `SegmentedControl` and any pressed default-tone toggle.
 6. **Inter from `@fontsource-variable/inter`.** Copy `inter-latin-wght-normal.woff2` and `inter-latin-ext-wght-normal.woff2` (OFL-1.1) into `assets/fonts/`, with two `@font-face` rules that use the package's `unicode-range`, plus the licence. It is not a runtime dependency. Polish text needs latin-ext. Delete `Karla[wght].ttf` and replace `OFL.txt`.
 7. **Alert emphasis, like Button.**
@@ -68,12 +71,14 @@ The decisions below address each.
    - error: `TbAlertCircle`.
 
    `icon?: ReactNode | false` replaces or removes it. The icon colour comes from a rule on the alert's direct icon only: a `data-alert-icon` wrapper styled with `.alert > [data-alert-icon]`. Nested buttons keep their own colours, which also fixes the `TbX` in `Toast` and the retry icon in `ErrorState`.
+
 9. **Soft alert CSS.** The soft-alert rule is scoped to `.alert-soft:is(.alert-info, .alert-success, .alert-warning, .alert-error)`:
    - background `--color-<role>-soft`;
    - text `base-content`;
    - `border: 1px solid color-mix(in oklab, <role> 30%, var(--color-base-100))`.
 
    Solid alerts keep daisyUI's fill with the new radius only. The border is decorative; the icon carries the purpose. Base-content text on the soft tints measured 8.4–16.3:1 across the built-in palettes.
+
 10. **Docs site.** It imports `theme.css` and picks up the style. Its own `styles.css` keeps only code-block rules. The theme builder's own alerts (`ThemeGenerator.tsx`, `ContrastDialog.tsx`) get explicit emphasis where they must stay loud.
 
 ## Risks / Trade-offs

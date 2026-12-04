@@ -61,7 +61,7 @@ export function ConsentBanner({
   return (
     <section
       aria-labelledby={titleId}
-      className="fixed inset-x-0 bottom-0 z-[1200] border-t border-base-300 bg-base-100 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg"
+      className="fixed inset-x-0 bottom-0 z-[1200] border-t border-(--hairline) bg-base-100 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg"
     >
       <div className="mx-auto flex max-w-5xl flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0 flex-1 space-y-1">

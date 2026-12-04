@@ -98,7 +98,7 @@ export function StepList({ items, label, labels, className }: StepListProps) {
   return (
     <ol
       aria-label={label}
-      className={joinClassNames('list-none! divide-y divide-base-300 pl-0!', className)}
+      className={joinClassNames('list-none! divide-y divide-(--hairline) pl-0!', className)}
       role="list"
     >
       {items.map((item, index) => (

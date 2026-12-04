@@ -44,7 +44,7 @@ export interface SideNavLinkProps {
 
 const LINK_CLASS_NAME =
   '-ml-px block border-l-2 py-1.5 pr-2 pl-3 text-sm leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
-const ACTIVE_LINK_CLASS_NAME = `${NAV_MARKER_BORDER} bg-(--color-primary-soft) font-semibold text-[var(--color-primary-ink,var(--color-primary))]`;
+const ACTIVE_LINK_CLASS_NAME = `${NAV_MARKER_BORDER} rounded-r-field bg-(--color-primary-soft) font-semibold text-[var(--color-primary-ink,var(--color-primary))]`;
 /** Tailwind's `lg` breakpoint, from which the sections render inline. */
 const INLINE_QUERY = '(min-width: 64rem)';
 const IDLE_LINK_CLASS_NAME =
@@ -136,7 +136,7 @@ export function SideNav({
         ref={dialog}
       >
         <div className="modal-box flex h-dvh max-h-dvh w-80 max-w-[85vw] flex-col gap-4 p-0">
-          <div className="flex items-center justify-between gap-2 border-b border-base-300 py-2 pr-2 pl-4">
+          <div className="flex items-center justify-between gap-2 border-b border-(--hairline) py-2 pr-2 pl-4">
             <p className="font-semibold" id={headingId}>
               {label}
             </p>
@@ -186,7 +186,7 @@ export function SideNavSection({ children, title }: SideNavSectionProps) {
       {/* `!` keeps the list unstyled when it sits inside `Prose`. */}
       <ul
         aria-labelledby={title === undefined ? undefined : titleId}
-        className="m-0! flex list-none! flex-col border-l border-base-300 p-0!"
+        className="m-0! flex list-none! flex-col border-l border-(--hairline) p-0!"
         role="list"
       >
         {children}

@@ -37,7 +37,7 @@ export const RADIUS_PRESET_VALUES: Readonly<
   Record<'sharp' | 'soft' | 'round', Readonly<RadiusValues>>
 > = Object.freeze({
   sharp: Object.freeze({ selector: 0, field: 0, box: 0 }),
-  soft: Object.freeze({ selector: 0.375, field: 0.375, box: 0.5 }),
+  soft: Object.freeze({ selector: 0.5, field: 0.5, box: 0.75 }),
   round: Object.freeze({ selector: 1, field: 0.75, box: 1 }),
 });
 
@@ -220,20 +220,20 @@ function lightShadowTokens(ctx: SchemeContext): ThemeTokens {
   const shadow = hexOf(0.21, Math.min(ctx.neutral.c, 0.04), ctx.neutral.h);
   const s = (alpha: number) => rgbAlpha(shadow, alpha);
   return {
-    'paper-shadow': `0 1px 0 ${s(0.08)}, 0 3px 10px ${s(0.035)}`,
-    'elevation-1': `0 1px 2px ${s(0.08)}`,
-    'elevation-2': `0 2px 4px ${s(0.06)}, 0 6px 14px ${s(0.08)}`,
-    'elevation-3': `0 8px 12px -4px ${s(0.1)}, 0 20px 28px -8px ${s(0.14)}`,
-    'surface-highlight': 'rgb(255 255 255 / 0.5)',
+    'paper-shadow': `0 1px 2px ${s(0.06)}, 0 2px 8px -2px ${s(0.08)}`,
+    'elevation-1': `0 1px 2px ${s(0.06)}`,
+    'elevation-2': `0 1px 2px ${s(0.05)}, 0 4px 12px -2px ${s(0.1)}`,
+    'elevation-3': `0 4px 8px -2px ${s(0.08)}, 0 16px 32px -8px ${s(0.18)}`,
+    'surface-highlight': 'transparent',
   };
 }
 
 const DARK_SHADOW_TOKENS: ThemeTokens = {
-  'paper-shadow': '0 1px 0 rgb(0 0 0 / 0.2), 0 3px 10px rgb(0 0 0 / 0.088)',
-  'elevation-1': '0 1px 2px rgb(0 0 0 / 0.2)',
-  'elevation-2': '0 2px 4px rgb(0 0 0 / 0.15), 0 6px 14px rgb(0 0 0 / 0.2)',
-  'elevation-3': '0 8px 12px -4px rgb(0 0 0 / 0.25), 0 20px 28px -8px rgb(0 0 0 / 0.35)',
-  'surface-highlight': 'rgb(255 255 255 / 0.04)',
+  'paper-shadow': '0 1px 2px rgb(0 0 0 / 0.24), 0 2px 8px -2px rgb(0 0 0 / 0.3)',
+  'elevation-1': '0 1px 2px rgb(0 0 0 / 0.24)',
+  'elevation-2': '0 1px 2px rgb(0 0 0 / 0.2), 0 4px 12px -2px rgb(0 0 0 / 0.32)',
+  'elevation-3': '0 4px 8px -2px rgb(0 0 0 / 0.3), 0 16px 32px -8px rgb(0 0 0 / 0.5)',
+  'surface-highlight': 'transparent',
   'overlay-scrim': 'rgb(0 0 0 / 0.5)',
 };
 

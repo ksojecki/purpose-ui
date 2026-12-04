@@ -58,7 +58,7 @@ function layoutColorOf(value: string): LayoutColor {
 
 function RailGroup({ children, title }: { children: ReactNode; title: string }) {
   return (
-    <section className="flex flex-col gap-2 border-t border-(--paper-border) pt-3">
+    <section className="flex flex-col gap-2 border-t border-(--hairline) pt-3">
       <h3 className="text-sm font-semibold">{title}</h3>
       {children}
     </section>

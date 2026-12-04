@@ -79,6 +79,7 @@ export const Toast = ({ children, dismissLabel, onDismiss, purpose = 'info' }: T
   <Alert
     announce={purpose === 'warning' || purpose === 'error'}
     className="justify-between"
+    emphasis="high"
     purpose={purpose}
   >
     <span>{children}</span>

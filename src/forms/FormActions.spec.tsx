@@ -72,4 +72,19 @@ describe('FormActions', () => {
       true,
     );
   });
+
+  it('renders the blocking error solid', () => {
+    render(
+      <FormActions
+        cancelLabel="Cancel"
+        error="Could not save."
+        onCancel={() => undefined}
+        saveLabel="Save"
+      />,
+    );
+
+    const error = screen.getByRole('alert');
+    expect(error).toHaveClass('alert-error');
+    expect(error).not.toHaveClass('alert-soft');
+  });
 });

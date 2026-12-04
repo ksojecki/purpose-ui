@@ -38,7 +38,7 @@ export const EmptyState = ({
 }: EmptyStateProps) => (
   <div
     className={joinClassNames(
-      'rounded-box border border-dashed border-base-300 text-center text-base-content/60',
+      'rounded-box border border-dashed border-(--hairline) text-center text-base-content/60',
       size === 'sm' ? 'p-4 text-sm' : 'p-8',
       className,
     )}

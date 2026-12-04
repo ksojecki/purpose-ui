@@ -1,17 +1,21 @@
 import type { ReactElement } from 'react';
 import type { IconType } from 'react-icons';
 import {
+  TbAlertCircle,
+  TbAlertTriangle,
   TbArrowLeft,
   TbArrowRight,
   TbCheck,
+  TbCircleCheck,
   TbDeviceFloppy,
+  TbInfoCircle,
   TbPencil,
   TbPlus,
   TbRefresh,
   TbTrash,
   TbX,
 } from '../icons';
-import type { ActionPurpose } from './purpose';
+import type { ActionPurpose, StatusPurpose } from './purpose';
 
 interface PurposeIcon {
   icon: IconType;
@@ -53,3 +57,11 @@ export function purposeIcon(purpose: ActionPurpose | undefined): ReactElement | 
   const Icon = entry.icon;
   return <Icon aria-hidden="true" className={entry.mirrorInRtl ? 'rtl:-scale-x-100' : undefined} />;
 }
+
+/** Icon an `Alert` shows for its purpose, so purposes differ by shape as well as colour. */
+export const STATUS_PURPOSE_ICONS: Record<StatusPurpose, IconType> = {
+  info: TbInfoCircle,
+  success: TbCircleCheck,
+  warning: TbAlertTriangle,
+  error: TbAlertCircle,
+};

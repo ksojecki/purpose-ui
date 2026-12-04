@@ -47,7 +47,7 @@ export function Section({
       className={joinClassNames(
         appearance === 'plain'
           ? 'py-2'
-          : 'rounded-box border border-base-300 bg-base-100 p-6 shadow-(--elevation-1)',
+          : 'rounded-box border border-(--hairline) bg-base-100 p-6 shadow-(--elevation-1)',
         className,
       )}
     >

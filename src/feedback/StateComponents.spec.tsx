@@ -24,6 +24,16 @@ describe('ErrorState', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
+  it('renders a soft alert with the retry icon outside the alert icon', () => {
+    render(<ErrorState message="Could not load accounts." onRetry={() => undefined} />);
+
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveClass('alert-soft');
+    const retryIcon = screen.getByRole('button', { name: 'Retry' }).querySelector('svg');
+    expect(retryIcon?.closest('[data-alert-icon]')).toBeNull();
+    expect(alert.querySelectorAll(':scope > [data-alert-icon]')).toHaveLength(1);
+  });
+
   it('renders no button without onRetry', () => {
     render(<ErrorState message="Could not load accounts." />);
 
