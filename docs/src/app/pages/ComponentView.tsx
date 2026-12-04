@@ -1,5 +1,4 @@
 import importSnippets from 'virtual:import-snippets';
-import { Link } from '@ksojecki/purpose-ui/navigation';
 import { Heading } from '@ksojecki/purpose-ui/typography';
 import { GROUPS } from '../content/groups';
 import { COMPONENTS_PATH, type ComponentPage, type DocsHeading } from '../content/manifest';
@@ -26,8 +25,7 @@ export function propsHeadings(components: string[]): DocsHeading[] {
 
 export function ComponentView({ page }: { page: ComponentPage }) {
   const groupLabel = GROUPS.find((group) => group.id === page.group)?.label;
-  const sourceFile = componentDoc(page.components[0]).file;
-  const sourceUrl = `${REPOSITORY_URL}/blob/main/${sourceFile}`;
+  const sourceUrl = `${REPOSITORY_URL}/blob/main/${componentDoc(page.components[0]).file}`;
   const groupPath = `${COMPONENTS_PATH}#${page.group}`;
 
   return (
@@ -40,12 +38,8 @@ export function ComponentView({ page }: { page: ComponentPage }) {
             { label: page.title },
           ]}
           description={page.description}
-          facts={[
-            { label: 'Group', value: <Link to={groupPath}>{groupLabel}</Link> },
-            { label: 'Exports', value: page.components.join(', ') },
-            { label: 'Source', value: <Link to={sourceUrl}>{sourceFile.split('/').pop()}</Link> },
-          ]}
           importSnippet={importSnippets[page.id]}
+          sourceUrl={sourceUrl}
           title={page.title}
         />
       }

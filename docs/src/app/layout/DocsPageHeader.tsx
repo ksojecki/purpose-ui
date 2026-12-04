@@ -1,13 +1,7 @@
 import { Divider } from '@ksojecki/purpose-ui/layout';
-import { Breadcrumbs, type BreadcrumbItem } from '@ksojecki/purpose-ui/navigation';
+import { Breadcrumbs, Link, type BreadcrumbItem } from '@ksojecki/purpose-ui/navigation';
 import { Heading, Paragraph } from '@ksojecki/purpose-ui/typography';
-import type { ReactNode } from 'react';
 import { CodeBlock } from '../code/CodeBlock';
-
-export interface DocsPageFact {
-  label: string;
-  value: ReactNode;
-}
 
 interface DocsPageHeaderProps {
   title: string;
@@ -16,52 +10,40 @@ interface DocsPageHeaderProps {
   description?: string;
   /** Highlighted import line shown as a code block under the description. */
   importSnippet?: { html: string; source: string };
-  /** Label and value pairs aligned beside the title on wide screens. */
-  facts?: DocsPageFact[];
+  /** Link to the component's source file, shown under the import. */
+  sourceUrl?: string;
 }
 
-/** Docs page head: breadcrumb, title and lead with the import on the left, facts on the right, one rule below. */
+/** Docs page head: breadcrumb, title and lead with the import and a source link, then one rule. */
 export function DocsPageHeader({
   title,
   breadcrumbs,
   description,
   importSnippet,
-  facts = [],
+  sourceUrl,
 }: DocsPageHeaderProps) {
-  const hasFacts = facts.length > 0;
   return (
     <header className="flex flex-col gap-8">
-      <div
-        className={
-          hasFacts ? 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-12' : 'flex flex-col'
-        }
-      >
-        <div className="flex min-w-0 flex-col gap-4">
-          {breadcrumbs === undefined ? null : <Breadcrumbs items={breadcrumbs} />}
-          <Heading className="font-semibold" level={1}>
-            {title}
-          </Heading>
-          {description === undefined ? null : (
-            <Paragraph className="max-w-2xl text-lg" tone="muted">
-              {description}
-            </Paragraph>
-          )}
-          {importSnippet === undefined ? null : (
-            <div className="max-w-2xl">
-              <CodeBlock html={importSnippet.html} language="tsx" source={importSnippet.source} />
-            </div>
-          )}
-        </div>
-        {hasFacts ? (
-          <dl className="grid grid-cols-[auto_1fr] content-start gap-x-4 gap-y-2 text-sm">
-            {facts.map((fact) => (
-              <div className="contents" key={fact.label}>
-                <dt className="text-base-content/70">{fact.label}</dt>
-                <dd className="min-w-0 font-medium break-words">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
+      <div className="flex min-w-0 flex-col gap-4">
+        {breadcrumbs === undefined ? null : <Breadcrumbs items={breadcrumbs} />}
+        <Heading className="font-semibold" level={1}>
+          {title}
+        </Heading>
+        {description === undefined ? null : (
+          <Paragraph className="max-w-2xl text-lg" tone="muted">
+            {description}
+          </Paragraph>
+        )}
+        {importSnippet === undefined ? null : (
+          <div className="max-w-2xl">
+            <CodeBlock html={importSnippet.html} language="tsx" source={importSnippet.source} />
+          </div>
+        )}
+        {sourceUrl === undefined ? null : (
+          <Link className="text-sm" to={sourceUrl}>
+            View source on GitHub
+          </Link>
+        )}
       </div>
       <Divider className="my-0" />
     </header>
