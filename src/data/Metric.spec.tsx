@@ -24,4 +24,19 @@ describe('Metric', () => {
     expect(stat.classList.contains('bg-base-100')).toBe(true);
     expect(stat.classList.contains('p-4')).toBe(true);
   });
+
+  it('colours the value with the role ink, not the fill', () => {
+    render(<Metric label="Overdue" tone="warning" value="3" />);
+
+    const classes = screen.getByText('3').className;
+    expect(classes).toContain('text-(--color-warning-ink)');
+    expect(classes).not.toContain('text-warning');
+  });
+
+  it('shows a delta under the value', () => {
+    render(<Metric delta={<span>up 12%</span>} label="Stock" value="112" />);
+
+    const value = screen.getByText('112');
+    expect(value.nextElementSibling).toHaveTextContent('up 12%');
+  });
 });

@@ -1,0 +1,14 @@
+---
+title: Amount
+description: Money formatted for its locale, coloured by sign.
+group: data
+components: [Amount]
+---
+
+`Amount` formats `value` for `currency` with `Intl.NumberFormat` and tabular figures, so a column of amounts lines up. Pass `locale`, or let it use the `lang` of the nearest ancestor and then the browser locale. A server-rendered app passes `locale`, because the first render has no ancestor to read.
+
+With `signed`, positive values get a plus sign and the success ink, negative values the error ink, and zero stays in the surrounding colour. The sign is in the text, so a reader who cannot tell the colours apart still gets the meaning.
+
+<Example name="amount/basic" />
+
+Use it in place of raw `text-success` and `text-error` classes. The ink colours follow every palette in light and dark.

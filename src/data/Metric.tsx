@@ -32,8 +32,10 @@ export interface MetricProps extends ComponentPropsWithoutRef<'div'> {
    * @default 'default'
    */
   appearance?: MetricAppearance;
-  /** Colour of the value. Omit for the default text colour. */
+  /** Colour of the value, in the role's ink so it stays readable on every palette. Omit for the default text colour. */
   tone?: StatusPurpose;
+  /** A change from an earlier value, such as a `Delta`. Shown under the value. */
+  delta?: ReactNode;
   /** Extra classes for the stat container, such as padding. */
   className?: string;
   /** Extra classes for the value, such as a font size. */
@@ -47,10 +49,10 @@ const METRIC_APPEARANCE_CLASS_NAMES: Record<MetricAppearance, string | undefined
 
 // Literal class names so Tailwind's scanner picks them up.
 const STAT_TONE_CLASS_NAMES: Record<StatusPurpose, string> = {
-  info: 'text-info',
-  success: 'text-success',
-  warning: 'text-warning',
-  error: 'text-error',
+  info: 'text-(--color-info-ink)',
+  success: 'text-(--color-success-ink)',
+  warning: 'text-(--color-warning-ink)',
+  error: 'text-(--color-error-ink)',
 };
 
 function metricGroupLayoutClassName(responsive: boolean, vertical: boolean) {
@@ -92,12 +94,18 @@ export const MetricGroup = ({
  *
  * @example
  * ```tsx
- * <Metric appearance="boxed" description="vs. last month" label="Stock growth" tone="success" value="+12%" />
+ * <Metric
+ *   appearance="boxed"
+ *   delta={<Delta previous={100} value={112} />}
+ *   label="Stock"
+ *   value="112"
+ * />
  * ```
  */
 export const Metric = ({
   appearance = 'default',
   className,
+  delta,
   description,
   figure,
   label,
@@ -121,6 +129,7 @@ export const Metric = ({
     >
       {value}
     </div>
+    {delta ? <div className="stat-desc">{delta}</div> : null}
     {description ? <div className="stat-desc">{description}</div> : null}
   </div>
 );

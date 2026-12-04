@@ -8,3 +8,5 @@ export * from './ConsentBanner';
 export * from './ConsentSettings';
 export * from './Popover';
 export * from './Drawer';
+export * from './ConfirmDialog';
+export * from './UnsavedChangesGuard';

@@ -1,0 +1,12 @@
+---
+title: LoadingState
+description: A spinner or skeleton for a region that is loading, announced to screen readers.
+group: feedback
+components: [LoadingState]
+---
+
+`LoadingState` shows a spinner, or skeleton lines with `appearance="skeleton"`, and a hidden `label` in a polite status region, so a screen reader hears "Loading accounts" without being interrupted. Name what loads rather than keeping the default "Loading".
+
+<Example name="loading-state/basic" />
+
+Give it `children`, such as the previous rows, and they are wrapped in an `aria-busy="true"` region. The status stays outside it, so the announcement is not deferred. Use [Spinner](../spinner/) and [Skeleton](../skeleton/) directly for loading inside a control or a single block.

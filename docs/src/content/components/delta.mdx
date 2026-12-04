@@ -1,0 +1,16 @@
+---
+title: Delta
+description: The change from a previous value, with an arrow and a colour for good or bad news.
+group: data
+components: [Delta]
+---
+
+`Delta` compares `value` with `previous` and shows the change with an arrow. It is a percentage by default, or the difference with `format="absolute"` (add `currency` for money). When `previous` is 0 a percentage has no meaning, so the difference shows instead.
+
+A rise is the success ink and a fall the error ink. Set `higherIsBetter={false}` for figures such as spending, where a fall is good news. No change shows a dash in the surrounding colour.
+
+Screen readers hear the direction in words ("down 20%"). Pass `upLabel`, `downLabel` and `unchangedLabel` from your translations.
+
+<Example name="delta/basic" />
+
+Pass it to the `delta` prop of [Metric](../metric/).

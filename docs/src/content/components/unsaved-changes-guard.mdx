@@ -1,0 +1,28 @@
+---
+title: UnsavedChangesGuard
+description: Warns before the user leaves a page with unsaved changes.
+group: overlays
+components: [UnsavedChangesGuard]
+---
+
+While `when` is true, the browser asks before the tab closes or reloads. The browser shows its own text; a custom message is not possible there. With no unsaved changes no listener is registered.
+
+For navigation inside the app, pass a `blocker`. A blocked navigation opens a [ConfirmDialog](../confirm-dialog/): Leave calls `blocker.proceed()` and Stay calls `blocker.reset()`.
+
+<Example name="unsaved-changes-guard/basic" />
+
+## With React Router
+
+The guard imports no router, so it works with any. `NavigationBlocker` has the shape of React Router's `useBlocker` result, which needs a data router (`createBrowserRouter`):
+
+```tsx
+import { useBlocker } from 'react-router';
+import { UnsavedChangesGuard } from '@ksojecki/purpose-ui/overlays';
+
+function EditForm({ isDirty }: { isDirty: boolean }) {
+  const blocker = useBlocker(isDirty);
+  return <UnsavedChangesGuard blocker={blocker} when={isDirty} />;
+}
+```
+
+Pass `title`, `children`, `confirmLabel` and `cancelLabel` from your translations.

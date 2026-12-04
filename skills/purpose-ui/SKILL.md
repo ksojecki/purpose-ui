@@ -72,7 +72,9 @@ Each line starts with the components it describes.
 - `DataTable`: tables from objects (`rows`, optional `columns` with `kind: 'number'`, `format`, `render`; `sortable` columns with controlled `sort`/`onSortChange`, rows ordered by the caller). Prefer it over writing `thead`/`tr`/`td`.
 - `DescriptionList`: term and description pairs in a `<dl>` (`items` with `term`, `description`); `layout="stacked"` always stacks. Use it for the details of one record.
 - `Table`: a styled table when you need to write the rows yourself.
-- `Metric`, `MetricGroup`: a labelled value and a row of them.
+- `Metric`, `MetricGroup`: a labelled value (with an optional `delta`) and a row of them. `tone` colours the value with the role ink.
+- `Amount`: money formatted with `Intl.NumberFormat` (`value`, `currency`, `locale`); `signed` adds a plus sign and colours income and expense. Use it instead of `text-success` and `text-error`.
+- `Delta`: the change from `previous` to `value` with an arrow, in good or bad ink; `higherIsBetter={false}` for spending, `format="absolute"` for a difference.
 - `Legend`: a key for a chart or map; items with `color` or `swatch`, and optional `value` and `share` bars.
 - `Avatar`: an image or initials for a person.
 - `Timeline`: events in order with connectors (`items` with `title`, `time`, `dateTime`, `description`, `icon`, `purpose`, `status`); `orientation="horizontal"` for a row. Set `status` so state is not only colour.
@@ -88,6 +90,8 @@ Each line starts with the components it describes.
 - `StepList`: an ordered list of steps with a `pending`, `active`, `done` or `failed` status each; `labels` translates the status words.
 - `Tooltip`: a short hint for a control.
 - `ConfirmDeletePanel`: inline confirmation before a destructive action.
+- `ErrorState`: an error message for a region that failed to load, with a `RetryButton` when `onRetry` is given.
+- `LoadingState`: a spinner or skeleton for a loading region, with a hidden `label` in a status region.
 - `EmptyState`: what to show when a list or page has no data yet.
 
 ### forms
@@ -140,6 +144,8 @@ Each line starts with the components it describes.
 ### overlays
 
 - `ModalWindow`, `NativeDialog`: dialogs (`size`: `sm`, `md`, `lg`).
+- `ConfirmDialog`: a modal question before a step (`open`, `purpose`: `confirm`, `proceed` or `delete`, `onConfirm` may return a promise, `onCancel`). Prefer it to building a dialog by hand.
+- `UnsavedChangesGuard`: warns before leaving with unsaved changes (`when`, and a router `blocker` such as `useBlocker(when)`).
 - `Drawer`: side panel for navigation or filters, controlled with `open` and `onOpenChange` (`side`: `start`, `end`).
 - `ConsentBanner`, `ConsentSettings`: cookie consent.
 - `Popover`: help text or a short form in a panel that opens from a button; use `Dropdown` for a menu.

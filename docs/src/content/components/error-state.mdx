@@ -1,0 +1,12 @@
+---
+title: ErrorState
+description: A message for a region that failed to load, with a retry button.
+group: feedback
+components: [ErrorState]
+---
+
+`ErrorState` is an error [Alert](../alert/) with `message` and, when you pass `onRetry`, a [RetryButton](../refresh-button/). Screen readers hear the message as soon as it appears. Without `onRetry` no button renders. While `retrying` is true the button shows loading and is disabled.
+
+<Example name="error-state/basic" />
+
+Say what failed in words the user can act on ("Could not load accounts."), and pass `message` and `retryLabel` from your translations.
