@@ -7,6 +7,18 @@ import type { InputProps } from './Input';
 
 export interface PasswordInputProps extends Omit<InputProps, 'type'> {
   /**
+   * Control height.
+   *
+   * @default 'md'
+   */
+  controlSize?: ControlSize;
+  /**
+   * Stretches to the container width.
+   *
+   * @default true
+   */
+  fullWidth?: boolean;
+  /**
    * Accessible name of the show and hide toggle. It stays the same in both states.
    *
    * @default 'Show password'

@@ -17,8 +17,24 @@ export interface SearchInputProps extends Omit<
   InputProps,
   'type' | 'value' | 'onChange' | 'defaultValue'
 > {
-  /** Starting text. The field keeps its own text after that. */
+  /**
+   * Starting text. The field keeps its own text after that.
+   *
+   * @default ''
+   */
   defaultValue?: string;
+  /**
+   * Control height.
+   *
+   * @default 'md'
+   */
+  controlSize?: ControlSize;
+  /**
+   * Stretches to the container width.
+   *
+   * @default true
+   */
+  fullWidth?: boolean;
   /** Called with the text after `debounceMs` without typing, at once on Enter, and with `''` on clear. */
   onSearch: (text: string) => void;
   /**
