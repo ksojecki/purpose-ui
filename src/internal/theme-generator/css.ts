@@ -1,10 +1,25 @@
 import type { GeneratedTheme } from './derive';
 import type { Scheme } from './roles';
-import { THEME_TOKENS } from './tokens';
+import { isOneOf } from './configChecks';
+import { THEME_DEPTH_TOKENS, THEME_TOKENS } from './tokens';
 
 export interface ThemeCssMeta {
   /** Package version that generated the file, written to the header. */
   version: string;
+}
+
+/** Tailwind splits unquoted plugin option lists into separate declarations. */
+function pluginValue(value: string) {
+  if (!value.includes(',')) {
+    return value;
+  }
+  if (!value.includes('"')) {
+    return `"${value}"`;
+  }
+  if (!value.includes("'")) {
+    return `'${value}'`;
+  }
+  return value;
 }
 
 function block(theme: GeneratedTheme, scheme: Scheme) {
@@ -26,7 +41,8 @@ function block(theme: GeneratedTheme, scheme: Scheme) {
     if (token === 'radius-selector' || token === 'paper-dark') {
       lines.push('');
     }
-    lines.push(`  --${token}: ${value};`);
+    const serializeList = theme.style === 'tactile' || isOneOf(THEME_DEPTH_TOKENS, token);
+    lines.push(`  --${token}: ${serializeList ? pluginValue(value) : value};`);
   }
   lines.push('}');
   return lines.join('\n');

@@ -1,13 +1,23 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { compile } from 'tailwindcss';
 import { defaultThemeConfig } from './config';
 import { themeCss } from './css';
-import { generateTheme } from './derive';
+import { generateTheme, type GeneratedTheme } from './derive';
 
 const meta = { version: '0.4.0' };
 
 function tokenOrder(css: string) {
   return [...css.matchAll(/--([a-z0-9-]+):/g)].map((match) => match[1]);
+}
+
+async function compileTheme(theme: GeneratedTheme) {
+  const output = await compile(themeCss(theme, meta), {
+    async loadModule(id, base) {
+      return { path: id, base, module: (await import(id)).default };
+    },
+  });
+  return output.build([]);
 }
 
 describe('themeCss', () => {
@@ -30,6 +40,24 @@ describe('themeCss', () => {
     expect(css).toContain(
       '@plugin "daisyui/theme" {\n  name: \'acme-dark\';\n  default: false;\n  prefersdark: true;\n  color-scheme: dark;',
     );
+  });
+
+  it.each(['default', 'tactile'] as const)('compiles layered shadows for %s', async (style) => {
+    const override = 'inset 0 1px 0 white, 0 2px 3px black';
+    const theme = generateTheme({
+      ...defaultThemeConfig,
+      style,
+      overrides: { light: { 'action-shadow': override } },
+    });
+    expect(await compileTheme(theme)).toContain(`--action-shadow: ${override};`);
+  });
+
+  it('preserves the layered Tactile defaults through Tailwind and daisyUI', async () => {
+    const theme = generateTheme({ ...defaultThemeConfig, style: 'tactile' });
+    const compiled = await compileTheme(theme);
+    expect(compiled).toContain(`--paper-shadow: ${theme.light['paper-shadow']};`);
+    expect(compiled).toContain(`--action-shadow: ${theme.dark['action-shadow']};`);
+    expect(compiled).toContain(`--navbar-shadow: ${theme.dark['navbar-shadow']};`);
   });
 
   it('lists tokens in the order of the built-in palettes', () => {

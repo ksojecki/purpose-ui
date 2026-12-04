@@ -8,7 +8,7 @@ import {
   type ContrastPair,
 } from './contrast';
 import { DEFAULT_TINT, type RadiusValues, type Scheme, type ThemeConfig } from './config';
-import { SCHEMES, SEED_ROLES, STATUS_ROLES, type ColorRole } from './roles';
+import { SCHEMES, SEED_ROLES, STATUS_ROLES, type ColorRole, type ThemeStyle } from './roles';
 import { chartTokens } from './chartTokens';
 import { inkTokens, shareTokens } from './inkTokens';
 import { navbarTokens } from './navbarTokens';
@@ -51,6 +51,7 @@ export type { ContrastPair };
 
 export interface GeneratedTheme {
   name: string;
+  style?: ThemeStyle;
   light: ThemeTokens;
   dark: ThemeTokens;
   report: ContrastPair[];
@@ -339,6 +340,7 @@ export function generateTheme(config: ThemeConfig): GeneratedTheme {
   const [light, dark] = SCHEMES.map((scheme) => deriveScheme(config, scheme));
   return {
     name: config.name,
+    ...(config.style === 'tactile' ? { style: config.style } : {}),
     light,
     dark,
     report: [...contrastReport(config, 'light', light), ...contrastReport(config, 'dark', dark)],
