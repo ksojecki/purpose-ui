@@ -27,7 +27,7 @@ export function buildCommand(name: string) {
 
 /** The stylesheet imports that load the generated theme. */
 export function stylesheetImports(name: string) {
-  return `/* app.css */\n@import 'tailwindcss';\n@import '@ksojecki/purpose-ui/styles/generic.css';\n@import './${name}.theme.css';`;
+  return `/* app.css */\n@import 'tailwindcss';\n@import '@ksojecki/purpose-ui/theme.css';\n@import './${name}.theme.css';\n@plugin 'daisyui' { themes: false; }\n@source '../node_modules/@ksojecki/purpose-ui/dist';`;
 }
 
 /** Wait after the last edit before saving, so dragging a slider or typing does not rebuild every step. */

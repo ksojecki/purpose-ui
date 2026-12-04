@@ -1,4 +1,8 @@
-import type { ThemeConfigIssue } from './config';
+export interface ThemeConfigIssue {
+  /** JSON path of the invalid field, such as `colors.primary`. Empty for the document itself. */
+  path: string;
+  message: string;
+}
 
 export type Issues = ThemeConfigIssue[];
 

@@ -5,6 +5,18 @@
  * then import exactly one `themes/<palette>.css`.
  */
 
+/* Stop optional depth from inheriting across nested theme scopes. */
+@layer base {
+  :where([data-theme]) {
+    --action-shadow: initial;
+    --action-pressed-shadow: initial;
+    --action-press-motion: initial;
+    --recessed-shadow: initial;
+    --panel-shadow: initial;
+    --navbar-shadow: initial;
+  }
+}
+
 /* Inter (OFL-1.1, see assets/fonts/OFL.txt), split into Latin and Latin Extended like @fontsource-variable/inter. */
 @font-face {
   font-family: 'Inter';
@@ -190,6 +202,20 @@ body {
   box-shadow: var(--shadow-xs);
 }
 
+.input:not(:disabled, [aria-disabled='true']),
+.select:not(:disabled, [aria-disabled='true']) {
+  box-shadow: var(--recessed-shadow, var(--shadow-xs));
+}
+
+.toggle:not(:disabled, [aria-disabled='true']),
+.segmented-track {
+  box-shadow: var(--recessed-shadow, revert-layer);
+}
+
+.data-table-frame {
+  box-shadow: var(--panel-shadow, revert-layer);
+}
+
 .input::placeholder,
 .textarea::placeholder {
   color: var(--ink-muted);
@@ -218,9 +244,35 @@ body {
     .btn-error
   ):not(.btn-soft, .btn-outline, .btn-ghost, .btn-link, :disabled) {
   border-color: transparent;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.14),
-    var(--shadow-xs);
+  box-shadow: var(--filled-shadow, inset 0 1px 0 rgb(255 255 255 / 0.14), var(--shadow-xs));
+}
+
+.btn:is(
+    .btn-default,
+    .btn-primary,
+    .btn-secondary,
+    .btn-accent,
+    .btn-neutral,
+    .btn-info,
+    .btn-success,
+    .btn-warning,
+    .btn-error
+  ):not(
+    .btn-soft,
+    .btn-outline,
+    .btn-ghost,
+    .btn-link,
+    .btn-disabled,
+    :disabled,
+    [aria-disabled='true']
+  ) {
+  --filled-shadow: var(--action-shadow);
+
+  &:is(:active, [aria-pressed='true'], .btn-active) {
+    --filled-shadow: var(--action-pressed-shadow);
+    scale: var(--action-press-motion, revert-layer);
+    translate: var(--action-press-motion, revert-layer);
+  }
 }
 
 /*
@@ -234,7 +286,7 @@ body {
   --btn-rest-fg: var(--color-base-content);
 
   border-color: var(--hairline);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--filled-shadow, var(--shadow-xs));
 }
 
 .btn-default:not(:disabled):hover {
@@ -851,6 +903,7 @@ summary:focus-visible,
 
   color: var(--navbar-content);
   background-color: var(--navbar-bg);
+  box-shadow: var(--navbar-shadow, revert-layer);
 
   border-bottom: 1px solid var(--hairline);
 }
@@ -924,6 +977,11 @@ summary:focus-visible,
   li
   > :is(a, button):not(.menu-active):is(:hover, :focus-visible) {
   background-color: color-mix(in srgb, var(--navbar-content) 10%, transparent);
+}
+
+/* Only links on the bar represent the current page; links inside a popover keep menu styling. */
+.paper-navbar [aria-current='page']:not([popover] *) {
+  box-shadow: var(--recessed-shadow, revert-layer);
 }
 
 /* Megamenu hover/open indicator in the same ink, from `md` up where the megamenu is the inline bar (below it, it is a light panel). */

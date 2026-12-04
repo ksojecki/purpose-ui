@@ -1,14 +1,17 @@
-import { BUILT_IN_PALETTES, themeStyleText } from '@ksojecki/purpose-ui/theming';
+import { BUILT_IN_PALETTES } from '@ksojecki/purpose-ui/theming';
 import {
   generateTheme,
   parseThemeConfig,
   SEED_ROLES,
   STATUS_ROLES,
+  THEME_DEPTH_TOKENS,
+  themeCss,
   ThemeConfigError,
   type ThemeConfigInput,
   type ThemeTokens,
 } from '@ksojecki/purpose-ui/theme-generator';
 import type { CSSProperties } from 'react';
+import { PACKAGE_VERSION } from '../projectConfig';
 
 /** The generator's own draft; the theme used on the site is stored separately. */
 export const DRAFT_KEY = 'ui-docs-theme-generator';
@@ -88,7 +91,12 @@ export function generated(config: ThemeConfigInput) {
       STATUS_ROLES.map((role) => [role, theme.light[`color-${role}`]]),
     );
     const seeds = { ...statusFills, ...parsed.colors };
-    return { theme, css: themeStyleText(theme), errors: [] as string[], seeds };
+    return {
+      theme,
+      css: themeCss(theme, { version: PACKAGE_VERSION }),
+      errors: [] as string[],
+      seeds,
+    };
   } catch (error) {
     if (error instanceof ThemeConfigError) {
       return {
@@ -122,6 +130,7 @@ function softTokens() {
 /** Token custom properties for a preview pane, scoped to the element instead of the document. */
 export function previewStyle(tokens: ThemeTokens, scheme: 'light' | 'dark'): CSSProperties {
   return {
+    ...Object.fromEntries(THEME_DEPTH_TOKENS.map((token) => [`--${token}`, 'initial'])),
     ...Object.fromEntries(Object.entries(tokens).map(([token, value]) => [`--${token}`, value])),
     '--focus-ring-color': 'color-mix(in srgb, var(--color-primary) 70%, transparent)',
     ...softTokens(),

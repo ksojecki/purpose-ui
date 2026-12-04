@@ -3,9 +3,11 @@ import {
   HEADING_COLORS,
   NAVBAR_COLORS,
   NAVBAR_STYLES,
+  THEME_STYLES,
   type HeadingColor,
   type NavbarColor,
   type NavbarStyle,
+  type ThemeStyle,
 } from './roles';
 
 function parseNavbar(value: unknown, issues: Issues): NavbarStyle | undefined {
@@ -32,12 +34,22 @@ function parseHeadingColor(value: unknown, issues: Issues): HeadingColor | undef
   return undefined;
 }
 
-/** The navbar and heading fields of a config, with only the ones it sets. */
+function parseStyle(value: unknown, issues: Issues): ThemeStyle | undefined {
+  if (value === undefined || isOneOf(THEME_STYLES, value)) {
+    return value;
+  }
+  issues.push({ path: 'style', message: 'Expected "default" or "tactile".' });
+  return undefined;
+}
+
+/** The style, navbar and heading fields of a config, with only the ones it sets. */
 export function parseLayout(input: Record<string, unknown>, issues: Issues) {
+  const style = parseStyle(input.style, issues);
   const navbar = parseNavbar(input.navbar, issues);
   const navbarColor = parseNavbarColor(input.navbarColor, issues);
   const headingColor = parseHeadingColor(input.headingColor, issues);
   return {
+    ...(style ? { style } : {}),
     ...(navbar ? { navbar } : {}),
     ...(navbarColor ? { navbarColor } : {}),
     ...(headingColor ? { headingColor } : {}),

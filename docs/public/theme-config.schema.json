@@ -22,6 +22,11 @@
       },
       "description": "Light theme name; the dark theme is `<name>-dark`."
     },
+    "style": {
+      "description": "Visual treatment for both schemes.",
+      "enum": ["default", "tactile"],
+      "default": "default"
+    },
     "harmony": {
       "type": "object",
       "additionalProperties": false,
@@ -250,7 +255,13 @@
         "role-soft-share",
         "highlight-share",
         "heading-ink",
-        "nav-marker"
+        "nav-marker",
+        "action-shadow",
+        "action-pressed-shadow",
+        "action-press-motion",
+        "recessed-shadow",
+        "panel-shadow",
+        "navbar-shadow"
       ]
     }
   }

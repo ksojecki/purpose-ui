@@ -41,6 +41,14 @@ describe('parseThemeConfig', () => {
     expect(config.shape).toEqual({ radius: { selector: 1, field: 0.5, box: 0.75 }, border: 2 });
   });
 
+  it.each(['default', 'tactile'])('keeps style %s', (style) => {
+    expect(parseThemeConfig({ ...minimal, style }).style).toBe(style);
+  });
+
+  it.each(['glossy', null, 2])('locates invalid style %s', (style) => {
+    expect(issuesOf({ ...minimal, style }).map((issue) => issue.path)).toEqual(['style']);
+  });
+
   it('names a bad colour', () => {
     expect(issuesOf({ ...minimal, colors: { ...minimal.colors, primary: 'teal' } })).toEqual([
       { path: 'colors.primary', message: 'Expected a hex colour such as #2f6b7a.' },
@@ -163,6 +171,9 @@ describe('theme-config.schema.json', () => {
 
   const fixtures: [string, unknown][] = [
     ['minimal', minimal],
+    ['explicit Default', { ...minimal, style: 'default' }],
+    ['Tactile', { ...minimal, style: 'tactile' }],
+    ['unknown style', { ...minimal, style: 'glossy' }],
     ['default', defaultThemeConfig],
     ['short hex without #', { ...minimal, colors: { ...minimal.colors, accent: 'abc' } }],
     [

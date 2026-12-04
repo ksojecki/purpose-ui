@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { defaultThemeConfig } from './config';
 import { themeCss } from './css';
@@ -10,9 +11,11 @@ function tokenOrder(css: string) {
 }
 
 describe('themeCss', () => {
-  it('is byte-identical across runs', () => {
-    expect(themeCss(generateTheme(defaultThemeConfig), meta)).toBe(
-      themeCss(generateTheme(structuredClone(defaultThemeConfig)), meta),
+  it.each([undefined, 'default'] as const)('preserves pre-Tactile CSS with style %s', (style) => {
+    const css = themeCss(generateTheme({ ...defaultThemeConfig, style }), meta);
+    // CLI output for the starter config before Tactile, with the version pinned to meta above.
+    expect(createHash('sha256').update(css).digest('hex')).toBe(
+      'dcd24c199893ab9064e5caa73be721655de75bbec370bb810e9fa57572acf1ea',
     );
   });
 

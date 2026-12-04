@@ -13,6 +13,7 @@ import { chartTokens } from './chartTokens';
 import { inkTokens, shareTokens } from './inkTokens';
 import { navbarTokens } from './navbarTokens';
 import { contentFor, nearestPassing, seedOf, walk, type Seed } from './lightness';
+import { tactileTokens } from './tactileTokens';
 import type { ThemeTokens } from './tokens';
 
 /** Dark fills start at `DARK_FILL_BASE + DARK_FILL_SLOPE × seed L`, so lighter seeds stay lighter in dark. */
@@ -263,6 +264,7 @@ function deriveScheme(config: ThemeConfig, scheme: Scheme): ThemeTokens {
     ...inkTokens(roles, ctx),
     ...chartTokens(config.colors, scheme, ctx.threshold),
     ...headingTokens(config),
+    ...(config.style === 'tactile' ? tactileTokens(ctx.scheme, ctx.neutral) : {}),
     ...shareTokens(scheme, {
       accent: roles['color-accent'] ?? ctx.base100,
       base100: ctx.base100,

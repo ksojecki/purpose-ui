@@ -1,0 +1,142 @@
+import { Button, IconButton } from '@ksojecki/purpose-ui/actions';
+import { DataTable } from '@ksojecki/purpose-ui/data';
+import { Input, SegmentedControl, Select, Switch } from '@ksojecki/purpose-ui/forms';
+import { Card, Navbar, PageHeader } from '@ksojecki/purpose-ui/layout';
+import { Dropdown } from '@ksojecki/purpose-ui/navigation';
+import { ModalWindow, type ModalWindowApi } from '@ksojecki/purpose-ui/overlays';
+import {
+  defaultThemeConfig,
+  generateTheme,
+  type Scheme,
+} from '@ksojecki/purpose-ui/theme-generator';
+import { Heading } from '@ksojecki/purpose-ui/typography';
+import { useRef, useState } from 'react';
+import { useLocation } from 'react-router';
+import { previewStyle } from './generatorConfig';
+
+const styles = [
+  { label: 'Default', theme: generateTheme(defaultThemeConfig) },
+  { label: 'Tactile', theme: generateTheme({ ...defaultThemeConfig, style: 'tactile' }) },
+];
+const schemes = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+const views = [
+  { value: 'all', label: 'All' },
+  { value: 'mine', label: 'Mine' },
+];
+const rows = [
+  { id: 1, title: 'Update the guide', status: 'In progress' },
+  { id: 2, title: 'Review the samples', status: 'Ready' },
+];
+
+function ProjectScreen() {
+  const { pathname } = useLocation();
+  const dialog = useRef<ModalWindowApi>(null);
+  const [view, setView] = useState('all');
+
+  return (
+    <>
+      <Navbar
+        brandLabel="Studio"
+        brandTo="#theme-styles"
+        items={[
+          { label: 'Projects', to: pathname },
+          { label: 'Team', onClick: () => undefined },
+        ]}
+      />
+      <div className="flex flex-col gap-4 p-4">
+        <PageHeader
+          actions={
+            <Button onClick={() => dialog.current?.show()} purpose="save">
+              New task
+            </Button>
+          }
+          appearance="plain"
+          title="Projects"
+        />
+        <Card>
+          <div className="flex flex-wrap items-end gap-3">
+            <Input className="w-36" controlSize="sm" label="Search" placeholder="Find a task" />
+            <Select controlSize="sm" fullWidth={false} label="Status">
+              <option>Any status</option>
+              <option>Ready</option>
+            </Select>
+            <SegmentedControl
+              label="Tasks to show"
+              onChange={setView}
+              options={views}
+              size="sm"
+              value={view}
+            />
+            <Switch defaultChecked label="Assigned" />
+          </div>
+        </Card>
+        <DataTable
+          columns={[
+            { key: 'title', header: 'Task' },
+            { key: 'status', header: 'Status' },
+          ]}
+          label="Project tasks"
+          rows={view === 'mine' ? rows.slice(0, 1) : rows}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Dropdown trigger="Options" triggerSize="sm">
+            <div className="p-2">Two tasks in this project.</div>
+          </Dropdown>
+          <IconButton
+            emphasis="high"
+            label="Add a task"
+            onClick={() => dialog.current?.show()}
+            purpose="create"
+            size="sm"
+          />
+          <Button disabled purpose="save" size="sm">
+            Archived
+          </Button>
+        </div>
+      </div>
+      <ModalWindow
+        actions={
+          <Button onClick={() => dialog.current?.close()} purpose="save">
+            Save task
+          </Button>
+        }
+        api={dialog}
+        size="sm"
+        title="New task"
+      >
+        <Input label="Task name" placeholder="Write a title" />
+      </ModalWindow>
+    </>
+  );
+}
+
+export function StyleComparison() {
+  const [scheme, setScheme] = useState<Scheme>('light');
+  return (
+    <div className="flex flex-col items-start gap-4">
+      <SegmentedControl
+        label="Comparison scheme"
+        onChange={(value) => setScheme(value === 'dark' ? 'dark' : 'light')}
+        options={schemes}
+        size="sm"
+        value={scheme}
+      />
+      <div className="grid w-full gap-4 xl:grid-cols-2">
+        {styles.map(({ label, theme }) => (
+          <section aria-label={label} className="flex min-w-0 flex-col gap-2" key={label}>
+            <Heading level={3}>{label}</Heading>
+            <div
+              className="overflow-hidden rounded-box border border-(--hairline) bg-base-100 text-base-content"
+              style={previewStyle(theme[scheme], scheme)}
+            >
+              <ProjectScreen />
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

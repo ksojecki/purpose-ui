@@ -165,7 +165,10 @@ export function DataTable<T extends object>({
   const visible = (columns ?? inferColumns(rows)).filter((column) => !column.hidden);
 
   return (
-    <Table {...tableProps}>
+    <Table
+      {...tableProps}
+      wrapperClassName={joinClassNames('data-table-frame', tableProps.wrapperClassName)}
+    >
       <thead>
         <tr>
           {visible.map((column, index) => (
