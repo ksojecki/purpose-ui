@@ -62,6 +62,8 @@ function textClassName(controlSize: ControlSize, invalid: boolean) {
  * ```tsx
  * <ColorInput label="Primary" onChange={setPrimary} value={primary} />
  * ```
+ *
+ * @intent colour, color input, pick a colour
  */
 export function ColorInput({
   label,

@@ -71,6 +71,8 @@ const Chevron = ({ expanded }: { expanded: boolean }) => (
  *   onExpandedChange={setOpen}
  * />
  * ```
+ *
+ * @intent expand, collapse, show more, show less
  */
 export function ExpandToggle({
   expanded,

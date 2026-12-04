@@ -72,6 +72,8 @@ function targetTab(items: TabItem[], index: number, key: string) {
  *   value={tab}
  * />
  * ```
+ *
+ * @intent tabs, switch panels
  */
 export function Tabs({ label, items, value, onValueChange, className }: TabsProps) {
   const baseId = useId();

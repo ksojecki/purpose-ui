@@ -7,6 +7,36 @@ description: Build React UI with @ksojecki/purpose-ui components, semantic purpo
 
 Use `@ksojecki/purpose-ui` for every pattern it covers. Docs with live examples and props: [sojecki.pl/ui](https://sojecki.pl/ui/). For styles, palettes and dark mode, use `purpose-ui-theming`.
 
+## I want to
+
+Start here. Find the intent, then read the component's line under Components for its props. `purpose-ui-skills catalog --intent <word>` prints the matching catalogue entries.
+
+| I want to                         | Use                                                          |
+| --------------------------------- | ------------------------------------------------------------ |
+| save a form                       | `Button` or `IconButton` with `purpose="save"`               |
+| cancel                            | `Button` or `IconButton` with `purpose="cancel"`             |
+| delete an item                    | `IconButton` with `purpose="delete"`, then `ConfirmDialog`   |
+| create or add an item             | `Button` or `IconButton` with `purpose="create"`             |
+| edit an item                      | `IconButton` with `purpose="edit"`                           |
+| confirm a step                    | `Button` with `purpose="confirm"`                            |
+| go forward (Next, Continue)       | `Button` with `purpose="proceed"`, or `Link` to a route      |
+| go back                           | `BackLink` when the parent route is known, else `BackButton` |
+| close a panel, dialog or message  | `CloseButton`                                                |
+| retry after a failure             | `RetryButton`                                                |
+| refresh data                      | `RefreshButton`                                              |
+| print the page                    | `PrintButton`                                                |
+| download a file                   | `DownloadButton`                                             |
+| export in several formats         | `ExportMenu`                                                 |
+| share a link                      | `ShareButton`                                                |
+| copy a value                      | `CopyButton`                                                 |
+| switch something on and off       | `ToggleButton`, or `Switch` in a form                        |
+| search as the user types          | `SearchInput`                                                |
+| enter a password                  | `PasswordInput`                                              |
+| show that a load failed           | `ErrorState`                                                 |
+| show that something is loading    | `LoadingState`                                               |
+| ask "are you sure?" before a step | `ConfirmDialog`                                              |
+| guard unsaved changes             | `UnsavedChangesGuard`                                        |
+
 ## Rules
 
 - Import from a group subpath (`@ksojecki/purpose-ui/actions`), never from the package root.
@@ -103,7 +133,7 @@ Each line starts with the components it describes.
 - `ColorWheel`: related colours on an OKLCH hue circle; handles are `main`, `linked` (joined by a line) or `free`; `maxChroma` defaults to `'auto'` (rim fitted to the colours), `size="fluid"` fills the width up to 352 px; pair with a `ColorInput` per colour.
 - `SwatchPicker`: one colour from a fixed palette, as native radios; options take `label`, `color` (any CSS background), `description` and `marked`.
 - `NumberInput`: a number field with a `number | null` value and an optional `unit` suffix such as g or zł.
-- `SearchInput`: a search field in a `role="search"` landmark. `onSearch` fires after `debounceMs` (300) and on Enter; Escape and the clear button empty it.
+- `SearchInput`: a search field in a search landmark. `onSearch` fires after `debounceMs` (300) and on Enter; Escape and the clear button empty it.
 - `PasswordInput`: a password field with a show and hide `ToggleButton` that keeps the caret. Set `autoComplete`.
 - `DatePicker`, `TimePicker`: date and time entry.
 - `Calendar`: a visible month grid that picks one day (`value`, `month`, `onValueChange`, `onMonthChange`, `min`, `max`, `locale`); full keyboard map.

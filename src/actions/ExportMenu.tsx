@@ -65,6 +65,8 @@ function focusButton(buttons: HTMLButtonElement[], index: number) {
  *   ]}
  * />
  * ```
+ *
+ * @intent export, export formats
  */
 export function ExportMenu({
   align,

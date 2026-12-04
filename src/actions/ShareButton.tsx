@@ -64,6 +64,8 @@ async function shareOrCopy(data: {
  * ```tsx
  * <ShareButton title="Pancakes" url={window.location.href} />
  * ```
+ *
+ * @intent share
  */
 export function ShareButton({
   copiedLabel = 'Link copied',

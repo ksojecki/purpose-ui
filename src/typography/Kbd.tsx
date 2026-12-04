@@ -27,6 +27,8 @@ const KBD_SIZE_CLASS_NAMES: Record<KbdSize, string> = {
  * ```tsx
  * <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>
  * ```
+ *
+ * @intent keyboard key, shortcut
  */
 export function Kbd({ size = 'sm', className, ...rest }: KbdProps) {
   return <kbd {...rest} className={joinClassNames('kbd', KBD_SIZE_CLASS_NAMES[size], className)} />;

@@ -48,6 +48,8 @@ const RADIO_ORIENTATION_CLASS_NAMES: Record<NonNullable<RadioGroupProps['orienta
  * ```tsx
  * <Radio label="Monthly" name="billing" value="monthly" />
  * ```
+ *
+ * @intent radio, single choice option
  */
 export function Radio({
   className,
@@ -101,6 +103,8 @@ export function Radio({
  *   value={billing}
  * />
  * ```
+ *
+ * @intent radio group, single choice
  */
 export function RadioGroup({
   error,

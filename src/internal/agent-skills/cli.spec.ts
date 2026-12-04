@@ -155,4 +155,41 @@ describe('purpose-ui-skills', () => {
     expect(run('1.0.0', 'install')).toBe(EXIT.invalid);
     expect(run('1.0.0', 'sync', '--force')).toBe(EXIT.invalid);
   });
+
+  describe('catalog', () => {
+    beforeEach(() => {
+      write(
+        join(root, 'dist/catalog.json'),
+        JSON.stringify({
+          components: [
+            { name: 'BackButton', group: 'actions', intents: ['back', 'previous page'] },
+            { name: 'BackLink', group: 'navigation', intents: ['back link', 'go back'] },
+            { name: 'PrintButton', group: 'actions', intents: ['print'] },
+          ],
+        }),
+      );
+    });
+
+    it('prints every entry as JSON', () => {
+      expect(run('1.0.0', 'catalog')).toBe(EXIT.ok);
+      expect(JSON.parse(out.join('\n'))).toHaveLength(3);
+    });
+
+    it('prints the entries whose intents contain the text, ignoring case', () => {
+      expect(run('1.0.0', 'catalog', '--intent', 'BACK')).toBe(EXIT.ok);
+      const names = (JSON.parse(out.join('\n')) as { name: string }[]).map((entry) => entry.name);
+      expect(names).toEqual(['BackButton', 'BackLink']);
+    });
+
+    it('prints nothing and exits 1 when no intent matches', () => {
+      expect(run('1.0.0', 'catalog', '--intent', 'teleport')).toBe(1);
+      expect(out).toEqual([]);
+    });
+
+    it('reports a missing catalogue', () => {
+      rmSync(join(root, 'dist/catalog.json'));
+      expect(run('1.0.0', 'catalog')).toBe(EXIT.invalid);
+      expect(err.join('\n')).toContain('No catalogue');
+    });
+  });
 });

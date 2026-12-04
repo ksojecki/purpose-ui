@@ -32,7 +32,10 @@ export interface PublicLayoutProps {
   width?: PageContainerWidth;
 }
 
-/** Application shell for projects without authentication: navbar, routed content, footer. */
+/** Application shell for projects without authentication: navbar, routed content, footer.
+ *
+ * @intent public layout, landing page layout, skip link
+ */
 export function PublicLayout({
   brandLabel,
   brandLogo,

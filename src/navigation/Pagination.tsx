@@ -49,6 +49,8 @@ const defaultPageText = (page: number, pageCount: number) => `Page ${page} of ${
  *   summary={`${data.total} records`}
  * />
  * ```
+ *
+ * @intent pagination, pages, next page, previous page
  */
 export function Pagination({
   page,

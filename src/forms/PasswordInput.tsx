@@ -47,6 +47,8 @@ interface Caret {
  * ```tsx
  * <PasswordInput autoComplete="current-password" label="Password" />
  * ```
+ *
+ * @intent password, show password, hide password
  */
 export function PasswordInput({
   showLabel = 'Show password',

@@ -32,6 +32,8 @@ const INPUT_SIZE_CLASS_NAMES: Record<ControlSize, string> = {
  * ```tsx
  * <Input hint="We never share it." label="Email" type="email" />
  * ```
+ *
+ * @intent text input, text field
  */
 export function Input({
   label,

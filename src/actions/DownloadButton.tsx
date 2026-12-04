@@ -134,6 +134,8 @@ function GeneratedDownload({
  * <DownloadButton filename="report.csv" href="/report.csv" label="Download CSV" />
  * <DownloadButton filename="rows.json" getFile={() => Promise.resolve(toJsonBlob(rows))} />
  * ```
+ *
+ * @intent download, save file
  */
 export function DownloadButton(props: DownloadButtonProps) {
   if (props.getFile) {

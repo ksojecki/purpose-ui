@@ -3,10 +3,49 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { documentedComponents, componentDoc } from './props/propsData';
 
+interface CatalogEntry {
+  name: string;
+  group: string;
+  intents: string[];
+  purposes: string[];
+  requiredProps: string[];
+}
+
 const packageRoot = dirname(
   createRequire(import.meta.url).resolve('@ksojecki/purpose-ui/package.json'),
 );
 const usageSkill = readFileSync(join(packageRoot, 'skills/purpose-ui/SKILL.md'), 'utf8');
+const catalog = (
+  JSON.parse(readFileSync(join(packageRoot, 'dist/catalog.json'), 'utf8')) as {
+    components: CatalogEntry[];
+  }
+).components;
+
+/** Intents the `## I want to` table must cover, each as a word of its row. */
+const REQUIRED_INTENTS = [
+  'save',
+  'cancel',
+  'delete',
+  'create',
+  'edit',
+  'confirm',
+  'forward',
+  'back',
+  'close',
+  'retry',
+  'refresh',
+  'print',
+  'download',
+  'export',
+  'share',
+  'copy',
+  'switch',
+  'search',
+  'failed',
+  'loading',
+  'sure',
+  'unsaved',
+];
 
 /** Components listed under each `###` heading of `## Components`: the backticked names before a bullet's colon. */
 export function listedComponents(markdown: string) {
@@ -74,5 +113,81 @@ describe('purpose-ui usage skill', () => {
   it('fails on a component listed under the wrong group', () => {
     const moved = usageSkill.replace('### data\n', '### data\n\n- `Button`: moved.\n');
     expect(skillCoverage(moved).unknown).toEqual(['data: Button']);
+  });
+});
+
+/** Rows of the `## I want to` table: the intent text and the components and purposes it names. */
+export function intentRows(markdown: string) {
+  const section = markdown.split(/^## /m).find((part) => part.startsWith('I want to\n')) ?? '';
+  return section
+    .split('\n')
+    .filter((line) => line.startsWith('|') && !/^\|\s*(I want to|-)/.test(line))
+    .map((line) => {
+      const [intent = '', use = ''] = line
+        .split('|')
+        .slice(1)
+        .map((cell) => cell.trim());
+      return {
+        intent,
+        components: (use.match(/`[A-Z][A-Za-z]*`/g) ?? []).map((name) => name.slice(1, -1)),
+        purposes: [...use.matchAll(/purpose="(\w+)"/g)].map((match) => match[1] ?? ''),
+      };
+    });
+}
+
+/** Problems in the intent table: components the package does not export and purposes the row's components reject. */
+export function intentTableProblems(markdown: string) {
+  return intentRows(markdown).flatMap(({ intent, components, purposes }) => {
+    const unknown = components.filter((name) => !catalog.some((entry) => entry.name === name));
+    const known = catalog.filter((entry) => components.includes(entry.name));
+    const rejected = purposes.filter(
+      (purpose) => !known.some((entry) => entry.purposes.includes(purpose)),
+    );
+    return [
+      ...unknown.map((name) => `${intent}: ${name} is not exported`),
+      ...rejected.map((purpose) => `${intent}: no component accepts purpose="${purpose}"`),
+    ];
+  });
+}
+
+describe('purpose-ui intent table', () => {
+  it('names only exported components and accepted purposes', () => {
+    expect(intentTableProblems(usageSkill)).toEqual([]);
+  });
+
+  it('fails and names the row when a component was renamed', () => {
+    const renamed = usageSkill.replace('| `PrintButton`', '| `PrintAction`');
+    expect(intentTableProblems(renamed)).toEqual(['print the page: PrintAction is not exported']);
+  });
+
+  it('fails when a row names a purpose no component accepts', () => {
+    const wrong = usageSkill.replace('`purpose="cancel"`', '`purpose="abort"`');
+    expect(intentTableProblems(wrong)).toEqual(['cancel: no component accepts purpose="abort"']);
+  });
+
+  it('covers every required intent', () => {
+    const rows = intentRows(usageSkill).map((row) => row.intent.toLowerCase());
+    const uncovered = REQUIRED_INTENTS.filter((word) => !rows.some((row) => row.includes(word)));
+    expect(uncovered).toEqual([]);
+  });
+
+  it('points print at PrintButton', () => {
+    const row = intentRows(usageSkill).find((entry) => entry.intent.includes('print'));
+    expect(row?.components).toEqual(['PrintButton']);
+  });
+});
+
+describe('component catalogue', () => {
+  it('has an entry with intents for every exported component', () => {
+    const names = catalog.map((entry) => entry.name).toSorted();
+    expect(names).toEqual(documentedComponents.toSorted());
+    expect(catalog.filter((entry) => entry.intents.length === 0)).toEqual([]);
+  });
+
+  it('describes RetryButton', () => {
+    expect(catalog.find((entry) => entry.name === 'RetryButton')).toMatchObject({
+      group: 'actions',
+      intents: expect.arrayContaining(['retry']),
+    });
   });
 });

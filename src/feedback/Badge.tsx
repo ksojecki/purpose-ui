@@ -54,6 +54,8 @@ const BADGE_SIZE_CLASS_NAMES: Record<BadgeSize, string> = {
  *   Paid
  * </Badge>
  * ```
+ *
+ * @intent badge, tag, status label, count
  */
 export const Badge = ({
   children,

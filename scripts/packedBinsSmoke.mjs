@@ -65,6 +65,18 @@ function main() {
     run(skillsBin, ['sync'], consumer);
     expectFile(join(consumer, '.agents', 'skills'));
     run(skillsBin, ['sync', '--check'], consumer);
+    const found = JSON.parse(run(skillsBin, ['catalog', '--intent', 'print'], consumer));
+    if (!found.some((entry) => entry.name === 'PrintButton')) {
+      throw new Error('purpose-ui-skills catalog --intent print did not list PrintButton');
+    }
+    run(
+      'node',
+      [
+        '-e',
+        "JSON.parse(require('node:fs').readFileSync(require.resolve('@ksojecki/purpose-ui/catalog.json'), 'utf8'))",
+      ],
+      consumer,
+    );
 
     process.stdout.write('packed bins smoke test passed\n');
   } finally {

@@ -1,9 +1,9 @@
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { staleSkills, syncSkills } from './sync';
 
-export const EXIT = { ok: 0, stale: 1, invalid: 2 } as const;
+export const EXIT = { ok: 0, stale: 1, noMatch: 1, invalid: 2 } as const;
 
 export interface SkillsCliIo {
   cwd: string;
@@ -18,7 +18,8 @@ export interface InstalledPackage {
 
 const USAGE = `Usage:
   purpose-ui-skills sync [--target <dir>]      Copy the installed version's agent skills (default .agents/skills)
-  purpose-ui-skills sync --check [--target <dir>]  Fail when the copies differ from the installed version`;
+  purpose-ui-skills sync --check [--target <dir>]  Fail when the copies differ from the installed version
+  purpose-ui-skills catalog [--intent <text>]  Print the component catalogue as JSON, or the entries whose intents contain the text`;
 
 function parse(args: string[]) {
   try {
@@ -28,6 +29,7 @@ function parse(args: string[]) {
       options: {
         target: { type: 'string', short: 't', default: '.agents/skills' },
         check: { type: 'boolean', default: false },
+        intent: { type: 'string' },
         help: { type: 'boolean', short: 'h', default: false },
       },
     });
@@ -69,6 +71,7 @@ function sync(source: string, target: string, version: string, io: SkillsCliIo) 
 type ParsedCommand =
   | { kind: 'help' }
   | { kind: 'sync'; target: string; check: boolean }
+  | { kind: 'catalog'; intent: string | undefined }
   | { kind: 'error'; message?: string };
 
 function parseCommand(args: string[]): ParsedCommand {
@@ -82,7 +85,33 @@ function parseCommand(args: string[]): ParsedCommand {
   if (parsed.positionals.length === 1 && parsed.positionals[0] === 'sync') {
     return { kind: 'sync', target: parsed.values.target, check: parsed.values.check };
   }
+  if (parsed.positionals.length === 1 && parsed.positionals[0] === 'catalog') {
+    return { kind: 'catalog', intent: parsed.values.intent };
+  }
   return { kind: 'error' };
+}
+
+interface CatalogEntry {
+  name: string;
+  intents: string[];
+}
+
+function catalog(root: string, intent: string | undefined, io: SkillsCliIo) {
+  const file = join(root, 'dist/catalog.json');
+  if (!existsSync(file)) {
+    io.stderr(`No catalogue at ${file}. Reinstall @ksojecki/purpose-ui.`);
+    return EXIT.invalid;
+  }
+  const { components } = JSON.parse(readFileSync(file, 'utf8')) as { components: CatalogEntry[] };
+  const wanted = intent?.trim().toLowerCase();
+  const matches = wanted
+    ? components.filter((entry) => entry.intents.some((word) => word.includes(wanted)))
+    : components;
+  if (matches.length === 0) {
+    return EXIT.noMatch;
+  }
+  io.stdout(JSON.stringify(matches, null, 2));
+  return EXIT.ok;
 }
 
 export function runSkillsCli(args: string[], installed: InstalledPackage, io: SkillsCliIo) {
@@ -97,6 +126,9 @@ export function runSkillsCli(args: string[], installed: InstalledPackage, io: Sk
   if (parsed.kind === 'help') {
     io.stdout(USAGE);
     return EXIT.ok;
+  }
+  if (parsed.kind === 'catalog') {
+    return catalog(installed.root, parsed.intent, io);
   }
   const source = join(installed.root, 'skills');
   const target = resolve(io.cwd, parsed.target);

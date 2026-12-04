@@ -38,6 +38,8 @@ export interface ConfirmDeletePanelProps {
  *   warning="The invoice and its payments are removed."
  * />
  * ```
+ *
+ * @intent confirm delete, inline delete confirmation
  */
 export const ConfirmDeletePanel = ({
   cancelLabel,

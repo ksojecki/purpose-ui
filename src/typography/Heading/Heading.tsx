@@ -47,6 +47,8 @@ const sizeClass = (size: HeadingLevel | 'label') => {
  *   Totals
  * </Heading>
  * ```
+ *
+ * @intent heading, title
  */
 export const Heading = ({ children, className, id, level, size = level, title }: HeadingProps) => {
   const index = isLevel(level) ? level - 1 : -1;

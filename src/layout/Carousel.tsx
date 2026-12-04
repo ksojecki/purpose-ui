@@ -54,6 +54,8 @@ const findCurrentIndex = (list: HTMLElement): number => {
  *   <ProductCard name="Toaster" />
  * </Carousel>
  * ```
+ *
+ * @intent carousel, slides, gallery
  */
 export function Carousel({
   children,

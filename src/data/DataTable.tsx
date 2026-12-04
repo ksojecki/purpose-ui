@@ -146,6 +146,8 @@ function cellContent<T extends object>(column: DataTableColumn<T>, row: T): Reac
  *
  * Sorting is controlled: mark columns `sortable`, pass `sort` and `onSortChange`, and order
  * `rows` yourself.
+ *
+ * @intent data table, sortable table, rows and columns
  */
 export function DataTable<T extends object>({
   rows,

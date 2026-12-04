@@ -75,7 +75,10 @@ function AvatarContent({ name, src }: Pick<AvatarProps, 'name' | 'src'>) {
   );
 }
 
-/** A round image of a person, with initials or a person icon when no image is available. */
+/** A round image of a person, with initials or a person icon when no image is available.
+ *
+ * @intent avatar, user picture, initials
+ */
 export const Avatar = ({ name, src, size = 'md', decorative = false, className }: AvatarProps) => {
   const accessibility =
     decorative || !name.trim() ? { 'aria-hidden': true } : { role: 'img', 'aria-label': name };

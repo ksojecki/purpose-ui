@@ -42,7 +42,10 @@ export interface NavbarProps {
 const BRAND_HEADER_CLASS =
   'navbar border-b border-[color-mix(in_oklch,var(--color-primary),black_14%)] bg-primary px-4 md:px-6 text-primary-content shadow-[inset_0_1px_0_color-mix(in_oklch,var(--color-primary),white_18%)]';
 
-/** Top bar with the brand link, navigation items and end controls; grouped items or children turn it into a megamenu. */
+/** Top bar with the brand link, navigation items and end controls; grouped items or children turn it into a megamenu.
+ *
+ * @intent navbar, top navigation, app bar
+ */
 export function Navbar({
   appearance = 'default',
   brandLabel,

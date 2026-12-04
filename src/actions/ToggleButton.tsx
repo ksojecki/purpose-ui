@@ -27,6 +27,8 @@ export interface ToggleButtonProps extends Omit<IntentActionProps, 'iconOnly' | 
  *   pressedIcon={<TbEyeOff />}
  * />
  * ```
+ *
+ * @intent toggle, switch state, pressed
  */
 export function ToggleButton({
   icon,

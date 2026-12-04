@@ -117,6 +117,8 @@ function useDebouncedSearch(
  * ```tsx
  * <SearchInput label="Search transactions" onSearch={setQuery} />
  * ```
+ *
+ * @intent search, find, filter text
  */
 export function SearchInput({
   defaultValue = '',

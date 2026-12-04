@@ -66,6 +66,8 @@ export interface ConfirmDialogProps {
  *   The account and its transactions are removed.
  * </ConfirmDialog>
  * ```
+ *
+ * @intent asking for confirmation, confirm dialog, are you sure
  */
 export function ConfirmDialog({
   backdropLabel = 'Close',

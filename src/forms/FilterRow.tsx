@@ -22,6 +22,8 @@ export interface FilterRowProps extends ComponentPropsWithoutRef<'div'> {
  *   <Input aria-label="Value" type="number" />
  * </FilterRow>
  * ```
+ *
+ * @intent filter row, filter field
  */
 export function FilterRow({
   children,

@@ -67,6 +67,8 @@ const PANEL_POSITION_AREA: Record<DropdownAlign, string> = {
  *   </Menu>
  * </Dropdown>
  * ```
+ *
+ * @intent dropdown, popup menu, more actions
  */
 export function Dropdown({
   children,

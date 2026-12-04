@@ -153,6 +153,8 @@ function wrapField(
  *   options={cities.filter((city) => city.label.toLowerCase().includes(query.toLowerCase()))}
  * />
  * ```
+ *
+ * @intent combobox, autocomplete, async options, pick from list
  */
 export function Combobox({
   label,

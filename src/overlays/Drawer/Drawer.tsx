@@ -44,6 +44,8 @@ const SIDE_CLASS_NAMES: Record<DrawerSide, string> = {
  *   <Checkbox label="In stock" />
  * </Drawer>
  * ```
+ *
+ * @intent drawer, side panel, slide-in panel
  */
 export const Drawer = ({
   open,

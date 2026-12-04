@@ -204,6 +204,8 @@ function keepNode(nodes: Map<string, HTMLInputElement>, id: string, node: HTMLIn
  *   onChange={(_, value) => setBrand(value)}
  * />
  * ```
+ *
+ * @intent colour wheel, hue picker
  */
 export function ColorWheel({
   label,

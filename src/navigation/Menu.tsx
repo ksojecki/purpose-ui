@@ -51,6 +51,8 @@ const MENU_SIZE_CLASS_NAMES: Record<MenuSize, string> = {
  *   </MenuItem>
  * </Menu>
  * ```
+ *
+ * @intent menu, list of actions
  */
 export function Menu({ children, className, horizontal = false, size = 'md' }: MenuProps) {
   return (
@@ -88,6 +90,8 @@ function disabledMenuLink(children: MenuItemProps['children'], className: string
  *   <MenuButton>Archive</MenuButton>
  * </MenuItem>
  * ```
+ *
+ * @intent menu item
  */
 export function MenuItem({ children, active = false, disabled = false }: MenuItemProps) {
   const className = joinClassNames(
@@ -118,6 +122,8 @@ export function MenuItem({ children, active = false, disabled = false }: MenuIte
  *   </MenuButton>
  * </MenuItem>
  * ```
+ *
+ * @intent menu button, actions menu
  */
 export function MenuButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type="button" {...props} />;
@@ -130,6 +136,8 @@ export function MenuButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
  * ```tsx
  * <MenuTitle>Account</MenuTitle>
  * ```
+ *
+ * @intent menu title, menu heading
  */
 export function MenuTitle({ children }: { children: ReactNode }) {
   return <li className="menu-title">{children}</li>;

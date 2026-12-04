@@ -19,6 +19,8 @@ export interface ButtonGroupProps {
  *   <Button tone="neutral">Month</Button>
  * </ButtonGroup>
  * ```
+ *
+ * @intent group buttons, button row
  */
 export function ButtonGroup({ children, className, label }: ButtonGroupProps) {
   return (

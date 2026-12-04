@@ -90,6 +90,8 @@ function StatusIcon({ status }: { status: StepStatus }) {
  *   ]}
  * />
  * ```
+ *
+ * @intent steps, wizard progress, stepper
  */
 export function StepList({ items, label, labels, className }: StepListProps) {
   const statusLabels = { ...DEFAULT_LABELS, ...labels };

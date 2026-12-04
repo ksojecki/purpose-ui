@@ -38,6 +38,8 @@ const CARD_SIZE_CLASS_NAMES: Record<CardSize, string> = {
  *   <Paragraph>Pro, billed yearly.</Paragraph>
  * </Card>
  * ```
+ *
+ * @intent card, repeated item, framed group
  */
 export function Card({
   actions,

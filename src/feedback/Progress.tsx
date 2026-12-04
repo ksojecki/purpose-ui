@@ -42,6 +42,8 @@ const clamp = (amount: number, max: number) => Math.min(Math.max(amount, 0), max
  * ```tsx
  * <Progress label="Budget used" marker={80} purpose="warning" value={64} />
  * ```
+ *
+ * @intent progress, progress bar, completion
  */
 export const Progress = ({
   className,

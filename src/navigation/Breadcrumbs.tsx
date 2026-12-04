@@ -44,6 +44,8 @@ function renderBreadcrumbContent(item: BreadcrumbItem, isCurrent: boolean) {
  *   ]}
  * />
  * ```
+ *
+ * @intent breadcrumbs, path, where am I
  */
 export function Breadcrumbs({ items, label = 'Breadcrumb', className }: BreadcrumbsProps) {
   const lastIndex = items.length - 1;

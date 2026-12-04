@@ -20,6 +20,8 @@ export type FilterBarProps = ComponentPropsWithoutRef<'div'> & {
  *   </Select>
  * </FilterBar>
  * ```
+ *
+ * @intent filter bar, filters
  */
 export function FilterBar({ children, actions, className, ...rest }: FilterBarProps) {
   return (

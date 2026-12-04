@@ -64,6 +64,8 @@ function frameClassNames(
  * ```tsx
  * <NumberInput label="Amount" min={0} onValueChange={setAmount} step={0.01} unit="g" value={amount} />
  * ```
+ *
+ * @intent number, amount input, quantity
  */
 export function NumberInput({
   value,

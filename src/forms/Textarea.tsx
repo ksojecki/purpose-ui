@@ -32,6 +32,8 @@ const TEXTAREA_SIZE_CLASS_NAMES: Record<ControlSize, string> = {
  * ```tsx
  * <Textarea label="Notes" rows={4} />
  * ```
+ *
+ * @intent textarea, multiline text, notes
  */
 export function Textarea({
   label,

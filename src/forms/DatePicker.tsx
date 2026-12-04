@@ -58,6 +58,8 @@ interface DatePickerProps {
  *   value={dueDate}
  * />
  * ```
+ *
+ * @intent date, pick a date, calendar input
  */
 export function DatePicker({
   id,

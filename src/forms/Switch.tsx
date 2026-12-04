@@ -15,6 +15,8 @@ export interface SwitchProps extends Omit<ComponentPropsWithRef<'input'>, 'size'
  * ```tsx
  * <Switch defaultChecked label="Email notifications" />
  * ```
+ *
+ * @intent switch, on off setting
  */
 export function Switch({
   label,

@@ -30,6 +30,8 @@ export interface HeroProps extends Omit<ComponentPropsWithoutRef<'section'>, 'ti
  *   <Paragraph>Keep tasks, meals and trips in one place.</Paragraph>
  * </Hero>
  * ```
+ *
+ * @intent hero, landing banner
  */
 export function Hero({
   appearance = 'plain',

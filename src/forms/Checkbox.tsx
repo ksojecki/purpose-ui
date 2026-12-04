@@ -24,6 +24,8 @@ const CHECKBOX_SIZE_CLASS_NAMES: Record<ControlSize, string> = {
  * ```tsx
  * <Checkbox defaultChecked label="Remember me" />
  * ```
+ *
+ * @intent checkbox, tick
  */
 export function Checkbox({
   label,

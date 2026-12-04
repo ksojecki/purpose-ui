@@ -27,6 +27,8 @@ export interface PrintButtonProps extends Omit<IntentActionProps, 'isLoading' | 
  * <PrintButton />
  * <PrintButton iconOnly label="Print recipe" onBeforePrint={loadAllSteps} />
  * ```
+ *
+ * @intent print
  */
 export function PrintButton({
   isLoading = false,

@@ -42,6 +42,8 @@ const CHOICE_BUTTON_PROPS = {
  *   title="Cookies"
  * />
  * ```
+ *
+ * @intent consent banner, cookies
  */
 export function ConsentBanner({
   title,

@@ -151,6 +151,8 @@ function wrapField(
  * ```tsx
  * <FileInput accept=".csv,text/csv" hint="CSV up to 5 MB." label="Statement" onChange={pick} />
  * ```
+ *
+ * @intent file, upload, attach
  */
 export function FileInput({
   label,

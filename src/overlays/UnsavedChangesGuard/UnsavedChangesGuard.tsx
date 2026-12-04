@@ -60,6 +60,8 @@ function askBeforeUnload(event: BeforeUnloadEvent) {
  *   Your changes are not saved. If you leave now, they are lost.
  * </UnsavedChangesGuard>
  * ```
+ *
+ * @intent unsaved changes, leave page guard, discard changes
  */
 export function UnsavedChangesGuard({
   blocker,

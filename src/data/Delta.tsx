@@ -108,6 +108,8 @@ function DirectionIcon({ direction }: { direction: Direction }) {
  * ```tsx
  * <Delta higherIsBetter={false} previous={1000} value={800} />
  * ```
+ *
+ * @intent delta, change, difference, increase, decrease
  */
 export function Delta({
   className,

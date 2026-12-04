@@ -34,6 +34,8 @@ export interface FilterGroupProps {
  *   value={status}
  * />
  * ```
+ *
+ * @intent filter group, filter options
  */
 export const FilterGroup = ({
   label,

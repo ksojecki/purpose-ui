@@ -65,6 +65,8 @@ const PANEL_POSITION_AREA: Record<PopoverAlign, string> = {
  *   Walking time counts from your address to the first stop.
  * </Popover>
  * ```
+ *
+ * @intent popover, floating panel
  */
 export function Popover({
   children,

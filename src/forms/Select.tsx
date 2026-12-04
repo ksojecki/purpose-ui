@@ -35,6 +35,8 @@ const SELECT_SIZE_CLASS_NAMES: Record<ControlSize, string> = {
  *   <option value="EUR">EUR</option>
  * </Select>
  * ```
+ *
+ * @intent select, dropdown choice
  */
 export function Select({
   label,

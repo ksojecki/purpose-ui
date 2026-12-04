@@ -59,6 +59,8 @@ export type NativeDialogProps = {
  *   <Input label="Name" />
  * </NativeDialog>
  * ```
+ *
+ * @intent native dialog, dialog element
  */
 export const NativeDialog = ({
   children,
@@ -155,6 +157,8 @@ export const NativeDialog = ({
  *   <Paragraph>Edit the item details before saving.</Paragraph>
  * </ModalWindow>
  * ```
+ *
+ * @intent modal, dialog, popup window, close
  */
 export const ModalWindow = ({
   actions,

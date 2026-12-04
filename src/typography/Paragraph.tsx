@@ -22,6 +22,8 @@ const PARAGRAPH_TONE_CLASS_NAMES: Record<ParagraphTone, string> = {
  * ```tsx
  * <Paragraph tone="muted">Updated two hours ago.</Paragraph>
  * ```
+ *
+ * @intent paragraph, body text
  */
 export function Paragraph({ children, className, tone = 'default' }: ParagraphProps) {
   return (

@@ -47,6 +47,8 @@ const defaultFormatShare = (share: number) => `${Math.round(share)}%`;
  *   label="Spending by category"
  * />
  * ```
+ *
+ * @intent chart legend, colour key
  */
 export function Legend({ items, label, formatShare = defaultFormatShare, className }: LegendProps) {
   return (

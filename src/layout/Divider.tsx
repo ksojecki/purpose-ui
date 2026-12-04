@@ -20,6 +20,8 @@ export interface DividerProps extends ComponentPropsWithoutRef<'div'> {
  * ```tsx
  * <Divider>or</Divider>
  * ```
+ *
+ * @intent divider, separator
  */
 export const Divider = ({
   children,

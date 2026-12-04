@@ -52,6 +52,8 @@ const ALERT_ROLE: Record<StatusPurpose, 'alert' | 'status'> = {
  *   Prices include VAT.
  * </Alert>
  * ```
+ *
+ * @intent alert, message, notice, warning, error banner
  */
 export const Alert = ({
   announce = true,

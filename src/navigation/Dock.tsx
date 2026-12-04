@@ -45,6 +45,8 @@ const ACTIVE_ITEM_CLASS_NAME = 'dock-active text-primary';
  *   label="Main"
  * />
  * ```
+ *
+ * @intent dock, bottom navigation
  */
 export function Dock({ className, items, label }: DockProps) {
   const navClassName = className === undefined ? 'dock' : `dock ${className}`;

@@ -48,6 +48,8 @@ function LoadingIndicator({ appearance }: { appearance: LoadingStateAppearance }
  * ```tsx
  * <LoadingState appearance="skeleton" label="Loading transactions" />
  * ```
+ *
+ * @intent loading, loading state, loading page
  */
 export function LoadingState({
   appearance = 'spinner',
