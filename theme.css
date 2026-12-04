@@ -275,6 +275,58 @@ body {
 }
 
 /*
+ * An unpressed toggle (`aria-pressed="false"`) keeps its soft look on hover and keyboard focus.
+ * daisyUI turns every hovered or focused button solid, which would make it look pressed. The
+ * focus outline stays, so keyboard focus is still visible, and only a pressed toggle is solid.
+ */
+.btn-soft[aria-pressed='false']:not(:disabled, :active):is(:hover, :focus-visible) {
+  --btn-bg: color-mix(
+    in srgb,
+    var(--btn-color, var(--color-base-content)) 15%,
+    var(--color-base-100)
+  );
+  --btn-border: color-mix(
+    in srgb,
+    var(--btn-color, var(--color-base-content)) 40%,
+    var(--color-base-100)
+  );
+
+  color: var(--btn-rest-fg, var(--btn-color, var(--color-base-content)));
+}
+
+.btn-soft.btn-primary[aria-pressed='false']:not(:disabled, :active):is(:hover, :focus-visible) {
+  --btn-bg: var(--color-primary-soft);
+}
+
+.btn-soft.btn-secondary[aria-pressed='false']:not(:disabled, :active):is(:hover, :focus-visible) {
+  --btn-bg: var(--color-secondary-soft);
+}
+
+.btn-soft.btn-accent[aria-pressed='false']:not(:disabled, :active):is(:hover, :focus-visible) {
+  --btn-bg: var(--color-accent-soft);
+}
+
+.btn-soft.btn-neutral[aria-pressed='false']:not(:disabled, :active):is(:hover, :focus-visible) {
+  --btn-bg: var(--color-neutral-soft);
+}
+
+.btn-soft.btn-info[aria-pressed='false']:not(:disabled, :active):is(:hover, :focus-visible) {
+  --btn-bg: var(--color-info-soft);
+}
+
+.btn-soft.btn-success[aria-pressed='false']:not(:disabled, :active):is(:hover, :focus-visible) {
+  --btn-bg: var(--color-success-soft);
+}
+
+.btn-soft.btn-warning[aria-pressed='false']:not(:disabled, :active):is(:hover, :focus-visible) {
+  --btn-bg: var(--color-warning-soft);
+}
+
+.btn-soft.btn-error[aria-pressed='false']:not(:disabled, :active):is(:hover, :focus-visible) {
+  --btn-bg: var(--color-error-soft);
+}
+
+/*
  * Low emphasis (`emphasis="low"`): daisyUI's ghost style with a role class. No fill and the role's
  * ink as text. Hover and press show the role's soft tint with the ink, set directly because
  * `.btn-ghost:hover` below paints its own background and daisyUI's hover switches the text to

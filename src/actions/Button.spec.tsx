@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import { Button, resolveButtonStyle } from './Button';
 
@@ -112,5 +113,28 @@ describe('Button toggle purpose', () => {
     render(<Button purpose="save">Save</Button>);
 
     expect(screen.getByRole('button', { name: 'Save' })).not.toHaveAttribute('aria-pressed');
+  });
+
+  it('keeps an unpressed toggle soft on hover and keyboard focus, so only a pressed one is solid', () => {
+    const css = readFileSync('theme.css', 'utf8');
+    const unpressed = "[aria-pressed='false']:not(:disabled, :active):is(:hover, :focus-visible)";
+
+    expect(css).toContain(`.btn-soft${unpressed} {`);
+    for (const role of [
+      'primary',
+      'secondary',
+      'accent',
+      'neutral',
+      'info',
+      'success',
+      'warning',
+      'error',
+    ]) {
+      expect(css).toMatch(
+        new RegExp(
+          `\\.btn-soft\\.btn-${role}\\[aria-pressed='false'\\][^{]*\\{\\s*--btn-bg: var\\(--color-${role}-soft\\);`,
+        ),
+      );
+    }
   });
 });
