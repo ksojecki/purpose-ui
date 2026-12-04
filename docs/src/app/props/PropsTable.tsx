@@ -31,6 +31,11 @@ export function PropsTable({ of }: { of: string }) {
                         required
                       </Badge>
                     ) : null}
+                    {prop.deprecated === undefined ? null : (
+                      <Badge purpose="neutral" size="sm">
+                        deprecated
+                      </Badge>
+                    )}
                   </span>
                 </td>
                 <td className="align-top">
@@ -39,7 +44,12 @@ export function PropsTable({ of }: { of: string }) {
                 <td className="align-top">
                   {prop.default === undefined ? '–' : <code>{prop.default}</code>}
                 </td>
-                <td className="align-top">{prop.description}</td>
+                <td className="align-top">
+                  {prop.description}
+                  {prop.deprecated ? (
+                    <span className="block text-sm">Deprecated: {prop.deprecated}</span>
+                  ) : null}
+                </td>
               </tr>
             ))}
           </tbody>

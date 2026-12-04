@@ -12,17 +12,27 @@ Most components take a `purpose` prop instead of a colour. Apps show save, delet
 
 [Button](../components/button/), [IconButton](../components/icon-button/), [Link](../components/link/) with `asButton` and the [Dropdown](../components/dropdown/) trigger take an `ActionPurpose`.
 
-| Purpose   | Tone        | Variant | Use for                     |
-| --------- | ----------- | ------- | --------------------------- |
-| `save`    | `primary`   | `solid` | Submitting a form           |
-| `confirm` | `primary`   | `solid` | Confirming a step           |
-| `create`  | `secondary` | `soft`  | Adding a new item           |
-| `edit`    | `neutral`   | `soft`  | Opening an item for editing |
-| `delete`  | `error`     | `soft`  | Removing an item            |
-| `cancel`  | `default`   | `solid` | Leaving without changes     |
-| `neutral` | `default`   | `solid` | Anything else               |
+| Purpose   | Tone        | Variant | Use for                                             |
+| --------- | ----------- | ------- | --------------------------------------------------- |
+| `save`    | `primary`   | `solid` | Submitting a form                                   |
+| `confirm` | `primary`   | `solid` | Confirming a step                                   |
+| `proceed` | `primary`   | `solid` | Moving forward without saving: Next, Continue       |
+| `create`  | `secondary` | `soft`  | Adding a new item                                   |
+| `edit`    | `neutral`   | `soft`  | Opening an item for editing                         |
+| `retry`   | `neutral`   | `soft`  | Trying again after a failure                        |
+| `utility` | `neutral`   | `soft`  | Tools that change no data: print, export, refresh   |
+| `toggle`  | `neutral`   | `soft`  | Switching something on and off; solid while pressed |
+| `delete`  | `error`     | `soft`  | Removing an item                                    |
+| `cancel`  | `default`   | `solid` | Leaving without changes                             |
+| `back`    | `default`   | `solid` | Returning to the previous place                     |
+| `dismiss` | `ghost`     | `solid` | Closing a panel or message                          |
+| `neutral` | `default`   | `solid` | Anything else                                       |
 
-Use at most one `save` or `confirm` in a page header, form or dialog. [Which role paints what](../theming/#which-role-paints-what) explains what each colour means.
+Use at most one `save`, `confirm` or `proceed` in a page header, form or dialog. [Which role paints what](../theming/#which-role-paints-what) explains what each colour means. A retry after an error is not an error, so it never takes the error colour.
+
+## Emphasis
+
+`emphasis` sets how loud an action is in the colour its purpose chose: `high` is solid, `normal` is soft and `low` has no fill. [Button](../components/button/#emphasis) shows each level.
 
 ## Status purposes
 
@@ -34,4 +44,4 @@ import type { ActionPurpose, StatusPurpose } from '@ksojecki/purpose-ui/actions'
 
 ## Tone and variant
 
-`tone` and `variant` override the purpose. Use them for controls with no clear purpose, such as neutral toolbar toggles. Prefer a purpose where one fits.
+`tone` and `variant` still work on actions and are deprecated. Pick a purpose and, for weight, an `emphasis`. [Button](../components/button/#replacing-tone-and-variant) lists what replaces each tone and variant. A later release removes both.

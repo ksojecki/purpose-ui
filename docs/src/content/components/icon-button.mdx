@@ -11,6 +11,18 @@ Use an icon button in dense places such as table rows and toolbars, where the ic
 
 <Example name="icon-button/basic" />
 
+## Default icons
+
+`save`, `confirm`, `proceed`, `create`, `edit`, `retry`, `delete`, `cancel`, `back` and `dismiss` show their own icon, so `icon` is optional for them. `back` and `proceed` arrows turn around in right-to-left text. `utility`, `toggle`, `neutral` and a button with no purpose cover many actions, so they need an `icon`. An explicit `icon` always wins.
+
+<Example name="icon-button/default-icons" />
+
+## Emphasis and toggles
+
+`emphasis` works as on [Button](../button/#emphasis). A `toggle` button takes `pressed`, sets `aria-pressed` and turns solid while pressed. Keep `label` the same in both states and let the icon show the state.
+
+<Example name="icon-button/toggle" />
+
 ## Sizes
 
 Icon buttons come in `xs`, `sm` and `md`.

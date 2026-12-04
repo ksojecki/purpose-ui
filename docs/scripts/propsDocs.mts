@@ -5,6 +5,8 @@ import ts from 'typescript';
 
 export interface PropDoc {
   default?: string;
+  /** What to use instead, from the `@deprecated` tag. Empty when the tag has no text. */
+  deprecated?: string;
   description: string;
   name: string;
   required: boolean;
@@ -85,6 +87,15 @@ function summaryOf(text: string) {
   return text.replace(/^@\w[\s\S]*$/m, '').trim();
 }
 
+/** Text of a JSDoc tag such as `@default`, trimmed, or undefined when the prop has no such tag. An empty tag gives an empty string. */
+function tagText(checker: ts.TypeChecker, prop: ts.Symbol, tagName: string): string | undefined {
+  const tag = prop.getJsDocTags(checker).find((candidate) => candidate.name === tagName);
+  if (tag === undefined) {
+    return undefined;
+  }
+  return ts.displayPartsToString(tag.text ?? []).trim();
+}
+
 function propDoc(checker: ts.TypeChecker, prop: ts.Symbol, location: ts.Node): PropDoc {
   const optional = (prop.flags & ts.SymbolFlags.Optional) !== 0;
   const declared = prop.valueDeclaration;
@@ -101,11 +112,12 @@ function propDoc(checker: ts.TypeChecker, prop: ts.Symbol, location: ts.Node): P
       undefined,
       ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope,
     );
-  const defaultTag = prop.getJsDocTags(checker).find((tag) => tag.name === 'default');
-  const defaultValue =
-    defaultTag?.text === undefined ? undefined : ts.displayPartsToString(defaultTag.text).trim();
+  // A `@default` without text means no default; a bare `@deprecated` still marks the prop.
+  const defaultValue = tagText(checker, prop, 'default') || undefined;
+  const deprecatedText = tagText(checker, prop, 'deprecated');
   return {
     ...(defaultValue === undefined ? {} : { default: defaultValue }),
+    ...(deprecatedText === undefined ? {} : { deprecated: deprecatedText }),
     description: summaryOf(ts.displayPartsToString(prop.getDocumentationComment(checker))),
     name: prop.getName(),
     required: !optional,

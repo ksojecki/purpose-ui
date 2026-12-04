@@ -119,10 +119,16 @@ describe('@ksojecki/purpose-ui', () => {
     const expected: Record<ActionPurpose, string[]> = {
       save: ['btn-primary'],
       confirm: ['btn-primary'],
+      proceed: ['btn-primary'],
       create: ['btn-secondary', 'btn-soft'],
       edit: ['btn-neutral', 'btn-soft'],
+      retry: ['btn-neutral', 'btn-soft'],
+      utility: ['btn-neutral', 'btn-soft'],
+      toggle: ['btn-neutral', 'btn-soft'],
       delete: ['btn-error', 'btn-soft'],
       cancel: ['btn-default'],
+      back: ['btn-default'],
+      dismiss: ['btn-ghost'],
       neutral: ['btn-default'],
     };
 

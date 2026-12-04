@@ -11,7 +11,7 @@ Use `@ksojecki/purpose-ui` for every pattern it covers. Docs with live examples 
 
 - Import from a group subpath (`@ksojecki/purpose-ui/actions`), never from the package root.
 - Do not hand-write daisyUI component classes (`btn`, `alert`, `badge`, `table`, `input`, `select`, `card`, `modal`, ...) or raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<dialog>` and `<h1>`-`<h4>` when a component below covers them.
-- Pick a semantic `purpose`, never a colour. `tone` and `variant` are escape hatches; use one only when no purpose fits and say why in the review.
+- Pick a semantic `purpose`, never a colour, and use `emphasis` (`high`, `normal`, `low`) to change how loud an action is. `tone` and `variant` are deprecated and a later release removes them; do not write them in new code.
 - Lay out with Tailwind utilities in your JSX (flex, grid, gap, responsive variants). Do not add local classes or components that repeat a pattern the library has.
 - Do not size icons inside `Button` or `IconButton`; the button sizes them.
 - `react-router` is an optional peer. Imports from `layout`, `navigation` or `overlays` need it installed. `Link`, `MenuNavLink`, `SideNav`, `Navbar`, `Footer` (when given links), `PublicLayout` and the consent components render `react-router` links or outlets, so mount them inside a router.
@@ -20,22 +20,24 @@ Use `@ksojecki/purpose-ui` for every pattern it covers. Docs with live examples 
 
 Each colour role means one thing. Pick the purpose for what the action does and let it choose the role:
 
-| Role                          | Means                               | Purposes and components                                      |
-| ----------------------------- | ----------------------------------- | ------------------------------------------------------------ |
-| primary                       | the main step; links; where you are | `save`, `confirm`; `Link`; current `SideNav` and `Menu` item |
-| secondary                     | adding and organising               | `create`; `Badge purpose="tag"`; active tab                  |
-| accent                        | selected, current, new              | checked controls; current step; `Badge purpose="highlight"`  |
-| neutral                       | tools and chrome                    | `edit`; navbar; tooltips                                     |
-| default / ghost               | stepping back                       | `cancel`, `neutral`; icon buttons without a purpose          |
-| info, success, warning, error | outcomes only                       | `Alert`, status badges; `delete` (error)                     |
+| Role                          | Means                               | Purposes and components                                                 |
+| ----------------------------- | ----------------------------------- | ----------------------------------------------------------------------- |
+| primary                       | the main step; links; where you are | `save`, `confirm`, `proceed`; `Link`; current `SideNav` and `Menu` item |
+| secondary                     | adding and organising               | `create`; `Badge purpose="tag"`; active tab                             |
+| accent                        | selected, current, new              | checked controls; current step; `Badge purpose="highlight"`             |
+| neutral                       | tools and chrome                    | `edit`, `retry`, `utility`, `toggle`; navbar; tooltips                  |
+| default / ghost               | stepping back                       | `cancel`, `back`, `neutral`; `dismiss`; icon buttons without a purpose  |
+| info, success, warning, error | outcomes only                       | `Alert`, status badges; `delete` (error)                                |
 
-A page header, a form or a dialog holds at most one solid primary action (`save` or `confirm`). A retry after an error is not an error: do not give it the error colour. The [Theming guide](https://sojecki.pl/ui/guides/theming/#which-role-paints-what) has the full table.
+A page header, a form or a dialog holds at most one solid primary action (`save`, `confirm` or `proceed`). A retry after an error is not an error: do not give it the error colour. The [Theming guide](https://sojecki.pl/ui/guides/theming/#which-role-paints-what) has the full table.
 
-- `ActionPurpose` (`Button`, `Link`, icon actions): `save`, `cancel`, `delete`, `create`, `edit`, `confirm`, `neutral`
+- `ActionPurpose` (`Button`, `Link`, icon actions): `save`, `confirm`, `proceed`, `create`, `edit`, `retry`, `utility`, `toggle`, `delete`, `cancel`, `back`, `dismiss`, `neutral`
+  - `proceed` is a forward step that saves nothing (Next, Continue). `retry` follows a failure and stays neutral, never error. `utility` covers tools that change no data (print, export, refresh). `toggle` switches something on and off: pass `pressed`, which sets `aria-pressed`, and keep the label the same in both states. `dismiss` closes a panel or message. `back` returns to the previous place.
+  - `emphasis`: `high` is solid, `normal` soft, `low` no fill with the role's ink as text. Use `low` for a second action next to a solid one.
+  - `IconButton` shows its own icon for `save`, `confirm`, `proceed`, `create`, `edit`, `retry`, `delete`, `cancel`, `back` and `dismiss`, so `icon` is optional for them. `utility`, `toggle`, `neutral` and no purpose need an `icon`.
 - `StatusPurpose` (`Alert`): `info`, `success`, `warning`, `error`
 - `BadgePurpose` (`Badge`): `StatusPurpose` plus `neutral`, `tag` (a category, secondary colour) and `highlight` (new or featured, accent colour)
 - `ProgressPurpose` (`Progress`): `StatusPurpose` plus `neutral`; without a purpose the bar uses the accent colour
-- `Button` `tone` adds `accent` for a one-off emphasis no purpose covers; `create` renders as a soft secondary button
 - `RangePurpose` (`Range`): `primary` plus `StatusPurpose`
 
 ## Layout: plain first

@@ -87,4 +87,18 @@ describe('ExpandToggle', () => {
 
     expect(screen.getByRole('button')).toHaveClass('btn-error', 'btn-soft');
   });
+
+  it('applies emphasis in the purpose colour', () => {
+    render(<Harness emphasis="low" purpose="utility" />);
+
+    expect(screen.getByRole('button')).toHaveClass('btn-neutral', 'btn-ghost');
+  });
+
+  it('applies emphasis with a visible label', () => {
+    render(<Harness emphasis="high" purpose="create" showLabel />);
+
+    const button = screen.getByRole('button');
+    expect(button).toHaveClass('btn-secondary');
+    expect(button).not.toHaveClass('btn-soft', 'btn-ghost');
+  });
 });

@@ -108,4 +108,50 @@ describe('Link', () => {
     expect(screen.getByRole('link', { name: 'Inherit' }).classList.contains('btn-sm')).toBe(true);
     expect(screen.getByRole('link', { name: 'Own' }).classList.contains('btn-lg')).toBe(true);
   });
+
+  it('renders a text link in the primary link ink whatever its purpose', () => {
+    renderLink(
+      <>
+        <Link purpose="delete" to="/a">
+          Delete link
+        </Link>
+        <Link purpose="create" to="/b">
+          Create link
+        </Link>
+      </>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Delete link' }).className).toBe('link link-primary');
+    expect(screen.getByRole('link', { name: 'Create link' }).className).toBe('link link-primary');
+  });
+
+  it('applies purpose and emphasis to a button link like Button does', () => {
+    renderLink(
+      <>
+        <Link asButton emphasis="low" purpose="back" to="/">
+          Back link
+        </Link>
+        <Button emphasis="low" purpose="back">
+          Back button
+        </Button>
+      </>,
+    );
+
+    const link = screen.getByRole('link', { name: 'Back link' });
+    const button = screen.getByRole('button', { name: 'Back button' });
+    expect(link).toHaveClass('btn', 'btn-default', 'btn-ghost');
+    expect(link.className).toBe(button.className);
+  });
+
+  it('keeps a button link with the proceed purpose solid primary', () => {
+    renderLink(
+      <Link asButton purpose="proceed" to="/next">
+        Next
+      </Link>,
+    );
+
+    const link = screen.getByRole('link', { name: 'Next' });
+    expect(link).toHaveClass('btn-primary');
+    expect(link).not.toHaveClass('btn-soft', 'btn-ghost');
+  });
 });

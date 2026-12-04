@@ -7,10 +7,18 @@ export default function PurposesExample() {
       <div className="flex flex-wrap gap-2">
         <Button purpose="save">save</Button>
         <Button purpose="confirm">confirm</Button>
+        <Button purpose="proceed">proceed</Button>
         <Button purpose="create">create</Button>
         <Button purpose="edit">edit</Button>
+        <Button purpose="retry">retry</Button>
+        <Button purpose="utility">utility</Button>
+        <Button pressed={false} purpose="toggle">
+          toggle
+        </Button>
         <Button purpose="delete">delete</Button>
         <Button purpose="cancel">cancel</Button>
+        <Button purpose="back">back</Button>
+        <Button purpose="dismiss">dismiss</Button>
         <Button purpose="neutral">neutral</Button>
       </div>
       <div className="flex flex-wrap gap-2">

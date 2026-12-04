@@ -2,6 +2,8 @@ import props from '../../generated/props.json';
 
 export interface PropDoc {
   default?: string;
+  /** What to use instead, from the `@deprecated` tag. Empty when the tag has no text. */
+  deprecated?: string;
   description: string;
   name: string;
   required: boolean;
