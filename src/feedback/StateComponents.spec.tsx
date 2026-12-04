@@ -1,0 +1,81 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { ErrorState } from './ErrorState';
+import { LoadingState } from './LoadingState';
+
+describe('ErrorState', () => {
+  it('announces the message as an alert', () => {
+    render(<ErrorState message="Could not load accounts." />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load accounts.');
+  });
+
+  it('falls back to a generic message', () => {
+    render(<ErrorState />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong.');
+  });
+
+  it('calls onRetry once when Retry is activated', () => {
+    const onRetry = vi.fn<() => void>();
+    render(<ErrorState message="Could not load accounts." onRetry={onRetry} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders no button without onRetry', () => {
+    render(<ErrorState message="Could not load accounts." />);
+
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('shows loading on the retry button while retrying', () => {
+    render(<ErrorState onRetry={vi.fn<() => void>()} retrying />);
+
+    const button = screen.getByRole('button', { name: 'Retry' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('takes a translated retry label', () => {
+    render(<ErrorState onRetry={vi.fn<() => void>()} retryLabel="Spróbuj ponownie" />);
+
+    expect(screen.getByRole('button', { name: 'Spróbuj ponownie' })).toBeInTheDocument();
+  });
+});
+
+describe('LoadingState', () => {
+  it('announces its label in a status region', () => {
+    render(<LoadingState label="Loading transactions" />);
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading transactions');
+  });
+
+  it('is named Loading by default', () => {
+    render(<LoadingState />);
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading');
+  });
+
+  it('shows a spinner by default and skeleton lines on request', () => {
+    const { container, rerender } = render(<LoadingState />);
+    expect(container.querySelector('.loading-spinner')).not.toBeNull();
+    expect(container.querySelector('.skeleton')).toBeNull();
+
+    rerender(<LoadingState appearance="skeleton" />);
+
+    expect(container.querySelector('.skeleton')).not.toBeNull();
+    expect(container.querySelector('.loading-spinner')).toBeNull();
+  });
+
+  it('marks the region around its children busy', () => {
+    render(
+      <LoadingState label="Refreshing">
+        <p>Old rows</p>
+      </LoadingState>,
+    );
+
+    expect(screen.getByText('Old rows').parentElement).toHaveAttribute('aria-busy', 'true');
+  });
+});

@@ -22,7 +22,7 @@ describe('Metric', () => {
     );
 
     expect(container.firstElementChild?.classList.contains('stats-vertical')).toBe(true);
-    expect(screen.getByText('-12').classList.contains('text-error')).toBe(true);
+    expect(screen.getByText('-12').className).toContain('text-(--color-error-ink)');
     expect(screen.getByText('Monthly').classList.contains('stat-desc')).toBe(true);
     expect(screen.getByText('icon').classList.contains('stat-figure')).toBe(true);
   });

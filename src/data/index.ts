@@ -10,3 +10,5 @@ export * from './Metric';
 export * from './Legend';
 export * from './DescriptionList';
 export * from './Timeline';
+export * from './Amount';
+export * from './Delta';

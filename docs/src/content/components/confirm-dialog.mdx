@@ -1,0 +1,18 @@
+---
+title: ConfirmDialog
+description: A modal dialog that asks the user to confirm a step before it happens.
+group: overlays
+components: [ConfirmDialog]
+---
+
+`ConfirmDialog` asks a question before a risky or irreversible step. You own `open`; close it from `onCancel`, and after `onConfirm` when the step is done. Cancel, Escape and a click on the backdrop all call `onCancel`.
+
+`purpose` picks the confirm button: `confirm` and `proceed` are solid primary, `delete` is solid error. Name the step in `confirmLabel` ("Delete account"), not "OK". Focus starts on cancel, the safe choice, and returns to the button that opened the dialog.
+
+<Example name="confirm-dialog/basic" />
+
+## Slow steps
+
+When `onConfirm` returns a promise, the confirm button shows loading and the dialog stays open, with its buttons disabled and Escape and the backdrop ignored, until the promise settles. If it rejects, the dialog stays open, so show the error from your own handler.
+
+Use [ConfirmDeletePanel](../confirm-delete-panel/) when the item is already on screen and a dialog would be heavy.
