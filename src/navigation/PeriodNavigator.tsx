@@ -33,7 +33,7 @@ export interface PeriodNavigatorProps {
  * />
  * ```
  *
- * @intent period navigation, previous and next month, date range stepper
+ * @intent period navigation, step through periods, previous and next month, date range stepper
  */
 export function PeriodNavigator({
   className,
