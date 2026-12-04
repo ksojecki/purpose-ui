@@ -79,7 +79,7 @@ export function PageHeader({
         </div>
 
         {actions !== undefined ? (
-          <div className="flex flex-wrap gap-2 lg:justify-end">{actions}</div>
+          <div className="flex min-w-0 flex-wrap gap-2 lg:justify-end">{actions}</div>
         ) : null}
       </div>
 

@@ -1,0 +1,51 @@
+import { Divider } from '@ksojecki/purpose-ui/layout';
+import { Breadcrumbs, Link, type BreadcrumbItem } from '@ksojecki/purpose-ui/navigation';
+import { Heading, Paragraph } from '@ksojecki/purpose-ui/typography';
+import { CodeBlock } from '../code/CodeBlock';
+
+interface DocsPageHeaderProps {
+  title: string;
+  /** Trail above the title; the last item is the current page. */
+  breadcrumbs?: BreadcrumbItem[];
+  description?: string;
+  /** Highlighted import line shown as a code block under the description. */
+  importSnippet?: { html: string; source: string };
+  /** Link to the component's source file, shown under the import. */
+  sourceUrl?: string;
+}
+
+/** Docs page head: breadcrumb, title and lead with the import and a source link, then one rule. */
+export function DocsPageHeader({
+  title,
+  breadcrumbs,
+  description,
+  importSnippet,
+  sourceUrl,
+}: DocsPageHeaderProps) {
+  return (
+    <header className="flex flex-col gap-8">
+      <div className="flex min-w-0 flex-col gap-4">
+        {breadcrumbs === undefined ? null : <Breadcrumbs items={breadcrumbs} />}
+        <Heading className="font-semibold" level={1}>
+          {title}
+        </Heading>
+        {description === undefined ? null : (
+          <Paragraph className="max-w-2xl text-lg" tone="muted">
+            {description}
+          </Paragraph>
+        )}
+        {importSnippet === undefined ? null : (
+          <div className="max-w-2xl">
+            <CodeBlock html={importSnippet.html} language="tsx" source={importSnippet.source} />
+          </div>
+        )}
+        {sourceUrl === undefined ? null : (
+          <Link className="text-sm" to={sourceUrl}>
+            View source on GitHub
+          </Link>
+        )}
+      </div>
+      <Divider className="my-0" />
+    </header>
+  );
+}

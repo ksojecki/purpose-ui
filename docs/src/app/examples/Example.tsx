@@ -15,9 +15,12 @@ const sources = import.meta.glob<HighlightedSource>('../../examples/**/*.tsx', {
   query: '?highlighted',
 });
 
-/** Links inside a preview show their styles only; following them would leave the docs page. Download links stay live. */
+/** Links inside a preview show their styles only; following them would leave the docs page. Download links and links to an anchor on the same page stay live. */
 function stayOnPage(event: MouseEvent) {
-  if (event.target instanceof Element && event.target.closest('a:not([download])') !== null) {
+  if (
+    event.target instanceof Element &&
+    event.target.closest('a:not([download], [href^="#"])') !== null
+  ) {
     event.preventDefault();
   }
 }
@@ -31,11 +34,11 @@ export function Example({ name }: { name: string }) {
   }
 
   return (
-    <figure className="flex flex-col py-2">
-      <div className="py-4" data-example-preview onClickCapture={stayOnPage}>
+    <figure className="flex flex-col gap-4">
+      <div className="pt-2" data-example-preview onClickCapture={stayOnPage}>
         <Preview />
       </div>
-      <Divider className="my-2" />
+      <Divider className="my-0" />
       <CodeBlock html={code.html} language="tsx" source={code.source} />
     </figure>
   );

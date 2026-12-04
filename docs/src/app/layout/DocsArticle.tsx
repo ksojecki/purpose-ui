@@ -10,6 +10,12 @@ interface DocsArticleProps {
   wide?: boolean;
 }
 
+/*
+ * Vertical rhythm of a docs page, from loose to tight:
+ * gap-10 between header and body, gap-8 between body blocks (text, example, props),
+ * gap-4 inside a block (heading to content, preview to code).
+ */
+
 /** Page header, body and, on wide screens, the contents list beside the body. */
 export function DocsArticle({ children, header, headings, wide = false }: DocsArticleProps) {
   if (wide) {
@@ -22,10 +28,10 @@ export function DocsArticle({ children, header, headings, wide = false }: DocsAr
     );
   }
   return (
-    <article className="flex flex-col gap-8">
+    <article className="flex flex-col gap-10">
       {header}
       <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_12rem]">
-        <div className="flex min-w-0 flex-col gap-6">{children}</div>
+        <div className="flex min-w-0 flex-col gap-8">{children}</div>
         <aside className="hidden xl:block">
           <div className="sticky top-4">
             <TableOfContents headings={headings} />

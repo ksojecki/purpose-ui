@@ -1,0 +1,12 @@
+---
+title: ScreenOnly
+description: Content that shows on screen and is left off the printed page.
+group: layout
+components: [ScreenOnly]
+---
+
+`ScreenOnly` hides its content when the page prints. Use it for filter bars, tabs and buttons the paper copy does not need.
+
+<Example name="screen-only/basic" />
+
+`Navbar`, `SideNav`, `Footer`, `PageActions`, `SkipLink` and toasts hide when printing without it. Any element can opt in with `data-print="hide"`. See [Printing](../../theming/#printing).

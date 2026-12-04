@@ -114,7 +114,7 @@ export function SideNav({
   const headingId = useId();
 
   return (
-    <nav aria-label={label} className={className}>
+    <nav aria-label={label} className={className} data-print="hide">
       <Button
         aria-controls={drawerId}
         aria-expanded={open}

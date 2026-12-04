@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Outlet } from 'react-router';
+import { SkipLink } from '../navigation/SkipLink';
 import { Footer, type FooterAction, type FooterLink, type FooterSection } from './Footer';
 import { Navbar, type NavbarItem } from './Navbar';
 import { PageContainer, type PageContainerWidth } from './PageContainer';
@@ -55,6 +56,7 @@ export function PublicLayout({
 }: PublicLayoutProps) {
   return (
     <div className={`flex flex-col bg-base-100 ${fullScreen ? 'h-dvh' : 'min-h-screen'}`}>
+      <SkipLink />
       <Navbar
         brandLabel={brandLabel}
         brandLogo={brandLogo}
@@ -67,11 +69,11 @@ export function PublicLayout({
         {children}
       </Navbar>
       {fullScreen ? (
-        <main className="min-h-0 flex-1">
+        <main className="min-h-0 flex-1 focus:outline-none" id="main" tabIndex={-1}>
           <Outlet />
         </main>
       ) : (
-        <main className={`flex-1 ${mainClassName}`}>
+        <main className={`flex-1 focus:outline-none ${mainClassName}`} id="main" tabIndex={-1}>
           <PageContainer width={width}>
             <Outlet />
           </PageContainer>
