@@ -1,5 +1,4 @@
 import { clearStoredTheme, removeTheme, storeTheme } from '@ksojecki/purpose-ui/theming';
-import { NavMenu } from '@ksojecki/purpose-ui/navigation';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -43,9 +42,7 @@ describe('useCustomTheme', () => {
 function renderMenu() {
   return render(
     <MemoryRouter>
-      <NavMenu label="Site">
-        <ThemeMenu />
-      </NavMenu>
+      <ThemeMenu />
     </MemoryRouter>,
   );
 }

@@ -1,10 +1,5 @@
-import {
-  Link,
-  MenuButton,
-  MenuItem,
-  NavMenuColumn,
-  NavMenuItem,
-} from '@ksojecki/purpose-ui/navigation';
+import { TbPalette } from '@ksojecki/purpose-ui/icons';
+import { Dropdown, Menu, MenuButton, MenuItem, MenuTitle } from '@ksojecki/purpose-ui/navigation';
 import { useStoredTheme } from '@ksojecki/purpose-ui/theming';
 import { useEffect, useSyncExternalStore } from 'react';
 import {
@@ -80,14 +75,23 @@ export function useCustomTheme() {
   return { choice: currentThemeChoice(theme, customName), customName };
 }
 
-/** Navbar megamenu item that switches the palette and the light or dark scheme of the whole site. */
+/** Icon button in the header that opens the palette and light or dark choices for the whole site. */
 export function ThemeMenu() {
   const { choice, customName } = useCustomTheme();
   const palettes: Palette[] = customName === undefined ? [...PALETTES] : [...PALETTES, 'custom'];
 
   return (
-    <NavMenuItem label="Theme">
-      <NavMenuColumn title="Palette">
+    <Dropdown
+      align="end"
+      contentClassName="w-56"
+      trigger={<TbPalette aria-hidden="true" className="size-5" />}
+      triggerLabel="Theme"
+      triggerSize="sm"
+      triggerSquare
+      triggerTone="ghost"
+    >
+      <Menu size="sm">
+        <MenuTitle>Palette</MenuTitle>
         {palettes.map((palette) => (
           <MenuItem active={palette === choice.palette} key={palette}>
             <MenuButton
@@ -105,13 +109,7 @@ export function ThemeMenu() {
             </MenuButton>
           </MenuItem>
         ))}
-        {customName === undefined && (
-          <MenuItem>
-            <Link to={GENERATOR_PATH}>Build a theme</Link>
-          </MenuItem>
-        )}
-      </NavMenuColumn>
-      <NavMenuColumn title="Mode">
+        <MenuTitle>Mode</MenuTitle>
         {(['light', 'dark'] as const).map((scheme) => (
           <MenuItem active={scheme === choice.scheme} key={scheme}>
             <MenuButton
@@ -125,7 +123,7 @@ export function ThemeMenu() {
             </MenuButton>
           </MenuItem>
         ))}
-      </NavMenuColumn>
-    </NavMenuItem>
+      </Menu>
+    </Dropdown>
   );
 }

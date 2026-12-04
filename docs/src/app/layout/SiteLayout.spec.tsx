@@ -3,10 +3,10 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { SiteLayout } from './SiteLayout';
 
 describe('SiteLayout', () => {
-  it('links to the theme generator from the header', () => {
+  it('links to the theme builder from the header', () => {
     const router = createMemoryRouter([{ path: '/', element: <SiteLayout /> }]);
     render(<RouterProvider router={router} />);
-    expect(screen.getByRole('link', { name: 'Build a theme' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Theme builder' })).toHaveAttribute(
       'href',
       '/theme-generator/',
     );
