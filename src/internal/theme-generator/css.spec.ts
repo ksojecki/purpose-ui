@@ -82,6 +82,8 @@ describe('themeCss', () => {
     const compiled = await compileTheme(theme);
     expect(compiled).toContain(`--paper-shadow: ${theme.light['paper-shadow']};`);
     expect(compiled).toContain(`--action-shadow: ${theme.dark['action-shadow']};`);
+    expect(compiled).toContain(`--action-gradient: ${theme.light['action-gradient']};`);
+    expect(compiled).toContain(`--action-gradient: ${theme.dark['action-gradient']};`);
     expect(compiled).toContain(`--navbar-shadow: ${theme.dark['navbar-shadow']};`);
   });
 

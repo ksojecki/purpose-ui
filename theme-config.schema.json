@@ -257,6 +257,7 @@
         "heading-ink",
         "nav-marker",
         "action-shadow",
+        "action-gradient",
         "action-pressed-shadow",
         "action-press-motion",
         "recessed-shadow",
