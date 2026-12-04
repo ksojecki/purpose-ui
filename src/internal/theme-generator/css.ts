@@ -8,16 +8,37 @@ export interface ThemeCssMeta {
   version: string;
 }
 
+function hasTopLevelComma(value: string) {
+  // Match strings, escapes and comments as a whole so their punctuation never changes depth.
+  const punctuation =
+    /\\[\s\S]|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\/\*[\s\S]*?\*\/|[()[\],]/g;
+  let depth = 0;
+  for (const [part] of value.matchAll(punctuation)) {
+    if (part === '(' || part === '[') {
+      depth += 1;
+    } else if (part === ')' || part === ']') {
+      depth -= 1;
+    } else if (part === ',' && depth === 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /** Tailwind splits unquoted plugin option lists into separate declarations. */
 function pluginValue(value: string) {
-  if (!value.includes(',')) {
+  if (!hasTopLevelComma(value)) {
     return value;
   }
-  if (!value.includes('"')) {
-    return `"${value}"`;
+  // CSS permits a line break in a quoted value only when escaped.
+  const list = value.replace(/\\(?:\r\n|[\s\S])|\r\n|[\r\n\f]/g, (part) =>
+    part.startsWith('\\') ? part : ' ',
+  );
+  if (!list.includes('"')) {
+    return '"' + list + '"';
   }
-  if (!value.includes("'")) {
-    return `'${value}'`;
+  if (!list.includes("'")) {
+    return "'" + list + "'";
   }
   return value;
 }

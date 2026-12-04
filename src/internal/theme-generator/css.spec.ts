@@ -43,13 +43,25 @@ describe('themeCss', () => {
   });
 
   it.each(['default', 'tactile'] as const)('compiles layered shadows for %s', async (style) => {
-    const override = 'inset 0 1px 0 white, 0 2px 3px black';
+    const override = 'inset 0 1px 0 white,\n0 2px 3px black';
     const theme = generateTheme({
       ...defaultThemeConfig,
       style,
       overrides: { light: { 'action-shadow': override } },
     });
-    expect(await compileTheme(theme)).toContain(`--action-shadow: ${override};`);
+    expect(await compileTheme(theme)).toContain(
+      `--action-shadow: inset 0 1px 0 white, 0 2px 3px black;`,
+    );
+  });
+
+  it('accepts a multiline function with internal commas in a Tactile override', async () => {
+    const theme = generateTheme({
+      ...defaultThemeConfig,
+      style: 'tactile',
+      overrides: { dark: { 'overlay-scrim': 'rgba(0, 0, 0,\n0.5)' } },
+    });
+    const compiled = await compileTheme(theme);
+    expect(compiled).toMatch(/--overlay-scrim: rgba\(0, 0, 0,\s*0\.5\);/);
   });
 
   it('preserves the layered Tactile defaults through Tailwind and daisyUI', async () => {
