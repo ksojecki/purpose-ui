@@ -31,9 +31,44 @@ const rows = [
   { id: 2, title: 'Review the samples', status: 'Ready' },
 ];
 
+function ProjectFilters({
+  view,
+  onViewChange,
+}: {
+  view: string;
+  onViewChange: (view: string) => void;
+}) {
+  const statusId = useId();
+  return (
+    <Card>
+      <div className="flex flex-col gap-3">
+        <Input className="w-36" controlSize="sm" label="Search" placeholder="Find a task" />
+        <div className="flex flex-col gap-2">
+          <label className="text-xs font-semibold" htmlFor={statusId}>
+            Status
+          </label>
+          <div className="flex flex-wrap items-center gap-3">
+            <Select controlSize="sm" fullWidth={false} id={statusId}>
+              <option>Any status</option>
+              <option>Ready</option>
+            </Select>
+            <SegmentedControl
+              label="Tasks to show"
+              onChange={onViewChange}
+              options={views}
+              size="sm"
+              value={view}
+            />
+            <Switch defaultChecked label="Assigned" />
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 function ProjectScreen() {
   const { pathname } = useLocation();
-  const statusId = useId();
   const dialog = useRef<ModalWindowApi>(null);
   const [view, setView] = useState('all');
 
@@ -57,30 +92,7 @@ function ProjectScreen() {
           appearance="plain"
           title="Projects"
         />
-        <Card>
-          <div className="flex flex-col gap-3">
-            <Input className="w-36" controlSize="sm" label="Search" placeholder="Find a task" />
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-semibold" htmlFor={statusId}>
-                Status
-              </label>
-              <div className="flex flex-wrap items-center gap-3">
-                <Select controlSize="sm" fullWidth={false} id={statusId}>
-                  <option>Any status</option>
-                  <option>Ready</option>
-                </Select>
-                <SegmentedControl
-                  label="Tasks to show"
-                  onChange={setView}
-                  options={views}
-                  size="sm"
-                  value={view}
-                />
-                <Switch defaultChecked label="Assigned" />
-              </div>
-            </div>
-          </div>
-        </Card>
+        <ProjectFilters onViewChange={setView} view={view} />
         <DataTable
           columns={[
             { key: 'title', header: 'Task' },
