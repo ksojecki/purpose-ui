@@ -84,13 +84,22 @@ Components use daisyUI colour tokens (`primary`, `base-100`, `base-content`, `er
 
 ### Which role paints what
 
-| Role      | Where it shows                                                                                        |
-| --------- | ----------------------------------------------------------------------------------------------------- |
-| primary   | Save and confirm buttons, links, the active side-nav and menu item                                    |
-| secondary | Create buttons, `tag` badges, the selected tab underline                                              |
-| accent    | Checked checkboxes, switches and radios, progress, the active step, selected date, `highlight` badges |
-| neutral   | Navbar, tooltips, edit buttons, surface tint                                                          |
-| status    | Alerts, toasts, status badges and the error state of fields                                           |
+Each role has one meaning. Pick a [purpose](../purposes/) and the component paints the role that matches it.
+
+| Role            | Means                                      | Where it shows                                                                                        |
+| --------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| primary         | The main step on the screen; where you are | Save and confirm buttons, links, the active side-nav and menu item, the focus ring                    |
+| secondary       | Adding and organising                      | Create buttons, `tag` badges, the selected tab underline                                              |
+| accent          | Selected, current or new                   | Checked checkboxes, switches and radios, progress, the active step, selected date, `highlight` badges |
+| neutral         | Tools and app chrome                       | Navbar, tooltips, edit buttons, surface tint                                                          |
+| default / ghost | Stepping back                              | Cancel buttons, icon buttons without a purpose                                                        |
+| status          | The outcome of something                   | Alerts, toasts, status badges, the error state of fields, delete buttons                              |
+
+Keep status colours for outcomes. A retry button after an error is not an error itself; give it a neutral purpose.
+
+### One solid primary action per region
+
+A page header, a form or a dialog holds at most one solid primary action, so the next step is never in doubt. The other actions take a purpose that renders soft or plain. A form footer with Save, Cancel and Delete uses `save` (solid primary), `cancel` (default) and `delete` (soft error).
 
 Never use hex values or palette classes in apps. If a colour is missing, add a token to each palette, in light and dark.
 

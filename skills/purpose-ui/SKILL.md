@@ -18,6 +18,19 @@ Use `@ksojecki/purpose-ui` for every pattern it covers. Docs with live examples 
 
 ## Purpose values
 
+Each colour role means one thing. Pick the purpose for what the action does and let it choose the role:
+
+| Role                          | Means                               | Purposes and components                                      |
+| ----------------------------- | ----------------------------------- | ------------------------------------------------------------ |
+| primary                       | the main step; links; where you are | `save`, `confirm`; `Link`; current `SideNav` and `Menu` item |
+| secondary                     | adding and organising               | `create`; `Badge purpose="tag"`; active tab                  |
+| accent                        | selected, current, new              | checked controls; current step; `Badge purpose="highlight"`  |
+| neutral                       | tools and chrome                    | `edit`; navbar; tooltips                                     |
+| default / ghost               | stepping back                       | `cancel`, `neutral`; icon buttons without a purpose          |
+| info, success, warning, error | outcomes only                       | `Alert`, status badges; `delete` (error)                     |
+
+A page header, a form or a dialog holds at most one solid primary action (`save` or `confirm`). A retry after an error is not an error: do not give it the error colour. The [Theming guide](https://sojecki.pl/ui/guides/theming/#which-role-paints-what) has the full table.
+
 - `ActionPurpose` (`Button`, `Link`, icon actions): `save`, `cancel`, `delete`, `create`, `edit`, `confirm`, `neutral`
 - `StatusPurpose` (`Alert`): `info`, `success`, `warning`, `error`
 - `BadgePurpose` (`Badge`): `StatusPurpose` plus `neutral`, `tag` (a category, secondary colour) and `highlight` (new or featured, accent colour)

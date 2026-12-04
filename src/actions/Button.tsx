@@ -98,18 +98,25 @@ export function useButtonSize(size?: ButtonSize): ButtonSize {
   return size ?? contextSize ?? 'md';
 }
 
-/** Explicit `tone`/`variant` win, then `purpose`, then primary/solid. */
+/**
+ * Explicit `tone`/`variant` win, then `purpose`, then primary/solid.
+ * A ghost button has no fill to soften, so it stays solid unless `variant` is set.
+ */
 export function resolveButtonStyle({
   purpose,
   tone,
   variant,
 }: Pick<ButtonClassOptions, 'purpose' | 'tone' | 'variant'>) {
   const purposeStyle = purpose ? ACTION_PURPOSES[purpose] : undefined;
+  const resolvedTone = tone ?? purposeStyle?.tone ?? 'primary';
 
-  return {
-    tone: tone ?? purposeStyle?.tone ?? 'primary',
-    variant: variant ?? purposeStyle?.variant ?? 'solid',
-  };
+  if (variant) {
+    return { tone: resolvedTone, variant };
+  }
+  if (resolvedTone === 'ghost') {
+    return { tone: resolvedTone, variant: 'solid' as const };
+  }
+  return { tone: resolvedTone, variant: purposeStyle?.variant ?? 'solid' };
 }
 
 /** Class string for any button-styled element. Shared by `Button` and `Link` with `asButton`. */

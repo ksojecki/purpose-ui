@@ -1,58 +1,40 @@
 import { IconButton, type IconButtonProps } from './IconButton';
 import { TbPencil, TbPlus, TbTrash } from '../icons';
-import type { ButtonTone } from './Button';
 
-type IconActionButtonProps = Omit<IconButtonProps, 'icon' | 'tone' | 'variant'> & {
-  /** @default 'neutral' for EditButton, 'error' for DeleteButton, 'primary' for NewButton */
-  tone?: ButtonTone;
-  /** @default 'soft', or 'solid' when tone is 'ghost' */
-  variant?: IconButtonProps['variant'];
-};
+type IconActionButtonProps = Omit<IconButtonProps, 'icon' | 'purpose'>;
 
 /**
- * Icon button with a pencil, for editing an item. Neutral and soft by default.
+ * Icon button with a pencil, for editing an item. Styled by the `edit` purpose: soft neutral.
  *
  * @example
  * ```tsx
  * <EditButton label="Edit invoice" onClick={() => edit(invoice.id)} />
  * ```
  */
-export function EditButton({
-  tone = 'neutral',
-  variant = tone === 'ghost' ? 'solid' : 'soft',
-  ...props
-}: IconActionButtonProps) {
-  return <IconButton {...props} icon={<TbPencil />} tone={tone} variant={variant} />;
+export function EditButton(props: IconActionButtonProps) {
+  return <IconButton {...props} icon={<TbPencil />} purpose="edit" />;
 }
 
 /**
- * Icon button with a trash can, for deleting an item. Error and soft by default.
+ * Icon button with a trash can, for deleting an item. Styled by the `delete` purpose: soft error.
  *
  * @example
  * ```tsx
  * <DeleteButton label="Delete invoice" onClick={() => remove(invoice.id)} />
  * ```
  */
-export function DeleteButton({
-  tone = 'error',
-  variant = tone === 'ghost' ? 'solid' : 'soft',
-  ...props
-}: IconActionButtonProps) {
-  return <IconButton {...props} icon={<TbTrash />} tone={tone} variant={variant} />;
+export function DeleteButton(props: IconActionButtonProps) {
+  return <IconButton {...props} icon={<TbTrash />} purpose="delete" />;
 }
 
 /**
- * Icon button with a plus, for creating an item. Primary and soft by default.
+ * Icon button with a plus, for creating an item. Styled by the `create` purpose: soft secondary.
  *
  * @example
  * ```tsx
  * <NewButton label="New invoice" onClick={create} />
  * ```
  */
-export function NewButton({
-  tone = 'primary',
-  variant = tone === 'ghost' ? 'solid' : 'soft',
-  ...props
-}: IconActionButtonProps) {
-  return <IconButton {...props} icon={<TbPlus />} tone={tone} variant={variant} />;
+export function NewButton(props: IconActionButtonProps) {
+  return <IconButton {...props} icon={<TbPlus />} purpose="create" />;
 }
