@@ -117,7 +117,7 @@ export function PageActionsRow({ className, entries, moreLabel }: PageActionsRow
   }, [row]);
 
   const visible = measure
-    ? chooseVisible(entries, measure.widths, measure.available, measure.moreWidth + GAP_PIXELS)
+    ? chooseVisible(entries, measure.widths, measure.available, measure.moreWidth)
     : new Set(entries.map((_entry, index) => index));
   const overflow = entries.filter((_entry, index) => !visible.has(index));
 

@@ -12,9 +12,9 @@ export default function SkipLinkBasic() {
           Shopping list
         </a>
       </nav>
-      <main id="skip-link-example-main" tabIndex={-1}>
+      <div id="skip-link-example-main" tabIndex={-1}>
         Press Tab once to bring the skip link into view, then Enter to jump here.
-      </main>
+      </div>
     </div>
   );
 }

@@ -79,6 +79,15 @@ describe('PageActions', () => {
     expect(screen.getByText('Delete', { selector: 'button' }).closest('[popover]')).not.toBeNull();
   });
 
+  it('keeps an action that fits exactly beside the More button', () => {
+    renderActions();
+    // More (100) + gap, Save and Print (100 each) with two gaps: 100 + 100 + 100 + 2 * 8 = 316.
+    resizeRow(316);
+
+    expect(screen.getByRole('button', { name: 'Print' }).closest('[popover]')).toBeNull();
+    expect(screen.getByText('Export', { selector: 'button' }).closest('[popover]')).not.toBeNull();
+  });
+
   it('keeps the handler of an action that moved into the menu', () => {
     const onPrint = vi.fn<() => void>();
     render(

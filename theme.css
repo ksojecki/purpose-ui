@@ -810,8 +810,9 @@ summary:focus-visible,
     display: block;
   }
 
-  :root,
-  [data-theme] {
+  /* Doubled selectors outrank a palette rule, including one a runtime theme adds later. */
+  :root:root,
+  [data-theme][data-theme] {
     --color-base-100: white;
     --color-base-200: white;
     --color-base-300: #d4d4d4;
