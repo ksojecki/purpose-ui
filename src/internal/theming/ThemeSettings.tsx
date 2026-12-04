@@ -105,7 +105,7 @@ function TintField({
  * <ThemeSettings labels={labels} onChange={theme.setConfig} value={theme.config ?? starter} />
  * ```
  *
- * @intent theme settings, dark mode, palette choice
+ * @intent theme settings, custom theme editor, palette editing
  */
 export function ThemeSettings({ value, onChange, labels, className }: ThemeSettingsProps) {
   const { base, scheme, radius } = formState(value);

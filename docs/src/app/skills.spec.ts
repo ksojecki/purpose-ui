@@ -9,6 +9,7 @@ interface CatalogEntry {
   intents: string[];
   purposes: string[];
   requiredProps: string[];
+  requiredOneOf?: string[][];
 }
 
 const packageRoot = dirname(
@@ -187,6 +188,13 @@ describe('component catalogue', () => {
     const names = catalog.map((entry) => entry.name).toSorted();
     expect(names).toEqual(documentedComponents.toSorted());
     expect(catalog.filter((entry) => entry.intents.length === 0)).toEqual([]);
+  });
+
+  it('lists the alternative required props of DownloadButton', () => {
+    expect(catalog.find((entry) => entry.name === 'DownloadButton')).toMatchObject({
+      requiredProps: [],
+      requiredOneOf: [['href'], ['filename', 'getFile']],
+    });
   });
 
   it('describes RetryButton', () => {

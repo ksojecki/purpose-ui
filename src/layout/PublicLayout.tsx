@@ -35,7 +35,7 @@ export interface PublicLayoutProps {
 
 /** Application shell for projects without authentication: navbar, routed content, footer.
  *
- * @intent public layout, landing page layout, skip link
+ * @intent public layout, landing page layout
  */
 export function PublicLayout({
   brandLabel,

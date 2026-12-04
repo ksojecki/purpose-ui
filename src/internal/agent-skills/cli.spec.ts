@@ -191,5 +191,18 @@ describe('purpose-ui-skills', () => {
       expect(run('1.0.0', 'catalog')).toBe(EXIT.invalid);
       expect(err.join('\n')).toContain('No catalogue');
     });
+
+    it('rejects sync options and leaves the target untouched', () => {
+      expect(run('1.0.0', 'catalog', '--check')).toBe(EXIT.invalid);
+      expect(run('1.0.0', 'catalog', '--target', 'x')).toBe(EXIT.invalid);
+      expect(out).toEqual([]);
+      expect(existsSync(target())).toBe(false);
+    });
+  });
+
+  it('rejects --intent on sync without writing', () => {
+    expect(run('1.0.0', 'sync', '--intent', 'print')).toBe(EXIT.invalid);
+    expect(err.join('\n')).toContain('--intent only applies to the catalog command');
+    expect(existsSync(target())).toBe(false);
   });
 });

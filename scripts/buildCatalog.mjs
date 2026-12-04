@@ -1,5 +1,5 @@
 // Writes dist/catalog.json from the built declarations: every exported component with its export
-// group, the words from its `@intent` JSDoc tag, the purposes it accepts and its required props.
+// group, the words from its `@intent` JSDoc tag, the purposes it accepts, its required props and, for props unions, the alternative required sets.
 // Fails when an exported component has no `@intent` tag. Run after `tsc -p tsconfig.lib.json`.
 import { globSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -67,6 +67,42 @@ function purposesOf(checker, props, declaration) {
   return stringLiterals(type).toSorted();
 }
 
+function requiredNames(props) {
+  return props
+    .filter((prop) => (prop.flags & ts.SymbolFlags.Optional) === 0)
+    .map((prop) => prop.getName());
+}
+
+/** Required props of each branch of a props union, or of the single props type. */
+function requiredByBranch(type) {
+  const branches = type === undefined ? [] : type.isUnion() ? type.types : [type];
+  return branches.map((branch) =>
+    requiredNames(branch.getProperties().filter((prop) => !isReactProp(prop))),
+  );
+}
+
+/**
+ * Props every branch requires, and, when each branch needs more than that, the extra props of each
+ * branch as alternatives (`DownloadButton` needs `href`, or `getFile` with `filename`).
+ */
+function requirementsOf(type) {
+  const branches = requiredByBranch(type);
+  const common = (branches[0] ?? []).filter((name) =>
+    branches.every((branch) => branch.includes(name)),
+  );
+  const alternatives = branches
+    .map((branch) => branch.filter((name) => !common.includes(name)).toSorted())
+    .filter(
+      (names, index, all) => all.findIndex((other) => other.join() === names.join()) === index,
+    );
+  const everyBranchNeedsMore =
+    alternatives.length > 1 && alternatives.every((names) => names.length > 0);
+  return {
+    requiredProps: common.toSorted(),
+    ...(everyBranchNeedsMore ? { requiredOneOf: alternatives } : {}),
+  };
+}
+
 function entryFor(checker, symbol, group) {
   const target = resolveSymbol(checker, symbol);
   const component = propsTypeOf(checker, target);
@@ -79,10 +115,7 @@ function entryFor(checker, symbol, group) {
     group,
     intents: intentsOf(checker, target),
     purposes: purposesOf(checker, props, component.declaration),
-    requiredProps: props
-      .filter((prop) => (prop.flags & ts.SymbolFlags.Optional) === 0)
-      .map((prop) => prop.getName())
-      .toSorted(),
+    ...requirementsOf(component.type),
   };
 }
 

@@ -27,8 +27,8 @@ function parse(args: string[]) {
       args,
       allowPositionals: true,
       options: {
-        target: { type: 'string', short: 't', default: '.agents/skills' },
-        check: { type: 'boolean', default: false },
+        target: { type: 'string', short: 't' },
+        check: { type: 'boolean' },
         intent: { type: 'string' },
         help: { type: 'boolean', short: 'h', default: false },
       },
@@ -74,6 +74,26 @@ type ParsedCommand =
   | { kind: 'catalog'; intent: string | undefined }
   | { kind: 'error'; message?: string };
 
+interface OptionValues {
+  target?: string;
+  check?: boolean;
+  intent?: string;
+}
+
+function syncCommand({ target, check: checkOnly, intent }: OptionValues): ParsedCommand {
+  if (intent !== undefined) {
+    return { kind: 'error', message: '--intent only applies to the catalog command' };
+  }
+  return { kind: 'sync', target: target ?? '.agents/skills', check: checkOnly ?? false };
+}
+
+function catalogCommand({ target, check: checkOnly, intent }: OptionValues): ParsedCommand {
+  if (target !== undefined || checkOnly !== undefined) {
+    return { kind: 'error', message: '--target and --check only apply to the sync command' };
+  }
+  return { kind: 'catalog', intent };
+}
+
 function parseCommand(args: string[]): ParsedCommand {
   const parsed = parse(args);
   if (parsed instanceof Error) {
@@ -82,11 +102,12 @@ function parseCommand(args: string[]): ParsedCommand {
   if (parsed.values.help) {
     return { kind: 'help' };
   }
-  if (parsed.positionals.length === 1 && parsed.positionals[0] === 'sync') {
-    return { kind: 'sync', target: parsed.values.target, check: parsed.values.check };
+  const command = parsed.positionals.length === 1 ? parsed.positionals[0] : undefined;
+  if (command === 'sync') {
+    return syncCommand(parsed.values);
   }
-  if (parsed.positionals.length === 1 && parsed.positionals[0] === 'catalog') {
-    return { kind: 'catalog', intent: parsed.values.intent };
+  if (command === 'catalog') {
+    return catalogCommand(parsed.values);
   }
   return { kind: 'error' };
 }
