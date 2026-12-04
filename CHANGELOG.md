@@ -1,5 +1,21 @@
 # @ksojecki/purpose-ui
 
+## 0.11.0
+
+### Minor Changes
+
+- f9682a5: Add `Calendar` to `forms`: a visible month grid that picks one day, with arrow, Home, End, PageUp and PageDown keys.
+- 6d9a386: Add `Carousel` to `layout`: a scroll-snap row of items with previous and next buttons that scroll by one item. The region takes its name from `label`, and scrolling does not animate when the user prefers reduced motion.
+- 990fb81: Add `Dock`, a bottom navigation bar of router links with icons and labels. The link that matches the route gets `aria-current="page"`.
+- ed98c06: Add `Drawer` to `overlays`, a side panel on the native dialog element. It slides in from `side` (`start` or `end`) and closes with Escape, its close button or a click on the backdrop.
+- b06f8a0: Add `FilterGroup` to `forms`: filter options with no required selection and a reset control.
+- 30b03fc: Add `Hero`, the introduction at the top of a page with a title, supporting content and an optional media slot.
+- 4831b78: Add `Indicator` to `layout`. It pins a badge with a count or marker to a corner of another element, with an optional accessible `label`.
+- 0145b09: Add `Rating` to `forms`: a star score as a radio group with arrow-key selection, or a read-only image named "4 out of 5".
+- d350367: Add `Status`, a small coloured dot for a state, to `@ksojecki/purpose-ui/feedback`. It takes `purpose` and `size`. With `label` it is an image with that name; without it the dot is hidden from assistive technology.
+- 4af1f58: Add `Timeline` to `@ksojecki/purpose-ui/data`: events in order with connectors, vertical or horizontal, with a per-item `purpose` and `status` text.
+- 3d6cccd: Add `FloatingActionButton` to `@ksojecki/purpose-ui/actions`. It is an icon-only button fixed to a viewport corner, with a required `label`, a `purpose` and a `placement`.
+
 ## 0.10.0
 
 ### Minor Changes
