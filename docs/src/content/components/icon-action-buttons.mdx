@@ -5,9 +5,17 @@ group: actions
 components: [EditButton, NewButton, DeleteButton]
 ---
 
-`EditButton`, `NewButton` and `DeleteButton` are [IconButton](../icon-button/)s with a fixed icon and tone, so lists look the same across apps. They take every IconButton prop except `icon`.
+`EditButton`, `NewButton` and `DeleteButton` are [IconButton](../icon-button/)s with a fixed icon and purpose, so lists look the same across apps. They take every IconButton prop except `icon` and `purpose`.
 
 ## Usage
+
+Each button takes its colour from its purpose, the same as `IconButton` with that purpose:
+
+| Button         | Purpose  | Look           |
+| -------------- | -------- | -------------- |
+| `NewButton`    | `create` | soft secondary |
+| `EditButton`   | `edit`   | soft neutral   |
+| `DeleteButton` | `delete` | soft error     |
 
 With `tone="ghost"` the button switches to the solid variant, for use on coloured surfaces.
 

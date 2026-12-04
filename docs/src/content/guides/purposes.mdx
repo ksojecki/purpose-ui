@@ -22,6 +22,8 @@ Most components take a `purpose` prop instead of a colour. Apps show save, delet
 | `cancel`  | `default`   | `solid` | Leaving without changes     |
 | `neutral` | `default`   | `solid` | Anything else               |
 
+Use at most one `save` or `confirm` in a page header, form or dialog. [Which role paints what](../theming/#which-role-paints-what) explains what each colour means.
+
 ## Status purposes
 
 `StatusPurpose` is `info`, `success`, `warning` or `error`. [Alert](../components/alert/), [Toast](../components/toast/) and [Metric](../components/metric/) take it. [Badge](../components/badge/) and [Progress](../components/progress/) take it together with `neutral`. Badge also takes `tag` (secondary) for a category and `highlight` (accent) for something new or featured. Progress without a `purpose` uses the accent colour.
