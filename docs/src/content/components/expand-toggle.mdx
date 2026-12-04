@@ -9,6 +9,8 @@ Use `ExpandToggle` when the content it shows is not directly below it, such as e
 
 The caller owns the state and the region: pass `expanded`, update it in `onExpandedChange`, and set `controls` to the region's id. The button reports its state with `aria-expanded`. For an icon-only toggle, keep `label` the same in both states and name what it shows. A visible label (`showLabel`) can say what the next press does, such as "Show all" and "Show fewer".
 
+`purpose` and `emphasis` work as on [Button](../button/). Without a purpose the icon-only toggle is a ghost button.
+
 ## Usage
 
 <Example name="expand-toggle/basic" />

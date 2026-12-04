@@ -47,9 +47,15 @@ function mixColors(foreground, share, background) {
   return formatHex(interpolate([background, foreground], 'rgb')(share));
 }
 
+// `--color-<role>-soft` in theme.css: `color-mix(in oklab, role share%, base-100)`.
+function mixOklab(foreground, share, background) {
+  return formatHex(interpolate([background, foreground], 'oklab')(share));
+}
+
 function contrastPairs(theme) {
   const color = (name) => theme[`--color-${name}`];
   const softShare = Number.parseFloat(theme['--soft-ink-share'] ?? '100') / 100;
+  const roleSoftShare = Number.parseFloat(theme['--role-soft-share'] ?? '16') / 100;
   return [
     ...['100', '200', '300'].map((step) => [
       `base-content on base-${step}`,
@@ -82,6 +88,19 @@ function contrastPairs(theme) {
       `${role} soft button label`,
       mixColors(color(role), softShare, color('base-content')),
       mixColors(color(role), 0.15, color('base-100')),
+      4.5,
+    ]),
+    // Low emphasis buttons: the role's ink at rest, on its soft tint while hovered.
+    ...COLOR_ROLES.map((role) => [
+      `${role} low emphasis label (ink on base-100)`,
+      theme[`--color-${role}-ink`] ?? color(role),
+      color('base-100'),
+      4.5,
+    ]),
+    ...COLOR_ROLES.map((role) => [
+      `${role} low emphasis hover (ink on soft)`,
+      theme[`--color-${role}-ink`] ?? color(role),
+      mixOklab(color(role), roleSoftShare, color('base-100')),
       4.5,
     ]),
     ...['primary', 'error', 'success'].map((role) => [

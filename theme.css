@@ -157,7 +157,7 @@ body {
   font-weight: 600;
 }
 
-.btn-primary:not(.btn-soft, .btn-outline) {
+.btn-primary:not(.btn-soft, .btn-outline, .btn-ghost) {
   border-color: color-mix(in srgb, var(--color-primary) 80%, black);
 }
 
@@ -272,6 +272,108 @@ body {
 .btn-soft.btn-error,
 .btn-outline.btn-error {
   --btn-rest-fg: var(--color-error-ink, var(--color-error));
+}
+
+/*
+ * Low emphasis (`emphasis="low"`): daisyUI's ghost style with a role class. No fill and the role's
+ * ink as text. Hover and press show the role's soft tint with the ink, set directly because
+ * `.btn-ghost:hover` below paints its own background and daisyUI's hover switches the text to
+ * the role's content colour. The bare ghost tone has no role class and keeps the base content colour.
+ */
+.btn-ghost.btn-primary {
+  --btn-rest-fg: var(--color-primary-ink, var(--color-primary));
+}
+
+.btn-ghost.btn-secondary {
+  --btn-rest-fg: var(--color-secondary-ink, var(--color-secondary));
+}
+
+.btn-ghost.btn-accent {
+  --btn-rest-fg: var(--color-accent-ink, var(--color-accent));
+}
+
+.btn-ghost.btn-neutral {
+  --btn-rest-fg: var(--color-neutral-ink, var(--color-neutral));
+}
+
+.btn-ghost.btn-info {
+  --btn-rest-fg: var(--color-info-ink, var(--color-info));
+}
+
+.btn-ghost.btn-success {
+  --btn-rest-fg: var(--color-success-ink, var(--color-success));
+}
+
+.btn-ghost.btn-warning {
+  --btn-rest-fg: var(--color-warning-ink, var(--color-warning));
+}
+
+.btn-ghost.btn-error {
+  --btn-rest-fg: var(--color-error-ink, var(--color-error));
+}
+
+.btn-ghost.btn-primary:not(:disabled):is(:hover, :active) {
+  color: var(--color-primary-ink, var(--color-primary));
+  background-color: var(
+    --color-primary-soft,
+    color-mix(in srgb, var(--color-primary) 15%, var(--color-base-100))
+  );
+}
+
+.btn-ghost.btn-secondary:not(:disabled):is(:hover, :active) {
+  color: var(--color-secondary-ink, var(--color-secondary));
+  background-color: var(
+    --color-secondary-soft,
+    color-mix(in srgb, var(--color-secondary) 15%, var(--color-base-100))
+  );
+}
+
+.btn-ghost.btn-accent:not(:disabled):is(:hover, :active) {
+  color: var(--color-accent-ink, var(--color-accent));
+  background-color: var(
+    --color-accent-soft,
+    color-mix(in srgb, var(--color-accent) 15%, var(--color-base-100))
+  );
+}
+
+.btn-ghost.btn-neutral:not(:disabled):is(:hover, :active) {
+  color: var(--color-neutral-ink, var(--color-neutral));
+  background-color: var(
+    --color-neutral-soft,
+    color-mix(in srgb, var(--color-neutral) 15%, var(--color-base-100))
+  );
+}
+
+.btn-ghost.btn-info:not(:disabled):is(:hover, :active) {
+  color: var(--color-info-ink, var(--color-info));
+  background-color: var(
+    --color-info-soft,
+    color-mix(in srgb, var(--color-info) 15%, var(--color-base-100))
+  );
+}
+
+.btn-ghost.btn-success:not(:disabled):is(:hover, :active) {
+  color: var(--color-success-ink, var(--color-success));
+  background-color: var(
+    --color-success-soft,
+    color-mix(in srgb, var(--color-success) 15%, var(--color-base-100))
+  );
+}
+
+.btn-ghost.btn-warning:not(:disabled):is(:hover, :active) {
+  color: var(--color-warning-ink, var(--color-warning));
+  background-color: var(
+    --color-warning-soft,
+    color-mix(in srgb, var(--color-warning) 15%, var(--color-base-100))
+  );
+}
+
+.btn-ghost.btn-error:not(:disabled):is(:hover, :active) {
+  color: var(--color-error-ink, var(--color-error));
+  background-color: var(
+    --color-error-soft,
+    color-mix(in srgb, var(--color-error) 15%, var(--color-base-100))
+  );
 }
 
 /* Soft badges use the role's soft tint and ink, like soft buttons. */

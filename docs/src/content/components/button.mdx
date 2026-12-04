@@ -9,15 +9,38 @@ Use a button for an action on the current page: save a form, open a dialog, dele
 
 ## Purposes
 
-Set `purpose` to say what the button does. The purpose picks the tone and variant, so every app shows save, delete or cancel the same way. See [Purposes](../../purposes/) for the full mapping.
+Set `purpose` to say what the button does. The purpose picks the colour and weight, so every app shows save, delete or cancel the same way. See [Purposes](../../purposes/) for the full mapping and what each colour means.
 
 <Example name="button/purposes" />
 
-## Tone and variant
+Keep to one solid primary button (`save`, `confirm` or `proceed`) per page header, form or dialog.
 
-`tone` and `variant` override the purpose. Use them only when no purpose fits, for example a toolbar of neutral toggles. Soft and outline buttons draw their text in the tone's `ink` colour, which keeps it readable when the tone is pale.
+## Emphasis
 
-<Example name="button/tones" />
+`emphasis` sets how loud a button is without changing its colour. `high` is solid, `normal` is soft and `low` has no fill and draws its text in the role's `ink` colour, with the soft tint on hover. Use `low` for a secondary action next to a solid one. A ghost purpose such as `dismiss` has no fill, so `emphasis` leaves it as it is.
+
+<Example name="button/emphasis" />
+
+## Toggle
+
+A `toggle` button switches something on and off. Pass `pressed` and update it in `onClick`. The button sets `aria-pressed` and turns solid while pressed, so keep its label the same in both states and name what it controls.
+
+<Example name="button/toggle" />
+
+## Replacing tone and variant
+
+`tone` and `variant` still work and are deprecated: pick a purpose and, if needed, an `emphasis` instead. A later release removes both.
+
+| Instead of         | Use                                                    |
+| ------------------ | ------------------------------------------------------ |
+| `tone="primary"`   | `purpose="save"`, `"confirm"` or `"proceed"`           |
+| `tone="secondary"` | `purpose="create"`                                     |
+| `tone="neutral"`   | `purpose="edit"`, `"retry"`, `"utility"` or `"toggle"` |
+| `tone="default"`   | `purpose="cancel"` or `"back"`                         |
+| `tone="ghost"`     | `purpose="dismiss"`, or `emphasis="low"`               |
+| `tone="error"`     | `purpose="delete"` (never for a retry)                 |
+| `variant="soft"`   | `emphasis="normal"`                                    |
+| `variant="solid"`  | `emphasis="high"`                                      |
 
 ## Sizes
 

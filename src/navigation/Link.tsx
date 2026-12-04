@@ -2,8 +2,8 @@ import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { Link as RouterLink, type To } from 'react-router';
 import {
   buttonClassName,
-  resolveButtonStyle,
   useButtonSize,
+  type ButtonEmphasis,
   type ButtonSize,
   type ButtonTone,
   type ButtonVariant,
@@ -20,8 +20,10 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   asButton?: boolean;
   /** @default false */
   fullWidth?: boolean;
-  /** Semantic action meaning. Colour comes from it unless `tone` is set. */
+  /** Semantic action meaning for a button link. Text links always use the primary link ink. */
   purpose?: ActionPurpose;
+  /** How loud a button link is, in the colour of its purpose. Only applies with `asButton`. */
+  emphasis?: ButtonEmphasis;
   /** Button size; only applies with `asButton`. */
   size?: ButtonSize;
   /**
@@ -30,7 +32,17 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
    * @default false
    */
   square?: boolean;
+  /**
+   * Explicit colour override.
+   *
+   * @deprecated Text links use the primary link ink and button links take their colour from `purpose`. A later release removes `tone`.
+   */
   tone?: LinkTone;
+  /**
+   * Explicit variant override for a button link.
+   *
+   * @deprecated Use `emphasis` instead. A later release removes `variant`.
+   */
   variant?: ButtonVariant;
 }
 
@@ -52,7 +64,7 @@ const LINK_TONE_CLASS_NAMES: Record<ButtonTone, string> = {
 
 /**
  * Link component that can render as a styled link or button.
- * When asButton is true, it shares Button's classes; otherwise it uses link classes.
+ * A text link uses the primary link ink. With `asButton` it shares Button's classes, so `purpose` and `emphasis` apply.
  *
  * @example
  * ```tsx
@@ -67,6 +79,7 @@ export const Link = ({
   className,
   to,
   asButton = false,
+  emphasis,
   fullWidth = false,
   purpose,
   size,
@@ -79,6 +92,7 @@ export const Link = ({
   const resolvedClassName = asButton
     ? buttonClassName({
         className,
+        emphasis,
         fullWidth,
         purpose,
         size: resolvedSize,
@@ -86,11 +100,7 @@ export const Link = ({
         tone,
         variant,
       })
-    : joinClassNames(
-        LINK_BASE_CLASS_NAME,
-        LINK_TONE_CLASS_NAMES[resolveButtonStyle({ purpose, tone }).tone],
-        className,
-      );
+    : joinClassNames(LINK_BASE_CLASS_NAME, LINK_TONE_CLASS_NAMES[tone ?? 'primary'], className);
 
   return (
     <RouterLink className={resolvedClassName} to={to} {...props}>

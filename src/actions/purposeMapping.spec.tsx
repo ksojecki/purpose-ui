@@ -34,4 +34,13 @@ describe('action purpose mapping', () => {
     expect(styleClasses(screen.getByRole('button', { name: 'Icon' }))).toEqual(expected);
     expect(styleClasses(screen.getByRole('link', { name: 'Link' }))).toEqual(expected);
   });
+
+  it('does not give any purpose but delete a status colour', () => {
+    const statusTones = ['info', 'success', 'warning', 'error'];
+    const withStatusTone = purposes.filter((purpose) =>
+      statusTones.includes(ACTION_PURPOSES[purpose].tone),
+    );
+
+    expect(withStatusTone).toEqual(['delete']);
+  });
 });

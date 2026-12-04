@@ -15,6 +15,11 @@ export type ButtonTone =
   | 'warning'
   | 'error';
 export type ButtonVariant = 'solid' | 'soft' | 'outline';
+/**
+ * How loud an action is, within the colour its purpose chose: `high` is solid, `normal` soft and
+ * `low` has no fill and shows the role's ink as text. A ghost purpose has no fill to change.
+ */
+export type ButtonEmphasis = 'high' | 'normal' | 'low';
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -23,20 +28,36 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
   /** @default false */
   isLoading?: boolean;
-  /** Semantic action meaning. Apps should prefer `purpose` over `tone`. */
+  /** Semantic action meaning. The colour comes from it. */
   purpose?: ActionPurpose;
+  /** How loud the action is, in the colour of its purpose. Without it the purpose's own weight applies. */
+  emphasis?: ButtonEmphasis;
+  /**
+   * Pressed state of a `toggle` action. Sets `aria-pressed`, and a pressed toggle renders solid.
+   */
+  pressed?: boolean;
   size?: ButtonSize;
   /** Square icon-only button. */
   square?: boolean;
-  /** Explicit override of the purpose tone. */
+  /**
+   * Explicit override of the purpose tone.
+   *
+   * @deprecated Pick a `purpose` instead. A later release removes `tone`.
+   */
   tone?: ButtonTone;
-  /** Explicit override of the purpose variant. */
+  /**
+   * Explicit override of the purpose variant.
+   *
+   * @deprecated Use `emphasis` instead. A later release removes `variant`.
+   */
   variant?: ButtonVariant;
 }
 
 export interface ButtonClassOptions {
   className?: string;
+  emphasis?: ButtonEmphasis;
   fullWidth?: boolean;
+  pressed?: boolean;
   purpose?: ActionPurpose;
   size?: ButtonSize;
   square?: boolean;
@@ -46,10 +67,20 @@ export interface ButtonClassOptions {
 
 const BUTTON_BASE_CLASS_NAME = 'btn';
 
-const BUTTON_VARIANT_CLASS_NAMES: Record<ButtonVariant, string | undefined> = {
+type ButtonLook = ButtonVariant | 'plain';
+
+// `plain` is the low emphasis look: daisyUI's ghost style with the role's ink as text (see theme.css).
+const BUTTON_LOOK_CLASS_NAMES: Record<ButtonLook, string | undefined> = {
   solid: undefined,
   soft: 'btn-soft',
   outline: 'btn-outline',
+  plain: 'btn-ghost',
+};
+
+const EMPHASIS_LOOKS: Record<ButtonEmphasis, ButtonLook> = {
+  high: 'solid',
+  normal: 'soft',
+  low: 'plain',
 };
 
 const BUTTON_TONE_CLASS_NAMES: Record<ButtonTone, string> = {
@@ -98,43 +129,80 @@ export function useButtonSize(size?: ButtonSize): ButtonSize {
   return size ?? contextSize ?? 'md';
 }
 
+type ButtonLookOptions = Pick<
+  ButtonClassOptions,
+  'emphasis' | 'pressed' | 'purpose' | 'variant'
+> & {
+  tone: ButtonTone;
+};
+
 /**
- * Explicit `tone`/`variant` win, then `purpose`, then primary/solid.
- * A ghost button has no fill to soften, so it stays solid unless `variant` is set.
+ * The look of an action. An explicit `variant` wins. A ghost tone has no fill to change and stays solid,
+ * a pressed `toggle` is solid, then `emphasis` applies, then the purpose's own look.
  */
-export function resolveButtonStyle({
+function resolveButtonLook({
+  emphasis,
+  pressed,
   purpose,
   tone,
   variant,
-}: Pick<ButtonClassOptions, 'purpose' | 'tone' | 'variant'>) {
-  const purposeStyle = purpose ? ACTION_PURPOSES[purpose] : undefined;
-  const resolvedTone = tone ?? purposeStyle?.tone ?? 'primary';
-
+}: ButtonLookOptions): ButtonLook {
   if (variant) {
-    return { tone: resolvedTone, variant };
+    return variant;
   }
-  if (resolvedTone === 'ghost') {
-    return { tone: resolvedTone, variant: 'solid' as const };
+  if (tone === 'ghost') {
+    return 'solid';
   }
-  return { tone: resolvedTone, variant: purposeStyle?.variant ?? 'solid' };
+  if (purpose === 'toggle' && pressed) {
+    return 'solid';
+  }
+  if (emphasis) {
+    return EMPHASIS_LOOKS[emphasis];
+  }
+  return purpose ? ACTION_PURPOSES[purpose].variant : 'solid';
+}
+
+/**
+ * Resolves the tone and look of an action. Order for the tone: explicit `tone` (deprecated),
+ * then the purpose, then primary. See `resolveButtonLook` for the look.
+ */
+export function resolveButtonStyle({
+  emphasis,
+  pressed,
+  purpose,
+  tone,
+  variant,
+}: Pick<ButtonClassOptions, 'emphasis' | 'pressed' | 'purpose' | 'tone' | 'variant'>): {
+  tone: ButtonTone;
+  variant: ButtonLook;
+} {
+  const purposeTone = purpose ? ACTION_PURPOSES[purpose].tone : undefined;
+  const resolvedTone = tone ?? purposeTone ?? 'primary';
+
+  return {
+    tone: resolvedTone,
+    variant: resolveButtonLook({ emphasis, pressed, purpose, tone: resolvedTone, variant }),
+  };
 }
 
 /** Class string for any button-styled element. Shared by `Button` and `Link` with `asButton`. */
 export function buttonClassName({
   className,
+  emphasis,
   fullWidth = false,
+  pressed,
   purpose,
   size = 'md',
   square = false,
   tone,
   variant,
 }: ButtonClassOptions): string {
-  const style = resolveButtonStyle({ purpose, tone, variant });
+  const style = resolveButtonStyle({ emphasis, pressed, purpose, tone, variant });
 
   return joinClassNames(
     BUTTON_BASE_CLASS_NAME,
     BUTTON_TONE_CLASS_NAMES[style.tone],
-    BUTTON_VARIANT_CLASS_NAMES[style.variant],
+    BUTTON_LOOK_CLASS_NAMES[style.variant],
     BUTTON_SIZE_CLASS_NAMES[size],
     square ? 'btn-square' : undefined,
     fullWidth ? 'w-full' : undefined,
@@ -144,7 +212,7 @@ export function buttonClassName({
 
 /**
  * Reusable button component for shared UI actions across applications.
- * Resolution: explicit `tone`/`variant` win, then `purpose`, then primary/solid.
+ * The `purpose` sets the colour and `emphasis` how loud it is. Without a purpose it is solid primary.
  *
  * @example
  * ```tsx
@@ -154,14 +222,22 @@ export function buttonClassName({
  * <Button isLoading purpose="save">
  *   Saving
  * </Button>
+ * <Button emphasis="low" purpose="create">
+ *   Add another
+ * </Button>
+ * <Button aria-label="Show hidden" pressed={showHidden} purpose="toggle" onClick={toggleHidden}>
+ *   Hidden
+ * </Button>
  * ```
  */
 export const Button = ({
   children,
   className,
   disabled,
+  emphasis,
   fullWidth = false,
   isLoading = false,
+  pressed,
   purpose,
   size: sizeProp,
   square,
@@ -173,8 +249,19 @@ export const Button = ({
 
   return (
     <button
-      className={buttonClassName({ className, fullWidth, purpose, size, square, tone, variant })}
+      className={buttonClassName({
+        className,
+        emphasis,
+        fullWidth,
+        pressed,
+        purpose,
+        size,
+        square,
+        tone,
+        variant,
+      })}
       aria-busy={isLoading || undefined}
+      aria-pressed={pressed}
       disabled={disabled || isLoading}
       type="button"
       {...props}
