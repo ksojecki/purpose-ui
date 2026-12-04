@@ -1,5 +1,19 @@
 # @ksojecki/purpose-ui-docs
 
+## 0.12.0
+
+### Minor Changes
+
+- 002cf86: Rework the docs header into three groups on a light bar: the brand with its version, the site sections (Get started, Components, Theming, Changelog), and tools with one action. The theme switcher and the GitHub link are icon buttons, and Theme builder is the only filled element. Below 768px the sections move into a menu.
+- 21bc255: Redesign the docs page header: breadcrumb, title and lead with the import as a code block, a source link and one rule below. Align the CopyButton example with its input.
+  Even out the vertical rhythm of docs pages: one gap scale (40px header to body, 32px between blocks, 16px inside a block), full-width prose that lines up with examples and tables, props tables aligned to the text edge.
+  Keep the copy button on code blocks readable on narrow screens: it is a solid chip, so long lines scroll under it.
+
+### Patch Changes
+
+- 2d8a0ed: Let links to an anchor on the same page work inside docs examples, so the skip link example jumps to its target.
+- 75d9d4f: Download links in the example previews stay live, so the `DownloadButton` example saves its file.
+
 ## 0.11.0
 
 ### Patch Changes
