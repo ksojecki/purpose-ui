@@ -17,7 +17,7 @@ export function tactileTokens(scheme: Scheme, neutral: Seed): ThemeTokens {
     'elevation-2': `0 4px 10px ${ink(light ? 0.19 : 0.52)}`,
     'elevation-3': `0 8px 22px -3px ${ink(light ? 0.29 : 0.68)}`,
     'action-gradient': `linear-gradient(${top}, transparent 34%, transparent 66%, ${bottom})`,
-    'action-shadow': `${lip}, var(--elevation-1)`,
+    'action-shadow': `${lip}, inset 0 0 0 1px ${ink(0.28)}, var(--elevation-1)`,
     'action-pressed-shadow': `inset 0 1px 2px ${ink(light ? 0.24 : 0.45)}`,
     'action-press-motion': 'none',
     'choice-shadow': `${lip}, 0 1px 2px ${ink(0.26)}`,

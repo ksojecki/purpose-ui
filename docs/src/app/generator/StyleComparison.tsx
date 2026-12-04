@@ -8,6 +8,7 @@ import {
   Select,
   Switch,
 } from '@ksojecki/purpose-ui/forms';
+import { TbSettings } from '@ksojecki/purpose-ui/icons';
 import { Card, Navbar, PageHeader } from '@ksojecki/purpose-ui/layout';
 import { Dropdown } from '@ksojecki/purpose-ui/navigation';
 import { ModalWindow, type ModalWindowApi } from '@ksojecki/purpose-ui/overlays';
@@ -107,6 +108,20 @@ function ProjectFilters({
   );
 }
 
+function ProjectSettings() {
+  return (
+    <Dropdown
+      align="end"
+      trigger={<TbSettings aria-hidden />}
+      triggerLabel="Settings"
+      triggerSize="sm"
+      triggerSquare
+    >
+      <div className="p-2">Project settings</div>
+    </Dropdown>
+  );
+}
+
 function ProjectScreen() {
   const { pathname } = useLocation();
   const dialog = useRef<ModalWindowApi>(null);
@@ -129,8 +144,9 @@ function ProjectScreen() {
       <Navbar
         brandLabel="Studio"
         brandTo="#theme-styles"
+        end={<ProjectSettings />}
         items={[
-          { label: 'Projects', to: pathname },
+          { label: 'Work', to: pathname },
           { label: 'Team', onClick: () => undefined },
         ]}
       />
@@ -154,9 +170,6 @@ function ProjectScreen() {
           rows={visibleRows}
         />
         <div className="flex flex-wrap items-center gap-2">
-          <Dropdown trigger="Options" triggerSize="sm">
-            <div className="p-2">Two tasks in this project.</div>
-          </Dropdown>
           <IconButton
             emphasis="high"
             label="Add a task"
