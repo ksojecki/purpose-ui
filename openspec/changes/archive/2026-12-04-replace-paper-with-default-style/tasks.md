@@ -66,4 +66,4 @@
 - [x] 7.2 Keyboard pass: focus visible on buttons, links, fields, checkboxes, menus, navbar and dialogs; screen reader check that Alert and Toast roles and live regions are unchanged and alert icons are not announced
 - [x] 7.3 Commit inspected screenshots under `docs/screenshots/default-style/` (light, dark, 375px), including alerts, toasts and SegmentedControl
 - [x] 7.4 Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm pack`, `pnpm test:bins`, `pnpm docs:test`
-- [ ] 7.5 Archive the change in the same pull request
+- [x] 7.5 Archive the change in the same pull request
