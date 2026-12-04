@@ -63,7 +63,7 @@ export function PasswordInput({
     caretRef.current = null;
     input.focus();
     input.setSelectionRange(caret.start, caret.end);
-  }, [visible]);
+  });
 
   const toggle = (pressed: boolean) => {
     const input = inputRef.current;

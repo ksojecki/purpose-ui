@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { IconButton } from '../actions/IconButton';
 import { TbSearch, TbX } from '../icons';
 import { joinClassNames } from '../internal/classNames';
@@ -35,32 +43,26 @@ const INPUT_SIZE_CLASS_NAMES: Record<ControlSize, string> = {
   lg: 'input-lg',
 };
 
-/**
- * Search field with a debounced `onSearch`, a clear button and the `search` landmark.
- * Enter searches at once. Escape or the clear button empties the field and keeps focus in it.
- *
- * @example
- * ```tsx
- * <SearchInput label="Search transactions" onSearch={setQuery} />
- * ```
- */
-export function SearchInput({
-  defaultValue = '',
-  onSearch,
-  debounceMs = 300,
-  clearLabel = 'Clear search',
-  label,
-  hint,
-  error,
-  controlSize = 'md',
-  fullWidth = true,
-  className,
-  id,
-  'aria-describedby': callerDescribedBy,
-  ...props
-}: SearchInputProps) {
-  const generatedId = useId();
-  const controlId = id ?? generatedId;
+function frameClassNames(
+  controlSize: ControlSize,
+  fullWidth: boolean,
+  error: string | undefined,
+  className: string | undefined,
+) {
+  return joinClassNames(
+    'input items-center gap-2',
+    INPUT_SIZE_CLASS_NAMES[controlSize],
+    error ? 'input-error' : undefined,
+    fullWidth ? 'w-full' : undefined,
+    className,
+  );
+}
+
+function useDebouncedSearch(
+  defaultValue: string,
+  onSearch: (text: string) => void,
+  debounceMs: number,
+) {
   const [text, setText] = useState(defaultValue);
   const inputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -88,6 +90,41 @@ export function SearchInput({
     timerRef.current = setTimeout(() => onSearchRef.current(next), debounceMs);
   };
 
+  return { text, setText, inputRef, handleChange, searchNow };
+}
+
+/**
+ * Search field with a debounced `onSearch`, a clear button and the `search` landmark.
+ * Enter searches at once. Escape or the clear button empties the field and keeps focus in it.
+ *
+ * @example
+ * ```tsx
+ * <SearchInput label="Search transactions" onSearch={setQuery} />
+ * ```
+ */
+export function SearchInput({
+  defaultValue = '',
+  onSearch,
+  debounceMs = 300,
+  clearLabel = 'Clear search',
+  label,
+  hint,
+  error,
+  controlSize = 'md',
+  fullWidth = true,
+  className,
+  id,
+  'aria-describedby': callerDescribedBy,
+  ...props
+}: SearchInputProps) {
+  const generatedId = useId();
+  const controlId = id ?? generatedId;
+  const { text, setText, inputRef, handleChange, searchNow } = useDebouncedSearch(
+    defaultValue,
+    onSearch,
+    debounceMs,
+  );
+
   const clear = () => {
     setText('');
     searchNow('');
@@ -109,15 +146,7 @@ export function SearchInput({
   };
 
   const frame = (
-    <div
-      className={joinClassNames(
-        'input items-center gap-2',
-        INPUT_SIZE_CLASS_NAMES[controlSize],
-        error ? 'input-error' : undefined,
-        fullWidth ? 'w-full' : undefined,
-        className,
-      )}
-    >
+    <div className={frameClassNames(controlSize, fullWidth, error, className)}>
       <TbSearch aria-hidden="true" className="shrink-0 text-base-content/70" />
       <input
         {...props}
@@ -138,17 +167,35 @@ export function SearchInput({
   );
 
   return (
-    <div role="search">
-      {label ? (
-        <Field controlId={controlId} error={error} hint={hint} label={label}>
-          {frame}
-        </Field>
-      ) : (
-        <>
-          {frame}
-          <FieldMessages controlId={controlId} error={error} hint={hint} />
-        </>
-      )}
-    </div>
+    <search>
+      <SearchField controlId={controlId} error={error} hint={hint} label={label}>
+        {frame}
+      </SearchField>
+    </search>
+  );
+}
+
+function SearchField({
+  controlId,
+  label,
+  hint,
+  error,
+  children,
+}: {
+  controlId: string;
+  label?: string;
+  hint?: string;
+  error?: string;
+  children: ReactNode;
+}) {
+  return label ? (
+    <Field controlId={controlId} error={error} hint={hint} label={label}>
+      {children}
+    </Field>
+  ) : (
+    <>
+      {children}
+      <FieldMessages controlId={controlId} error={error} hint={hint} />
+    </>
   );
 }

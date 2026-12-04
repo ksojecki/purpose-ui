@@ -11,9 +11,11 @@ describe('SearchInput', () => {
   });
 
   it('renders a search landmark with a labelled search input', () => {
-    render(<SearchInput label="Search" onSearch={vi.fn<(text: string) => void>()} />);
+    const { container } = render(
+      <SearchInput label="Search" onSearch={vi.fn<(text: string) => void>()} />,
+    );
 
-    expect(screen.getByRole('search')).toBeInTheDocument();
+    expect(container.querySelector('search')).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Search' })).toBeInTheDocument();
   });
 
