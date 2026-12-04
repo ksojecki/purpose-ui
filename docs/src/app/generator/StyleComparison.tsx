@@ -10,7 +10,7 @@ import {
   type Scheme,
 } from '@ksojecki/purpose-ui/theme-generator';
 import { Heading } from '@ksojecki/purpose-ui/typography';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { previewStyle } from './generatorConfig';
 
@@ -33,6 +33,7 @@ const rows = [
 
 function ProjectScreen() {
   const { pathname } = useLocation();
+  const statusId = useId();
   const dialog = useRef<ModalWindowApi>(null);
   const [view, setView] = useState('all');
 
@@ -57,20 +58,27 @@ function ProjectScreen() {
           title="Projects"
         />
         <Card>
-          <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-col gap-3">
             <Input className="w-36" controlSize="sm" label="Search" placeholder="Find a task" />
-            <Select controlSize="sm" fullWidth={false} label="Status">
-              <option>Any status</option>
-              <option>Ready</option>
-            </Select>
-            <SegmentedControl
-              label="Tasks to show"
-              onChange={setView}
-              options={views}
-              size="sm"
-              value={view}
-            />
-            <Switch defaultChecked label="Assigned" />
+            <div className="flex flex-col gap-2">
+              <label className="text-xs font-semibold" htmlFor={statusId}>
+                Status
+              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <Select controlSize="sm" fullWidth={false} id={statusId}>
+                  <option>Any status</option>
+                  <option>Ready</option>
+                </Select>
+                <SegmentedControl
+                  label="Tasks to show"
+                  onChange={setView}
+                  options={views}
+                  size="sm"
+                  value={view}
+                />
+                <Switch defaultChecked label="Assigned" />
+              </div>
+            </div>
           </div>
         </Card>
         <DataTable
