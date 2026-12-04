@@ -1,9 +1,9 @@
-import { PageHeader } from '@ksojecki/purpose-ui/layout';
-import { Link } from '@ksojecki/purpose-ui/navigation';
+import importSnippets from 'virtual:import-snippets';
 import { Heading } from '@ksojecki/purpose-ui/typography';
 import { GROUPS } from '../content/groups';
-import type { ComponentPage, DocsHeading } from '../content/manifest';
+import { COMPONENTS_PATH, type ComponentPage, type DocsHeading } from '../content/manifest';
 import { DocsArticle } from '../layout/DocsArticle';
+import { DocsPageHeader } from '../layout/DocsPageHeader';
 import { MdxBody } from '../mdx/MdxBody';
 import { REPOSITORY_URL } from '../projectConfig';
 import { componentDoc } from '../props/propsData';
@@ -25,22 +25,21 @@ export function propsHeadings(components: string[]): DocsHeading[] {
 
 export function ComponentView({ page }: { page: ComponentPage }) {
   const groupLabel = GROUPS.find((group) => group.id === page.group)?.label;
-  const importCode = `import { ${page.components.join(', ')} } from '@ksojecki/purpose-ui/${page.group}';`;
   const sourceUrl = `${REPOSITORY_URL}/blob/main/${componentDoc(page.components[0]).file}`;
+  const groupPath = `${COMPONENTS_PATH}#${page.group}`;
 
   return (
     <DocsArticle
       header={
-        <PageHeader
-          actions={
-            <Link asButton purpose="neutral" size="sm" to={sourceUrl}>
-              Source
-            </Link>
-          }
-          appearance="plain"
+        <DocsPageHeader
+          breadcrumbs={[
+            { label: 'Components', to: COMPONENTS_PATH },
+            { label: groupLabel ?? page.group, to: groupPath },
+            { label: page.title },
+          ]}
           description={page.description}
-          eyebrow={groupLabel}
-          meta={<code className="text-sm break-words">{importCode}</code>}
+          importSnippet={importSnippets[page.id]}
+          sourceUrl={sourceUrl}
           title={page.title}
         />
       }
@@ -52,7 +51,7 @@ export function ComponentView({ page }: { page: ComponentPage }) {
           Props
         </Heading>
         {page.components.map((name) => (
-          <div className="flex flex-col gap-3" key={name}>
+          <div className="flex flex-col gap-4" key={name}>
             {page.components.length > 1 ? (
               <Heading id={propsHeadingId(name)} level={3}>
                 {name}

@@ -9,7 +9,9 @@ export default function CopyButtonBasic() {
       <div className="min-w-0 flex-1">
         <Input label="Share link" readOnly value={shareUrl} />
       </div>
-      <CopyButton label="Copy share link" value={shareUrl} />
+      <div className="pb-1">
+        <CopyButton label="Copy share link" value={shareUrl} />
+      </div>
     </div>
   );
 }

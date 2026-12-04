@@ -31,11 +31,11 @@ export function Example({ name }: { name: string }) {
   }
 
   return (
-    <figure className="flex flex-col py-2">
-      <div className="py-4" data-example-preview onClickCapture={stayOnPage}>
+    <figure className="flex flex-col gap-4">
+      <div className="pt-2" data-example-preview onClickCapture={stayOnPage}>
         <Preview />
       </div>
-      <Divider className="my-2" />
+      <Divider className="my-0" />
       <CodeBlock html={code.html} language="tsx" source={code.source} />
     </figure>
   );

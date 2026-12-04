@@ -7,11 +7,11 @@ import { componentDoc } from './propsData';
 export function PropsTable({ of }: { of: string }) {
   const doc = componentDoc(of);
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {doc.props.length === 0 ? (
         <Paragraph tone="muted">{of} has no props of its own.</Paragraph>
       ) : (
-        <Table label={`${of} props`} tableSize="sm">
+        <Table className="[&_tr>:first-child]:pl-0" label={`${of} props`} tableSize="sm">
           <thead>
             <tr>
               <th scope="col">Prop</th>
