@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { generateTheme, parseThemeConfig, themeCss } from '@ksojecki/purpose-ui/theme-generator';
 import { resolve } from 'node:path';
+import { PACKAGE_VERSION } from '../projectConfig';
 import {
   configFromHash,
   configJson,
@@ -22,6 +24,21 @@ describe('generator config', () => {
   it('round-trips a share link', () => {
     expect(configFromHash(shareHash(pinned))).toEqual({ ok: true, config: pinned });
     expect(configFromHash('#other=1')).toBeUndefined();
+  });
+
+  it.each([undefined, 'tactile'] as const)('round-trips saved and shared style %s', (style) => {
+    const config = { ...pinned, ...(style ? { style } : {}) };
+    expect(readConfigText(configJson(config))).toEqual({ ok: true, config });
+    expect(configFromHash(shareHash(config))).toEqual({ ok: true, config });
+  });
+
+  it('exports Tactile CSS in the CLI format from the saved config', () => {
+    const config = { ...pinned, style: 'tactile' } as const;
+    const parsed = parseThemeConfig(JSON.parse(configJson(config)));
+    expect(generated(config).css).toBe(
+      themeCss(generateTheme(parsed), { version: PACKAGE_VERSION }),
+    );
+    expect(generated(config).css?.match(/--action-shadow:/g)).toHaveLength(2);
   });
 
   it('reports located errors for an invalid file', () => {

@@ -21,7 +21,8 @@ export interface SegmentedControlProps {
   value: string;
 }
 
-const TRACK_CLASS_NAME = 'gap-0.5 rounded-field border border-(--control-border) bg-base-200 p-0.5';
+const TRACK_CLASS_NAME =
+  'segmented-track gap-0.5 rounded-field border border-(--control-border) bg-base-200 p-0.5';
 // The track's 1px border and 2px padding come out of each option, so the control is as tall as a Button of the same size.
 const OPTION_CLASS_NAME = 'h-[calc(var(--size)-6px)]';
 

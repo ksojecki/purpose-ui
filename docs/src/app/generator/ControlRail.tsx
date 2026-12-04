@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import {
   SEED_ROLES,
   STATUS_ROLES,
+  isOneOf,
+  THEME_STYLES,
   type ThemeConfigInput,
 } from '@ksojecki/purpose-ui/theme-generator';
 import { BaseSliders } from './BaseSliders';
@@ -42,6 +44,11 @@ function wheelChange(
 }
 
 type LayoutColor = NonNullable<ThemeConfigInput['navbarColor']>;
+
+const THEME_STYLE_OPTIONS = [
+  { value: 'default', label: 'Default' },
+  { value: 'tactile', label: 'Tactile' },
+];
 
 const LAYOUT_COLOR_OPTIONS = [
   { value: 'neutral', label: 'Neutral' },
@@ -92,6 +99,22 @@ function KeptValuesNote({ config }: { config: ThemeConfigInput }) {
   return <p className="text-sm">Has {kept.join(' and ')}, kept from the loaded config.</p>;
 }
 
+function ThemeStyleControl({ config, onChange }: Pick<RailProps, 'config' | 'onChange'>) {
+  return (
+    <SegmentedControl
+      label="Theme style"
+      onChange={(style) => {
+        if (isOneOf(THEME_STYLES, style)) {
+          onChange({ ...config, style });
+        }
+      }}
+      options={THEME_STYLE_OPTIONS}
+      size="sm"
+      value={config.style ?? 'default'}
+    />
+  );
+}
+
 /** Every theme control in one column: wheel, harmony, sliders, seeds, status colours, shape and navbar. */
 export function ControlRail({ config, onChange, seeds }: RailProps) {
   const handles = wheelHandles(config, seeds);
@@ -104,6 +127,7 @@ export function ControlRail({ config, onChange, seeds }: RailProps) {
 
   return (
     <div className="flex flex-col gap-4">
+      <ThemeStyleControl config={config} onChange={onChange} />
       <ColorWheel
         className="items-center"
         handles={handles}

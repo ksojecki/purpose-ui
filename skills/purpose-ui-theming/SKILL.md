@@ -45,6 +45,8 @@ npx purpose-ui-theme check purpose-ui.theme.json -o src/<name>.theme.css   # in 
 
 A config can name one colour and a harmony instead of every seed: `"harmony": { "base": "#2f6b7a", "scheme": "triadic" }` (monochromatic, analogous, complementary, split-complementary, triadic, tetradic). Seeds set in `colors` stay as written. Needs `>=0.5.0`.
 
+Set `"style": "tactile"` to use raised actions, recessed fields and stronger panel shadows in both schemes. Omitted style selects Default. Each style accepts the same per-scheme overrides, including the action, panel and navbar shadow tokens.
+
 ## Themes users pick
 
 For a per-user theme in app settings, use `@ksojecki/purpose-ui/theming` instead of a build step:

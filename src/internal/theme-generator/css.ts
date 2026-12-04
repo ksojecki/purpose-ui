@@ -1,10 +1,46 @@
 import type { GeneratedTheme } from './derive';
 import type { Scheme } from './roles';
-import { THEME_TOKENS } from './tokens';
+import { isOneOf } from './configChecks';
+import { THEME_DEPTH_TOKENS, THEME_TOKENS } from './tokens';
 
 export interface ThemeCssMeta {
   /** Package version that generated the file, written to the header. */
   version: string;
+}
+
+function hasTopLevelComma(value: string) {
+  // Match strings, escapes and comments as a whole so their punctuation never changes depth.
+  const punctuation =
+    /\\[\s\S]|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\/\*[\s\S]*?\*\/|[()[\],]/g;
+  let depth = 0;
+  for (const [part] of value.matchAll(punctuation)) {
+    if (part === '(' || part === '[') {
+      depth += 1;
+    } else if (part === ')' || part === ']') {
+      depth -= 1;
+    } else if (part === ',' && depth === 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Tailwind splits unquoted lists and drops declaration priority from plugin options. */
+function pluginValue(value: string) {
+  if (!/!\s*important$/i.test(value) && !hasTopLevelComma(value)) {
+    return value;
+  }
+  // CSS permits a line break in a quoted value only when escaped.
+  const list = value.replace(/\\(?:\r\n|[\s\S])|\r\n|[\r\n\f]/g, (part) =>
+    part.startsWith('\\') ? part : ' ',
+  );
+  if (!list.includes('"')) {
+    return '"' + list + '"';
+  }
+  if (!list.includes("'")) {
+    return "'" + list + "'";
+  }
+  return value;
 }
 
 function block(theme: GeneratedTheme, scheme: Scheme) {
@@ -26,7 +62,8 @@ function block(theme: GeneratedTheme, scheme: Scheme) {
     if (token === 'radius-selector' || token === 'paper-dark') {
       lines.push('');
     }
-    lines.push(`  --${token}: ${value};`);
+    const serializeList = theme.style === 'tactile' || isOneOf(THEME_DEPTH_TOKENS, token);
+    lines.push(`  --${token}: ${serializeList ? pluginValue(value) : value};`);
   }
   lines.push('}');
   return lines.join('\n');

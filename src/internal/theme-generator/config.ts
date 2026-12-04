@@ -11,10 +11,11 @@ import {
   type Scheme,
   type SeedRole,
   type StatusRole,
+  type ThemeStyle,
 } from './roles';
 import { isHexColor, normalizeHex } from '../hex';
 import { HARMONY_SCHEMES, harmonySeeds, type ThemeHarmony } from './harmony';
-import { isObject, isOneOf, unknownKeys, type Issues } from './configChecks';
+import { isObject, isOneOf, unknownKeys, type Issues, type ThemeConfigIssue } from './configChecks';
 import { parseLayout } from './layoutConfig';
 import { THEME_TOKENS } from './tokens';
 
@@ -22,7 +23,7 @@ export * from './roles';
 export { HARMONY_SCHEMES, harmonySeeds, type HarmonyScheme, type ThemeHarmony } from './harmony';
 export { isHexColor, normalizeHex } from '../hex';
 
-export { isOneOf } from './configChecks';
+export { isOneOf, type ThemeConfigIssue } from './configChecks';
 
 export const THEME_CONFIG_VERSION = 1;
 export const THEME_CONFIG_SCHEMA_URL = 'https://sojecki.pl/ui/theme-config.schema.json';
@@ -47,6 +48,8 @@ export interface ThemeConfig {
   version: 1;
   /** Light theme name; the dark theme is `<name>-dark`. */
   name: string;
+  /** Visual treatment for both schemes. @default 'default' */
+  style?: ThemeStyle;
   /** Base colour and scheme that derive every seed missing from `colors`. */
   harmony?: ThemeHarmony;
   /** Seed colours as hex. Status colours default to the generic palette's hues. */
@@ -75,12 +78,6 @@ export interface ThemeConfig {
  */
 export interface ThemeConfigInput extends Omit<ThemeConfig, 'colors'> {
   colors?: Partial<Record<SeedRole | StatusRole, string>>;
-}
-
-export interface ThemeConfigIssue {
-  /** JSON path of the invalid field, such as `colors.primary`. Empty for the document itself. */
-  path: string;
-  message: string;
 }
 
 export class ThemeConfigError extends Error {
@@ -115,6 +112,7 @@ const TOP_LEVEL_KEYS = [
   '$schema',
   'version',
   'name',
+  'style',
   'harmony',
   'colors',
   'contrast',

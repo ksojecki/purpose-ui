@@ -14,6 +14,7 @@ export { themeCss, type ThemeCssMeta } from '../internal/theme-generator/css';
 export {
   OPAQUE_COLOR_TOKENS,
   THEME_TOKENS,
+  THEME_DEPTH_TOKENS,
   type ThemeToken,
   type ThemeTokens,
 } from '../internal/theme-generator/tokens';

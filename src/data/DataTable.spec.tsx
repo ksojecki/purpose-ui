@@ -13,6 +13,13 @@ const rows: Row[] = [
 ];
 
 describe('DataTable', () => {
+  it('puts the depth hook on the labelled scrolling region', () => {
+    render(<DataTable label="Accounts" rows={rows} wrapperClassName="custom-frame" />);
+    const region = screen.getByRole('region', { name: 'Accounts' });
+    expect(region).toHaveClass('data-table-frame', 'custom-frame');
+    expect(within(region).getByRole('table')).toBeInTheDocument();
+  });
+
   it('infers columns and humanised headers from the first row', () => {
     render(<DataTable aria-label="Accounts" rows={rows} />);
 

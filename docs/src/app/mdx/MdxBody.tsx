@@ -4,6 +4,7 @@ import { Table } from '@ksojecki/purpose-ui/data';
 import type { ComponentType, ReactNode } from 'react';
 import { CodeBlock, type CodeBlockProps } from '../code/CodeBlock';
 import { Example } from '../examples/Example';
+import { StyleComparison } from '../generator/StyleComparison';
 import { ThemeGenerator } from '../generator/ThemeGenerator';
 import { DocsLink } from './DocsLink';
 
@@ -43,6 +44,7 @@ export const mdxComponents = {
     <Table className="[&_tr>:first-child]:pl-0">{children}</Table>
   ),
   ProseSection,
+  StyleComparison,
   ThemeGenerator,
 };
 

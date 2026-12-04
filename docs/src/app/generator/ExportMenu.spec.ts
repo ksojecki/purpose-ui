@@ -12,6 +12,8 @@ describe('ExportMenu snippets', () => {
     const imports = stylesheetImports('acme');
 
     expect(imports).toContain("@import './acme.theme.css';");
+    expect(imports).toContain("@import '@ksojecki/purpose-ui/theme.css';");
+    expect(imports).not.toContain('styles/generic.css');
     expect(imports).not.toContain('npx');
   });
 });

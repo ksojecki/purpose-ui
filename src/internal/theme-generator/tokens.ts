@@ -5,6 +5,17 @@ const ROLES = [...SEED_ROLES, ...STATUS_ROLES];
 /** Slots of the categorical chart palette, `--chart-1` to `--chart-6`. */
 export const CHART_SLOTS = [1, 2, 3, 4, 5, 6] as const;
 
+export const THEME_DEPTH_TOKENS = [
+  'action-shadow',
+  'action-gradient',
+  'action-pressed-shadow',
+  'action-press-motion',
+  'choice-shadow',
+  'recessed-shadow',
+  'panel-shadow',
+  'navbar-shadow',
+] as const;
+
 /** Generated tokens (without `--`), in the order the built-in `themes/*.css` palettes list them. */
 export const THEME_TOKENS = [
   ...ROLES.flatMap((role) => [`color-${role}`, `color-${role}-content`]),
@@ -39,6 +50,7 @@ export const THEME_TOKENS = [
   'highlight-share',
   'heading-ink',
   'nav-marker',
+  ...THEME_DEPTH_TOKENS,
 ] as const;
 
 export type ThemeToken = (typeof THEME_TOKENS)[number];

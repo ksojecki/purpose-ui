@@ -8,11 +8,12 @@ import {
   type ContrastPair,
 } from './contrast';
 import { DEFAULT_TINT, type RadiusValues, type Scheme, type ThemeConfig } from './config';
-import { SCHEMES, SEED_ROLES, STATUS_ROLES, type ColorRole } from './roles';
+import { SCHEMES, SEED_ROLES, STATUS_ROLES, type ColorRole, type ThemeStyle } from './roles';
 import { chartTokens } from './chartTokens';
 import { inkTokens, shareTokens } from './inkTokens';
 import { navbarTokens } from './navbarTokens';
 import { contentFor, nearestPassing, seedOf, walk, type Seed } from './lightness';
+import { tactileTokens } from './tactileTokens';
 import type { ThemeTokens } from './tokens';
 
 /** Dark fills start at `DARK_FILL_BASE + DARK_FILL_SLOPE × seed L`, so lighter seeds stay lighter in dark. */
@@ -50,6 +51,7 @@ export type { ContrastPair };
 
 export interface GeneratedTheme {
   name: string;
+  style?: ThemeStyle;
   light: ThemeTokens;
   dark: ThemeTokens;
   report: ContrastPair[];
@@ -263,6 +265,7 @@ function deriveScheme(config: ThemeConfig, scheme: Scheme): ThemeTokens {
     ...inkTokens(roles, ctx),
     ...chartTokens(config.colors, scheme, ctx.threshold),
     ...headingTokens(config),
+    ...(config.style === 'tactile' ? tactileTokens(ctx.scheme, ctx.neutral) : {}),
     ...shareTokens(scheme, {
       accent: roles['color-accent'] ?? ctx.base100,
       base100: ctx.base100,
@@ -337,6 +340,7 @@ export function generateTheme(config: ThemeConfig): GeneratedTheme {
   const [light, dark] = SCHEMES.map((scheme) => deriveScheme(config, scheme));
   return {
     name: config.name,
+    ...(config.style === 'tactile' ? { style: config.style } : {}),
     light,
     dark,
     report: [...contrastReport(config, 'light', light), ...contrastReport(config, 'dark', dark)],

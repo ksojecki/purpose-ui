@@ -10,6 +10,9 @@ export type RadiusPreset = (typeof RADIUS_PRESETS)[number];
 export type Scheme = (typeof SCHEMES)[number];
 export type ContrastTarget = 'AA' | 'AAA';
 
+export const THEME_STYLES = ['default', 'tactile'] as const;
+export type ThemeStyle = (typeof THEME_STYLES)[number];
+
 /** `strong` is a dark navbar in both schemes; `light` is a pale one with dark text. */
 export const NAVBAR_STYLES = ['plain', 'light', 'strong'] as const;
 export type NavbarStyle = (typeof NAVBAR_STYLES)[number];

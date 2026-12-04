@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { compile } from 'tailwindcss';
 import { defaultThemeConfig } from './config';
 import { themeCss } from './css';
-import { generateTheme } from './derive';
+import { generateTheme, type GeneratedTheme } from './derive';
 
 const meta = { version: '0.4.0' };
 
@@ -9,10 +11,21 @@ function tokenOrder(css: string) {
   return [...css.matchAll(/--([a-z0-9-]+):/g)].map((match) => match[1]);
 }
 
+async function compileTheme(theme: GeneratedTheme) {
+  const output = await compile(themeCss(theme, meta), {
+    async loadModule(id, base) {
+      return { path: id, base, module: (await import(id)).default };
+    },
+  });
+  return output.build([]);
+}
+
 describe('themeCss', () => {
-  it('is byte-identical across runs', () => {
-    expect(themeCss(generateTheme(defaultThemeConfig), meta)).toBe(
-      themeCss(generateTheme(structuredClone(defaultThemeConfig)), meta),
+  it.each([undefined, 'default'] as const)('preserves pre-Tactile CSS with style %s', (style) => {
+    const css = themeCss(generateTheme({ ...defaultThemeConfig, style }), meta);
+    // CLI output for the starter config before Tactile, with the version pinned to meta above.
+    expect(createHash('sha256').update(css).digest('hex')).toBe(
+      'dcd24c199893ab9064e5caa73be721655de75bbec370bb810e9fa57572acf1ea',
     );
   });
 
@@ -27,6 +40,52 @@ describe('themeCss', () => {
     expect(css).toContain(
       '@plugin "daisyui/theme" {\n  name: \'acme-dark\';\n  default: false;\n  prefersdark: true;\n  color-scheme: dark;',
     );
+  });
+
+  it.each(['default', 'tactile'] as const)('compiles layered shadows for %s', async (style) => {
+    const override = 'inset 0 1px 0 white,\n0 2px 3px black';
+    const theme = generateTheme({
+      ...defaultThemeConfig,
+      style,
+      overrides: { light: { 'action-shadow': override } },
+    });
+    expect(await compileTheme(theme)).toContain(
+      `--action-shadow: inset 0 1px 0 white, 0 2px 3px black;`,
+    );
+  });
+
+  it('accepts a multiline function with internal commas in a Tactile override', async () => {
+    const theme = generateTheme({
+      ...defaultThemeConfig,
+      style: 'tactile',
+      overrides: { dark: { 'overlay-scrim': 'rgba(0, 0, 0,\n0.5)' } },
+    });
+    const compiled = await compileTheme(theme);
+    expect(compiled).toMatch(/--overlay-scrim: rgba\(0, 0, 0,\s*0\.5\);/);
+  });
+
+  it.each(['0 1px 2px rgb(0, 0, 0)', 'none'])(
+    'preserves priority for the Tactile override %s',
+    async (shadow) => {
+      const override = shadow + ' !important';
+      const theme = generateTheme({
+        ...defaultThemeConfig,
+        style: 'tactile',
+        overrides: { light: { 'action-shadow': override } },
+      });
+      expect(await compileTheme(theme)).toContain('--action-shadow: ' + override + ';');
+    },
+  );
+
+  it('preserves the layered Tactile defaults through Tailwind and daisyUI', async () => {
+    const theme = generateTheme({ ...defaultThemeConfig, style: 'tactile' });
+    const compiled = await compileTheme(theme);
+    expect(compiled).toContain(`--paper-shadow: ${theme.light['paper-shadow']};`);
+    expect(compiled).toContain(`--action-shadow: ${theme.dark['action-shadow']};`);
+    expect(compiled).toContain(`--action-gradient: ${theme.light['action-gradient']};`);
+    expect(compiled).toContain(`--action-gradient: ${theme.dark['action-gradient']};`);
+    expect(compiled).toContain(`--choice-shadow: ${theme.light['choice-shadow']};`);
+    expect(compiled).toContain(`--navbar-shadow: ${theme.dark['navbar-shadow']};`);
   });
 
   it('lists tokens in the order of the built-in palettes', () => {

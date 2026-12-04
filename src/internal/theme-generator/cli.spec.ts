@@ -35,6 +35,32 @@ describe('purpose-ui-theme', () => {
     expect(read('theme.css')).toContain('purpose-ui-theme 9.9.9');
   });
 
+  it.each([undefined, 'default', 'tactile'])('builds style %s', async (style) => {
+    const config = {
+      version: 1,
+      name: 'studio',
+      style,
+      harmony: { base: '#2f6b7a', scheme: 'triadic' },
+    };
+    writeFileSync(join(cwd, 'studio.json'), JSON.stringify(config));
+    expect(await run('build', 'studio.json', '-o', 'theme.css')).toBe(EXIT.ok);
+    expect(read('theme.css').match(/--action-shadow:/g) ?? []).toHaveLength(
+      style === 'tactile' ? 2 : 0,
+    );
+  });
+
+  it('rejects an unsupported style in a config', async () => {
+    const config = {
+      version: 1,
+      name: 'studio',
+      style: 'glossy',
+      harmony: { base: '#2f6b7a', scheme: 'triadic' },
+    };
+    writeFileSync(join(cwd, 'studio.json'), JSON.stringify(config));
+    expect(await run('build', 'studio.json', '-o', 'theme.css')).toBe(EXIT.invalid);
+    expect(err.join('\n')).toContain('style: Expected');
+  });
+
   it('build accepts a harmony-only config', async () => {
     writeFileSync(
       join(cwd, 'harmony.json'),
