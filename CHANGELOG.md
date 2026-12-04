@@ -1,5 +1,38 @@
 # @ksojecki/purpose-ui
 
+## 0.12.0
+
+### Minor Changes
+
+- 899bc44: Add one component per action that brings behaviour: `PrintButton`, `DownloadButton`, `ExportMenu`, `ShareButton`, `RefreshButton`, `RetryButton`, `BackButton`, `CloseButton`, `ToggleButton` and, in `navigation`, `BackLink`. `ModalWindow` and `Drawer` now render their close control with `CloseButton`. `EditButton`, `DeleteButton` and `NewButton` are deprecated in favour of `IconButton` with a `purpose`.
+- 13f0f22: Ship `catalog.json`, a list of every exported component with its export group, intents, accepted purposes and required props, built from the new `@intent` JSDoc tag. Add `purpose-ui-skills catalog [--intent <text>]` to print it, and an "I want to" table at the top of the `purpose-ui` usage skill.
+- 2d8a0ed: Add `PeriodNavigator`, `SkipLink` and `ExternalLink` to `navigation`, and `PageActions`, `PrintOnly` and `ScreenOnly` to `layout`. `PublicLayout` renders a skip link and gives its `<main>` the id `main`. `theme.css` gains print styles: printed pages drop the navbar, side navigation, footer, page actions and toasts, and use black text on white in every palette.
+- b1445ab: Add `SearchInput` and `PasswordInput` to `forms`. `SearchInput` debounces `onSearch`, clears on Escape and sits in a search landmark. `PasswordInput` shows and hides the password and keeps the caret.
+- b52ebe8: Add `ErrorState` and `LoadingState` to `feedback`, `ConfirmDialog` and `UnsavedChangesGuard` to `overlays`, and `Amount` and `Delta` to `data`. `Metric` takes a `delta`.
+
+  `Metric` colours its `tone` value with the role ink (`--color-<role>-ink`) instead of the role fill, so the text meets the contrast target on pale palettes. The colour changes: ink is darker than the fill on light palettes and lighter on dark ones.
+
+- ff0cf9c: `NewButton` is now a soft secondary button, the same as `IconButton purpose="create"`. It was soft primary. Pass `tone="primary"` to keep the old look. `EditButton` and `DeleteButton` take their colour from the `edit` and `delete` purposes and look the same as before.
+
+  A ghost button stays solid unless you set `variant`, on every action component, not only the icon wrappers.
+
+  The Theming guide and the usage skill describe what each colour role means and allow one solid primary action per page header, form or dialog.
+
+- 02b0d0c: Action purposes cover more intents. `ActionPurpose` gains `proceed` (a forward step, solid primary), `back` (default tone), `dismiss` (ghost), `retry`, `utility` and `toggle` (soft neutral). `retry` is neutral, so a retry button no longer needs the error colour.
+
+  `Button`, `IconButton`, `ExpandToggle` and `Link asButton` take `emphasis`: `high` is solid, `normal` is soft and `low` has no fill and shows the role's ink as text. `Button` and `IconButton` take `pressed` for the `toggle` purpose, which sets `aria-pressed` and renders solid while pressed.
+
+  `IconButton` shows a default icon for `save`, `confirm`, `proceed`, `create`, `edit`, `retry`, `delete`, `cancel`, `back` and `dismiss`, so `icon` is optional for them. Its props are a union: `utility`, `toggle`, `neutral` and no purpose still need an `icon`. The `back` and `proceed` arrows turn around in right-to-left text.
+
+  A text `Link` always uses the primary link ink, whatever `purpose` it gets.
+
+  `tone` and `variant` on these components are deprecated and keep working. Use `purpose` and `emphasis` instead; a later release removes them.
+
+### Patch Changes
+
+- cf7a3fb: Hide the icon of the intent actions (`PrintButton`, `DownloadButton`, `ShareButton`, `RefreshButton`, `RetryButton`, `BackButton`, `CloseButton`, `ToggleButton`) from assistive technology, so a screen reader reads the label without announcing a graphic.
+- 8f1f513: Describe `Status` `size` and the `Carousel` button labels in the props tables, and drop the backticks from the `Rating` `value` description, which the tables show literally.
+
 ## 0.11.0
 
 ### Minor Changes
