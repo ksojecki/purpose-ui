@@ -4,7 +4,7 @@ import { Checkbox } from '@ksojecki/purpose-ui/forms';
 import { UnsavedChangesGuard, type NavigationBlocker } from '@ksojecki/purpose-ui/overlays';
 
 export default function UnsavedChangesGuardBasic() {
-  const [isDirty, setIsDirty] = useState(true);
+  const [isDirty, setIsDirty] = useState(false);
   const [blocked, setBlocked] = useState(false);
 
   // A router builds this object; here a button stands in for a blocked navigation.

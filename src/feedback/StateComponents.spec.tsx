@@ -78,4 +78,22 @@ describe('LoadingState', () => {
 
     expect(screen.getByText('Old rows').parentElement).toHaveAttribute('aria-busy', 'true');
   });
+
+  it('keeps the status outside the busy region so it is announced', () => {
+    render(
+      <LoadingState label="Refreshing">
+        <p>Old rows</p>
+      </LoadingState>,
+    );
+
+    const busy = screen.getByText('Old rows').parentElement;
+    expect(busy).toHaveAttribute('aria-busy', 'true');
+    expect(busy).not.toContainElement(screen.getByRole('status'));
+  });
+
+  it('sets no aria-busy without children', () => {
+    const { container } = render(<LoadingState />);
+
+    expect(container.querySelector('[aria-busy]')).toBeNull();
+  });
 });

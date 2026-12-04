@@ -9,4 +9,4 @@ components: [LoadingState]
 
 <Example name="loading-state/basic" />
 
-Give it `children`, such as the previous rows, and the region around them gets `aria-busy="true"`. Use [Spinner](../spinner/) and [Skeleton](../skeleton/) directly for loading inside a control or a single block.
+Give it `children`, such as the previous rows, and they are wrapped in an `aria-busy="true"` region. The status stays outside it, so the announcement is not deferred. Use [Spinner](../spinner/) and [Skeleton](../skeleton/) directly for loading inside a control or a single block.
