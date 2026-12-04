@@ -64,6 +64,19 @@ describe('themeCss', () => {
     expect(compiled).toMatch(/--overlay-scrim: rgba\(0, 0, 0,\s*0\.5\);/);
   });
 
+  it.each(['0 1px 2px rgb(0, 0, 0)', 'none'])(
+    'preserves priority for the Tactile override %s',
+    async (shadow) => {
+      const override = shadow + ' !important';
+      const theme = generateTheme({
+        ...defaultThemeConfig,
+        style: 'tactile',
+        overrides: { light: { 'action-shadow': override } },
+      });
+      expect(await compileTheme(theme)).toContain('--action-shadow: ' + override + ';');
+    },
+  );
+
   it('preserves the layered Tactile defaults through Tailwind and daisyUI', async () => {
     const theme = generateTheme({ ...defaultThemeConfig, style: 'tactile' });
     const compiled = await compileTheme(theme);

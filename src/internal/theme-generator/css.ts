@@ -25,9 +25,9 @@ function hasTopLevelComma(value: string) {
   return false;
 }
 
-/** Tailwind splits unquoted plugin option lists into separate declarations. */
+/** Tailwind splits unquoted lists and drops declaration priority from plugin options. */
 function pluginValue(value: string) {
-  if (!hasTopLevelComma(value)) {
+  if (!/!\s*important$/i.test(value) && !hasTopLevelComma(value)) {
     return value;
   }
   // CSS permits a line break in a quoted value only when escaped.
