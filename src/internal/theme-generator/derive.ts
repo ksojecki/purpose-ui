@@ -274,7 +274,11 @@ function deriveScheme(config: ThemeConfig, scheme: Scheme): ThemeTokens {
   return withPlainNavbar(config, withOverrides(derived, overrides, ctx), overrides);
 }
 
-/** A plain navbar follows the final page colours, overrides included, unless its own tokens are overridden. */
+/**
+ * A plain navbar follows the final page colours, overrides included, unless its own tokens are
+ * overridden. It copies the resolved colour, never an alias: a page override such as
+ * `var(--navbar-bg)` would otherwise make the navbar token refer to itself.
+ */
 function withPlainNavbar(
   config: ThemeConfig,
   tokens: ThemeTokens,
@@ -283,8 +287,8 @@ function withPlainNavbar(
   if ((config.navbar ?? 'plain') !== 'plain') {
     return tokens;
   }
-  const bar = overrides?.['navbar-bg'] ?? tokens['color-base-100'];
-  const content = overrides?.['navbar-content'] ?? tokens['color-base-content'];
+  const bar = overrides?.['navbar-bg'] ?? measurableColour('color-base-100', tokens);
+  const content = overrides?.['navbar-content'] ?? measurableColour('color-base-content', tokens);
   return {
     ...tokens,
     ...(bar === undefined ? {} : { 'navbar-bg': bar }),

@@ -52,6 +52,27 @@ describe('navbar style', () => {
     expect(lightBar?.background).toBe('#ffffff');
   });
 
+  it('copies resolved page colours, so a page alias to the navbar cannot loop', () => {
+    const plain = themeWith('plain');
+    const theme = generateTheme(
+      parseThemeConfig({
+        version: 1,
+        name: 'navbar',
+        harmony: { base: '#2f6b7a', scheme: 'analogous' },
+        overrides: {
+          light: { 'color-base-100': 'var(--navbar-bg)' },
+          dark: { 'color-base-content': 'var(--color-primary-content)' },
+        },
+      }),
+    );
+    expect(theme.light['navbar-bg']).toBe(plain.light['navbar-bg']);
+    expect(theme.dark['navbar-content']).toBe(theme.dark['color-primary-content']);
+    for (const pair of theme.report.filter((entry) => entry.name.startsWith('navbar-content'))) {
+      expect(pair.background).toMatch(/^#/);
+      expect(pair.foreground).toMatch(/^#/);
+    }
+  });
+
   it('keeps the dark navbar when asked', () => {
     expect(lightness(themeWith('strong').light['navbar-bg'])).toBeLessThan(0.4);
   });
