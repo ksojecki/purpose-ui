@@ -37,7 +37,10 @@ export function Footer({ actions = [], links = [], sections = [], text }: Footer
   const visibleLinks = hasSections ? [] : links;
 
   return (
-    <footer className="footer footer-center bg-base-100 p-4 text-base-content shadow-inner">
+    <footer
+      data-print="hide"
+      className="footer footer-center bg-base-100 p-4 text-base-content shadow-inner"
+    >
       <div className="flex flex-col items-center gap-2">
         {text ? <p>{text}</p> : null}
 

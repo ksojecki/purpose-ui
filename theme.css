@@ -792,3 +792,34 @@ summary:focus-visible,
 .file-input:not(.file-input-error) {
   --input-color: var(--control-border);
 }
+
+/*
+ * Printing. Components mark app chrome with `data-print="hide"` and print-only content with `data-print="only"`;
+ * an app can add either marker to its own elements. Every palette, light or dark, prints black on white.
+ */
+[data-print='only'] {
+  display: none;
+}
+
+@media print {
+  [data-print='hide'] {
+    display: none !important;
+  }
+
+  [data-print='only'] {
+    display: block;
+  }
+
+  :root,
+  [data-theme] {
+    --color-base-100: white;
+    --color-base-200: white;
+    --color-base-300: #d4d4d4;
+    --color-base-content: black;
+  }
+
+  body {
+    background: white;
+    color: black;
+  }
+}

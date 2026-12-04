@@ -107,6 +107,16 @@ Never use hex values or palette classes in apps. If a colour is missing, add a t
 
 `animate-fade-in`, `animate-slide-up` and `animate-scale-in` come from `theme.css` and switch off under `prefers-reduced-motion`.
 
+## Printing
+
+`theme.css` has an `@media print` block. Printed pages drop app chrome and use black text on white, whichever palette is active, light or dark.
+
+- `data-print="hide"` leaves an element off the page. `Navbar`, `SideNav`, `Footer`, `PageActions`, `SkipLink` and toasts carry it, and so does everything inside [ScreenOnly](../components/screen-only/).
+- `data-print="only"` shows an element on the printed page only. [PrintOnly](../components/print-only/) renders it.
+- Add either attribute to your own elements.
+
+Black on white drops brand colour on purpose, for printers and toner. To keep a colour, override it inside your own `@media print` rule.
+
 ## Your own palette
 
 Build a theme on the [theme generator](/theme-generator/) page, or write the config by hand. With `harmony`, the generator derives secondary, accent and neutral from one base colour; add a seed under `colors` to pin it.
