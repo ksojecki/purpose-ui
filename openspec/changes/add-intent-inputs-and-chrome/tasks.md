@@ -2,8 +2,8 @@
 
 ## 1. Inputs
 
-- [ ] 1.1 Implement `SearchInput` in `src/forms/SearchInput.tsx` with JSDoc and export; test debounce with fake timers, Enter, clear button, Escape and the search landmark; verify `pnpm test` passes
-- [ ] 1.2 Implement `PasswordInput` in `src/forms/PasswordInput.tsx`; test the toggle, `aria-pressed`, caret and `autoComplete`; verify `pnpm test` passes
+- [x] 1.1 Implement `SearchInput` in `src/forms/SearchInput.tsx` with JSDoc and export; test debounce with fake timers, Enter, clear button, Escape and the search landmark; verify `pnpm test` passes
+- [x] 1.2 Implement `PasswordInput` in `src/forms/PasswordInput.tsx`; test the toggle, `aria-pressed`, caret and `autoComplete`; verify `pnpm test` passes
 - [ ] 1.3 Check both with a keyboard and a screen reader; add docs pages, examples and skill entries; verify `pnpm docs:test` and `skills.spec.ts` pass
 
 ## 2. Navigation pieces

@@ -7,6 +7,8 @@ export * from './Field';
 export * from './FormField';
 export * from './Input';
 export * from './NumberInput';
+export * from './SearchInput';
+export * from './PasswordInput';
 export * from './Combobox';
 export * from './Select';
 export * from './Textarea';
