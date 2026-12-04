@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import Changelog, { headings as changelogHeadings } from 'virtual:changelog.md';
 import type { DocsHeading } from './docsHeading';
-import { GROUPS, type GroupId } from './groups';
+import { GROUPS, SUBGROUPS, type GroupId } from './groups';
 
 export type { DocsHeading };
 
@@ -24,6 +24,8 @@ interface ComponentFrontmatter {
   components: string[];
   description: string;
   group: GroupId;
+  /** Second navigation level inside the group; one of the group's `SUBGROUPS`. */
+  subgroup?: string;
   title: string;
 }
 
@@ -47,6 +49,7 @@ export interface ComponentPage extends PageBase {
   components: string[];
   group: GroupId;
   id: string;
+  subgroup?: string;
   kind: 'component';
 }
 
@@ -102,6 +105,10 @@ export const componentPages: ComponentPage[] = Object.entries(componentModules)
     if (!GROUPS.some((group) => group.id === module.frontmatter.group)) {
       throw new Error(`Unknown group "${module.frontmatter.group}" in ${id}.mdx`);
     }
+    const { subgroup } = module.frontmatter;
+    if (subgroup !== undefined && !SUBGROUPS[module.frontmatter.group]?.includes(subgroup)) {
+      throw new Error(`Unknown subgroup "${subgroup}" in ${id}.mdx`);
+    }
     return {
       Content: module.default,
       components: module.frontmatter.components,
@@ -111,6 +118,7 @@ export const componentPages: ComponentPage[] = Object.entries(componentModules)
       id,
       kind: 'component' as const,
       path: componentPath(id),
+      subgroup,
       title: module.frontmatter.title,
     };
   })

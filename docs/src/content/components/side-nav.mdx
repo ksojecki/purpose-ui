@@ -2,10 +2,12 @@
 title: SideNav
 description: Section navigation for a sidebar that becomes a drawer on narrow screens.
 group: navigation
-components: [SideNav, SideNavSection, SideNavLink]
+components: [SideNav, SideNavSection, SideNavGroup, SideNavLink]
 ---
 
-Put `SideNavLink` router links in titled `SideNavSection` groups inside one `SideNav`. A link whose route matches gets `aria-current="page"`, a marker on the section rail and a `primary-soft` background with `primary-ink` text. The marker is primary and section titles are muted text, unless the theme sets `--nav-marker` and `--heading-ink` (see `headingColor` in [Theming](/theming/)). This site's sidebar is a `SideNav`.
+Put `SideNavLink` router links in titled `SideNavSection` blocks inside one `SideNav`. A link whose route matches gets `aria-current="page"`, `primary-ink` text and a short marker in the left gutter, with no background. The marker is primary and section titles use the text colour, unless the theme sets `--nav-marker` and `--heading-ink` (see `headingColor` in [Theming](/theming/)). This site's sidebar is a `SideNav`.
+
+A long section can add a second level: wrap links in `SideNavGroup` to put a small label above them. Use it when a section passes about a dozen links; shorter sections read better flat.
 
 From the `lg` breakpoint the sections render inline, so place `SideNav` in a sidebar column and make that column sticky if the page is long. Below `lg` only a button labelled `openLabel` is shown; it opens the sections in a drawer from the start edge. Narrow this window, or open the page on a phone, to see it.
 
@@ -17,4 +19,4 @@ Use `SideNav` for many pages in a few groups, such as docs or settings. For a sh
 
 ## Accessibility
 
-`label` names the navigation landmark and the drawer. Each section title names its list. The drawer is a modal dialog: focus moves into it, Escape, the backdrop and the close button close it, and it closes after a link is followed. Focus then returns to the button.
+`label` names the navigation landmark and the drawer. Each section title and group label names its list. The drawer is a modal dialog: focus moves into it, Escape, the backdrop and the close button close it, and it closes after a link is followed. Focus then returns to the button.

@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router';
-import { SideNav, SideNavLink, SideNavSection } from './SideNav';
+import { SideNav, SideNavGroup, SideNavLink, SideNavSection } from './SideNav';
 
 function showModal(this: HTMLDialogElement) {
   this.setAttribute('open', '');
@@ -36,6 +36,11 @@ function renderNav(path = '/guides/theming/') {
             Theming
           </SideNavLink>
         </SideNavSection>
+        <SideNavSection title="Forms">
+          <SideNavGroup title="Text entry">
+            <SideNavLink to="/components/input/">Input</SideNavLink>
+          </SideNavGroup>
+        </SideNavSection>
         <SideNavSection>
           <SideNavLink to="/changelog/">Changelog</SideNavLink>
         </SideNavSection>
@@ -59,7 +64,7 @@ describe('SideNav', () => {
     expect(screen.getByRole('navigation', { name: 'Documentation' })).toBeTruthy();
     const list = within(desktopList(container)).getByRole('list', { name: 'Guides' });
     expect(within(list).getAllByRole('link')).toHaveLength(2);
-    expect(within(desktopList(container)).getAllByRole('list')[1]).not.toHaveAttribute(
+    expect(within(desktopList(container)).getAllByRole('list').at(-1)).not.toHaveAttribute(
       'aria-labelledby',
     );
   });
@@ -72,22 +77,32 @@ describe('SideNav', () => {
     expect(links.getByRole('link', { name: 'Get started' })).not.toHaveAttribute('aria-current');
   });
 
-  it('paints the current link with the primary soft tint and ink', () => {
+  it('paints the current link with a gutter marker and the primary ink', () => {
     const { container } = renderNav();
     const current = within(desktopList(container)).getByRole('link', { name: 'Theming' });
     expect(current).toHaveClass(
-      'bg-(--color-primary-soft)',
+      'font-medium',
       'text-[var(--color-primary-ink,var(--color-primary))]',
+      'before:absolute',
     );
+    expect(current).not.toHaveClass('bg-(--color-primary-soft)');
   });
 
-  it("takes the rail marker and section titles from the theme's tokens", () => {
+  it("takes the marker and section titles from the theme's tokens", () => {
     const { container } = renderNav();
     const current = within(desktopList(container)).getByRole('link', { name: 'Theming' });
-    expect(current).toHaveClass('border-[color:var(--nav-marker,var(--color-primary))]');
-    expect(within(desktopList(container)).getByText('Guides')).toHaveClass(
-      'text-[var(--heading-ink,color-mix(in_oklab,var(--color-base-content)_70%,transparent))]',
-    );
+    expect(current).toHaveClass('before:bg-[var(--nav-marker,var(--color-primary))]');
+    const title = within(desktopList(container)).getByText('Guides');
+    expect(title).toHaveClass('text-[var(--heading-ink,currentColor)]');
+    expect(title).not.toHaveClass('uppercase');
+  });
+
+  it('names a nested list by its group title', () => {
+    const { container } = renderNav();
+    const forms = within(desktopList(container)).getByRole('list', { name: 'Forms' });
+    const group = within(forms).getByRole('list', { name: 'Text entry' });
+
+    expect(within(group).getAllByRole('link')).toHaveLength(1);
   });
 
   it('opens the drawer from the button and reports the expanded state', () => {

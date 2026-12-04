@@ -3,7 +3,7 @@ import { NavLink, useLocation, type To } from 'react-router';
 import { Button } from '../actions/Button';
 import { IconButton } from '../actions/IconButton';
 import { TbMenu2, TbX } from '../icons';
-import { NAV_MARKER_BORDER, NAV_TITLE_INK_TEXT } from '../internal/layoutInk';
+import { HEADING_INK_TEXT, NAV_MARKER_BACKGROUND } from '../internal/layoutInk';
 
 export interface SideNavProps {
   /** `SideNavSection` elements. */
@@ -29,6 +29,13 @@ export interface SideNavSectionProps {
   title?: ReactNode;
 }
 
+export interface SideNavGroupProps {
+  /** `SideNavLink` elements. */
+  children: ReactNode;
+  /** Label that names the links in the group. */
+  title: ReactNode;
+}
+
 export interface SideNavLinkProps {
   /** Text of the link. */
   children: ReactNode;
@@ -43,12 +50,11 @@ export interface SideNavLinkProps {
 }
 
 const LINK_CLASS_NAME =
-  '-ml-px block border-l-2 py-1.5 pr-2 pl-3 text-sm leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
-const ACTIVE_LINK_CLASS_NAME = `${NAV_MARKER_BORDER} rounded-r-field bg-(--color-primary-soft) font-semibold text-[var(--color-primary-ink,var(--color-primary))]`;
+  'relative block rounded-field py-[5px] pr-2 pl-3 text-sm leading-5 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary';
+const ACTIVE_LINK_CLASS_NAME = `${NAV_MARKER_BACKGROUND} font-medium text-[var(--color-primary-ink,var(--color-primary))] before:absolute before:top-1/2 before:left-0 before:h-3.5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:content-['']`;
 /** Tailwind's `lg` breakpoint, from which the sections render inline. */
 const INLINE_QUERY = '(min-width: 64rem)';
-const IDLE_LINK_CLASS_NAME =
-  'border-transparent text-base-content/75 hover:border-base-content/40 hover:text-base-content';
+const IDLE_LINK_CLASS_NAME = 'text-base-content/75 hover:bg-base-content/5 hover:text-base-content';
 
 function useDrawer() {
   const dialog = useRef<HTMLDialogElement | null>(null);
@@ -174,19 +180,16 @@ export function SideNav({
 export function SideNavSection({ children, title }: SideNavSectionProps) {
   const titleId = useId();
   return (
-    <div className="mt-6 first:mt-0">
+    <div className="mt-7 first:mt-0">
       {title === undefined ? null : (
-        <p
-          className={`mb-2 pl-3.5 text-xs font-semibold tracking-wide uppercase ${NAV_TITLE_INK_TEXT}`}
-          id={titleId}
-        >
+        <p className={`mb-2 text-[15px] leading-5 font-semibold ${HEADING_INK_TEXT}`} id={titleId}>
           {title}
         </p>
       )}
       {/* `!` keeps the list unstyled when it sits inside `Prose`. */}
       <ul
         aria-labelledby={title === undefined ? undefined : titleId}
-        className="m-0! flex list-none! flex-col border-l border-(--hairline) p-0!"
+        className="m-0! flex list-none! flex-col p-0!"
         role="list"
       >
         {children}
@@ -196,8 +199,41 @@ export function SideNavSection({ children, title }: SideNavSectionProps) {
 }
 
 /**
- * Router link in a `SideNavSection`. While its route matches it gets `aria-current="page"`
- * and a marker on the section rail (primary, or the theme's `--nav-marker`).
+ * Labelled subgroup of links inside a `SideNavSection`, for sections long enough to need a
+ * second level. The label names the nested list for screen readers.
+ *
+ * @example
+ * ```tsx
+ * <SideNavSection title="Forms">
+ *   <SideNavGroup title="Text entry">
+ *     <SideNavLink end to="/components/input/">Input</SideNavLink>
+ *   </SideNavGroup>
+ * </SideNavSection>
+ * ```
+ *
+ * @intent side nav group, side nav subsection
+ */
+export function SideNavGroup({ children, title }: SideNavGroupProps) {
+  const titleId = useId();
+  return (
+    <li className="mt-3.5 first:mt-1">
+      <p
+        className="mb-1 px-3 text-[13px] leading-[18px] font-medium text-base-content/60"
+        id={titleId}
+      >
+        {title}
+      </p>
+      <ul aria-labelledby={titleId} className="m-0! flex list-none! flex-col p-0!" role="list">
+        {children}
+      </ul>
+    </li>
+  );
+}
+
+/**
+ * Router link in a `SideNavSection` or `SideNavGroup`. While its route matches it gets
+ * `aria-current="page"`, a short marker in the left gutter (primary, or the theme's
+ * `--nav-marker`) and primary text.
  *
  * @example
  * ```tsx
