@@ -1,0 +1,20 @@
+---
+title: PageActions
+description: A row of page actions that stays on one line and moves the rest into a menu.
+group: layout
+components: [PageActions]
+---
+
+Put `PageActions` in the `actions` slot of a [PageHeader](../page-header/). When the row runs out of room, the primary action stays visible and the others move into a "More" menu button, named by `moreLabel`. Moved actions keep their names and handlers.
+
+The first action is primary. Wrap another one in `PageActions.Item` with `primary` to keep it visible instead.
+
+<Example name="page-actions/basic" />
+
+## One solid primary action
+
+`PageActions` warns in the console, in development builds only, when more than one action is a solid primary button, such as two `Button purpose="save"`. Give the others `emphasis="normal"` or `emphasis="low"`.
+
+## Measuring
+
+The row measures its actions once and recomputes only when it resizes. A different number of actions measures them again. It hides when printing.

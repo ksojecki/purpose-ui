@@ -59,6 +59,24 @@ describe('PublicLayout', () => {
     ).toBeTruthy();
   });
 
+  it('puts a skip link first that targets the focusable main region', () => {
+    renderLayout();
+
+    const skipLink = screen.getByRole('link', { name: 'Skip to content' });
+    const main = screen.getByRole('main');
+    expect(skipLink.getAttribute('href')).toBe('#main');
+    expect(main.id).toBe('main');
+    expect(main.getAttribute('tabindex')).toBe('-1');
+    expect(document.body.querySelector('a, button')).toBe(skipLink);
+  });
+
+  it('marks the navbar and footer to be left off the printed page', () => {
+    renderLayout();
+
+    expect(screen.getByRole('banner').getAttribute('data-print')).toBe('hide');
+    expect(screen.getByRole('contentinfo').getAttribute('data-print')).toBe('hide');
+  });
+
   it('hides the footer and lets the page fill the viewport when fullScreen is set', () => {
     const { container } = renderLayout({ fullScreen: true });
 

@@ -53,7 +53,10 @@ const TOAST_POSITION_CLASS_NAMES: Record<ToastPosition, string> = {
  * ```
  */
 export const ToastRegion = ({ children, className, position = 'bottom-end' }: ToastRegionProps) => (
-  <output className={joinClassNames('toast', TOAST_POSITION_CLASS_NAMES[position], className)}>
+  <output
+    className={joinClassNames('toast', TOAST_POSITION_CLASS_NAMES[position], className)}
+    data-print="hide"
+  >
     {children}
   </output>
 );

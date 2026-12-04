@@ -59,7 +59,7 @@ export function Navbar({
   const mega = groups.size > 0 || children !== undefined;
 
   return (
-    <header className={headerClassName(appearance)}>
+    <header className={headerClassName(appearance)} data-print="hide">
       <PageContainer className="flex items-center justify-between gap-2" width={width}>
         <Link aria-label={brandLabel} className={brandLinkClassName(appearance)} to={brandTo}>
           {brandLogo ?? brandLabel}

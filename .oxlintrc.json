@@ -148,6 +148,12 @@
       }
     },
     {
+      "files": ["src/layout/PageActions/PageActions.tsx"],
+      "rules": {
+        "no-console": "off"
+      }
+    },
+    {
       "files": ["src/overlays/ModalWindow/ModalWindow.tsx"],
       "rules": {
         "react/immutability": "off"

@@ -1,0 +1,14 @@
+---
+title: SkipLink
+description: A link that lets keyboard users jump past the navigation.
+group: navigation
+components: [SkipLink]
+---
+
+`SkipLink` stays hidden until it takes focus, so it is the first thing a keyboard user sees after pressing Tab. Enter jumps to the element named by `targetId` (default `main`). That element needs `tabIndex={-1}` so it can take focus. The default text is "Skip to content"; pass `label` for another language.
+
+`PublicLayout` renders a skip link and gives its `<main>` the id `main`. Add one yourself in a custom layout, as the first element.
+
+<Example name="skip-link/basic" />
+
+The link hides when printing.

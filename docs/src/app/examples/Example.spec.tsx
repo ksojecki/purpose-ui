@@ -26,4 +26,14 @@ describe('Example link handling', () => {
 
     expect(click.defaultPrevented).toBe(false);
   });
+
+  it('lets a link to an anchor on the same page jump', () => {
+    render(<Example name="skip-link/basic" />);
+    const link = screen.getByRole('link', { name: 'Skip to content' });
+    const click = createEvent.click(link);
+
+    fireEvent(link, click);
+
+    expect(click.defaultPrevented).toBe(false);
+  });
 });

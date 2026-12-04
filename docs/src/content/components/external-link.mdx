@@ -1,0 +1,12 @@
+---
+title: ExternalLink
+description: A link to another site that opens in a new tab and says so.
+group: navigation
+components: [ExternalLink]
+---
+
+`ExternalLink` opens a new tab with `rel="noopener noreferrer"`. It shows a new-tab icon and adds "opens in a new tab" to its accessible name, so a screen reader user knows before activating it. Change the text with `newTabLabel`.
+
+It renders a plain anchor, so it needs no router. Use [Link](../link/) for routes inside the app.
+
+<Example name="external-link/basic" />

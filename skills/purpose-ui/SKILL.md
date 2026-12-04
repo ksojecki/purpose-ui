@@ -118,6 +118,8 @@ Each line starts with the components it describes.
 - `Page`: the page frame, with `Page.Title` and `Page.Content`.
 - `PageContainer`: the width and padding of page content.
 - `PageHeader`: page title, description and actions.
+- `PageActions`: a row of page actions for the `PageHeader` `actions` slot. The first action (or the `PageActions.Item primary`) stays visible; the rest move into a "More" menu when the row is narrow. Warns in development when two actions are solid primary.
+- `PrintOnly`, `ScreenOnly`: content shown only on the printed page, or only on screen. `Navbar`, `SideNav`, `Footer`, `PageActions` and toasts already hide when printing; add `data-print="hide"` to your own chrome.
 - `Section`: a titled block of a page.
 - `Hero`: the introduction at the top of a page, with optional media.
 - `Card`: a framed repeated item.
@@ -132,6 +134,9 @@ Each line starts with the components it describes.
 
 - `Link`: a router link with an optional `purpose`.
 - `BackLink`: a link to the parent page styled as a `back` button; `to` is required.
+- `ExternalLink`: a link to another site; opens a new tab and says so in its accessible name. Needs no router.
+- `PeriodNavigator`: previous and next buttons around a period `label` that is announced when it changes. The app computes the label.
+- `SkipLink`: a link that shows on focus and jumps to `#main`. `PublicLayout` renders one.
 - `Breadcrumbs`: a trail of router links ending in the current page.
 - `Tabs`: tabs that switch between panels on one page (`items` with `id`, `label`, `content`; controlled `value`). Use `SegmentedControl` to change a value in place.
 - `Menu`, `MenuItem`, `MenuButton`, `MenuTitle`, `MenuNavLink`: vertical menus.

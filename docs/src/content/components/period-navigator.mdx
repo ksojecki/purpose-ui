@@ -1,0 +1,12 @@
+---
+title: PeriodNavigator
+description: Previous and next buttons around the current period.
+group: navigation
+components: [PeriodNavigator]
+---
+
+`PeriodNavigator` steps through months, weeks or any other period. The app computes the label and the next period; the component shows them. The label sits in a polite live region, so a screen reader announces "April 2026" when the user activates the next button.
+
+Name the buttons with `previousLabel` and `nextLabel`, such as "Previous month", so the name says what it steps. Turn a button off with `previousDisabled` or `nextDisabled` at the ends of the range.
+
+<Example name="period-navigator/basic" />
