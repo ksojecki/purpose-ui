@@ -83,7 +83,7 @@
 
   --color-primary: #e8eaed;
   --color-primary-content: #15181c;
-  --color-secondary: #8aa4c8;
+  --color-secondary: #90aace;
   --color-secondary-content: #10161f;
   --color-accent: #ffd257;
   --color-accent-content: #1d2229;
@@ -128,7 +128,7 @@
 
   /* derived:start (scripts/palette-tokens.mts) */
   --color-primary-ink: #e8eaed;
-  --color-secondary-ink: #8aa4c8;
+  --color-secondary-ink: #90aace;
   --color-accent-ink: #ffd257;
   --color-neutral-ink: #b4bac3;
   --color-info-ink: #72a6e0;
