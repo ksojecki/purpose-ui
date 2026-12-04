@@ -30,6 +30,28 @@ describe('navbar style', () => {
     }
   });
 
+  it('follows overridden page colours and keeps an explicit navbar override', () => {
+    const theme = generateTheme(
+      parseThemeConfig({
+        version: 1,
+        name: 'navbar',
+        harmony: { base: '#2f6b7a', scheme: 'analogous' },
+        overrides: {
+          light: { 'color-base-100': '#ffffff', 'color-base-content': '#111111' },
+          dark: { 'color-base-100': '#101010', 'navbar-bg': '#202020' },
+        },
+      }),
+    );
+    expect(theme.light['navbar-bg']).toBe('#ffffff');
+    expect(theme.light['navbar-content']).toBe('#111111');
+    expect(theme.dark['navbar-bg']).toBe('#202020');
+    expect(theme.dark['navbar-content']).toBe(theme.dark['color-base-content']);
+    const lightBar = theme.report.find(
+      (pair) => pair.scheme === 'light' && pair.name === 'navbar-content on navbar-bg',
+    );
+    expect(lightBar?.background).toBe('#ffffff');
+  });
+
   it('keeps the dark navbar when asked', () => {
     expect(lightness(themeWith('strong').light['navbar-bg'])).toBeLessThan(0.4);
   });

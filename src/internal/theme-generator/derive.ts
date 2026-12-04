@@ -270,7 +270,26 @@ function deriveScheme(config: ThemeConfig, scheme: Scheme): ThemeTokens {
       threshold: ctx.threshold,
     }),
   };
-  return withOverrides(derived, config.overrides?.[scheme], ctx);
+  const overrides = config.overrides?.[scheme];
+  return withPlainNavbar(config, withOverrides(derived, overrides, ctx), overrides);
+}
+
+/** A plain navbar follows the final page colours, overrides included, unless its own tokens are overridden. */
+function withPlainNavbar(
+  config: ThemeConfig,
+  tokens: ThemeTokens,
+  overrides: ThemeTokens | undefined,
+): ThemeTokens {
+  if ((config.navbar ?? 'plain') !== 'plain') {
+    return tokens;
+  }
+  const bar = overrides?.['navbar-bg'] ?? tokens['color-base-100'];
+  const content = overrides?.['navbar-content'] ?? tokens['color-base-content'];
+  return {
+    ...tokens,
+    ...(bar === undefined ? {} : { 'navbar-bg': bar }),
+    ...(content === undefined ? {} : { 'navbar-content': content }),
+  };
 }
 
 /**

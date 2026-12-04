@@ -884,6 +884,21 @@ summary:focus-visible,
   --menu-active-fg: var(--navbar-content);
 }
 
+/*
+ * daisyUI gives hovered and focused menu items the page text colour, which can match a strong
+ * navbar's background. On the bar they keep the navbar text with a tint of it behind.
+ */
+.paper-navbar .menu:not([popover] *) li > :is(a, button):is(:hover, :focus-visible) {
+  color: var(--navbar-content);
+}
+
+.paper-navbar
+  .menu:not([popover] *)
+  li
+  > :is(a, button):not(.menu-active):is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, var(--navbar-content) 10%, transparent);
+}
+
 /* Megamenu hover/open indicator in the same ink, from `md` up where the megamenu is the inline bar (below it, it is a light panel). */
 @media (width >= 48rem) {
   .paper-navbar
