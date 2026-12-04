@@ -138,6 +138,24 @@ body {
   background-color: var(--color-base-100);
 }
 
+/*
+ * Inline code reads as a token in running text: a size step below the text, since monospace
+ * glyphs run wide, on a faint tint with a hairline. Monospace fonts have a deep descent, so the
+ * smaller box would hang below the text; a slight lift centres it on the lowercase letters. Long
+ * identifiers may break, so a narrow column does not scroll sideways. Code blocks (`pre code`)
+ * keep their own styles.
+ */
+:where(:not(pre) > code) {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--hairline);
+  border-radius: calc(var(--radius-field) * 0.75);
+  background-color: color-mix(in oklab, var(--color-base-content) 5%, transparent);
+  font-size: 0.875em;
+  vertical-align: 0.08em;
+  overflow-wrap: break-word;
+  box-decoration-break: clone;
+}
+
 /* Headings: tighter tracking for the display sizes. Utilities on the element still win. */
 :where(h1, h2, h3) {
   letter-spacing: -0.022em;
