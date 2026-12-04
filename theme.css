@@ -10,6 +10,7 @@
   :where([data-theme]) {
     --action-shadow: initial;
     --action-gradient: initial;
+    --action-hover-shadow: initial;
     --action-pressed-shadow: initial;
     --action-press-motion: initial;
     --choice-shadow: initial;
@@ -235,6 +236,7 @@ body {
 }
 
 .data-table-frame {
+  border-radius: var(--radius-box);
   box-shadow: var(--panel-shadow, revert-layer);
 }
 
@@ -292,6 +294,11 @@ body {
 
   &:not(:active, [aria-pressed='true'], .btn-active) {
     background-image: var(--action-gradient, revert-layer);
+  }
+
+  /* daisyUI already transitions box-shadow, so the lift eases in without moving the button. */
+  &:hover:not(:active, [aria-pressed='true'], .btn-active) {
+    --filled-shadow: var(--action-hover-shadow, var(--action-shadow));
   }
 
   &:is(:active, [aria-pressed='true'], .btn-active) {

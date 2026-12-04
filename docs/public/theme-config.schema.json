@@ -258,6 +258,7 @@
         "nav-marker",
         "action-shadow",
         "action-gradient",
+        "action-hover-shadow",
         "action-pressed-shadow",
         "action-press-motion",
         "choice-shadow",

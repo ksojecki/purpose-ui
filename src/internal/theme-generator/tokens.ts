@@ -8,6 +8,7 @@ export const CHART_SLOTS = [1, 2, 3, 4, 5, 6] as const;
 export const THEME_DEPTH_TOKENS = [
   'action-shadow',
   'action-gradient',
+  'action-hover-shadow',
   'action-pressed-shadow',
   'action-press-motion',
   'choice-shadow',
