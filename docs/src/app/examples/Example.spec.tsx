@@ -29,7 +29,7 @@ describe('Example link handling', () => {
 
   it('lets a link to an anchor on the same page jump', () => {
     render(<Example name="skip-link/basic" />);
-    const link = screen.getByRole('link', { name: 'Skip to content' });
+    const link = screen.getByRole('link', { name: 'Recipes' });
     const click = createEvent.click(link);
 
     fireEvent(link, click);
