@@ -1,0 +1,24 @@
+import { TbRefresh } from '../icons';
+import { IntentButton, type IntentActionProps } from '../internal/IntentButton';
+
+export interface RefreshButtonProps extends IntentActionProps {
+  /**
+   * Accessible name, and the visible text unless `iconOnly`.
+   *
+   * @default 'Refresh'
+   */
+  label?: string;
+}
+
+/**
+ * Reloads data the user can already see. A `utility` action with a refresh icon. While `isLoading` it is disabled and shows a spinner.
+ * Use `RetryButton` to recover from a failure.
+ *
+ * @example
+ * ```tsx
+ * <RefreshButton isLoading={isFetching} onClick={refetch} />
+ * ```
+ */
+export function RefreshButton({ label = 'Refresh', ...props }: RefreshButtonProps) {
+  return <IntentButton {...props} icon={<TbRefresh />} label={label} purpose="utility" />;
+}

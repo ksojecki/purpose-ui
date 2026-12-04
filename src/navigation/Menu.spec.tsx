@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { Link } from './Link';
-import { Menu, MenuButton, MenuItem, MenuNavLink, MenuTitle } from './Menu';
+import { Menu, MenuButton, MenuItem, MenuTitle } from './Menu';
+import { MenuNavLink } from './MenuNavLink';
 
 describe('Menu', () => {
   it('renders a ul.menu with the horizontal and size classes', () => {

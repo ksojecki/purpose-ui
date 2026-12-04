@@ -1,0 +1,24 @@
+import { TbRefresh } from '../icons';
+import { IntentButton, type IntentActionProps } from '../internal/IntentButton';
+
+export interface RetryButtonProps extends IntentActionProps {
+  /**
+   * Accessible name, and the visible text unless `iconOnly`.
+   *
+   * @default 'Retry'
+   */
+  label?: string;
+}
+
+/**
+ * Tries again after a failure. A `retry` action with a refresh icon, neutral rather than error, because recovering is not destructive.
+ * While `isLoading` it is disabled and shows a spinner.
+ *
+ * @example
+ * ```tsx
+ * <RetryButton isLoading={isRetrying} onClick={reload} />
+ * ```
+ */
+export function RetryButton({ label = 'Retry', ...props }: RetryButtonProps) {
+  return <IntentButton {...props} icon={<TbRefresh />} label={label} purpose="retry" />;
+}

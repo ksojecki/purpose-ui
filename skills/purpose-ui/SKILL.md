@@ -56,7 +56,15 @@ Each line starts with the components it describes.
 - `FloatingActionButton`: the main action of a page as an icon button fixed to a viewport corner; pass `label` and `placement`.
 - `ExpandToggle`: a chevron button with `aria-expanded` that shows and hides content elsewhere; pass `controls`.
 - `CopyButton`: an icon button that copies `value` to the clipboard and announces the result; pass a specific `label` such as "Copy link".
-- `EditButton`, `DeleteButton`, `NewButton`: icon actions with a fixed purpose and icon.
+- `PrintButton`: prints the page with `window.print()`; `onBeforePrint` can load content first. A `utility` action.
+- `DownloadButton`: saves a file; `href` for an existing file, or `getFile` returning a `Blob` plus `filename` for one the app builds (shows loading, reports `onDownloadResult`).
+- `ExportMenu`: a menu button with one item per file format (`formats` with `label`, `filename`, `getFile`).
+- `ShareButton`: opens the share sheet with `url`, or copies the link where the browser has none.
+- `RefreshButton`, `RetryButton`: reload data; `isLoading` disables them and shows a spinner. Use `RetryButton` after a failure, not an error-coloured button.
+- `BackButton`: returns in history; `onBack`, `onNoHistory`. Use `BackLink` when the parent route is known.
+- `CloseButton`: the icon-only dismiss button for panels, dialogs and alerts.
+- `ToggleButton`: a two-state icon button (`pressed`, `onPressedChange`, optional `pressedIcon`). Name the thing, not the state.
+- `EditButton`, `DeleteButton`, `NewButton`: deprecated; use `IconButton` with `purpose="edit"`, `"delete"` or `"create"`.
 - `ButtonSizeProvider`: sets the size of every button inside it.
 
 ### data
@@ -117,6 +125,7 @@ Each line starts with the components it describes.
 ### navigation
 
 - `Link`: a router link with an optional `purpose`.
+- `BackLink`: a link to the parent page styled as a `back` button; `to` is required.
 - `Breadcrumbs`: a trail of router links ending in the current page.
 - `Tabs`: tabs that switch between panels on one page (`items` with `id`, `label`, `content`; controlled `value`). Use `SegmentedControl` to change a value in place.
 - `Menu`, `MenuItem`, `MenuButton`, `MenuTitle`, `MenuNavLink`: vertical menus.

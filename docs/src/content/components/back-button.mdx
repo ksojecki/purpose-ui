@@ -1,0 +1,16 @@
+---
+title: BackButton
+description: A button that returns to the previous page.
+group: actions
+components: [BackButton]
+---
+
+`BackButton` is a `back` action with an arrow that mirrors in right-to-left text. Activating it:
+
+1. calls `onBack`, when you pass it;
+2. otherwise goes back in browser history, when there is an earlier entry;
+3. otherwise calls `onNoHistory`, for example to navigate to a known page.
+
+<Example name="back-button/basic" />
+
+The history check uses the Navigation API where the browser has it, and react-router's history index elsewhere. `window.history.length` is not used, because it counts entries of other sites. When the parent route is known, use [BackLink](../back-link/).

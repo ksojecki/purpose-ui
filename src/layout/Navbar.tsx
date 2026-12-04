@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { TbMenu2 } from '../icons';
 import { Dropdown } from '../navigation/Dropdown';
-import { Menu, MenuButton, MenuItem, MenuNavLink } from '../navigation/Menu';
+import { Menu, MenuButton, MenuItem } from '../navigation/Menu';
+import { MenuNavLink } from '../navigation/MenuNavLink';
 import { NavMenu, NavMenuColumn, NavMenuItem } from '../navigation/NavMenu';
 import { PageContainer, type PageContainerWidth } from './PageContainer';
 

@@ -1,0 +1,16 @@
+---
+title: ExportMenu
+description: A menu button that saves the data in one of several file formats.
+group: actions
+components: [ExportMenu]
+---
+
+`ExportMenu` opens a menu with one item per entry in `formats`. Each format has a `label`, a `filename` and a `getFile` that builds its blob. Choosing one behaves like [DownloadButton](../download-button/) with `getFile`.
+
+<Example name="export-menu/basic" />
+
+## Keyboard
+
+Enter or Space on the trigger opens the menu and focuses the first format. The arrow keys move between formats, Home and End jump to the first and last, and Escape closes it and returns focus to the trigger. The menu announces "Export complete" or "Export failed" in a status region; `onExportResult` reports the result and the format.
+
+Pass `label`, `savedLabel` and `failedLabel` from your translations.

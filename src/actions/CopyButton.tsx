@@ -1,9 +1,10 @@
 import { useEffect, useState, type ButtonHTMLAttributes } from 'react';
 import { IconButton, type IconButtonSize } from './IconButton';
 import { TbCheck, TbCopy, TbX } from '../icons';
+import { writeClipboard, type ClipboardResult } from '../internal/clipboard';
 import type { ActionPurpose } from '../internal/purpose';
 
-export type CopyResult = 'copied' | 'failed';
+export type CopyResult = ClipboardResult;
 
 export interface CopyButtonProps extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -38,15 +39,6 @@ export interface CopyButtonProps extends Omit<
 }
 
 const RESET_MS = 2000;
-
-async function writeClipboard(value: string): Promise<CopyResult> {
-  try {
-    await navigator.clipboard.writeText(value);
-    return 'copied';
-  } catch {
-    return 'failed';
-  }
-}
 
 const RESULT_ICONS = { copied: <TbCheck />, failed: <TbX /> };
 

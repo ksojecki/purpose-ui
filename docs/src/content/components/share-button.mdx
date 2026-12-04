@@ -1,0 +1,12 @@
+---
+title: ShareButton
+description: A button that opens the share sheet, or copies the link when there is none.
+group: actions
+components: [ShareButton]
+---
+
+`ShareButton` calls `navigator.share` with `url`, `title` and `text` where the browser has it, which covers most phones. Elsewhere it copies `url` to the clipboard and announces `copiedLabel` in a status region.
+
+<Example name="share-button/basic" />
+
+A user who closes the share sheet has not caused a failure, so `onShareResult` is not called. It reports `shared`, `copied` or `failed` otherwise. The clipboard needs HTTPS or `localhost`. Pass `label`, `copiedLabel` and `failedLabel` from your translations.
