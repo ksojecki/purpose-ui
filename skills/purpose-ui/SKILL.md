@@ -11,31 +11,36 @@ Use `@ksojecki/purpose-ui` for every pattern it covers. Docs with live examples 
 
 Start here. Find the intent, then read the component's line under Components for its props. `purpose-ui-skills catalog --intent <word>` prints the matching catalogue entries.
 
-| I want to                         | Use                                                          |
-| --------------------------------- | ------------------------------------------------------------ |
-| save a form                       | `Button` or `IconButton` with `purpose="save"`               |
-| cancel                            | `Button` or `IconButton` with `purpose="cancel"`             |
-| delete an item                    | `IconButton` with `purpose="delete"`, then `ConfirmDialog`   |
-| create or add an item             | `Button` or `IconButton` with `purpose="create"`             |
-| edit an item                      | `IconButton` with `purpose="edit"`                           |
-| confirm a step                    | `Button` with `purpose="confirm"`                            |
-| go forward (Next, Continue)       | `Button` with `purpose="proceed"`, or `Link` to a route      |
-| go back                           | `BackLink` when the parent route is known, else `BackButton` |
-| close a panel, dialog or message  | `CloseButton`                                                |
-| retry after a failure             | `RetryButton`                                                |
-| refresh data                      | `RefreshButton`                                              |
-| print the page                    | `PrintButton`                                                |
-| download a file                   | `DownloadButton`                                             |
-| export in several formats         | `ExportMenu`                                                 |
-| share a link                      | `ShareButton`                                                |
-| copy a value                      | `CopyButton`                                                 |
-| switch something on and off       | `ToggleButton`, or `Switch` in a form                        |
-| search as the user types          | `SearchInput`                                                |
-| enter a password                  | `PasswordInput`                                              |
-| show that a load failed           | `ErrorState`                                                 |
-| show that something is loading    | `LoadingState`                                               |
-| ask "are you sure?" before a step | `ConfirmDialog`                                              |
-| guard unsaved changes             | `UnsavedChangesGuard`                                        |
+| I want to                          | Use                                                          |
+| ---------------------------------- | ------------------------------------------------------------ |
+| save a form                        | `Button` or `IconButton` with `purpose="save"`               |
+| cancel                             | `Button` or `IconButton` with `purpose="cancel"`             |
+| delete an item                     | `IconButton` with `purpose="delete"`, then `ConfirmDialog`   |
+| create or add an item              | `Button` or `IconButton` with `purpose="create"`             |
+| edit an item                       | `IconButton` with `purpose="edit"`                           |
+| confirm a step                     | `Button` with `purpose="confirm"`                            |
+| go forward (Next, Continue)        | `Button` with `purpose="proceed"`, or `Link` to a route      |
+| go back                            | `BackLink` when the parent route is known, else `BackButton` |
+| close a panel, dialog or message   | `CloseButton`                                                |
+| retry after a failure              | `RetryButton`                                                |
+| refresh data                       | `RefreshButton`                                              |
+| print the page                     | `PrintButton`                                                |
+| download a file                    | `DownloadButton`                                             |
+| export in several formats          | `ExportMenu`                                                 |
+| share a link                       | `ShareButton`                                                |
+| copy a value                       | `CopyButton`                                                 |
+| switch something on and off        | `ToggleButton`, or `Switch` in a form                        |
+| search as the user types           | `SearchInput`                                                |
+| enter a password                   | `PasswordInput`                                              |
+| show that a load failed            | `ErrorState`                                                 |
+| show that something is loading     | `LoadingState`                                               |
+| ask "are you sure?" before a step  | `ConfirmDialog`                                              |
+| guard unsaved changes              | `UnsavedChangesGuard`                                        |
+| step through periods (month, week) | `PeriodNavigator`                                            |
+| link to another site               | `ExternalLink`                                               |
+| skip to the main content           | `SkipLink`                                                   |
+| keep page actions tidy on a phone  | `PageActions`                                                |
+| show something only when printing  | `PrintOnly`, or `ScreenOnly` for screen only                 |
 
 ## Rules
 

@@ -45,6 +45,11 @@ const REQUIRED_INTENTS = [
   'loading',
   'sure',
   'unsaved',
+  'periods',
+  'another site',
+  'skip',
+  'page actions',
+  'printing',
 ];
 
 /** Components listed under each `###` heading of `## Components`: the backticked names before a bullet's colon. */

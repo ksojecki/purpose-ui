@@ -7,6 +7,8 @@ import type { ComponentPropsWithoutRef } from 'react';
  * ```tsx
  * <PrintOnly>Printed from recipes.example.com</PrintOnly>
  * ```
+ *
+ * @intent print only, show only when printing
  */
 export function PrintOnly(props: ComponentPropsWithoutRef<'div'>) {
   return <div {...props} data-print="only" />;
