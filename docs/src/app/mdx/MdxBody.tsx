@@ -17,7 +17,7 @@ interface HeadingProps extends ChildrenProps {
 
 /** A run of page text between examples, set in the reading column; see `vite/remarkProseSections.ts`. */
 function ProseSection({ children }: ChildrenProps) {
-  return <Prose className="max-w-3xl">{children}</Prose>;
+  return <Prose className="max-w-none!">{children}</Prose>;
 }
 
 export const mdxComponents = {
@@ -39,7 +39,9 @@ export const mdxComponents = {
   pre: ({ html, language, source }: CodeBlockProps) => (
     <CodeBlock html={html} language={language} source={source} />
   ),
-  table: ({ children }: ChildrenProps) => <Table>{children}</Table>,
+  table: ({ children }: ChildrenProps) => (
+    <Table className="[&_tr>:first-child]:pl-0">{children}</Table>
+  ),
   ProseSection,
   ThemeGenerator,
 };

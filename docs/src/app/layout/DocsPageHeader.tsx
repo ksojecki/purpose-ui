@@ -30,14 +30,14 @@ export function DocsPageHeader({
 }: DocsPageHeaderProps) {
   const hasFacts = facts.length > 0;
   return (
-    <header className="flex flex-col gap-6">
+    <header className="flex flex-col gap-8">
       <div
         className={
           hasFacts ? 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-12' : 'flex flex-col'
         }
       >
-        <div className="flex min-w-0 flex-col gap-3">
-          {breadcrumbs === undefined ? null : <Breadcrumbs className="mb-2" items={breadcrumbs} />}
+        <div className="flex min-w-0 flex-col gap-4">
+          {breadcrumbs === undefined ? null : <Breadcrumbs items={breadcrumbs} />}
           <Heading className="font-semibold" level={1}>
             {title}
           </Heading>
@@ -47,13 +47,13 @@ export function DocsPageHeader({
             </Paragraph>
           )}
           {importSnippet === undefined ? null : (
-            <div className="mt-3 max-w-2xl">
+            <div className="max-w-2xl">
               <CodeBlock html={importSnippet.html} language="tsx" source={importSnippet.source} />
             </div>
           )}
         </div>
         {hasFacts ? (
-          <dl className="grid grid-cols-[auto_1fr] content-end gap-x-4 gap-y-2 text-sm">
+          <dl className="grid grid-cols-[auto_1fr] content-start gap-x-4 gap-y-2 text-sm">
             {facts.map((fact) => (
               <div className="contents" key={fact.label}>
                 <dt className="text-base-content/70">{fact.label}</dt>

@@ -57,7 +57,7 @@ export function ComponentView({ page }: { page: ComponentPage }) {
           Props
         </Heading>
         {page.components.map((name) => (
-          <div className="flex flex-col gap-3" key={name}>
+          <div className="flex flex-col gap-4" key={name}>
             {page.components.length > 1 ? (
               <Heading id={propsHeadingId(name)} level={3}>
                 {name}

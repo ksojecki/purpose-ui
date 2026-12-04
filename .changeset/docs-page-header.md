@@ -3,3 +3,4 @@
 ---
 
 Redesign the docs page header: breadcrumb, title and lead with the import as a code block, a facts list beside them and one rule below. Align the CopyButton example with its input.
+Even out the vertical rhythm of docs pages: one gap scale (40px header to body, 32px between blocks, 16px inside a block), full-width prose that lines up with examples and tables, props tables aligned to the text edge, and the facts list aligned to the top of the header.
