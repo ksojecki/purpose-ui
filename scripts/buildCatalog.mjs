@@ -73,30 +73,37 @@ function requiredNames(props) {
     .map((prop) => prop.getName());
 }
 
-/** Required props of each branch of a props union, or of the single props type. */
-function requiredByBranch(type) {
+/** Required props of each branch of a props union, or of the single props type, with each branch's `purpose` values. */
+function branchesOf(checker, type, declaration) {
   const branches = type === undefined ? [] : type.isUnion() ? type.types : [type];
-  return branches.map((branch) =>
-    requiredNames(branch.getProperties().filter((prop) => !isReactProp(prop))),
-  );
+  return branches.map((branch) => {
+    const props = branch.getProperties().filter((prop) => !isReactProp(prop));
+    return { required: requiredNames(props), purposes: purposesOf(checker, props, declaration) };
+  });
 }
 
 /**
- * Props every branch requires, and, when each branch needs more than that, the extra props of each
- * branch as alternatives (`DownloadButton` needs `href`, or `getFile` with `filename`).
+ * Props every branch requires and, when each branch needs more than that, the extra props of each
+ * branch as alternatives (`DownloadButton` needs `href`, or `getFile` with `filename`). An
+ * alternative that requires `purpose` lists the purposes that branch accepts (`IconButton` takes
+ * a purpose only when it has a default icon).
  */
-function requirementsOf(type) {
-  const branches = requiredByBranch(type);
-  const common = (branches[0] ?? []).filter((name) =>
-    branches.every((branch) => branch.includes(name)),
+function requirementsOf(checker, type, declaration) {
+  const branches = branchesOf(checker, type, declaration);
+  const common = (branches[0]?.required ?? []).filter((name) =>
+    branches.every((branch) => branch.required.includes(name)),
   );
   const alternatives = branches
-    .map((branch) => branch.filter((name) => !common.includes(name)).toSorted())
+    .map((branch) => {
+      const props = branch.required.filter((name) => !common.includes(name)).toSorted();
+      return props.includes('purpose') ? { props, purposes: branch.purposes } : { props };
+    })
     .filter(
-      (names, index, all) => all.findIndex((other) => other.join() === names.join()) === index,
+      (alternative, index, all) =>
+        all.findIndex((other) => JSON.stringify(other) === JSON.stringify(alternative)) === index,
     );
   const everyBranchNeedsMore =
-    alternatives.length > 1 && alternatives.every((names) => names.length > 0);
+    alternatives.length > 1 && alternatives.every((alternative) => alternative.props.length > 0);
   return {
     requiredProps: common.toSorted(),
     ...(everyBranchNeedsMore ? { requiredOneOf: alternatives } : {}),
@@ -115,7 +122,7 @@ function entryFor(checker, symbol, group) {
     group,
     intents: intentsOf(checker, target),
     purposes: purposesOf(checker, props, component.declaration),
-    ...requirementsOf(component.type),
+    ...requirementsOf(checker, component.type, component.declaration),
   };
 }
 

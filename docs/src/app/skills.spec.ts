@@ -9,7 +9,7 @@ interface CatalogEntry {
   intents: string[];
   purposes: string[];
   requiredProps: string[];
-  requiredOneOf?: string[][];
+  requiredOneOf?: { props: string[]; purposes?: string[] }[];
 }
 
 const packageRoot = dirname(
@@ -193,8 +193,19 @@ describe('component catalogue', () => {
   it('lists the alternative required props of DownloadButton', () => {
     expect(catalog.find((entry) => entry.name === 'DownloadButton')).toMatchObject({
       requiredProps: [],
-      requiredOneOf: [['href'], ['filename', 'getFile']],
+      requiredOneOf: [{ props: ['href'] }, { props: ['filename', 'getFile'] }],
     });
+  });
+
+  it('limits the purpose-only IconButton alternative to default-icon purposes', () => {
+    const entry = catalog.find((candidate) => candidate.name === 'IconButton');
+    const purposeOnly = entry?.requiredOneOf?.find((alternative) =>
+      alternative.props.includes('purpose'),
+    );
+    expect(purposeOnly?.purposes).toContain('retry');
+    expect(purposeOnly?.purposes).not.toContain('toggle');
+    expect(purposeOnly?.purposes).not.toContain('utility');
+    expect(purposeOnly?.purposes).not.toContain('neutral');
   });
 
   it('describes RetryButton', () => {
