@@ -4,33 +4,85 @@
 
 `theme.css` holds every shared surface, control and motion rule; `themes/*.css` and generated palettes hold colours plus a few depth tokens (`--paper-shadow`, `--elevation-*`, `--surface-highlight`). A prototype stylesheet scoped to `[data-style='modern']` restyled the built docs site using only palette tokens and was approved as the new look. This change folds it into `theme.css` unscoped and names it default.
 
+A review of the prototype found:
+- The alert rule matched solid alerts too.
+- Toasts and blocking errors would turn pale.
+- Soft warning and soft error were about 5× closer in hue than solid ones.
+- The icon colour rule leaked into nested buttons.
+- `SegmentedControl` lost its 3:1 selected edge.
+- The navbar focus ring vanished in brand palettes.
+- Framed surfaces outside `.card` kept the old edge.
+
+The decisions below address each.
+
 ## Goals / Non-Goals
 
 **Goals:**
 
 - One style, default, in `theme.css`, working with every built-in and generated palette in light and dark.
 - No change to colour derivation, token names or the theme config format.
-- Field borders and focus indicators keep 3:1; text keeps 4.5:1.
+- Required boundaries (field and control borders, focus, selected states) keep 3:1; text keeps 4.5:1.
+- Alert loudness is decided like Button's: by context in the library, with `emphasis` as the app's override.
 
 **Non-Goals:**
 
 - A style switch (`data-style`, a `style` config field) or keeping paper as an option.
 - Renaming `--paper-*` tokens or the `paper-navbar` class. A rename is a later, separate change.
-- Changing component markup beyond `Alert`'s default variant.
+- Removing `Alert`'s `variant`. A later release removes it, as with Button.
 
 ## Decisions
 
-1. **Replace, don't scope.** Rules go into `theme.css` without a `[data-style]` prefix. Paper rules they supersede (navbar texture, inset highlight on fields, grey soft-neutral fill, offset field ring) are deleted, not overridden, so the file does not carry two styles.
-2. **Hairline from tokens.** Separators use `color-mix(in oklab, var(--color-base-content) 10%, transparent)` declared once as `--hairline` on `:root, [data-theme]`, so nested themes get their own value. Field and choice-control borders keep `--control-border`, which the generator already holds at 3:1; hairlines are only used where no boundary contrast is required (cards, table rows, menus, default-tone button edge next to its label).
-3. **Depth tokens move to the generator.** `derive.ts` emits the new values (light: `0 1px 2px` at ~6% and `0 2px 8px -2px` at ~8% of the shadow colour; dark: same shape with higher alpha; `surface-highlight: transparent`). The built-in palettes are edited by hand to the same values, and a spec test compares generated and built-in values. Card shadow reads `--paper-shadow`, so a palette override still controls it.
-4. **Field focus.** `:is(.input, .select, .textarea):focus-within` sets `border-color: var(--color-primary-ink)` and `box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 22%, transparent)`, removing the outline. The primary ink border meets 3:1 on `base-100` (the generator already checks role inks against base-100 for 4.5:1). Other elements keep `outline: 2px solid var(--focus-ring-color)` with a 2px offset; the 70% primary ring stays at 3:1 as today. Forced-colors mode: keep an outline under `@media (forced-colors: active)` for fields, since box-shadow is dropped there.
-5. **Inter from `@fontsource-variable/inter`.** Copy `inter-latin-ext-wght-normal.woff2` and `inter-latin-wght-normal.woff2` (OFL-1.1) into `assets/fonts/` with `unicode-range` from the package, plus the licence. It is not added as a runtime dependency. Polish text needs latin-ext. Delete `Karla[wght].ttf` and update `OFL.txt`.
-6. **Alert default.** `Alert`'s `variant` default becomes `'soft'`. The soft rule adds `border: 1px solid color-mix(in oklab, <role> 30%, var(--color-base-100))` and uses role ink on the icon; text is `base-content`, which is checked at 4.5:1 on base-100 and the soft tints by the existing role-token checks. `ErrorState` and `ToastProvider` pass their variant explicitly if they need solid; check each internal `Alert` usage.
-7. **Docs site.** It imports `theme.css` and picks up the style. Its own `styles.css` keeps only code-block rules; review its sidebar and generator workbench classes that referenced paper tokens.
+1. **Replace, don't scope.** Rules go into `theme.css` without a `[data-style]` prefix. The paper rules they replace are deleted, not overridden, so the file does not carry two styles:
+   - the navbar texture;
+   - the inset highlight on fields;
+   - the grey soft-neutral fill;
+   - the paper ghost hover.
+2. **Hairline from tokens.** `--hairline: color-mix(in oklab, var(--color-base-content) 10%, transparent)` is declared on `:root, [data-theme]`, so nested themes get their own value. Components that hard-code `border-base-300` for a separating edge move to `border-(--hairline)`. Field, choice-control and pressed-button borders keep `--control-border`, which the generator holds at 3:1.
+3. **Depth tokens move to the generator.** `derive.ts` emits the new values:
+   - light: `0 1px 2px` at about 6% and `0 2px 8px -2px` at about 8% of the shadow colour;
+   - dark: the same shape with a higher alpha;
+   - `surface-highlight`: `transparent`.
+
+   The built-in palettes are edited by hand to the same values, and a test compares generated and built-in values. The card shadow reads `--paper-shadow`, so a palette override still controls it.
+4. **Focus stays 3px.** The existing rules stay:
+   - 3px outline in `--focus-ring-color`, 2px offset;
+   - one ring per field wrapper;
+   - the navbar rule using `--navbar-content`.
+
+   The prototype's 2px primary-ink outline and the field halo are dropped. A focused field also sets `border-color: var(--color-primary-ink)` as a second cue. The new focus rules must not outrank `.paper-navbar :focus-visible`: keep their specificity at or below it, or place them before it.
+5. **Pressed default tone keeps its edge.** `.btn-default[aria-pressed='true']` keeps `border-color: var(--control-border)` after the hairline rule, which covers `SegmentedControl` and any pressed default-tone toggle.
+6. **Inter from `@fontsource-variable/inter`.** Copy `inter-latin-wght-normal.woff2` and `inter-latin-ext-wght-normal.woff2` (OFL-1.1) into `assets/fonts/`, with two `@font-face` rules that use the package's `unicode-range`, plus the licence. It is not a runtime dependency. Polish text needs latin-ext. Delete `Karla[wght].ttf` and replace `OFL.txt`.
+7. **Alert emphasis, like Button.**
+   - Type: `AlertEmphasis = 'high' | 'normal'`. `high` maps to `alert-solid` behaviour (no modifier class) and `normal` to `alert-soft`.
+   - Resolution order: `emphasis`, then the deprecated `variant`, then `normal`.
+   - Library call sites set emphasis explicitly:
+     - `Toast`: `high`.
+     - `FormActions` error: `high`.
+     - `ConfirmDeletePanel` error: `high`; its warning: `normal`.
+     - `ErrorState`: `normal`, replacing `variant="soft"`.
+   - There is no `low`: an alert with no fill or border would not read as a message.
+8. **Purpose icon.** `Alert` renders an icon from a new map in `src/internal/purposeIcons.tsx`, beside the action icons, with `aria-hidden`:
+   - info: `TbInfoCircle`;
+   - success: `TbCircleCheck`;
+   - warning: `TbAlertTriangle`;
+   - error: `TbAlertCircle`.
+
+   `icon?: ReactNode | false` replaces or removes it. The icon colour comes from a rule on the alert's direct icon only: a `data-alert-icon` wrapper styled with `.alert > [data-alert-icon]`. Nested buttons keep their own colours, which also fixes the `TbX` in `Toast` and the retry icon in `ErrorState`.
+9. **Soft alert CSS.** The soft-alert rule is scoped to `.alert-soft:is(.alert-info, .alert-success, .alert-warning, .alert-error)`:
+   - background `--color-<role>-soft`;
+   - text `base-content`;
+   - `border: 1px solid color-mix(in oklab, <role> 30%, var(--color-base-100))`.
+
+   Solid alerts keep daisyUI's fill with the new radius only. The border is decorative; the icon carries the purpose. Base-content text on the soft tints measured 8.4–16.3:1 across the built-in palettes.
+10. **Docs site.** It imports `theme.css` and picks up the style. Its own `styles.css` keeps only code-block rules. The theme builder's own alerts (`ThemeGenerator.tsx`, `ContrastDialog.tsx`) get explicit emphasis where they must stay loud.
 
 ## Risks / Trade-offs
 
-- Every consumer changes look on upgrade → minor bump with a changeset that says so; screenshots in the PR; web-projects Budget E2E run before the consumer bump.
-- Lower-contrast card edges in some palettes (roadsign, traffic) → acceptable as cards are not required boundaries; verified with `theme-palette-review` and `component-states-gallery`.
-- Inter's x-height is larger than Karla's, so text wraps differently → docs-site-audit at 375px and 1280px.
-- daisyUI layer order: the button colour rules stay unlayered as today, so their specificity still wins over daisyUI.
+- **Every consumer's look changes on upgrade.** Mitigations:
+  - a minor bump, with a changeset that says what changes;
+  - screenshots in the PR;
+  - the web-projects Budget E2E run before the consumer bump.
+- **App errors that relied on the solid default turn soft.** The icon and the role tint keep them readable. Apps that need loud inline errors pass `emphasis="high"`. The changeset and the Alert page say so.
+- **Lower-contrast card and popover edges in some palettes.** Acceptable, because hairlines are not required boundaries. Verified with `theme-palette-review` and `component-states-gallery`.
+- **Inter's x-height is larger than Karla's, so text wraps differently.** Checked with `docs-site-audit` at 375px and 1280px.
+- **A filled `Hero` (`bg-base-200`) now stands out on the flat canvas.** It stays as an opt-in band. The Hero page says `plain` is the usual choice.

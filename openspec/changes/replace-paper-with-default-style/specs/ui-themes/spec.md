@@ -2,7 +2,7 @@
 
 ### Requirement: Shared stylesheet draws the default style
 
-`theme.css` SHALL draw one style, called default, on top of any palette, built-in or generated, using only palette tokens for colour. The page background SHALL be `base-100`. Cards, menus and table rows SHALL be separated by hairlines rather than grey canvas bands, and the navbar SHALL have no texture image.
+`theme.css` SHALL draw one style, called default, on top of any palette, built-in or generated, using only palette tokens for colour. The page background SHALL be `base-100`, and the navbar SHALL have no texture image.
 
 #### Scenario: Flat canvas
 
@@ -19,37 +19,46 @@
 - **WHEN** a generated palette is imported in place of `generic`
 - **THEN** components render in the generated colours with the same shapes and depth
 
+### Requirement: Framed surfaces share the hairline
+
+`theme.css` SHALL define `--hairline` on every theme scope. Cards, framed `Section` and `PageHeader`, boxed `Metric`, `Popover`, `Dropdown`, the `Combobox` list, `Disclosure`, `BottomSheet`, `ConsentBanner`, `SideNav`, `StepList` dividers, `EmptyState`, table rows and menus SHALL draw their separating edges with it. Hairlines only separate content and SHALL NOT be required to reach 3:1.
+
+#### Scenario: Card and framed section agree
+
+- **WHEN** a `Card` and a `Section appearance="framed"` render on the same page
+- **THEN** both borders compute to the same colour
+
 ### Requirement: Shared stylesheet bundles Inter
 
-`theme.css` SHALL load a bundled variable Inter font with its licence and use it for the root font family, falling back to the system sans-serif stack. The package SHALL no longer ship Karla.
+`theme.css` SHALL load a bundled variable Inter font, covering Latin and Latin Extended, with its licence, and use it for the root font family, falling back to the system sans-serif stack. The package SHALL no longer ship Karla.
 
 #### Scenario: Font in use
 
 - **WHEN** a page imports `theme.css`
 - **THEN** the root computed `font-family` starts with `Inter` and the font file loads from the package's `assets/fonts/`
 
-### Requirement: Fields show focus with a border and halo
+### Requirement: Focus keeps a 3px outline
 
-A focused `.input`, `.select` or `.textarea` SHALL show a border in the primary ink and a halo of the primary colour around it, with no offset outline. Buttons, links and other focusable elements SHALL keep a visible outline of at least 2px.
+Focusable elements SHALL show a 3px outline in `--focus-ring-color` with a 2px offset, reaching 3:1 against `base-100`. A focused `.input`, `.select` or `.textarea` SHALL draw that outline around the field once and also switch its border to the primary ink. Inside the navbar, outside popovers, the outline SHALL use `--navbar-content` and reach 3:1 on `--navbar-bg`.
 
 #### Scenario: Focused input
 
 - **WHEN** the user moves keyboard focus into an `Input`
-- **THEN** the field's border colour is the primary ink, it has a halo, and no second ring is drawn around the inner `<input>`
+- **THEN** the field has one 3px outline, no second ring around the inner `<input>`, and a primary-ink border
 
-#### Scenario: Focused button
+#### Scenario: Navbar in a brand palette
 
-- **WHEN** the user tabs to a `Button`
-- **THEN** it shows an outline at least 2px wide that reaches 3:1 against `base-100`
+- **WHEN** a link in the navbar receives focus in `budget`, `traffic` or `roadsign`
+- **THEN** its outline is `--navbar-content` and reaches 3:1 on `--navbar-bg`
 
-### Requirement: Default style keeps required boundaries at 3:1
+### Requirement: Selected states keep 3:1
 
-In every built-in palette, light and dark, the resting border of fields and choice controls, the focus indicator and the boundary of a soft alert's role border against `base-100` SHALL be measured, and field borders and focus indicators SHALL reach at least 3:1. Hairlines that only separate content SHALL NOT be required to reach 3:1.
+A pressed default-tone button (`aria-pressed="true"`), including the selected option of `SegmentedControl`, SHALL have a border in `--control-border` that reaches 3:1 against its track and `base-100`. Field and choice-control borders SHALL keep `--control-border`.
 
-#### Scenario: Field border in dark
+#### Scenario: Segmented control
 
-- **WHEN** an `Input` renders in `generic-dark`
-- **THEN** its resting border reaches at least 3:1 against `base-100`
+- **WHEN** a `SegmentedControl` renders in `generic-dark`
+- **THEN** the selected option's border reaches 3:1 against the track
 
 ### Requirement: Generated depth tokens match the default style
 
