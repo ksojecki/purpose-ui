@@ -19,7 +19,7 @@ function renderGuide(layout?: 'wide') {
 }
 
 describe('GuideView', () => {
-  it('shows the eyebrow and description on a normal guide', () => {
+  it('shows the breadcrumb and description on a normal guide', () => {
     renderGuide();
     expect(screen.getByText('Guide')).toBeInTheDocument();
     expect(screen.getByText('What the page is for.')).toBeInTheDocument();

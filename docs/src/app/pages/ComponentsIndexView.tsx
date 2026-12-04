@@ -1,15 +1,15 @@
-import { Divider, PageHeader, Section } from '@ksojecki/purpose-ui/layout';
+import { Divider, Section } from '@ksojecki/purpose-ui/layout';
 import { Link } from '@ksojecki/purpose-ui/navigation';
 import { Paragraph } from '@ksojecki/purpose-ui/typography';
 import { Fragment } from 'react';
 import { GROUPS } from '../content/groups';
+import { DocsPageHeader } from '../layout/DocsPageHeader';
 import { componentPages, type ComponentsIndexPage } from '../content/manifest';
 
 export function ComponentsIndexView({ page }: { page: ComponentsIndexPage }) {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        appearance="plain"
+      <DocsPageHeader
         description="Every component, grouped by its import subpath. Each page has live examples with their code and the full list of props."
         title={page.title}
       />

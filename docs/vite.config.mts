@@ -9,6 +9,7 @@ import remarkGfm from 'remark-gfm';
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
 import { changelogSource } from './vite/changelog.ts';
 import { highlightedSource } from './vite/highlightedSource.ts';
+import { importSnippets } from './vite/importSnippets.ts';
 import { rehypeCodeBlocks } from './vite/rehypeCodeBlocks.ts';
 import { remarkExportHeadings } from './vite/remarkExportHeadings.ts';
 import { remarkProseSections } from './vite/remarkProseSections.ts';
@@ -37,6 +38,7 @@ export default defineConfig(({ command }) => ({
       }),
     },
     highlightedSource(),
+    importSnippets(import.meta.dirname + '/src/content'),
     react({ include: /\.(mdx|tsx?)$/ }),
     tailwindcss(),
   ],
