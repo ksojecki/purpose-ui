@@ -84,6 +84,7 @@ describe('themeCss', () => {
     expect(compiled).toContain(`--action-shadow: ${theme.dark['action-shadow']};`);
     expect(compiled).toContain(`--action-gradient: ${theme.light['action-gradient']};`);
     expect(compiled).toContain(`--action-gradient: ${theme.dark['action-gradient']};`);
+    expect(compiled).toContain(`--choice-shadow: ${theme.light['choice-shadow']};`);
     expect(compiled).toContain(`--navbar-shadow: ${theme.dark['navbar-shadow']};`);
   });
 

@@ -20,6 +20,7 @@ export function tactileTokens(scheme: Scheme, neutral: Seed): ThemeTokens {
     'action-shadow': `${lip}, var(--elevation-1)`,
     'action-pressed-shadow': `inset 0 1px 2px ${ink(light ? 0.24 : 0.45)}`,
     'action-press-motion': 'none',
+    'choice-shadow': `${lip}, 0 1px 2px ${ink(0.26)}`,
     'recessed-shadow': `inset 0 1px 3px ${ink(light ? 0.15 : 0.48)}, inset 0 -1px 0 var(--surface-highlight)`,
     'panel-shadow': 'inset 0 0 0 1px var(--hairline), var(--paper-shadow)',
     'navbar-shadow': `${lip}, var(--elevation-1)`,

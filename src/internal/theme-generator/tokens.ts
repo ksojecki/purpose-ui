@@ -10,6 +10,7 @@ export const THEME_DEPTH_TOKENS = [
   'action-gradient',
   'action-pressed-shadow',
   'action-press-motion',
+  'choice-shadow',
   'recessed-shadow',
   'panel-shadow',
   'navbar-shadow',

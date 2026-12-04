@@ -12,6 +12,7 @@
     --action-gradient: initial;
     --action-pressed-shadow: initial;
     --action-press-motion: initial;
+    --choice-shadow: initial;
     --recessed-shadow: initial;
     --panel-shadow: initial;
     --navbar-shadow: initial;
@@ -203,14 +204,34 @@ body {
   box-shadow: var(--shadow-xs);
 }
 
-.input:not(:disabled, [aria-disabled='true']),
-.select:not(:disabled, [aria-disabled='true']) {
+:is(.input, .select, .textarea):not(:disabled, [aria-disabled='true']) {
   box-shadow: var(--recessed-shadow, var(--shadow-xs));
 }
 
 .toggle:not(:disabled, [aria-disabled='true']),
+:is(.checkbox, .radio):not(
+  :checked,
+  :indeterminate,
+  [aria-checked='true'],
+  [aria-checked='mixed'],
+  :disabled,
+  [aria-disabled='true']
+),
 .segmented-track {
   box-shadow: var(--recessed-shadow, revert-layer);
+}
+
+.toggle:not(:disabled, [aria-disabled='true'])::before,
+.radio:is(:checked, [aria-checked='true']):not(:disabled, [aria-disabled='true'])::before {
+  background-image: var(--action-gradient, revert-layer);
+  box-shadow: var(--choice-shadow, revert-layer);
+}
+
+.checkbox:is(:checked, :indeterminate, [aria-checked='true'], [aria-checked='mixed']):not(
+    :disabled,
+    [aria-disabled='true']
+  ) {
+  box-shadow: var(--choice-shadow, revert-layer);
 }
 
 .data-table-frame {
@@ -302,6 +323,12 @@ body {
 .btn-default[aria-pressed='true'],
 .btn-default.btn-active {
   border-color: var(--control-border);
+}
+
+.segmented-track
+  > .btn-default[aria-pressed='true']:not(:active, :disabled, [aria-disabled='true']) {
+  background-image: var(--action-gradient, revert-layer);
+  --filled-shadow: var(--choice-shadow, var(--action-pressed-shadow));
 }
 
 /* Stronger resting tint than daisyUI's 8%; hover still turns the button solid. */
