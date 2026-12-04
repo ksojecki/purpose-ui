@@ -34,3 +34,11 @@ export const GROUPS = [
 export type GroupId = (typeof GROUPS)[number]['id'];
 
 export const GROUP_IDS = GROUPS.map((group) => group.id) as [GroupId, ...GroupId[]];
+
+/**
+ * Second navigation level for groups long enough to need it, in sidebar order. A page opts in
+ * with a `subgroup` frontmatter value from its group's list.
+ */
+export const SUBGROUPS: Partial<Record<GroupId, readonly string[]>> = {
+  forms: ['Text entry', 'Choice', 'Pickers', 'Structure'],
+};

@@ -8,9 +8,5 @@ export const HEADING_INK_TEXT = 'text-[var(--heading-ink,currentColor)]';
 export const EYEBROW_INK_TEXT =
   'text-[var(--heading-ink,color-mix(in_oklab,var(--color-base-content)_50%,transparent))]';
 
-/** Side nav section titles: 70% base content unless the theme sets `--heading-ink`. */
-export const NAV_TITLE_INK_TEXT =
-  'text-[var(--heading-ink,color-mix(in_oklab,var(--color-base-content)_70%,transparent))]';
-
-/** The current side nav link's rail marker: primary unless the theme sets `--nav-marker`. */
-export const NAV_MARKER_BORDER = 'border-[color:var(--nav-marker,var(--color-primary))]';
+/** The current side nav link's marker: primary unless the theme sets `--nav-marker`. */
+export const NAV_MARKER_BACKGROUND = 'before:bg-[var(--nav-marker,var(--color-primary))]';
