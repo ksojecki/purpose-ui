@@ -18,6 +18,8 @@ export interface RefreshButtonProps extends IntentActionProps {
  * ```tsx
  * <RefreshButton isLoading={isFetching} onClick={refetch} />
  * ```
+ *
+ * @intent refresh, reload
  */
 export function RefreshButton({ label = 'Refresh', ...props }: RefreshButtonProps) {
   return <IntentButton {...props} icon={<TbRefresh />} label={label} purpose="utility" />;

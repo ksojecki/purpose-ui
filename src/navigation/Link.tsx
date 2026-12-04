@@ -73,6 +73,8 @@ const LINK_TONE_CLASS_NAMES: Record<ButtonTone, string> = {
  *   New invoice
  * </Link>
  * ```
+ *
+ * @intent link, navigate, go forward, router link
  */
 export const Link = ({
   children,

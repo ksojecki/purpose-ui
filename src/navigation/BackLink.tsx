@@ -22,6 +22,8 @@ export interface BackLinkProps extends Omit<
  * ```tsx
  * <BackLink to="/recipes">All recipes</BackLink>
  * ```
+ *
+ * @intent back link, go back, return, previous page
  */
 export function BackLink({ children = 'Back', ...props }: BackLinkProps) {
   return (

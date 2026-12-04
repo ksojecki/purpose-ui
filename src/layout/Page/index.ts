@@ -13,6 +13,8 @@ import { Content, Title } from './Content';
  *   </Page.Content>
  * </Page>
  * ```
+ *
+ * @intent page, app page, page shell
  */
 export const Page = Object.assign(PageComponent, {
   Title,

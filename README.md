@@ -87,6 +87,17 @@ npx purpose-ui-skills sync --check                  # fails when the copies are 
 
 The repository is also a plugin with the latest stable skills: in Claude Code, `/plugin install purpose-ui --marketplace ksojecki/purpose-ui`; in Devin, add `https://github.com/ksojecki/purpose-ui` as a plugin. Prefer the synced copy in a repository, since it matches the installed version.
 
+### Find a component by intent
+
+The `purpose-ui` skill opens with an "I want to" table that maps an intent ("print", "retry", "search") to a component. The package also ships `catalog.json`, which lists every exported component with its export group, intents, accepted purposes and required props. Print it, or only the entries that match a word, from the installed version:
+
+```sh
+npx purpose-ui-skills catalog                 # every component, as JSON
+npx purpose-ui-skills catalog --intent back   # BackButton, BackLink; exits 1 when nothing matches
+```
+
+Import it as data with `import catalog from '@ksojecki/purpose-ui/catalog.json' with { type: 'json' }`.
+
 ## Links
 
 - [Documentation](https://sojecki.pl/ui/)

@@ -18,6 +18,8 @@ export interface RetryButtonProps extends IntentActionProps {
  * ```tsx
  * <RetryButton isLoading={isRetrying} onClick={reload} />
  * ```
+ *
+ * @intent retry, try again
  */
 export function RetryButton({ label = 'Retry', ...props }: RetryButtonProps) {
   return <IntentButton {...props} icon={<TbRefresh />} label={label} purpose="retry" />;

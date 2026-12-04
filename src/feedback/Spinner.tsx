@@ -25,6 +25,8 @@ const SPINNER_SIZE_CLASS_NAMES: Record<SpinnerSize, string> = {
  * ```tsx
  * <Spinner label="Loading invoices" size="sm" />
  * ```
+ *
+ * @intent spinner, busy, loading indicator
  */
 export const Spinner = ({ className, label, size = 'md', ...rest }: SpinnerProps) => (
   <span

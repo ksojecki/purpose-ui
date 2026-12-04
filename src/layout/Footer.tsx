@@ -31,7 +31,10 @@ export interface FooterProps {
   text?: string;
 }
 
-/** Page footer with an optional line of text, links or titled link sections, and action buttons. */
+/** Page footer with an optional line of text, links or titled link sections, and action buttons.
+ *
+ * @intent footer, page footer
+ */
 export function Footer({ actions = [], links = [], sections = [], text }: FooterProps) {
   const hasSections = sections.length > 0;
   const visibleLinks = hasSections ? [] : links;

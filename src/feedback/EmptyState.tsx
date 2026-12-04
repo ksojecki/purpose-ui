@@ -26,6 +26,8 @@ export interface EmptyStateProps {
  *   Create the first one to get started.
  * </EmptyState>
  * ```
+ *
+ * @intent empty state, no results, nothing yet
  */
 export const EmptyState = ({
   action,

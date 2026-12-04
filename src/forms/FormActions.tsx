@@ -32,6 +32,8 @@ export interface FormActionsProps {
  *   savingLabel="Saving"
  * />
  * ```
+ *
+ * @intent form actions, save and cancel, form buttons
  */
 export const FormActions = ({
   cancelLabel,

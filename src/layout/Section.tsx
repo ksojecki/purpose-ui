@@ -28,6 +28,8 @@ export interface SectionProps extends Omit<ComponentPropsWithoutRef<'section'>, 
  *   <Paragraph>ul. Długa 1, Gdańsk</Paragraph>
  * </Section>
  * ```
+ *
+ * @intent section, page section, plain section
  */
 export function Section({
   actions,

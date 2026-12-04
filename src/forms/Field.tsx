@@ -44,6 +44,8 @@ export function fieldDescribedBy(
  *   Enter a valid email address.
  * </FieldMessage>
  * ```
+ *
+ * @intent field message, hint, error text
  */
 export function FieldMessage({
   children,
@@ -73,6 +75,8 @@ export function FieldMessage({
  * ```tsx
  * <FieldMessages controlId="email" error={errors.email} hint="We never share it." />
  * ```
+ *
+ * @intent field messages, hint and error
  */
 export function FieldMessages({
   controlId,
@@ -108,6 +112,8 @@ export function FieldMessages({
  *   <input className="input" id="iban" inputMode="numeric" />
  * </Field>
  * ```
+ *
+ * @intent field, form field, label and control
  */
 export function Field({ label, hint, error, controlId, id, children, className }: FieldProps) {
   const generatedId = useId();

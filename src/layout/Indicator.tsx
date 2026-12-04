@@ -51,6 +51,8 @@ const INDICATOR_PLACEMENT_CLASS_NAMES: Record<IndicatorPlacement, string> = {
  *   <Button>Inbox</Button>
  * </Indicator>
  * ```
+ *
+ * @intent indicator, badge on corner, notification dot
  */
 export const Indicator = ({
   children,

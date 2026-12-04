@@ -72,6 +72,8 @@ function useCloseAfterSelection(panelRef: RefObject<HTMLElement | null>) {
  *   </NavMenuItem>
  * </NavMenu>
  * ```
+ *
+ * @intent nav menu, top navigation links
  */
 export function NavMenu({ children, className, label }: NavMenuProps) {
   const id = useNavMenuId('megamenu');
@@ -122,6 +124,8 @@ export function NavMenu({ children, className, label }: NavMenuProps) {
  *   </NavMenuColumn>
  * </NavMenuItem>
  * ```
+ *
+ * @intent nav menu item
  */
 export function NavMenuItem({ children, label }: NavMenuItemProps) {
   const id = useNavMenuId('megamenu-item');
@@ -170,6 +174,8 @@ export function NavMenuItem({ children, label }: NavMenuItemProps) {
  *   <MenuNavLink to="/reports/yearly">Yearly</MenuNavLink>
  * </NavMenuColumn>
  * ```
+ *
+ * @intent nav menu column, mega menu column
  */
 export function NavMenuColumn({ children, title }: NavMenuColumnProps) {
   return (

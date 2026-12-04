@@ -99,6 +99,8 @@ function useDrawer() {
  *   </SideNavSection>
  * </SideNav>
  * ```
+ *
+ * @intent side nav, sidebar, app navigation
  */
 export function SideNav({
   children,
@@ -166,6 +168,8 @@ export function SideNav({
  *   <SideNavLink end to="/components/input/">Input</SideNavLink>
  * </SideNavSection>
  * ```
+ *
+ * @intent side nav section
  */
 export function SideNavSection({ children, title }: SideNavSectionProps) {
   const titleId = useId();
@@ -199,6 +203,8 @@ export function SideNavSection({ children, title }: SideNavSectionProps) {
  * ```tsx
  * <SideNavLink to="/settings/billing/">Billing</SideNavLink>
  * ```
+ *
+ * @intent side nav link
  */
 export function SideNavLink({ children, end = false, to }: SideNavLinkProps) {
   return (

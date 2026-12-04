@@ -34,6 +34,8 @@ export interface ErrorStateProps {
  * ```tsx
  * <ErrorState message="Could not load accounts." onRetry={reload} retrying={isFetching} />
  * ```
+ *
+ * @intent failed load, load error, error state
  */
 export function ErrorState({
   className,

@@ -21,6 +21,8 @@ export interface ExternalLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorE
  * ```tsx
  * <ExternalLink href="https://example.com/docs">Docs</ExternalLink>
  * ```
+ *
+ * @intent external link, link to another site, open in new tab
  */
 export function ExternalLink({
   children,

@@ -59,6 +59,8 @@ function scoreFromKey(key: string, value: number): number | null {
  * ```tsx
  * <Rating label="Rate this recipe" onValueChange={setScore} value={score} />
  * ```
+ *
+ * @intent rating, stars
  */
 export function Rating({ label, max = 5, onValueChange, readOnly = false, value }: RatingProps) {
   const name = useId();

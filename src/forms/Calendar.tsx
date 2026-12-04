@@ -281,6 +281,8 @@ function useTabStop({ shown, shownMonth, totalDays, value, min, max }: TabStopOp
  *   value={date}
  * />
  * ```
+ *
+ * @intent calendar, month view, date grid
  */
 export function Calendar({
   value,

@@ -45,6 +45,8 @@ const RANGE_SIZE_CLASS_NAMES: Record<ControlSize, string> = {
  * ```tsx
  * <Range label="Volume" max={100} min={0} onChange={setVolume} value={volume} />
  * ```
+ *
+ * @intent range, slider
  */
 export const Range = ({
   label,

@@ -24,6 +24,8 @@ export interface MenuNavLinkProps {
  *   <MenuNavLink to="/invoices">Invoices</MenuNavLink>
  * </Menu>
  * ```
+ *
+ * @intent menu link, navigation menu item
  */
 export function MenuNavLink({ children, end = false, to }: MenuNavLinkProps) {
   return (

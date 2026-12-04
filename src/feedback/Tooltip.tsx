@@ -28,6 +28,8 @@ const TOOLTIP_POSITION_CLASS_NAMES: Record<TooltipPosition, string> = {
  *   <Button tone="ghost">Total</Button>
  * </Tooltip>
  * ```
+ *
+ * @intent tooltip, hint on hover
  */
 export const Tooltip = ({ children, className, position = 'top', text, ...rest }: TooltipProps) => {
   const id = useId();

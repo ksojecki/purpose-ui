@@ -9,6 +9,8 @@ import type { ComponentPropsWithoutRef } from 'react';
  *   <FilterBar />
  * </ScreenOnly>
  * ```
+ *
+ * @intent screen only, hide when printing
  */
 export function ScreenOnly(props: ComponentPropsWithoutRef<'div'>) {
   return <div {...props} data-print="hide" />;

@@ -18,6 +18,8 @@ export interface CloseButtonProps extends Omit<IntentActionProps, 'children' | '
  * ```tsx
  * <CloseButton onClick={closePanel} />
  * ```
+ *
+ * @intent close, dismiss
  */
 export function CloseButton({ label = 'Close', ...props }: CloseButtonProps) {
   return <IntentButton {...props} icon={<TbX />} iconOnly label={label} purpose="dismiss" />;

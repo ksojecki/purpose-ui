@@ -98,6 +98,8 @@ function MinuteChoices({
  *   value={startTime}
  * />
  * ```
+ *
+ * @intent time, pick a time
  */
 export function TimePicker({
   id,

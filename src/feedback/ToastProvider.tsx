@@ -95,6 +95,8 @@ function TimedToast({
  *   <App />
  * </ToastProvider>
  * ```
+ *
+ * @intent toast provider, show notifications
  */
 export function ToastProvider({
   children,

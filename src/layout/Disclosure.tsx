@@ -18,6 +18,8 @@ export interface DisclosureProps extends ComponentPropsWithoutRef<'details'> {
  *   <Paragraph>Ships within two working days.</Paragraph>
  * </Disclosure>
  * ```
+ *
+ * @intent disclosure, accordion, collapsible section
  */
 export const Disclosure = ({
   bordered = false,

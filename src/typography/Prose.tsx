@@ -16,6 +16,8 @@ export interface ProseProps {
  *   <p>By using the service you agree to these terms.</p>
  * </Prose>
  * ```
+ *
+ * @intent prose, long text, markdown content
  */
 export function Prose({ children, className }: ProseProps) {
   return (

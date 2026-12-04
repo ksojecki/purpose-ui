@@ -49,6 +49,8 @@ const RESULT_ICONS = { copied: <TbCheck />, failed: <TbX /> };
  * ```tsx
  * <CopyButton label="Copy link" value={shareUrl} />
  * ```
+ *
+ * @intent copy, clipboard
  */
 export function CopyButton({
   value,

@@ -47,6 +47,8 @@ const STATUS_SIZE_CLASS_NAMES: Record<StatusSize, string> = {
  * ```tsx
  * <Status purpose="success" label="Online" />
  * ```
+ *
+ * @intent status, online, offline, state dot
  */
 export const Status = ({
   className,

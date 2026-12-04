@@ -31,6 +31,8 @@ export interface PageHeaderProps extends Omit<ComponentPropsWithoutRef<'header'>
  *   title="Invoices"
  * />
  * ```
+ *
+ * @intent page header, title and actions
  */
 export function PageHeader({
   actions,

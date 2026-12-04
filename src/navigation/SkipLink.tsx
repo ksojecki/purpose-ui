@@ -26,6 +26,8 @@ export interface SkipLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorEleme
  * <Navbar brandLabel="Recipes" brandTo="/" />
  * <main id="main" tabIndex={-1}>...</main>
  * ```
+ *
+ * @intent skip link, skip to main content
  */
 export function SkipLink({
   className,

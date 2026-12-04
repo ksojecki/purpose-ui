@@ -87,6 +87,8 @@ function countSolidPrimaryActions(entries: PageActionEntry[]): number {
  *   title="Recipe"
  * />
  * ```
+ *
+ * @intent page actions, header actions, overflow menu on small screens
  */
 export function PageActions({ children, className, moreLabel = 'More' }: PageActionsProps) {
   const entries = toEntries(children);

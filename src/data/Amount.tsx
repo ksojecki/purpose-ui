@@ -38,6 +38,8 @@ function signClassName(value: number, signed: boolean) {
  * ```tsx
  * <Amount currency="PLN" locale="pl-PL" signed value={-1234.5} />
  * ```
+ *
+ * @intent amount, money, currency, number with sign
  */
 export function Amount({
   className,

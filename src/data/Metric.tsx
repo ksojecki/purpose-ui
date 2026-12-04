@@ -75,6 +75,8 @@ function metricGroupLayoutClassName(responsive: boolean, vertical: boolean) {
  *   <Metric label="Out of stock" tone="error" value="5" />
  * </MetricGroup>
  * ```
+ *
+ * @intent metrics, key figures, dashboard numbers
  */
 export const MetricGroup = ({
   children,
@@ -101,6 +103,8 @@ export const MetricGroup = ({
  *   value="112"
  * />
  * ```
+ *
+ * @intent metric, key figure, statistic
  */
 export const Metric = ({
   appearance = 'default',

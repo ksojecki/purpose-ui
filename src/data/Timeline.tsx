@@ -80,6 +80,8 @@ function TimelineTime({ item }: { item: TimelineItem }) {
  *   ]}
  * />
  * ```
+ *
+ * @intent timeline, history, events in order
  */
 export function Timeline({ items, orientation = 'vertical', className, ...rest }: TimelineProps) {
   const isHorizontal = orientation === 'horizontal';

@@ -29,6 +29,8 @@ export interface BottomSheetProps extends Omit<ComponentPropsWithoutRef<'section
  *   <StopList />
  * </BottomSheet>
  * ```
+ *
+ * @intent bottom sheet, mobile panel
  */
 export function BottomSheet({
   children,

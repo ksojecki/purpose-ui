@@ -46,6 +46,8 @@ function canGoBack(): boolean {
  * ```tsx
  * <BackButton onNoHistory={() => navigate('/recipes')} />
  * ```
+ *
+ * @intent back, return, previous page
  */
 export function BackButton({ label = 'Back', onBack, onNoHistory, ...props }: BackButtonProps) {
   function goBack() {

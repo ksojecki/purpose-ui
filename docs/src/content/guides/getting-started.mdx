@@ -79,3 +79,13 @@ export default function App() {
 ```
 
 `Link`, `MenuNavLink`, `Navbar`, `Footer` (when given links), `PublicLayout` and the consent components render React Router links or outlets, so mount them inside a router.
+
+## Find a component by intent
+
+Each component's JSDoc carries an `@intent` tag, and the build turns the tags into `catalog.json`. Search it from the command line, for example when an agent needs "the component that prints":
+
+```sh
+npx purpose-ui-skills catalog --intent print
+```
+
+The command prints the matching entries as JSON, with each component's export group, accepted purposes and required props. It exits with status 1 when nothing matches. The usage skill opens with the same lookup as an "I want to" table.

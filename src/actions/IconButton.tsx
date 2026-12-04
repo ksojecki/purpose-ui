@@ -62,6 +62,8 @@ export type IconButtonProps = IconButtonWithDefaultIconProps | IconButtonWithIco
  * <IconButton icon={<TbSearch />} label="Search" onClick={openSearch} />
  * <IconButton label="Retry" purpose="retry" onClick={reload} />
  * ```
+ *
+ * @intent icon button, icon-only action, edit, delete, create
  */
 export function IconButton({
   icon,

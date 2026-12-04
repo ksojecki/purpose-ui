@@ -118,6 +118,8 @@ const ButtonSizeContext = createContext<ButtonSize | undefined>(undefined);
  *   </Link>
  * </ButtonSizeProvider>
  * ```
+ *
+ * @intent button size, compact buttons
  */
 export function ButtonSizeProvider({ size, children }: { size: ButtonSize; children: ReactNode }) {
   return <ButtonSizeContext.Provider value={size}>{children}</ButtonSizeContext.Provider>;
@@ -229,6 +231,8 @@ export function buttonClassName({
  *   Hidden
  * </Button>
  * ```
+ *
+ * @intent button, action, submit, save, cancel, confirm, delete, create
  */
 export const Button = ({
   children,

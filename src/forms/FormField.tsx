@@ -41,6 +41,8 @@ const FORM_FIELD_BASE_CLASS_NAME = 'input w-full';
  *   type="email"
  * />
  * ```
+ *
+ * @intent form field, react-hook-form field
  */
 export function FormField({ label, type, registration, errorMessage, hint }: FormFieldProps) {
   const id = useId();

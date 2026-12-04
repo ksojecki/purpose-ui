@@ -51,6 +51,8 @@ const TOAST_POSITION_CLASS_NAMES: Record<ToastPosition, string> = {
  *   ))}
  * </ToastRegion>
  * ```
+ *
+ * @intent toast region, notifications area
  */
 export const ToastRegion = ({ children, className, position = 'bottom-end' }: ToastRegionProps) => (
   <output
@@ -70,6 +72,8 @@ export const ToastRegion = ({ children, className, position = 'bottom-end' }: To
  *   Invoice sent.
  * </Toast>
  * ```
+ *
+ * @intent toast, notification, snackbar
  */
 export const Toast = ({ children, dismissLabel, onDismiss, purpose = 'info' }: ToastProps) => (
   <Alert

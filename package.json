@@ -46,6 +46,7 @@
     "./styles/*.css": "./styles/*.css",
     "./theme-config.schema.json": "./theme-config.schema.json",
     "./theme-init.js": "./theme-init.js",
+    "./catalog.json": "./dist/catalog.json",
     "./actions": {
       "types": "./dist/actions/index.d.ts",
       "import": "./dist/actions/index.js",
@@ -106,7 +107,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.lib.json",
+    "build": "vite build && tsc -p tsconfig.lib.json && node scripts/buildCatalog.mjs",
     "test:bins": "node scripts/packedBinsSmoke.mjs",
     "changeset": "changeset",
     "format": "oxfmt --write",

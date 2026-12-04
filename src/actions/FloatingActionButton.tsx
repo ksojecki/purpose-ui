@@ -43,6 +43,8 @@ const PLACEMENT_CLASSES: Record<FloatingActionButtonPlacement, string> = {
  * ```tsx
  * <FloatingActionButton icon={<TbPlus />} label="New message" onClick={compose} />
  * ```
+ *
+ * @intent floating action, primary mobile action
  */
 export function FloatingActionButton({
   icon,

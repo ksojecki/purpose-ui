@@ -46,6 +46,8 @@ const TABLE_SIZE_CLASS_NAMES: Record<TableSize, string> = {
  *   </tbody>
  * </Table>
  * ```
+ *
+ * @intent table, tabular data
  */
 export function Table({
   tableSize = 'sm',

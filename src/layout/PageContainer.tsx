@@ -25,6 +25,8 @@ const WIDTH_CLASS: Record<PageContainerWidth, string> = {
  *   <PageHeader title="Reports" />
  * </PageContainer>
  * ```
+ *
+ * @intent page container, content width
  */
 export function PageContainer({
   children,

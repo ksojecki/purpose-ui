@@ -114,6 +114,8 @@ function Swatch({ option, checked, describedBy, disabled, name, onChange, size }
  *   value={color}
  * />
  * ```
+ *
+ * @intent swatch, colour choice, palette pick
  */
 export function SwatchPicker({
   label,

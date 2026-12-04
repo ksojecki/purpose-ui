@@ -45,6 +45,8 @@ const LAYOUT_CLASS_NAMES: Record<DescriptionListLayout, { list: string; pair: st
  *   ]}
  * />
  * ```
+ *
+ * @intent description list, key value, details
  */
 export function DescriptionList({
   items,

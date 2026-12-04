@@ -12,6 +12,8 @@ type IconActionButtonProps = Omit<IconButtonProps, 'icon' | 'purpose'>;
  * ```tsx
  * <EditButton label="Edit invoice" onClick={() => edit(invoice.id)} />
  * ```
+ *
+ * @intent edit
  */
 export function EditButton(props: IconActionButtonProps) {
   return <IconButton {...props} icon={<TbPencil />} purpose="edit" />;
@@ -26,6 +28,8 @@ export function EditButton(props: IconActionButtonProps) {
  * ```tsx
  * <DeleteButton label="Delete invoice" onClick={() => remove(invoice.id)} />
  * ```
+ *
+ * @intent delete
  */
 export function DeleteButton(props: IconActionButtonProps) {
   return <IconButton {...props} icon={<TbTrash />} purpose="delete" />;
@@ -40,6 +44,8 @@ export function DeleteButton(props: IconActionButtonProps) {
  * ```tsx
  * <NewButton label="New invoice" onClick={create} />
  * ```
+ *
+ * @intent new, create, add
  */
 export function NewButton(props: IconActionButtonProps) {
   return <IconButton {...props} icon={<TbPlus />} purpose="create" />;

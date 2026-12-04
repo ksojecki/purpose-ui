@@ -40,6 +40,8 @@ const OPTION_CLASS_NAME = 'h-[calc(var(--size)-6px)]';
  *   value={view}
  * />
  * ```
+ *
+ * @intent segmented control, view switch, option bar
  */
 export const SegmentedControl = ({
   fullWidth = false,

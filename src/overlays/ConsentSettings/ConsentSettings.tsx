@@ -51,6 +51,8 @@ export interface ConsentSettingsProps {
  *   title="Privacy settings"
  * />
  * ```
+ *
+ * @intent consent settings, cookie preferences
  */
 export function ConsentSettings({
   open,
