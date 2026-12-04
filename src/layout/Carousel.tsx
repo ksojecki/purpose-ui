@@ -8,9 +8,17 @@ export interface CarouselProps {
   children: ReactNode;
   /** Accessible name of the carousel region. */
   label: string;
-  /** @default 'Previous item' */
+  /**
+   * Accessible name of the button that scrolls to the previous item.
+   *
+   * @default 'Previous item'
+   */
   previousLabel?: string;
-  /** @default 'Next item' */
+  /**
+   * Accessible name of the button that scrolls to the next item.
+   *
+   * @default 'Next item'
+   */
   nextLabel?: string;
   /** Classes for the region. */
   className?: string;

@@ -3,7 +3,7 @@ import { useId, useRef, type KeyboardEvent } from 'react';
 export interface RatingProps {
   /** Accessible name of the rating group, for example "Rate this recipe". */
   label: string;
-  /** Current score from 0 (none) to `max`. */
+  /** Current score, from 0 for none up to the maximum. */
   value: number;
   /** Called with the new score when the user picks a star or moves with the arrow keys. */
   onValueChange?: (value: number) => void;

@@ -11,7 +11,11 @@ export interface StatusProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'chil
    * @default 'info'
    */
   purpose?: StatusPurpose;
-  /** @default 'md' */
+  /**
+   * Diameter of the dot.
+   *
+   * @default 'md'
+   */
   size?: StatusSize;
   /**
    * Accessible name. When set, the dot is an image with this name. Without it the dot is
