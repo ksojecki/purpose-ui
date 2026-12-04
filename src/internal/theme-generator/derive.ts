@@ -197,7 +197,7 @@ function shapeTokens(config: ThemeConfig): ThemeTokens {
   };
 }
 
-function surfaceTokens(config: ThemeConfig, ctx: SchemeContext): ThemeTokens {
+function surfaceTokens(config: ThemeConfig, ctx: SchemeContext, baseContent: string): ThemeTokens {
   const light = ctx.scheme === 'light';
   const { neutral } = ctx;
   const paperC = Math.min(ctx.surfaceC * 1.4, MAX_PAPER_C);
@@ -208,7 +208,10 @@ function surfaceTokens(config: ThemeConfig, ctx: SchemeContext): ThemeTokens {
       ctx.base100,
       ctx.base200,
     ]),
-    ...navbarTokens(config, ctx.scheme, neutral, ctx.threshold),
+    ...navbarTokens(config, ctx.scheme, neutral, ctx.threshold, {
+      base100: ctx.base100,
+      baseContent,
+    }),
     'control-border': neutralInk(ctx, 0.03, BASE_L[ctx.scheme][300], BOUNDARY_THRESHOLD, [
       ctx.base100,
     ]),
@@ -255,7 +258,7 @@ function deriveScheme(config: ThemeConfig, scheme: Scheme): ThemeTokens {
     ...roles,
     ...base,
     ...shapeTokens(config),
-    ...surfaceTokens(config, ctx),
+    ...surfaceTokens(config, ctx, base['color-base-content'] ?? ctx.base100),
     ...(scheme === 'light' ? lightShadowTokens(ctx) : DARK_SHADOW_TOKENS),
     ...inkTokens(roles, ctx),
     ...chartTokens(config.colors, scheme, ctx.threshold),

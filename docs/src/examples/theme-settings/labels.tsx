@@ -18,6 +18,8 @@ const labels: ThemeSettingsLabels = {
   radii: { sharp: 'Sharp', soft: 'Soft', round: 'Round' },
   contrast: 'Contrast',
   contrastTargets: { AA: 'Standard', AAA: 'High' },
+  navbar: 'Top bar',
+  navbars: { plain: 'Page', light: 'Light', strong: 'Dark' },
   swatches: 'Theme colours',
   roles: { primary: 'Primary', secondary: 'Secondary', accent: 'Accent', neutral: 'Neutral' },
 };

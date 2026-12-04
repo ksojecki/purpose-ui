@@ -117,18 +117,30 @@ describe('ControlRail', () => {
     );
   });
 
-  it('switches the navbar between strong and light', () => {
+  it('switches the navbar between plain, light and strong', () => {
     render(<Harness />);
-    const navbar = screen.getByRole('group', { name: 'Navbar style' });
-    expect(navbar).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Light' }));
+    const navbar = within(screen.getByRole('group', { name: 'Navbar style' }));
+    expect(navbar.getByRole('button', { name: 'Plain' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(navbar.getByRole('button', { name: 'Light' }));
     expect(seen.config.navbar).toBe('light');
-    fireEvent.click(screen.getByRole('button', { name: 'Strong' }));
+    fireEvent.click(navbar.getByRole('button', { name: 'Strong' }));
     expect(seen.config.navbar).toBe('strong');
+    fireEvent.click(navbar.getByRole('button', { name: 'Plain' }));
+    expect(seen.config.navbar).toBe('plain');
+  });
+
+  it('disables the navbar colour while the navbar is plain', () => {
+    render(<Harness />);
+    const colour = within(screen.getByRole('group', { name: 'Navbar colour' }));
+    for (const name of ['Neutral', 'Primary', 'Secondary']) {
+      expect(colour.getByRole('button', { name })).toBeDisabled();
+    }
   });
 
   it('colours the navbar from neutral, primary or secondary', () => {
     render(<Harness />);
+    const style = within(screen.getByRole('group', { name: 'Navbar style' }));
+    fireEvent.click(style.getByRole('button', { name: 'Strong' }));
     const colour = within(screen.getByRole('group', { name: 'Navbar colour' }));
     fireEvent.click(colour.getByRole('button', { name: 'Primary' }));
     expect(seen.config.navbarColor).toBe('primary');

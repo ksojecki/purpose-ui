@@ -56,6 +56,21 @@ function layoutColorOf(value: string): LayoutColor {
   return 'neutral';
 }
 
+type NavbarStyle = NonNullable<ThemeConfigInput['navbar']>;
+
+const NAVBAR_STYLE_OPTIONS = [
+  { value: 'plain', label: 'Plain' },
+  { value: 'light', label: 'Light' },
+  { value: 'strong', label: 'Strong' },
+];
+
+function navbarStyleOf(value: string): NavbarStyle {
+  if (value === 'light' || value === 'strong') {
+    return value;
+  }
+  return 'plain';
+}
+
 function RailGroup({ children, title }: { children: ReactNode; title: string }) {
   return (
     <section className="flex flex-col gap-2 border-t border-(--hairline) pt-3">
@@ -122,20 +137,19 @@ export function ControlRail({ config, onChange, seeds }: RailProps) {
       <RailGroup title="Navbar">
         <SegmentedControl
           label="Navbar style"
-          onChange={(next) =>
-            onChange({ ...config, navbar: next === 'light' ? 'light' : 'strong' })
-          }
-          options={[
-            { value: 'strong', label: 'Strong' },
-            { value: 'light', label: 'Light' },
-          ]}
+          onChange={(next) => onChange({ ...config, navbar: navbarStyleOf(next) })}
+          options={NAVBAR_STYLE_OPTIONS}
           size="sm"
-          value={config.navbar ?? 'strong'}
+          value={config.navbar ?? 'plain'}
         />
         <SegmentedControl
           label="Navbar colour"
           onChange={(next) => onChange({ ...config, navbarColor: layoutColorOf(next) })}
-          options={LAYOUT_COLOR_OPTIONS}
+          // A plain navbar takes the page colours, so there is no colour to pick.
+          options={LAYOUT_COLOR_OPTIONS.map((option) => ({
+            ...option,
+            disabled: (config.navbar ?? 'plain') === 'plain',
+          }))}
           size="sm"
           value={config.navbarColor ?? 'neutral'}
         />

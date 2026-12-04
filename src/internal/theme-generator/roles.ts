@@ -11,7 +11,7 @@ export type Scheme = (typeof SCHEMES)[number];
 export type ContrastTarget = 'AA' | 'AAA';
 
 /** `strong` is a dark navbar in both schemes; `light` is a pale one with dark text. */
-export const NAVBAR_STYLES = ['strong', 'light'] as const;
+export const NAVBAR_STYLES = ['plain', 'light', 'strong'] as const;
 export type NavbarStyle = (typeof NAVBAR_STYLES)[number];
 
 /** Seed whose hue colours the navbar. */

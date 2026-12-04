@@ -87,12 +87,12 @@
       "default": 25
     },
     "navbar": {
-      "description": "Dark (strong) or pale (light) navbar.",
-      "enum": ["strong", "light"],
-      "default": "strong"
+      "description": "Navbar in the page colours (plain), pale (light) or dark (strong).",
+      "enum": ["plain", "light", "strong"],
+      "default": "plain"
     },
     "navbarColor": {
-      "description": "Seed whose hue colours the navbar: neutral, or a deep shade (strong) or pale tint (light) of primary or secondary.",
+      "description": "Seed whose hue colours a light or strong navbar: neutral, or a deep shade (strong) or pale tint (light) of primary or secondary. A plain navbar ignores it.",
       "enum": ["neutral", "primary", "secondary"],
       "default": "neutral"
     },

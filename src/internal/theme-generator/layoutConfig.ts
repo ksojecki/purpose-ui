@@ -12,7 +12,7 @@ function parseNavbar(value: unknown, issues: Issues): NavbarStyle | undefined {
   if (value === undefined || isOneOf(NAVBAR_STYLES, value)) {
     return value;
   }
-  issues.push({ path: 'navbar', message: 'Expected "strong" or "light".' });
+  issues.push({ path: 'navbar', message: 'Expected "plain", "light" or "strong".' });
   return undefined;
 }
 

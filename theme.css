@@ -660,6 +660,23 @@ body {
     .toggle-accent[aria-checked='true'] {
       --input-color: var(--color-accent-ink, var(--color-accent));
     }
+
+    /*
+     * Rounded highlights need room between them, or a hovered item and the current one merge
+     * into one block. A vertical menu fills its panel, so every highlight has the same width.
+     * Like the link rules, these sit in daisyUI's layer, so a gap or width utility still wins.
+     */
+    .menu {
+      row-gap: 0.125rem;
+    }
+
+    .menu:not(.menu-horizontal) {
+      width: 100%;
+    }
+
+    .menu-horizontal {
+      column-gap: 0.375rem;
+    }
   }
 }
 
@@ -808,7 +825,7 @@ summary:focus-visible,
   color: var(--navbar-content);
   background-color: var(--navbar-bg);
 
-  border-bottom: 1px solid color-mix(in oklab, var(--navbar-bg) 80%, black);
+  border-bottom: 1px solid var(--hairline);
 }
 
 /*

@@ -81,6 +81,9 @@ The decisions below address each.
 
 10. **Docs site.** It imports `theme.css` and picks up the style. Its own `styles.css` keeps only code-block rules. The theme builder's own alerts (`ThemeGenerator.tsx`, `ContrastDialog.tsx`) get explicit emphasis where they must stay loud.
 
+11. **Plain navbar through tokens.** `plain` sets `--navbar-bg` to base-100 and `--navbar-content` to base-content, so `Navbar` needs no new prop and the existing navbar rules in `theme.css` (current-link pill, focus in navbar ink) apply unchanged. `navbarColor` is ignored for plain; the theme builder disables the colour control while plain is selected. The `.paper-navbar` bottom edge becomes `--hairline` for every style, which reads as an edge on a plain bar and is barely visible on a coloured one. `generic` and `generic-dark` switch to plain values by hand; the other built-in palettes keep strong. The navbar contrast check drops the paper texture layers.
+12. **Docs header.** `DocsHeader` renders `Navbar` with `brandLabel`, the section links as `items`, and the version badge, theme menu, source link and Build a theme button in `end`. Below `md` the sections move into the navbar's own menu toggle.
+
 ## Risks / Trade-offs
 
 - **Every consumer's look changes on upgrade.** Mitigations:
@@ -90,4 +93,5 @@ The decisions below address each.
 - **App errors that relied on the solid default turn soft.** The icon and the role tint keep them readable. Apps that need loud inline errors pass `emphasis="high"`. The changeset and the Alert page say so.
 - **Lower-contrast card and popover edges in some palettes.** Acceptable, because hairlines are not required boundaries. Verified with `theme-palette-review` and `component-states-gallery`.
 - **Inter's x-height is larger than Karla's, so text wraps differently.** Checked with `docs-site-audit` at 375px and 1280px.
+- **Apps on `generic` get a plain navbar.** Called out in the changeset; an app that wants the dark bar generates a palette with `navbar: "strong"` or overrides `--navbar-bg` and `--navbar-content`.
 - **A filled `Hero` (`bg-base-200`) now stands out on the flat canvas.** It stays as an opt-in band. The Hero page says `plain` is the usual choice.

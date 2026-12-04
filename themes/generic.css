@@ -39,8 +39,9 @@
   --paper-dark: #e0e4ea;
   --paper-border: #bcc4ce;
   --ink-muted: #596372;
-  --navbar-bg: #1e3a45;
-  --navbar-content: #f1f5f7;
+  /* Plain navbar: the page colours. */
+  --navbar-bg: #fbfcfd;
+  --navbar-content: #1f2630;
   --control-border: #818a97;
   --soft-ink-share: 85%;
   --paper-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 2px 8px -2px rgb(15 23 42 / 0.08);
@@ -114,7 +115,8 @@
   --paper-dark: #363e47;
   --paper-border: #404852;
   --ink-muted: #9aa5b2;
-  --navbar-bg: #0c1418;
+  /* Plain navbar: the page colours. */
+  --navbar-bg: #1e2328;
   --navbar-content: #e4e8ec;
   --control-border: #646d78;
   --soft-ink-share: 100%;

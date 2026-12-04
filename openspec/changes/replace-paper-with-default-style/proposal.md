@@ -21,9 +21,11 @@ A review of the prototype found that the alert part needs rules, not only CSS. T
   - Without `emphasis` or `variant`, an inline `Alert` is soft. **BREAKING** (visual): alerts that relied on the solid default turn soft.
   - Messages that float or block stay solid inside the library: `Toast` (every purpose) and the `error` alerts of `FormActions` and `ConfirmDeletePanel`. `ErrorState` and the `ConfirmDeletePanel` warning are soft.
   - `Alert` shows a purpose icon by default (info, success, warning, error), hidden from assistive technology and drawn in the role ink. A new `icon` prop replaces it or, with `false`, removes it. The soft alert's role border is decorative.
+- The navbar gets a third style, **plain**: the page colours with a hairline below, the look of the docs header. It is the new default for the theme config and for the `generic` palette; `light` and `strong` stay available. Budget, traffic and roadsign keep their strong bars. It is switchable wherever a theme is set: the config (`navbar`), the CLI, the theme builder and `ThemeSettings` (a new optional navbar choice, shown when `labels.navbar` is set).
+- The docs header is drawn by `Navbar`, so "Use on this site" restyles it like the preview.
 - The theme generator emits the default style's depth values (`--paper-shadow`, `--surface-highlight`, `--elevation-*`), and the four built-in palettes get the same values, so generated and built-in palettes look the same.
 - Token names (`--paper-border`, `--paper-dark`, `--paper-shadow`, `--surface-highlight`) and the `paper-navbar` class keep their names, so existing generated palettes, overrides and app CSS keep working. `--hairline` is added.
-- Public API: `Alert` gains `emphasis` and `icon`, and `Alert`'s `variant` is deprecated. Nothing is removed. Every component looks different and `Alert`'s default changes, so the release needs a **minor** bump (the package is pre-1.0, where a minor bump marks a breaking change).
+- Public API: the theme config's `navbar` accepts `plain` and defaults to it; `ThemeSettings` labels gain optional `navbar` and `navbars`. `Alert` gains `emphasis` and `icon`, and `Alert`'s `variant` is deprecated. Nothing is removed. Every component looks different and `Alert`'s default changes, so the release needs a **minor** bump (the package is pre-1.0, where a minor bump marks a breaking change).
 
 ## Capabilities
 
@@ -34,6 +36,9 @@ None.
 ### Modified Capabilities
 
 - `ui-themes`: adds requirements for the default style that `theme.css` provides on top of any palette (flat canvas and hairlines, bundled font, focus, selected states, contrast of required boundaries) and for the generated depth tokens.
+- `ui-themes` (navbar): adds the plain navbar and drops the texture from the navbar contrast check; `navbar` defaults to `plain`.
+- `ui-theming`: adds the optional navbar choice to `ThemeSettings`.
+- `ui-docs`: the docs header is the library `Navbar`; the generator starts with a plain navbar.
 - `ui-feedback`: adds requirements for `Alert` emphasis and its defaults, the purpose icon, the loudness of `Toast`, `FormActions` and `ConfirmDeletePanel` alerts, and alert styling staying off nested controls.
 
 ## Impact

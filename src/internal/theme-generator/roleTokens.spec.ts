@@ -74,13 +74,18 @@ describe('navbar', () => {
     const neutral = hexOf(0.3, 0.03, 40);
     const theme = generateTheme({
       ...generic,
+      navbar: 'strong',
       colors: { ...generic.colors, primary: hexOf(0.5, 0.1, 220), neutral },
     });
     expect(hueGap(oklchOf(theme.light['navbar-bg']!).h, 40)).toBeLessThan(3);
   });
 
   it('stays grey for a grey neutral', () => {
-    const theme = generateTheme({ ...generic, colors: { ...generic.colors, neutral: '#808080' } });
+    const theme = generateTheme({
+      ...generic,
+      navbar: 'strong',
+      colors: { ...generic.colors, neutral: '#808080' },
+    });
     expect(oklchOf(theme.light['navbar-bg']!).c).toBeLessThan(0.005);
   });
 });

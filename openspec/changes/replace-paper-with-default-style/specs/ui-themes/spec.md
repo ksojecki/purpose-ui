@@ -73,3 +73,61 @@ Generated themes and the built-in palettes SHALL set `--paper-shadow`, `--elevat
 
 - **WHEN** a config has `overrides.light["paper-shadow"]`
 - **THEN** it is accepted and used verbatim
+
+### Requirement: Plain navbar matches the page
+
+With `navbar: "plain"`, `--navbar-bg` SHALL equal `--color-base-100` and `--navbar-content` SHALL equal `--color-base-content` in each scheme, and `navbarColor` SHALL NOT change them. Every navbar SHALL draw its bottom edge with `--hairline`, and SHALL have no texture.
+
+#### Scenario: Plain in both schemes
+
+- **WHEN** a config with `navbar: "plain"` and `navbarColor: "primary"` is generated
+- **THEN** in light and dark `--navbar-bg` equals `--color-base-100` and `--navbar-content` equals `--color-base-content`
+
+#### Scenario: Built-in generic
+
+- **WHEN** a page uses `themes/generic.css`, light or dark
+- **THEN** the `Navbar` background equals the page background
+
+### Requirement: Navbar contrast ignores the removed texture
+
+The contrast report SHALL measure `navbar-content` on `navbar-bg` and on the current-link pill only, with no paper texture layers.
+
+#### Scenario: Report pairs
+
+- **WHEN** any config is generated
+- **THEN** the report has exactly two navbar pairs per scheme: content on the bar and content on the current-link pill
+
+## MODIFIED Requirements
+
+### Requirement: Navbar follows neutral
+
+A `light` or `strong` navbar SHALL by default take neutral's hue in `--navbar-bg` and `--navbar-content`. Navbar chroma SHALL then rise with `tint` from 0.03 to 0.07, and SHALL stay within 3.5 times neutral's chroma, so a grey neutral gives a grey navbar. A `light` navbar background SHALL take half that chroma. Focused controls on the navbar, outside popovers, SHALL be outlined in `--navbar-content`. Their pair SHALL meet the contrast target.
+
+#### Scenario: Grey neutral
+
+- **WHEN** neutral is pinned to `#808080` and the navbar is `strong`
+- **THEN** `--navbar-bg` has OKLCH chroma below 0.005
+
+#### Scenario: Neutral differs from primary
+
+- **WHEN** primary's hue is 220°, neutral is pinned at hue 40° and the navbar is `strong`
+- **THEN** `--navbar-bg` has a hue within 3° of 40°
+
+### Requirement: Config chooses a strong or light navbar
+
+The config SHALL accept an optional `navbar`: `plain` (default), `light` or `strong`; any other value is an issue at `navbar`. `plain` uses the page colours. `strong` is dark. `light` is lighter than base-200 with dark content in the light scheme, and lighter than base-100 in the dark scheme. Every style SHALL meet the contrast target.
+
+#### Scenario: Default navbar
+
+- **WHEN** a config has no `navbar`
+- **THEN** the generated navbar is plain
+
+#### Scenario: Light navbar
+
+- **WHEN** a config with `navbar: "light"` is generated with target AA
+- **THEN** the light `--navbar-bg` has OKLCH lightness above 0.9, `--navbar-content` is darker than it, and the `navbar-content on navbar-bg` pair passes in both schemes
+
+#### Scenario: Unknown navbar style
+
+- **WHEN** a config has `navbar: "brand"`
+- **THEN** parsing fails with an issue at `navbar`

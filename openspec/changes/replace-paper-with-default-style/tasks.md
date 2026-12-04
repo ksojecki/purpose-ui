@@ -45,6 +45,21 @@
 - [x] 6.3 Check `docs/src/styles.css` and the generator workbench for paper-specific rules
 - [x] 6.4 Add a changeset (minor): the new look, Alert's soft default, `emphasis` and `icon`, `variant` deprecated
 
+## 8. Plain navbar
+
+- [x] 8.1 Add `plain` to the navbar styles, the config parser and `theme-config.schema.json` (docs copy too); default `plain`
+- [x] 8.2 Generator: plain navbar tokens (base-100 / base-content), drop the paper texture from navbar contrast backgrounds; tests for plain, the default and the report pairs
+- [x] 8.3 `theme.css`: navbar bottom edge in `--hairline`
+- [x] 8.4 `themes/generic.css`: plain navbar values in light and dark; update the navbar spec tests that read built-in palettes
+- [x] 8.5 `ThemeSettings`: optional navbar choice behind `labels.navbar` and `labels.navbars`, with tests and docs
+- [x] 8.6 Theme builder: three navbar styles, colour control disabled for plain, starter config `navbar: plain`
+- [x] 8.7 `DocsHeader` renders `Navbar`; check it with a strong custom theme and with generic, light and dark, at 375px
+- [x] 8.8 Docs (Theming and theme-generator pages), skills and the changeset
+
+## 9. Verification (navbar)
+
+- [x] 9.1 Re-run lint, format, typecheck, tests, build, pack, test:bins, docs tests, the new contrast pairs and the browser checks; refresh the screenshots
+
 ## 7. Verification
 
 - [x] 7.1 Run `theme-palette-review`, `component-states-gallery` and `docs-site-audit` across palettes, light and dark, 375px and 1280px. Add pairs: text on soft alert tints, toast fill against base-100, pressed SegmentedControl edge against its track, navbar focus ring on navbar-bg, focused field border. Fix any 3:1 or 4.5:1 failure

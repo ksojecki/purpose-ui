@@ -3,7 +3,10 @@ import { oklchOf } from './color';
 import { parseThemeConfig, type ContrastTarget } from './config';
 import { generateTheme } from './derive';
 
-function themeWith(navbar: 'strong' | 'light' | undefined, contrast: ContrastTarget = 'AA') {
+function themeWith(
+  navbar: 'plain' | 'strong' | 'light' | undefined,
+  contrast: ContrastTarget = 'AA',
+) {
   return generateTheme(
     parseThemeConfig({
       version: 1,
@@ -18,9 +21,17 @@ function themeWith(navbar: 'strong' | 'light' | undefined, contrast: ContrastTar
 const lightness = (value: string | undefined) => oklchOf(value ?? '#000').l;
 
 describe('navbar style', () => {
-  it('keeps the dark navbar by default', () => {
-    expect(themeWith(undefined).light['navbar-bg']).toBe(themeWith('strong').light['navbar-bg']);
-    expect(lightness(themeWith(undefined).light['navbar-bg'])).toBeLessThan(0.4);
+  it('is plain by default: the page colours in both schemes, whatever navbarColor says', () => {
+    for (const theme of [themeWith(undefined), themeWith('plain')]) {
+      for (const tokens of [theme.light, theme.dark]) {
+        expect(tokens['navbar-bg']).toBe(tokens['color-base-100']);
+        expect(tokens['navbar-content']).toBe(tokens['color-base-content']);
+      }
+    }
+  });
+
+  it('keeps the dark navbar when asked', () => {
+    expect(lightness(themeWith('strong').light['navbar-bg'])).toBeLessThan(0.4);
   });
 
   it('gives a pale navbar with dark text in the light scheme', () => {
@@ -49,4 +60,17 @@ describe('navbar style', () => {
     expect(pairs).toHaveLength(2);
     expect(pairs.every((pair) => pair.pass)).toBe(true);
   });
+
+  it.each(['plain', 'light', 'strong'] as const)(
+    'reports two navbar pairs per scheme for a %s navbar',
+    (navbar) => {
+      const { report } = themeWith(navbar);
+      for (const scheme of ['light', 'dark'] as const) {
+        const names = report
+          .filter((pair) => pair.scheme === scheme && pair.name.startsWith('navbar-content'))
+          .map((pair) => pair.name);
+        expect(names).toEqual(['navbar-content on navbar-bg', 'navbar-content on current link']);
+      }
+    },
+  );
 });
