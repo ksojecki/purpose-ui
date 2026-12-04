@@ -1,7 +1,6 @@
 import { useId, useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { IconButton } from '../../actions/IconButton';
-import { TbX } from '../../icons';
+import { CloseButton } from '../../actions/CloseButton';
 import { Heading } from '../../typography/Heading';
 
 export type DrawerSide = 'start' | 'end';
@@ -100,9 +99,8 @@ export const Drawer = ({
         <Heading id={titleId} level={3}>
           {title}
         </Heading>
-        <IconButton
+        <CloseButton
           className="absolute end-4 top-4 rounded-full"
-          icon={<TbX className="h-4 w-4" />}
           label={closeLabel}
           onClick={() => onOpenChange(false)}
           size="sm"

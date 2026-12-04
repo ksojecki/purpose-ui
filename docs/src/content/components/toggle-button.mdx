@@ -1,0 +1,12 @@
+---
+title: ToggleButton
+description: An icon button that switches between two states.
+group: actions
+components: [ToggleButton]
+---
+
+`ToggleButton` is a `toggle` action. `aria-pressed` follows `pressed`, and a pressed toggle renders solid. Activating it calls `onPressedChange` with the next state.
+
+Name the thing being switched ("Ignore transaction"), not the state: the name stays the same and `aria-pressed` carries the state. `icon` shows while off, and `pressedIcon` while on, such as an eye and an eye-off.
+
+<Example name="toggle-button/basic" />

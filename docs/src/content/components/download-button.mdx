@@ -1,0 +1,14 @@
+---
+title: DownloadButton
+description: A button that saves a file, from a link or from a file the app builds.
+group: actions
+components: [DownloadButton]
+---
+
+Pass `href` for a file that already exists. The button is a link with the `download` attribute, and `filename` sets the saved name.
+
+Pass `getFile` and a required `filename` for a file the app builds, such as a CSV from the rows on screen. The button shows loading while the promise is pending, saves the blob, and announces "Download complete" or "Download failed" in a status region. `onDownloadResult` reports `saved` or `failed`, so you can add a toast with [useToast](../toast-provider/). A rejected `getFile` saves nothing and ends loading.
+
+<Example name="download-button/basic" />
+
+Pass `label`, `savedLabel` and `failedLabel` from your translations. It is a `utility` action. To offer several formats, use [ExportMenu](../export-menu/).

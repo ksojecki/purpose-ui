@@ -6,6 +6,8 @@ type IconActionButtonProps = Omit<IconButtonProps, 'icon' | 'purpose'>;
 /**
  * Icon button with a pencil, for editing an item. Styled by the `edit` purpose: soft neutral.
  *
+ * @deprecated Use `<IconButton purpose="edit" label="..." />`, which shows the same icon. A later release removes `EditButton`.
+ *
  * @example
  * ```tsx
  * <EditButton label="Edit invoice" onClick={() => edit(invoice.id)} />
@@ -18,6 +20,8 @@ export function EditButton(props: IconActionButtonProps) {
 /**
  * Icon button with a trash can, for deleting an item. Styled by the `delete` purpose: soft error.
  *
+ * @deprecated Use `<IconButton purpose="delete" label="..." />`, which shows the same icon. A later release removes `DeleteButton`.
+ *
  * @example
  * ```tsx
  * <DeleteButton label="Delete invoice" onClick={() => remove(invoice.id)} />
@@ -29,6 +33,8 @@ export function DeleteButton(props: IconActionButtonProps) {
 
 /**
  * Icon button with a plus, for creating an item. Styled by the `create` purpose: soft secondary.
+ *
+ * @deprecated Use `<IconButton purpose="create" label="..." />`, which shows the same icon. A later release removes `NewButton`.
  *
  * @example
  * ```tsx

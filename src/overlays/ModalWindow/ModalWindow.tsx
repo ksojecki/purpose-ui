@@ -1,8 +1,7 @@
 import { useId, useLayoutEffect, useRef } from 'react';
 import type { ReactNode, RefObject } from 'react';
-import { IconButton } from '../../actions/IconButton';
+import { CloseButton } from '../../actions/CloseButton';
 import { joinClassNames } from '../../internal/classNames';
-import { TbX } from '../../icons';
 import { Heading } from '../../typography/Heading';
 
 export type DialogSize = 'sm' | 'md' | 'lg';
@@ -169,10 +168,9 @@ export const ModalWindow = ({
   <NativeDialog api={api} onClose={onClose} size={size} title={title}>
     <div className="py-4">{children}</div>
     <form method="dialog" className="modal-action">
-      <IconButton
+      <CloseButton
         className="absolute right-4 top-4 rounded-full"
-        icon={<TbX className="h-4 w-4" />}
-        label={closeLabel ?? 'Close'}
+        label={closeLabel}
         size="sm"
         type="submit"
       />

@@ -4,6 +4,7 @@
  * @module @ksojecki/purpose-ui/navigation
  */
 export * from './Link';
+export * from './BackLink';
 export * from './Menu';
 export * from './Dropdown';
 export * from './NavMenu';

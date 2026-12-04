@@ -1,0 +1,15 @@
+---
+title: RefreshButton and RetryButton
+description: Buttons that reload data, one for fresh data and one for recovering from a failure.
+group: actions
+components: [RefreshButton, RetryButton]
+---
+
+Both show a refresh icon, are disabled with a spinner while `isLoading` is true, and keep their accessible name.
+
+- `RefreshButton` reloads data the user can already see. It is a `utility` action, neutral soft.
+- `RetryButton` recovers from a failure, for example under an error message. It is a `retry` action, also neutral soft, and not error red: trying again is not destructive.
+
+<Example name="refresh-button/basic" />
+
+Pass `label` from your translations, or `iconOnly` to show the icon with the label as tooltip.
