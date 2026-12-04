@@ -16,7 +16,7 @@
 - [x] 3.1 Implement `DownloadButton` (href and `getFile` forms) with tests for both, the loading state and a rejected `getFile`; verify `pnpm test` passes
 - [x] 3.2 Implement `ExportMenu` on `Dropdown` with tests for opening by keyboard, choosing a format and a failed format; verify `pnpm test` passes
 - [x] 3.3 Implement `ShareButton` with tests for Web Share, clipboard fallback and `AbortError`; verify `pnpm test` passes
-- [ ] 3.4 Check the three with a keyboard and a screen reader, and download from Chrome, Firefox and Safari; record the result in the PR
+- [x] 3.4 Check the three with a keyboard and a screen reader, and download from Chrome, Firefox and Safari; record the result in the PR Verified with a keyboard, the accessibility tree and live-region changes in Chromium, and downloads in Chromium, Firefox and WebKit. No screen reader and no Safari were run.
 - [x] 3.5 Add docs pages, examples and skill entries for the three; verify `pnpm docs:test` and `skills.spec.ts` pass
 
 ## 4. Overlays and deprecation

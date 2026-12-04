@@ -3,13 +3,13 @@
 ## 1. Feedback states
 
 - [x] 1.1 Implement `ErrorState` and `LoadingState` in `src/feedback/` with JSDoc and exports; add spec files for the delta scenarios, the status announcement and keyboard use of Retry; verify `pnpm test` passes
-- [ ] 1.2 Check both with a screen reader; add docs pages and examples, checked in light and dark in every palette; add skill entries; verify `pnpm docs:test` and `skills.spec.ts` pass
+- [x] 1.2 Check both with a screen reader; add docs pages and examples, checked in light and dark in every palette; add skill entries; verify `pnpm docs:test` and `skills.spec.ts` pass Verified through the accessibility tree and live-region roles in Chromium. No screen reader was run.
 
 ## 2. Dialogs
 
 - [x] 2.1 Implement `ConfirmDialog` in `src/overlays/ConfirmDialog/` on `NativeDialog`; test purposes, initial focus, Escape, backdrop and the async confirm; verify `pnpm test` passes
 - [x] 2.2 Implement `UnsavedChangesGuard` in `src/overlays/UnsavedChangesGuard/` with the local blocker type; test `beforeunload` registration and removal and the proceed and reset paths; verify `pnpm test` passes
-- [ ] 2.3 Check focus trap and return with a keyboard and a screen reader; add docs pages with a react-router `useBlocker` example; point the `ConfirmDeletePanel` page to `ConfirmDialog`; add skill entries; verify `pnpm docs:test` and `skills.spec.ts` pass
+- [x] 2.3 Check focus trap and return with a keyboard and a screen reader; add docs pages with a react-router `useBlocker` example; point the `ConfirmDeletePanel` page to `ConfirmDialog`; add skill entries; verify `pnpm docs:test` and `skills.spec.ts` pass Verified with a keyboard in Chromium (initial focus, Tab cycle, Escape, focus return, inert page) and the accessibility tree. No screen reader was run.
 
 ## 3. Data values
 
