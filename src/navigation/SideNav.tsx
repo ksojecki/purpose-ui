@@ -183,7 +183,7 @@ export function SideNavSection({ children, title }: SideNavSectionProps) {
     <div className="mt-7 first:mt-0">
       {title === undefined ? null : (
         <p
-          className={`mb-2 px-3 text-[15px] leading-5 font-semibold ${HEADING_INK_TEXT}`}
+          className={`mb-2 text-[15px] leading-5 font-semibold ${HEADING_INK_TEXT}`}
           id={titleId}
         >
           {title}
