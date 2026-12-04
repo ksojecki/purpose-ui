@@ -96,4 +96,21 @@ describe('LoadingState', () => {
 
     expect(container.querySelector('[aria-busy]')).toBeNull();
   });
+
+  it('keeps a previous count of zero in the busy region', () => {
+    render(<LoadingState>{0}</LoadingState>);
+
+    expect(screen.getByText('0')).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('sets no aria-busy for children that render nothing', () => {
+    const { container } = render(
+      <LoadingState>
+        {false}
+        {null}
+      </LoadingState>,
+    );
+
+    expect(container.querySelector('[aria-busy]')).toBeNull();
+  });
 });

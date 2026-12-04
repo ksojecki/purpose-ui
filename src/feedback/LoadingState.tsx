@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Children, type ReactNode } from 'react';
 import { Skeleton } from './Skeleton';
 import { Spinner } from './Spinner';
 
@@ -20,6 +20,11 @@ export interface LoadingStateProps {
    * @default 'spinner'
    */
   appearance?: LoadingStateAppearance;
+}
+
+/** A count of `0` is content; `null`, `undefined`, booleans and arrays of them render nothing. */
+function hasContent(children: ReactNode) {
+  return Children.toArray(children).length > 0;
 }
 
 function LoadingIndicator({ appearance }: { appearance: LoadingStateAppearance }) {
@@ -56,7 +61,7 @@ export function LoadingState({
         <LoadingIndicator appearance={appearance} />
         <span className="sr-only">{label}</span>
       </output>
-      {children ? <div aria-busy="true">{children}</div> : null}
+      {hasContent(children) ? <div aria-busy="true">{children}</div> : null}
     </div>
   );
 }
