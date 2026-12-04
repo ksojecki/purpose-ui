@@ -15,9 +15,9 @@ const sources = import.meta.glob<HighlightedSource>('../../examples/**/*.tsx', {
   query: '?highlighted',
 });
 
-/** Links inside a preview show their styles only; following them would leave the docs page. */
+/** Links inside a preview show their styles only; following them would leave the docs page. Download links stay live. */
 function stayOnPage(event: MouseEvent) {
-  if (event.target instanceof Element && event.target.closest('a') !== null) {
+  if (event.target instanceof Element && event.target.closest('a:not([download])') !== null) {
     event.preventDefault();
   }
 }
