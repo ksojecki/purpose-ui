@@ -109,7 +109,7 @@ export function WorkspaceScreen({ scheme }: { scheme: string }) {
             </Tooltip>
           </RoleLabel>
         </div>
-        <Alert purpose="info" variant="soft">
+        <Alert purpose="info">
           Previews use the generated tokens only; the site keeps its palette.
         </Alert>
       </div>

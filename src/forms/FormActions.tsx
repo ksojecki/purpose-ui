@@ -46,7 +46,7 @@ export const FormActions = ({
 }: FormActionsProps) => (
   <div className={className}>
     {error ? (
-      <Alert aria-live="assertive" className="mb-3" purpose="error">
+      <Alert aria-live="assertive" className="mb-3" emphasis="high" purpose="error">
         {error}
       </Alert>
     ) : null}

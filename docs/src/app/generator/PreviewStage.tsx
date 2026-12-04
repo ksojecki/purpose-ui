@@ -62,7 +62,7 @@ function PreviewPane({
   return (
     <figure
       aria-label={`${label} preview`}
-      className="@container flex min-w-0 flex-col overflow-hidden rounded-box border border-(--paper-border) bg-base-100 text-base-content"
+      className="@container flex min-w-0 flex-col overflow-hidden rounded-box border border-(--hairline) bg-base-100 text-base-content"
       style={previewStyle(tokens, scheme)}
     >
       {screenContent(screen, label, tokens)}

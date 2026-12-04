@@ -53,6 +53,26 @@ describe('ThemeSettings', () => {
     expect(onChange).toHaveBeenLastCalledWith({ ...value, tint: 60 });
   });
 
+  it('shows the navbar style only with a navbar label and sets it', () => {
+    const onChange = setup();
+    expect(screen.queryByRole('group', { name: 'Pasek' })).toBeNull();
+
+    render(
+      <ThemeSettings
+        labels={{
+          ...labels,
+          navbar: 'Pasek',
+          navbars: { plain: 'Zwykły', light: 'Jasny', strong: 'Ciemny' },
+        }}
+        onChange={onChange}
+        value={value}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Zwykły' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Ciemny' }));
+    expect(onChange).toHaveBeenLastCalledWith({ ...value, navbar: 'strong' });
+  });
+
   it('keeps pinned seeds when the base colour changes', () => {
     const onChange = setup();
     expect(screen.getByLabelText('Wybierz kolor bazowy')).toHaveAttribute('type', 'color');

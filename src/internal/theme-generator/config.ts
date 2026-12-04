@@ -55,7 +55,7 @@ export interface ThemeConfig {
   contrast?: ContrastTarget;
   /** How strongly base surfaces take neutral's hue, 0 to 100. @default 25 */
   tint?: number;
-  /** Dark (`strong`) or pale (`light`) navbar. @default 'strong' */
+  /** Page-coloured (`plain`), pale (`light`) or dark (`strong`) navbar. @default 'plain' */
   navbar?: NavbarStyle;
   /** Seed whose hue colours the navbar. @default 'neutral' */
   navbarColor?: NavbarColor;

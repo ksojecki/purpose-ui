@@ -65,4 +65,13 @@ describe('ConfirmDeletePanel', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.queryByText('This cannot be undone')).toBeNull();
   });
+
+  it('renders the warning soft and the error solid', () => {
+    renderPanel({ error: 'Delete failed', warning: 'This cannot be undone' });
+
+    expect(screen.getByText('This cannot be undone')).toHaveClass('alert-warning', 'alert-soft');
+    const error = screen.getByRole('alert');
+    expect(error).toHaveClass('alert-error');
+    expect(error).not.toHaveClass('alert-soft');
+  });
 });

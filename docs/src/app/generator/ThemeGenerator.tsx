@@ -69,7 +69,11 @@ function Generator({ restore }: { restore: boolean }) {
         onChange={setConfig}
         report={theme?.report}
       />
-      {otherErrors.length > 0 && <Alert purpose="error">{otherErrors.join(' ')}</Alert>}
+      {otherErrors.length > 0 && (
+        <Alert emphasis="high" purpose="error">
+          {otherErrors.join(' ')}
+        </Alert>
+      )}
       <Workbench
         controls={<ControlRail config={config} onChange={setConfig} seeds={seeds} />}
         preview={

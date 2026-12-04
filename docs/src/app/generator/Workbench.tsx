@@ -10,7 +10,7 @@ export function Workbench({ controls, preview }: { controls: ReactNode; preview:
       <div className="min-w-0 max-lg:[&_*]:scroll-mt-[50dvh]">{controls}</div>
       <section
         aria-label="Preview"
-        className="sticky top-0 z-10 order-first max-h-[50dvh] min-w-0 overflow-y-auto border-b border-(--paper-border) bg-base-100 py-2 lg:order-none lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:border-b-0 lg:py-0 [@media(max-height:500px)]:static [@media(max-height:500px)]:max-h-none"
+        className="sticky top-0 z-10 order-first max-h-[50dvh] min-w-0 overflow-y-auto border-b border-(--hairline) bg-base-100 py-2 lg:order-none lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:border-b-0 lg:py-0 [@media(max-height:500px)]:static [@media(max-height:500px)]:max-h-none"
       >
         {preview}
       </section>

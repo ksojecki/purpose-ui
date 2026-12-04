@@ -55,11 +55,15 @@ export const ConfirmDeletePanel = ({
   <div className={joinClassNames('space-y-3', className)}>
     {children}
     {warning ? (
-      <Alert announce={false} purpose="warning">
+      <Alert announce={false} emphasis="normal" purpose="warning">
         {warning}
       </Alert>
     ) : null}
-    {error ? <Alert purpose="error">{error}</Alert> : null}
+    {error ? (
+      <Alert emphasis="high" purpose="error">
+        {error}
+      </Alert>
+    ) : null}
     <div className="flex justify-end gap-2">
       <IconButton
         disabled={saving}

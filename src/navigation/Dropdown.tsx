@@ -139,7 +139,7 @@ export function Dropdown({
       </Button>
       <div
         className={joinClassNames(
-          'z-10 mt-2 rounded-box border border-base-300 bg-base-100 p-2 bg-linear-to-b from-(--surface-highlight) to-transparent text-base-content shadow-(--elevation-3)',
+          'z-10 mt-2 rounded-box border border-(--hairline) bg-base-100 p-2 bg-linear-to-b from-(--surface-highlight) to-transparent text-base-content shadow-(--elevation-3)',
           POPOVER_FADE,
           contentClassName,
         )}

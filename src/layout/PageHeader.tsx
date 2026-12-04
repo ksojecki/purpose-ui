@@ -51,7 +51,7 @@ export function PageHeader({
         'flex flex-col',
         appearance === 'plain'
           ? 'gap-3 py-2'
-          : 'gap-4 rounded-box border border-base-300 bg-base-100 p-6 shadow-(--elevation-1)',
+          : 'gap-4 rounded-box border border-(--hairline) bg-base-100 p-6 shadow-(--elevation-1)',
         className,
       )}
     >

@@ -118,7 +118,7 @@ export function Popover({
       </Button>
       <div
         className={joinClassNames(
-          'z-10 my-2 max-w-[min(20rem,calc(100vw-2rem))] rounded-box border border-base-300 bg-base-100 p-3 text-sm text-base-content shadow-(--elevation-3)',
+          'z-10 my-2 max-w-[min(20rem,calc(100vw-2rem))] rounded-box border border-(--hairline) bg-base-100 p-3 text-sm text-base-content shadow-(--elevation-3)',
           POPOVER_FADE,
           contentClassName,
         )}

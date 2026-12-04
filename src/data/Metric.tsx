@@ -44,7 +44,7 @@ export interface MetricProps extends ComponentPropsWithoutRef<'div'> {
 
 const METRIC_APPEARANCE_CLASS_NAMES: Record<MetricAppearance, string | undefined> = {
   default: undefined,
-  boxed: 'rounded-box border border-base-300 bg-base-100',
+  boxed: 'rounded-box border border-(--hairline) bg-base-100',
 };
 
 // Literal class names so Tailwind's scanner picks them up.

@@ -9,8 +9,30 @@ Errors and warnings get `role="alert"`, info and success get `role="status"`. Pa
 
 ## Purposes
 
+Each purpose has its own colour and icon, so a warning and an error differ by shape as well as colour. The icon is hidden from screen readers.
+
 <Example name="alert/basic" />
 
-## Soft variant and announcements
+## Emphasis
 
-<Example name="alert/soft" />
+An inline alert is soft: the purpose's tint with body text. Pass `emphasis="high"` for a message the reader must not miss, such as an error that stops the task. It fills the alert with the purpose colour.
+
+The library already picks the emphasis where the context decides it:
+
+| Where                                                                                           | Emphasis |
+| ----------------------------------------------------------------------------------------------- | -------- |
+| An `Alert` you place on the page                                                                | `normal` |
+| [Toast](../toast/)                                                                              | `high`   |
+| The error of [FormActions](../form-actions/) and [ConfirmDeletePanel](../confirm-delete-panel/) | `high`   |
+| The warning of ConfirmDeletePanel                                                               | `normal` |
+| [ErrorState](../error-state/)                                                                   | `normal` |
+
+`variant` still works and is deprecated: `solid` is `high` and `soft` is `normal`. A later release removes it.
+
+<Example name="alert/emphasis" />
+
+## Icon
+
+Pass `icon` to show another icon, or `icon={false}` for none.
+
+<Example name="alert/icon" />

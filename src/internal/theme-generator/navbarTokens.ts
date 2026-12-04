@@ -44,7 +44,10 @@ function navbarSeed(config: ThemeConfig, neutral: Seed): NavbarSeed {
 }
 
 /** Navbar lightness: background and content for each style and scheme. */
-const NAVBAR_L: Record<NavbarStyle, Record<Scheme, { bg: number; content: number }>> = {
+/** Navbar styles with their own colours; `plain` reuses the page's base-100 and base-content. */
+type ColouredNavbarStyle = Exclude<NavbarStyle, 'plain'>;
+
+const NAVBAR_L: Record<ColouredNavbarStyle, Record<Scheme, { bg: number; content: number }>> = {
   strong: { light: { bg: 0.3, content: 0.97 }, dark: { bg: 0.17, content: 0.93 } },
   // Light sits between base-200 and base-100 in light mode, and just above base-100 in dark mode.
   light: { light: { bg: 0.97, content: 0.26 }, dark: { bg: 0.29, content: 0.93 } },
@@ -60,31 +63,9 @@ const LIGHT_ROLE_NAVBAR = { l: 0.92, share: 0.6 };
 /** Share of navbar-content in the current link's pill, as `theme.css` mixes it (in sRGB). */
 export const NAVBAR_ACTIVE_SHARE = 0.16;
 
-/**
- * White and black layers of the `.paper-navbar` texture in `theme.css`, as alpha shares. Where they
- * overlap they lighten or darken the bar the most: a fleck, a stripe and the top or bottom of the sheen.
- */
-const TEXTURE_WHITE = [0.035, 0.012, 0.035];
-const TEXTURE_BLACK = [0.025, 0.045];
-
-function layered(bar: string, color: string, shares: number[]) {
-  return shares.reduce((current, share) => formatHex(mixOver(color, share, current)), bar);
-}
-
-/**
- * Every background navbar text can sit on: the bar at its lightest and darkest through the texture,
- * each with and without the current link's pill.
- */
+/** Every background navbar text sits on: the bar, and the current link's pill over it. */
 export function navbarBackgrounds(content: string, bar: string) {
-  const textured = [
-    bar,
-    layered(bar, '#ffffff', TEXTURE_WHITE),
-    layered(bar, '#000000', TEXTURE_BLACK),
-  ];
-  return textured.flatMap((surface) => [
-    surface,
-    formatHex(mixOver(content, NAVBAR_ACTIVE_SHARE, surface)),
-  ]);
+  return [bar, formatHex(mixOver(content, NAVBAR_ACTIVE_SHARE, bar))];
 }
 
 /** The background under navbar text with the lowest contrast, and that contrast. */
@@ -119,7 +100,7 @@ function strongRoleLightness(scheme: Scheme, seed: NavbarSeed, content: string, 
 }
 
 function navbarBackground(
-  style: NavbarStyle,
+  style: ColouredNavbarStyle,
   scheme: Scheme,
   seed: NavbarSeed,
   content: string,
@@ -139,20 +120,30 @@ function navbarBackground(
   return { l: bg, c: seed.chroma * LIGHT_NAVBAR_C_SHARE };
 }
 
-/** Navbar background and text for one scheme. */
+/** The page colours a `plain` navbar takes. */
+export interface PageColours {
+  base100: string;
+  baseContent: string;
+}
+
+/** Navbar background and text for one scheme. A `plain` navbar takes the page colours. */
 export function navbarTokens(
   config: ThemeConfig,
   scheme: Scheme,
   neutral: Seed,
   threshold: number,
+  page: PageColours,
 ) {
+  const style = config.navbar ?? 'plain';
+  if (style === 'plain') {
+    return { 'navbar-bg': page.base100, 'navbar-content': page.baseContent };
+  }
   const seed = navbarSeed(config, neutral);
-  const style = config.navbar ?? 'strong';
   const contentL = NAVBAR_L[style][scheme].content;
   const content = hexOf(contentL, Math.min(seed.chroma, style === 'light' ? 0.02 : 0.01), seed.hue);
   const planned = navbarBackground(style, scheme, seed, content, threshold);
-  // Move the bar away from its text until the text reads on every background the texture and the
-  // current link's pill paint; most themes already pass and keep the planned lightness.
+  // Move the bar away from its text until the text reads on the bar and on the current link's pill;
+  // most themes already pass and keep the planned lightness.
   const reads = (candidate: number) =>
     navbarTextReads(content, hexOf(candidate, planned.c, seed.hue), threshold);
   const awayFromText = contentL > planned.l ? -1 : 1;

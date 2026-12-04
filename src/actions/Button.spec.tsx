@@ -120,21 +120,16 @@ describe('Button toggle purpose', () => {
     const unpressed = "[aria-pressed='false']:not(:disabled, :active):is(:hover, :focus-visible)";
 
     expect(css).toContain(`.btn-soft${unpressed} {`);
-    for (const role of [
-      'primary',
-      'secondary',
-      'accent',
-      'neutral',
-      'info',
-      'success',
-      'warning',
-      'error',
-    ]) {
+    for (const role of ['primary', 'secondary', 'accent', 'info', 'success', 'warning', 'error']) {
       expect(css).toMatch(
         new RegExp(
           `\\.btn-soft\\.btn-${role}\\[aria-pressed='false'\\][^{]*\\{\\s*--btn-bg: var\\(--color-${role}-soft\\);`,
         ),
       );
     }
+    // Neutral tools rest on a light base-content tint, and an unpressed one keeps it on hover.
+    expect(css).toMatch(
+      /\.btn-soft\.btn-neutral\[aria-pressed='false'\][^{]*\{\s*--btn-bg: color-mix\(in oklab, var\(--color-base-content\) 6%, var\(--color-base-100\)\);/,
+    );
   });
 });

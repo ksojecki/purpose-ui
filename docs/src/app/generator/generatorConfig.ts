@@ -20,7 +20,8 @@ export const STARTER_CONFIG: ThemeConfigInput = {
   harmony: { base: '#2f6b7a', scheme: 'analogous' },
   contrast: 'AA',
   shape: { radius: 'soft', border: 1 },
-  // The starter shows primary and secondary across the layout; configs that leave these out keep neutral.
+  // A plain navbar, primary for when the reader switches it to light or strong, secondary headings.
+  navbar: 'plain',
   navbarColor: 'primary',
   headingColor: 'secondary',
 };

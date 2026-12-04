@@ -50,7 +50,7 @@ export interface SideNavLinkProps {
 }
 
 const LINK_CLASS_NAME =
-  'relative block rounded-md py-[5px] pr-2 pl-3 text-sm leading-5 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary';
+  'relative block rounded-field py-[5px] pr-2 pl-3 text-sm leading-5 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary';
 const ACTIVE_LINK_CLASS_NAME = `${NAV_MARKER_BACKGROUND} font-medium text-[var(--color-primary-ink,var(--color-primary))] before:absolute before:top-1/2 before:left-0 before:h-3.5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:content-['']`;
 /** Tailwind's `lg` breakpoint, from which the sections render inline. */
 const INLINE_QUERY = '(min-width: 64rem)';
@@ -142,7 +142,7 @@ export function SideNav({
         ref={dialog}
       >
         <div className="modal-box flex h-dvh max-h-dvh w-80 max-w-[85vw] flex-col gap-4 p-0">
-          <div className="flex items-center justify-between gap-2 border-b border-base-300 py-2 pr-2 pl-4">
+          <div className="flex items-center justify-between gap-2 border-b border-(--hairline) py-2 pr-2 pl-4">
             <p className="font-semibold" id={headingId}>
               {label}
             </p>

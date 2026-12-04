@@ -20,7 +20,7 @@ export function GeneratorToolbar({
   const target = config.contrast ?? 'AA';
   return (
     // The name field's fieldset pads its bottom; dropping it lines the field up with the buttons.
-    <div className="flex flex-wrap items-end gap-3 border-b border-(--paper-border) pb-3 [&>.fieldset]:pb-0">
+    <div className="flex flex-wrap items-end gap-3 border-b border-(--hairline) pb-3 [&>.fieldset]:pb-0">
       <Input
         className="w-48"
         controlSize="sm"

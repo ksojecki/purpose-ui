@@ -116,7 +116,7 @@ Each line starts with the components it describes.
 
 ### feedback
 
-- `Alert`: a status message with a `StatusPurpose`.
+- `Alert`: a status message with a `StatusPurpose` and a purpose icon. Inline alerts are soft; `emphasis="high"` fills it for a message that must not be missed. `Toast` and the errors of `FormActions` and `ConfirmDeletePanel` are already high.
 - `Badge`: a short status label.
 - `Status`: a small coloured dot for a state; give it a `label` or put the state in text beside it.
 - `Toast`, `ToastRegion`: transient notifications and the region that announces them.

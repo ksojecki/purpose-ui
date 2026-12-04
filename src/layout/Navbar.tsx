@@ -182,7 +182,7 @@ function NavbarBurger({ appearance, children, label }: NavbarBurgerProps) {
 
 function inlineMenuClassName(appearance: NavbarAppearance, padding = 'px-1'): string {
   const color = appearance === 'brand' ? 'text-primary-content' : '';
-  return `items-center gap-1 ${padding} ${color}`;
+  return `items-center ${padding} ${color}`;
 }
 
 function headerClassName(appearance: NavbarAppearance): string {

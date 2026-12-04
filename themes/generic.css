@@ -27,9 +27,9 @@
   --color-base-300: #d5dae1;
   --color-base-content: #1f2630;
 
-  --radius-selector: 0.375rem;
-  --radius-field: 0.375rem;
-  --radius-box: 0.5rem;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
@@ -39,15 +39,16 @@
   --paper-dark: #e0e4ea;
   --paper-border: #bcc4ce;
   --ink-muted: #596372;
-  --navbar-bg: #1e3a45;
-  --navbar-content: #f1f5f7;
+  /* Plain navbar: the page colours. */
+  --navbar-bg: #fbfcfd;
+  --navbar-content: #1f2630;
   --control-border: #818a97;
   --soft-ink-share: 85%;
-  --paper-shadow: 0 1px 0 rgb(15 23 42 / 0.08), 0 3px 10px rgb(15 23 42 / 0.035);
-  --elevation-1: 0 1px 2px rgb(15 23 42 / 0.08);
-  --elevation-2: 0 2px 4px rgb(15 23 42 / 0.06), 0 6px 14px rgb(15 23 42 / 0.08);
-  --elevation-3: 0 8px 12px -4px rgb(15 23 42 / 0.1), 0 20px 28px -8px rgb(15 23 42 / 0.14);
-  --surface-highlight: rgb(255 255 255 / 0.5);
+  --paper-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 2px 8px -2px rgb(15 23 42 / 0.08);
+  --elevation-1: 0 1px 2px rgb(15 23 42 / 0.06);
+  --elevation-2: 0 1px 2px rgb(15 23 42 / 0.05), 0 4px 12px -2px rgb(15 23 42 / 0.1);
+  --elevation-3: 0 4px 8px -2px rgb(15 23 42 / 0.08), 0 16px 32px -8px rgb(15 23 42 / 0.18);
+  --surface-highlight: transparent;
 
   /* derived:start (scripts/palette-tokens.mts) */
   --color-primary-ink: #2f6b7a;
@@ -102,9 +103,9 @@
   --color-base-300: #2d343c;
   --color-base-content: #e4e8ec;
 
-  --radius-selector: 0.375rem;
-  --radius-field: 0.375rem;
-  --radius-box: 0.5rem;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
@@ -114,15 +115,16 @@
   --paper-dark: #363e47;
   --paper-border: #404852;
   --ink-muted: #9aa5b2;
-  --navbar-bg: #0c1418;
+  /* Plain navbar: the page colours. */
+  --navbar-bg: #1e2328;
   --navbar-content: #e4e8ec;
   --control-border: #646d78;
   --soft-ink-share: 100%;
-  --paper-shadow: 0 1px 0 rgb(0 0 0 / 0.2), 0 3px 10px rgb(0 0 0 / 0.088);
-  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.2);
-  --elevation-2: 0 2px 4px rgb(0 0 0 / 0.15), 0 6px 14px rgb(0 0 0 / 0.2);
-  --elevation-3: 0 8px 12px -4px rgb(0 0 0 / 0.25), 0 20px 28px -8px rgb(0 0 0 / 0.35);
-  --surface-highlight: rgb(255 255 255 / 0.04);
+  --paper-shadow: 0 1px 2px rgb(0 0 0 / 0.24), 0 2px 8px -2px rgb(0 0 0 / 0.3);
+  --elevation-1: 0 1px 2px rgb(0 0 0 / 0.24);
+  --elevation-2: 0 1px 2px rgb(0 0 0 / 0.2), 0 4px 12px -2px rgb(0 0 0 / 0.32);
+  --elevation-3: 0 4px 8px -2px rgb(0 0 0 / 0.3), 0 16px 32px -8px rgb(0 0 0 / 0.5);
+  --surface-highlight: transparent;
   /* Read by `--overlay-backdrop` in theme.css. */
   --overlay-scrim: rgb(0 0 0 / 0.5);
 

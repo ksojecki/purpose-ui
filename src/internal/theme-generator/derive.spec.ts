@@ -112,7 +112,11 @@ describe('generateTheme', () => {
   });
 
   it('checks navbar text against a pinned navbar background', () => {
-    const theme = generateTheme({ ...generic, overrides: { light: { 'navbar-bg': '#ffffff' } } });
+    const theme = generateTheme({
+      ...generic,
+      navbar: 'strong',
+      overrides: { light: { 'navbar-bg': '#ffffff' } },
+    });
     const pair = theme.report.find(
       (entry) => entry.scheme === 'light' && entry.name === 'navbar-content on navbar-bg',
     );
@@ -127,6 +131,7 @@ describe('generateTheme', () => {
   it('measures a var() alias through the referenced token', () => {
     const theme = generateTheme({
       ...generic,
+      navbar: 'strong',
       overrides: { light: { 'navbar-bg': 'var(--color-neutral)' } },
     });
     const pair = theme.report.find(
@@ -139,6 +144,7 @@ describe('generateTheme', () => {
   it('measures a var() alias with a fallback through the referenced token', () => {
     const theme = generateTheme({
       ...generic,
+      navbar: 'strong',
       overrides: { light: { 'navbar-bg': 'var(--color-neutral, rgb(255 255 255))' } },
     });
     const pair = theme.report.find(
