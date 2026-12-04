@@ -99,6 +99,8 @@ Each line starts with the components it describes.
 - `ColorWheel`: related colours on an OKLCH hue circle; handles are `main`, `linked` (joined by a line) or `free`; `maxChroma` defaults to `'auto'` (rim fitted to the colours), `size="fluid"` fills the width up to 352 px; pair with a `ColorInput` per colour.
 - `SwatchPicker`: one colour from a fixed palette, as native radios; options take `label`, `color` (any CSS background), `description` and `marked`.
 - `NumberInput`: a number field with a `number | null` value and an optional `unit` suffix such as g or zł.
+- `SearchInput`: a search field in a `role="search"` landmark. `onSearch` fires after `debounceMs` (300) and on Enter; Escape and the clear button empty it.
+- `PasswordInput`: a password field with a show and hide `ToggleButton` that keeps the caret. Set `autoComplete`.
 - `DatePicker`, `TimePicker`: date and time entry.
 - `Calendar`: a visible month grid that picks one day (`value`, `month`, `onValueChange`, `onMonthChange`, `min`, `max`, `locale`); full keyboard map.
 - `Rating`: a star score as a radio group with arrow keys, or a `readOnly` image such as "4 out of 5".

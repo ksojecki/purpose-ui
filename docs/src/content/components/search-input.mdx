@@ -1,0 +1,12 @@
+---
+title: SearchInput
+description: A search field that debounces, clears and sits in a search landmark.
+group: forms
+components: [SearchInput]
+---
+
+`SearchInput` calls `onSearch` with the text 300 ms after the last key, and at once on Enter. Set `debounceMs={0}` to search on every change.
+
+The clear button appears when the field holds text. It and Escape empty the field, call `onSearch('')` and keep focus in the input. Rename the button with `clearLabel`. The field sits in an element with `role="search"`, so screen reader users can jump to it.
+
+<Example name="search-input/basic" />
