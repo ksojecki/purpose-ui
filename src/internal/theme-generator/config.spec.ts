@@ -56,9 +56,10 @@ describe('parseThemeConfig', () => {
 
   it('keeps a navbar style and names an unknown one', () => {
     expect(parseThemeConfig({ ...minimal, navbar: 'light' }).navbar).toBe('light');
+    expect(parseThemeConfig({ ...minimal, navbar: 'plain' }).navbar).toBe('plain');
     expect(parseThemeConfig(minimal).navbar).toBeUndefined();
     expect(issuesOf({ ...minimal, navbar: 'brand' })).toEqual([
-      { path: 'navbar', message: 'Expected "strong" or "light".' },
+      { path: 'navbar', message: 'Expected "plain", "light" or "strong".' },
     ]);
   });
 

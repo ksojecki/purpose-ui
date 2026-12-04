@@ -20,7 +20,7 @@ describe('Metric', () => {
     expect(stat.classList.contains('stat')).toBe(true);
     expect(stat.classList.contains('rounded-box')).toBe(true);
     expect(stat.classList.contains('border')).toBe(true);
-    expect(stat.classList.contains('border-base-300')).toBe(true);
+    expect(stat.classList.contains('border-(--hairline)')).toBe(true);
     expect(stat.classList.contains('bg-base-100')).toBe(true);
     expect(stat.classList.contains('p-4')).toBe(true);
   });

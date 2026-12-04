@@ -96,7 +96,7 @@ export function NavMenu({ children, className, label }: NavMenuProps) {
       <div
         className={joinClassNames(
           // Below `md` the megamenu is a floating panel (daisyUI leaves it transparent); from `md` it is the inline bar, which inherits the navbar ink instead of the popover's UA `CanvasText`.
-          'megamenu max-md:megamenu-vertical md:gap-1 md:text-inherit max-md:rounded-box max-md:border max-md:border-base-300 max-md:bg-base-100 max-md:bg-linear-to-b max-md:from-(--surface-highlight) max-md:to-transparent max-md:fixed max-md:inset-x-3 max-md:[position-area:none] max-md:top-[4.9rem] max-md:bottom-auto max-md:m-0 max-md:w-auto max-md:p-2 max-md:text-base-content max-md:shadow-(--elevation-3)',
+          'megamenu max-md:megamenu-vertical md:gap-1 md:text-inherit max-md:rounded-box max-md:border max-md:border-(--hairline) max-md:bg-base-100 max-md:bg-linear-to-b max-md:from-(--surface-highlight) max-md:to-transparent max-md:fixed max-md:inset-x-3 max-md:[position-area:none] max-md:top-[4.9rem] max-md:bottom-auto max-md:m-0 max-md:w-auto max-md:p-2 max-md:text-base-content max-md:shadow-(--elevation-3)',
           POPOVER_FADE_MOBILE,
           POPOVER_BACKDROP_MOBILE,
           className,
@@ -139,7 +139,7 @@ export function NavMenuItem({ children, label }: NavMenuItemProps) {
       <button
         aria-expanded={popover.open}
         aria-haspopup="true"
-        className="md:h-auto md:gap-2 md:border-0 md:px-3 md:py-1.5 md:text-inherit max-md:w-full max-md:justify-start max-md:pointer-events-none max-md:mt-1 max-md:h-auto max-md:min-h-0 max-md:rounded-none max-md:border-0 max-md:border-t max-md:border-base-300 max-md:px-4 max-md:py-2 max-md:shadow-none max-md:text-xs max-md:font-bold max-md:tracking-wider max-md:uppercase max-md:text-(--ink-muted)"
+        className="md:h-auto md:gap-2 md:border-0 md:px-3 md:py-1.5 md:text-inherit max-md:w-full max-md:justify-start max-md:pointer-events-none max-md:mt-1 max-md:h-auto max-md:min-h-0 max-md:rounded-none max-md:border-0 max-md:border-t max-md:border-(--hairline) max-md:px-4 max-md:py-2 max-md:shadow-none max-md:text-xs max-md:font-bold max-md:tracking-wider max-md:uppercase max-md:text-(--ink-muted)"
         popoverTarget={id}
         type="button"
       >

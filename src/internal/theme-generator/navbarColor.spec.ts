@@ -38,6 +38,7 @@ const starterNavbar = (navbarColor: NavbarColor) =>
       version: 1,
       name: 'starter',
       harmony: { base: '#2f6b7a', scheme: 'analogous' },
+      navbar: 'strong',
       navbarColor,
     }),
   ).light['navbar-bg'];
@@ -101,6 +102,7 @@ describe('navbar colour', () => {
         version: 1,
         name: 'grey',
         colors: { ...COLORS, primary: '#777777' },
+        navbar: 'strong',
         navbarColor: 'primary',
       }),
     );
@@ -121,16 +123,14 @@ describe('navbar current link', () => {
           navbarColor: 'primary',
         }),
       );
-      const pairs = theme.report.filter(
-        (pair) => pair.name === 'navbar-content on textured navbar and current link',
-      );
+      const pairs = theme.report.filter((pair) => pair.name === 'navbar-content on current link');
       expect(pairs).toHaveLength(2);
       expect(pairs.every((pair) => pair.pass)).toBe(true);
     },
   );
 
   it.each(NAVBAR_CASES)(
-    'measures the texture under the current link for %s %s navbars at AAA',
+    'measures the current link for %s %s navbars at AAA',
     (navbarColor, navbar) => {
       const theme = themeWith(navbarColor, navbar, 'AAA');
       for (const scheme of ['light', 'dark'] as const) {
@@ -139,11 +139,10 @@ describe('navbar current link', () => {
         const bar = tokens['navbar-bg'] ?? '';
         const pair = theme.report.find(
           (candidate) =>
-            candidate.scheme === scheme &&
-            candidate.name === 'navbar-content on textured navbar and current link',
+            candidate.scheme === scheme && candidate.name === 'navbar-content on current link',
         );
         const plainPill = contrastRatio(content, mixOver(content, NAVBAR_ACTIVE_SHARE, bar));
-        expect(pair?.ratio).toBeLessThanOrEqual(plainPill);
+        expect(pair?.ratio).toBeCloseTo(Math.min(plainPill, contrastRatio(content, bar)), 1);
         expect(pair?.pass).toBe(true);
       }
     },

@@ -5,6 +5,7 @@ import { Select } from '../../forms/Select';
 import { joinClassNames } from '../classNames';
 import {
   HARMONY_SCHEMES,
+  NAVBAR_STYLES,
   RADIUS_PRESETS,
   SEED_ROLES,
   DEFAULT_TINT,
@@ -14,6 +15,7 @@ import {
   parseThemeConfig,
   type ContrastTarget,
   type HarmonyScheme,
+  type NavbarStyle,
   type RadiusPreset,
   type SeedRole,
   type ThemeConfigInput,
@@ -35,6 +37,10 @@ export interface ThemeSettingsLabels {
   contrastTargets: Record<ContrastTarget, string>;
   /** Surface tint slider. The slider is shown only when this label is set. */
   tint?: string;
+  /** Navbar style group (plain, light or strong). The group is shown only when this label is set. */
+  navbar?: string;
+  /** Names of the navbar styles. Needed with `navbar`. */
+  navbars?: Record<NavbarStyle, string>;
   /** Accessible name of the swatch list. */
   swatches: string;
   roles: Record<SeedRole, string>;
@@ -94,9 +100,54 @@ function TintField({
   );
 }
 
+interface SwatchListProps {
+  label: string;
+  names: ThemeSettingsLabels['roles'];
+  seeds: ReturnType<typeof seedsOf>;
+}
+
+function SwatchList({ label, names, seeds }: SwatchListProps) {
+  return (
+    <ul aria-label={label} className="flex flex-wrap gap-4 sm:col-span-2" role="list">
+      {SEED_ROLES.map((role) => (
+        <li className="flex items-center gap-2" key={role}>
+          <span
+            aria-hidden="true"
+            className="size-8 shrink-0 rounded-field border border-(--control-border)"
+            style={{ backgroundColor: seeds?.[role] }}
+          />
+          <span className="text-sm">{names[role]}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+interface NavbarFieldProps {
+  label: string;
+  names: Record<NavbarStyle, string>;
+  onChange: (navbar: NavbarStyle) => void;
+  value: NavbarStyle;
+}
+
+function NavbarField({ label, names, onChange, value }: NavbarFieldProps) {
+  return (
+    <SegmentedControl
+      label={label}
+      onChange={(next) => {
+        if (isOneOf(NAVBAR_STYLES, next)) {
+          onChange(next);
+        }
+      }}
+      options={NAVBAR_STYLES.map((option) => ({ value: option, label: names[option] }))}
+      value={value}
+    />
+  );
+}
+
 /**
  * A settings form for a stored theme: base colour, colour-harmony scheme, corner radius, contrast
- * target and, when `labels.tint` is set, surface tint, with swatches of the derived seeds. Pair it
+ * target and, when their labels are set, surface tint and navbar style, with swatches of the derived seeds. Pair it
  * with `useStoredTheme`.
  *
  * @example
@@ -167,18 +218,15 @@ export function ThemeSettings({ value, onChange, labels, className }: ThemeSetti
           value={value.tint ?? DEFAULT_TINT}
         />
       )}
-      <ul aria-label={labels.swatches} className="flex flex-wrap gap-4 sm:col-span-2" role="list">
-        {SEED_ROLES.map((role) => (
-          <li className="flex items-center gap-2" key={role}>
-            <span
-              aria-hidden="true"
-              className="size-8 shrink-0 rounded-field border border-(--control-border)"
-              style={{ backgroundColor: seeds?.[role] }}
-            />
-            <span className="text-sm">{labels.roles[role]}</span>
-          </li>
-        ))}
-      </ul>
+      {labels.navbar === undefined || labels.navbars === undefined ? null : (
+        <NavbarField
+          label={labels.navbar}
+          names={labels.navbars}
+          onChange={(navbar) => onChange({ ...value, navbar })}
+          value={value.navbar ?? 'plain'}
+        />
+      )}
+      <SwatchList label={labels.swatches} names={labels.roles} seeds={seeds} />
     </div>
   );
 }

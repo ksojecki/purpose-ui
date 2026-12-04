@@ -23,7 +23,7 @@ In your app's main stylesheet, import Tailwind, then one palette entry:
 @import '@ksojecki/purpose-ui/styles/generic.css';
 ```
 
-Each entry loads daisyUI with its built-in themes off, the shared rules from `theme.css` (including the Karla font and motion utilities), one palette, and a Tailwind `@source` for the built components, so their classes are generated.
+Each entry loads daisyUI with its built-in themes off, the shared rules from `theme.css` (including the Inter font and motion utilities), one palette, and a Tailwind `@source` for the built components, so their classes are generated.
 
 Palettes: `generic`, `budget`, `traffic`, `roadsign`. Each defines a light theme `<name>` and a dark theme `<name>-dark`. With no `data-theme` on `<html>`, the OS colour scheme decides. Set `data-theme="<name>"` or `"<name>-dark"` to force one. Use exactly one entry.
 

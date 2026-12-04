@@ -243,13 +243,13 @@ describe('@ksojecki/purpose-ui', () => {
       unmount();
     }
 
-    const { unmount } = render(<Alert variant="soft">Soft</Alert>);
+    const { unmount } = render(<Alert>Soft</Alert>);
     const soft = screen.getByText('Soft');
     expect(soft.classList.contains('alert-soft')).toBe(true);
     expect(soft.classList.contains('alert-info')).toBe(true);
     unmount();
 
-    render(<Alert>Solid</Alert>);
+    render(<Alert emphasis="high">Solid</Alert>);
     expect(screen.getByText('Solid').classList.contains('alert-soft')).toBe(false);
   });
 
@@ -262,7 +262,7 @@ describe('@ksojecki/purpose-ui', () => {
     const alert = screen.getByRole('log');
 
     expect(alert.textContent).toBe('Overridden');
-    expect(alert.className).toBe('alert animate-fade-in alert-error custom-alert');
+    expect(alert.className).toBe('alert animate-fade-in alert-error alert-soft custom-alert');
     expect(screen.queryByRole('alert')).toBeNull();
   });
 

@@ -154,4 +154,17 @@ describe('ToastProvider', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Sync failed.');
     expect(screen.getAllByRole('alert')).toHaveLength(1);
   });
+
+  it('renders every toast solid', () => {
+    renderProvider();
+
+    act(() => {
+      api.show('Could not save.', { purpose: 'error' });
+      api.show('Saved.', { purpose: 'success' });
+    });
+
+    for (const text of ['Could not save.', 'Saved.']) {
+      expect(screen.getByText(text).closest('.alert')).not.toHaveClass('alert-soft');
+    }
+  });
 });

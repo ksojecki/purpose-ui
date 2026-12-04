@@ -259,13 +259,13 @@ function mixPairs(scheme: Scheme, tokens: ThemeTokens, threshold: number): Contr
 }
 
 /**
- * navbar-content on its hardest background: the bar lightened or darkened by the paper texture, with
- * or without the current link's pill, as `theme.css` paints them.
+ * navbar-content on the current link's pill, which `theme.css` paints as navbar-content mixed over the
+ * bar.
  */
 function navbarPillPair(scheme: Scheme, tokens: ThemeTokens, threshold: number): ContrastPair {
   const content = resolveAlias(tokens['navbar-content'], tokens);
   const bar = resolveAlias(tokens['navbar-bg'], tokens);
-  const name = 'navbar-content on textured navbar and current link';
+  const name = 'navbar-content on current link';
   if (!isOpaqueColor(content) || !isOpaqueColor(bar)) {
     return measure(scheme, [name, content, undefined, threshold, 'text']);
   }

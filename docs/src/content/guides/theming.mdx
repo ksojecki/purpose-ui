@@ -69,18 +69,20 @@ Load the generated file in place of a shipped palette, with the setup from [Comp
 
 Components use daisyUI colour tokens (`primary`, `base-100`, `base-content`, `error` and the rest) plus a few shared ones from `theme.css`:
 
-| Token                                                              | Use                                                         |
-| ------------------------------------------------------------------ | ----------------------------------------------------------- |
-| `--paper-border`, `--paper-shadow`                                 | Borders and shadows of cards and sheets                     |
-| `--ink-muted`                                                      | Secondary text                                              |
-| `--focus-ring-color`                                               | Focus outlines                                              |
-| `--color-<role>-soft`                                              | Soft fills: soft buttons and badges, the active menu item   |
-| `--color-<role>-ink`                                               | Role colour as text on base-100, base-200 and the soft fill |
-| `--chart-1` … `--chart-6`, `--chart-n-content`                     | Series colours and text on them                             |
-| `--color-highlight`                                                | Text selection and `mark`                                   |
-| `--motion-fast`, `--motion-base`, `--motion-slow`, `--motion-ease` | Durations and easing                                        |
+| Token                                                              | Use                                                               |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `--hairline`                                                       | Separating edges: cards, popovers, menus, table rows              |
+| `--paper-shadow`, `--elevation-1` … `--elevation-3`                | Shadows of cards, framed sections and popovers                    |
+| `--control-border`                                                 | Field, choice-control and pressed-button borders (3:1)            |
+| `--ink-muted`                                                      | Secondary text                                                    |
+| `--focus-ring-color`                                               | Focus outlines (3px, 2px offset)                                  |
+| `--color-<role>-soft`                                              | Soft fills: soft buttons, badges and alerts, the active menu item |
+| `--color-<role>-ink`                                               | Role colour as text on base-100, base-200 and the soft fill       |
+| `--chart-1` … `--chart-6`, `--chart-n-content`                     | Series colours and text on them                                   |
+| `--color-highlight`                                                | Text selection and `mark`                                         |
+| `--motion-fast`, `--motion-base`, `--motion-slow`, `--motion-ease` | Durations and easing                                              |
 
-`<role>` is `primary`, `secondary`, `accent`, `neutral`, `info`, `success`, `warning` or `error`. Each palette defines `ink`, `chart` and the `--role-soft-share` and `--highlight-share` mix ratios; `theme.css` computes the soft fills and the highlight from them with `color-mix()`, so a palette that changes a role colour gets matching soft fills.
+`<role>` is `primary`, `secondary`, `accent`, `neutral`, `info`, `success`, `warning` or `error`. Each palette defines `ink`, `chart` and the `--role-soft-share` and `--highlight-share` mix ratios; `theme.css` computes the soft fills and the highlight from them with `color-mix()`, so a palette that changes a role colour gets matching soft fills. `--hairline` is 10% of `base-content`, so it follows the palette too. It only separates content; borders that must reach 3:1 use `--control-border`.
 
 ### Which role paints what
 
@@ -133,9 +135,9 @@ Build a theme on the [theme generator](/theme-generator/) page, or write the con
 
 `tint` (0 to 100, default 25) sets how much of the neutral hue the base surfaces and the navbar take: 0 gives grey surfaces, 100 a clearly tinted page.
 
-`navbar` is `strong` (the default, a dark navbar) or `light`, a pale navbar with dark text. In the dark scheme a light navbar sits just above the page background.
+`navbar` is `plain` (the default), `light` or `strong`. A plain navbar takes the page colours and a hairline below, like the header of this site. A light navbar is pale with dark text; in the dark scheme it sits just above the page background. A strong navbar is dark. The built-in `generic` palette uses a plain navbar; `budget`, `traffic` and `roadsign` use strong ones.
 
-`navbarColor` picks the hue: `neutral` (the default) follows the neutral seed and `tint`. With `primary` or `secondary` a strong navbar takes that colour near its own lightness, darkened only as far as the navbar text needs to meet the contrast target, and a light navbar takes a pale tint of it. Muted seeds are lifted to a visible chroma; a grey seed keeps a grey navbar.
+`navbarColor` picks the hue of a light or strong navbar; a plain navbar ignores it: `neutral` (the default) follows the neutral seed and `tint`. With `primary` or `secondary` a strong navbar takes that colour near its own lightness, darkened only as far as the navbar text needs to meet the contrast target, and a light navbar takes a pale tint of it. Muted seeds are lifted to a visible chroma; a grey seed keeps a grey navbar.
 
 `headingColor` (`neutral`, `primary` or `secondary`, default `neutral`) colours `Section` titles, `PageHeader` eyebrows, `SideNav` section titles and the current `SideNav` link's marker with that seed's ink. It sets the `--heading-ink` and `--nav-marker` tokens; `neutral` leaves them out, so those elements keep their usual colours. A hand-written palette can set the same two tokens.
 

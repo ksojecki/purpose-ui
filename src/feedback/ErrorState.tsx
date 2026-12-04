@@ -45,7 +45,7 @@ export function ErrorState({
   retryLabel,
 }: ErrorStateProps) {
   return (
-    <Alert className={className} purpose="error" variant="soft">
+    <Alert className={className} emphasis="normal" purpose="error">
       <span>{message}</span>
       {onRetry ? (
         <RetryButton isLoading={retrying} label={retryLabel} onClick={onRetry} size="sm" />
