@@ -81,6 +81,15 @@ describe('PrintButton', () => {
   });
 });
 
+describe('intent action icons', () => {
+  it('hides the icon from assistive technology and keeps the name', () => {
+    render(<RetryButton />);
+
+    const button = screen.getByRole('button', { name: 'Retry' });
+    expect(button.querySelector('svg')?.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+});
+
 describe('RefreshButton and RetryButton', () => {
   it('names a loading retry button, disables it and shows a spinner', () => {
     render(<RetryButton isLoading onClick={vi.fn<() => void>()} />);

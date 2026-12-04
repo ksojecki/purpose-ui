@@ -33,7 +33,12 @@ export function IntentButton({
   label,
   ...props
 }: IntentButtonProps) {
-  const visibleIcon = isLoading ? null : icon;
+  // The icon is decoration: the label names the button, so assistive tech should not announce a graphic.
+  const visibleIcon = isLoading ? null : (
+    <span aria-hidden="true" className="contents">
+      {icon}
+    </span>
+  );
 
   if (iconOnly) {
     return (
