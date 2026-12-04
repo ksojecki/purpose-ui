@@ -13,5 +13,5 @@
 
 ## 3. Delivery
 
-- [ ] Add a minor changeset. Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm docs:test`, `pnpm docs:build`, `pnpm pack` and `pnpm test:bins`. Install the tarball in a clean consumer and check the CSS there.
-- [ ] Open the implementation PR against `main`. Include the docs preview and embed inspected screenshots under `docs/screenshots/tactile/`. Check that they render in the PR. Review automated findings, fix confirmed issues and rerun affected checks. Archive the OpenSpec change in the implementation PR.
+- [x] Add a minor changeset. Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm docs:test`, `pnpm docs:build`, `pnpm pack` and `pnpm test:bins`. Install the tarball in a clean consumer and check the CSS there.
+- [x] Open the implementation PR against `main`. Include the docs preview and embed inspected screenshots under `docs/screenshots/tactile/`. Check that they render in the PR. Review automated findings, fix confirmed issues and rerun affected checks. Archive the OpenSpec change in the implementation PR.

@@ -50,3 +50,38 @@ Tactile SHALL use the existing component props, semantic states and layout. Its 
 - **AND** navbar palette selection and current-link semantics continue to work
 - **AND** PageHeader keeps a flat background and its main filled action takes the raised treatment
 - **AND** both headers retain their height and layout when switching styles
+
+## MODIFIED Requirements
+
+### Requirement: Shared stylesheet draws the default style
+
+`theme.css` SHALL draw the Default style on top of any palette, built-in or generated, using only palette tokens for colour. The page background SHALL be `base-100`, and the navbar SHALL have no texture image.
+
+#### Scenario: Flat canvas
+
+- **WHEN** a page imports `theme.css` and `themes/generic.css`
+- **THEN** the computed background of `<body>` equals `--color-base-100`
+
+#### Scenario: Plain navbar
+
+- **WHEN** a `Navbar` renders with the default appearance
+- **THEN** its computed `background-image` is `none`
+
+#### Scenario: Any palette
+
+- **WHEN** a generated Default palette is imported in place of `generic`
+- **THEN** components render in the generated colours with the same shapes and depth
+
+### Requirement: Generated depth tokens match the default style
+
+Generated Default themes and the built-in palettes SHALL set `--paper-shadow`, `--elevation-1`, `--elevation-2`, `--elevation-3` and `--surface-highlight` to the default style's values: soft, low-opacity shadows and a transparent surface highlight. The token names SHALL stay the same.
+
+#### Scenario: Generated and built-in agree
+
+- **WHEN** a Default config is generated and compared with `themes/generic.css`
+- **THEN** both light themes have the same `--paper-shadow`, `--elevation-*` and `--surface-highlight` values, and so do both dark themes
+
+#### Scenario: Old overrides still valid
+
+- **WHEN** a config has `overrides.light["paper-shadow"]`
+- **THEN** it is accepted and used verbatim
