@@ -130,7 +130,7 @@ export function Tabs({ label, items, value, onValueChange, className }: TabsProp
         <div
           key={item.id}
           aria-labelledby={tabId(index)}
-          className="pt-4"
+          className="animate-fade-in pt-4"
           hidden={item.id !== value}
           id={panelId(index)}
           role="tabpanel"

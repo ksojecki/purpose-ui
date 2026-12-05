@@ -80,7 +80,11 @@ export function BottomSheet({
           </span>
         ) : null}
       </Button>
-      <div className="min-h-0 overflow-y-auto overscroll-contain" hidden={!isOpen} id={bodyId}>
+      <div
+        className="min-h-0 animate-fade-in overflow-y-auto overscroll-contain"
+        hidden={!isOpen}
+        id={bodyId}
+      >
         {children}
       </div>
     </section>

@@ -29,7 +29,7 @@ To compose the pieces yourself: `@plugin "daisyui" { themes: false; }`, then `@i
 - Use semantic daisyUI colours (`bg-base-100`, `text-base-content`, `text-error`) and the theme tokens: `--hairline` (separating edges), `--paper-border`, `--paper-shadow`, `--ink-muted`, `--surface-highlight`, `--control-border`, `--navbar-bg`, `--navbar-content` (a `plain` navbar, the default, uses the page colours), `--elevation-1` to `--elevation-3`, `--overlay-scrim`, `--focus-ring-color`.
 - Never use hex values, `rgb()` literals or Tailwind palette classes (`bg-red-500`).
 - An app-local token that changes in dark mode needs an override under both `[data-theme='<palette>-dark']` and `:root:not([data-theme])` inside `@media (prefers-color-scheme: dark)`.
-- Motion: `animate-fade-in`, `animate-slide-up`, `animate-scale-in`, and `--motion-fast`, `--motion-base`, `--motion-slow` with `--motion-ease`. They switch off under `prefers-reduced-motion`.
+- Motion: `animate-fade-in`, `animate-slide-up`, `animate-scale-in`, `animate-pop-in`, `animate-toast-out`, and `--motion-fast`, `--motion-base`, `--motion-slow` with `--motion-ease` for entries and `--motion-ease-exit` for exits. They switch off under `prefers-reduced-motion`. Components already animate their own entries and exits; add these only to your own elements.
 
 ## Custom palette
 

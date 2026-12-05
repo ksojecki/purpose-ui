@@ -1,6 +1,7 @@
 // Native popovers toggle `display` and the top layer, so the fade needs discrete transitions and a starting style.
+// Panels also grow from 98%, which reads as opening from the trigger whichever side they flip to.
 export const POPOVER_FADE =
-  'opacity-0 transition-[opacity,scale,translate,display,overlay] transition-discrete duration-(--motion-base) motion-reduce:transition-none [&:popover-open]:opacity-100 starting:[&:popover-open]:opacity-0';
+  'opacity-0 scale-[0.98] transition-[opacity,scale,translate,display,overlay] transition-discrete duration-(--motion-base) ease-(--motion-ease) motion-reduce:transition-none [&:popover-open]:opacity-100 [&:popover-open]:scale-100 starting:[&:popover-open]:opacity-0 starting:[&:popover-open]:scale-[0.98]';
 
 export const POPOVER_BACKDROP =
   'backdrop:bg-base-content/0 backdrop:transition-[background-color,display,overlay] backdrop:transition-discrete backdrop:duration-(--motion-base) motion-reduce:backdrop:transition-none [&:popover-open]:backdrop:bg-(--overlay-backdrop) starting:[&:popover-open]:backdrop:bg-base-content/0';
@@ -14,4 +15,4 @@ export const POPOVER_BACKDROP_MOBILE =
 
 // Below `md` daisyUI lists megamenu item panels inline without opening them, so they must stay visible.
 export const POPOVER_FADE_DESKTOP =
-  'md:opacity-0 md:transition-[opacity,scale,translate,display,overlay] md:transition-discrete md:duration-(--motion-base) md:motion-reduce:transition-none md:[&:popover-open]:opacity-100 md:starting:[&:popover-open]:opacity-0';
+  'md:opacity-0 md:scale-[0.98] md:transition-[opacity,scale,translate,display,overlay] md:transition-discrete md:duration-(--motion-base) md:ease-(--motion-ease) md:motion-reduce:transition-none md:[&:popover-open]:opacity-100 md:[&:popover-open]:scale-100 md:starting:[&:popover-open]:opacity-0 md:starting:[&:popover-open]:scale-[0.98]';

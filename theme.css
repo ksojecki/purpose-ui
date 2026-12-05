@@ -63,6 +63,8 @@
   --motion-base: 160ms;
   --motion-slow: 240ms;
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  /* Exits accelerate away instead of settling, and use the shorter durations. */
+  --motion-ease-exit: cubic-bezier(0.3, 0, 1, 1);
 
   /* Scrim behind modal and menu popovers. */
   /* Dark palettes set `--overlay-scrim`, since a light base-content scrim would brighten the page. */
@@ -1084,6 +1086,8 @@ body {
   --animate-scale-in: scale-in var(--motion-base) var(--motion-ease) both;
   --animate-drawer-start: drawer-start var(--motion-base) var(--motion-ease) both;
   --animate-drawer-end: drawer-end var(--motion-base) var(--motion-ease) both;
+  --animate-pop-in: pop-in var(--motion-fast) var(--motion-ease) both;
+  --animate-toast-out: toast-out var(--motion-slow) var(--motion-ease-exit) both;
 
   @keyframes drawer-start {
     from {
@@ -1114,6 +1118,87 @@ body {
     from {
       opacity: 0;
       scale: 0.96;
+    }
+  }
+
+  /* Lists and panels that open under their field. */
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      scale: 0.98;
+      translate: 0 -0.25rem;
+    }
+  }
+
+  /*
+   * The toast fades first, then closes its gap so the stack slides together. Without
+   * interpolate-size the height snaps at the end, after the toast is already invisible.
+   */
+  @keyframes toast-out {
+    60% {
+      opacity: 0;
+      scale: 0.96;
+      height: auto;
+      overflow: clip;
+    }
+    to {
+      opacity: 0;
+      scale: 0.96;
+      height: 0;
+      margin-block-start: -0.5rem;
+      overflow: clip;
+    }
+  }
+}
+
+/*
+ * Drawer enters and leaves with transitions, so closing slides out too. The dialog keeps
+ * `display` and the top layer until the slide ends (Chromium and Safari; Firefox closes at once).
+ */
+@layer components {
+  dialog[data-drawer] {
+    transition:
+      display var(--motion-slow) allow-discrete,
+      overlay var(--motion-slow) allow-discrete;
+  }
+
+  dialog[data-drawer]::backdrop {
+    background-color: transparent;
+    transition: background-color var(--motion-slow) var(--motion-ease);
+  }
+
+  dialog[data-drawer][open]::backdrop {
+    background-color: var(--overlay-backdrop);
+  }
+
+  [data-drawer-panel] {
+    --drawer-offset: -100%;
+
+    translate: var(--drawer-offset) 0;
+    transition: translate var(--motion-base) var(--motion-ease-exit);
+  }
+
+  [data-drawer-panel][data-side='end'],
+  [data-drawer-panel][data-side='start']:dir(rtl) {
+    --drawer-offset: 100%;
+  }
+
+  [data-drawer-panel][data-side='end']:dir(rtl) {
+    --drawer-offset: -100%;
+  }
+
+  dialog[data-drawer][open] [data-drawer-panel] {
+    translate: 0 0;
+    transition: translate var(--motion-slow) var(--motion-ease);
+  }
+
+  @starting-style {
+    dialog[data-drawer][open]::backdrop {
+      background-color: transparent;
+    }
+
+    dialog[data-drawer][open] [data-drawer-panel] {
+      translate: var(--drawer-offset) 0;
     }
   }
 }
@@ -1197,6 +1282,12 @@ summary:focus-visible,
 
   [class*='animate-'] {
     animation: none;
+  }
+
+  dialog[data-drawer],
+  dialog[data-drawer]::backdrop,
+  [data-drawer-panel] {
+    transition: none;
   }
 
   .btn:active:not(:disabled) {

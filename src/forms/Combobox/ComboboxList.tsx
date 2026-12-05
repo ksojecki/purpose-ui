@@ -4,7 +4,7 @@ import { joinClassNames } from '../../internal/classNames';
 import { Spinner } from '../../feedback/Spinner';
 
 export const COMBOBOX_PANEL_CLASS_NAME =
-  'absolute inset-x-0 top-full z-10 mt-1 max-h-72 overflow-y-auto rounded-box border border-(--hairline) bg-base-100 p-1 text-base-content paper-overlay';
+  'absolute inset-x-0 top-full z-10 mt-1 max-h-72 origin-top animate-pop-in overflow-y-auto rounded-box border border-(--hairline) bg-base-100 p-1 text-base-content paper-overlay';
 
 /** Id of the option at `index`, or `undefined` when nothing is highlighted. */
 export const comboboxOptionId = (baseId: string, index: number) =>

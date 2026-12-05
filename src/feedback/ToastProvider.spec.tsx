@@ -20,6 +20,15 @@ const renderProvider = (props: Partial<ToastProviderProps> = {}) =>
     </ToastProvider>,
   );
 
+/** A promise with its resolver, so a test decides when a fake animation finishes. */
+function deferred() {
+  const settlers: Array<() => void> = [];
+  const promise = new Promise<void>((settle) => {
+    settlers.push(settle);
+  });
+  return { promise, resolve: () => settlers.forEach((settle) => settle()) };
+}
+
 describe('ToastProvider', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -39,6 +48,8 @@ describe('ToastProvider', () => {
     const toast = screen.getByText('Saved.').closest('.alert');
     expect(toast).toHaveClass('alert-success');
     expect(screen.getByRole('status')).toContainElement(toast as HTMLElement);
+    // The region stacks above positioned page content such as code blocks and sticky headers.
+    expect(screen.getByRole('status')).toHaveClass('toast', 'z-[1100]');
   });
 
   it('keeps the newest toasts up to max', () => {
@@ -98,6 +109,68 @@ describe('ToastProvider', () => {
 
     act(() => api.dismiss(second));
     expect(screen.queryByText('Second')).not.toBeInTheDocument();
+  });
+
+  it('keeps a dismissed toast for its exit animation, then removes it', async () => {
+    const { promise: finished, resolve: finish } = deferred();
+    const getAnimations = vi.fn<() => Animation[]>(() => [{ finished } as unknown as Animation]);
+    Object.defineProperty(HTMLElement.prototype, 'getAnimations', {
+      configurable: true,
+      value: getAnimations,
+    });
+
+    try {
+      renderProvider({ dismissLabel: 'Dismiss' });
+      act(() => {
+        api.show('Leaving');
+        api.show('Staying');
+      });
+
+      fireEvent.click(screen.getAllByRole('button', { name: 'Dismiss' })[0]);
+
+      const leaving = screen.getByText('Leaving').closest('.animate-toast-out');
+      expect(leaving).not.toBeNull();
+      expect(leaving).toHaveAttribute('aria-hidden', 'true');
+      expect(leaving).toHaveAttribute('inert');
+      // Only the remaining toast can be dismissed while the first one leaves.
+      expect(screen.getAllByRole('button', { name: 'Dismiss' })).toHaveLength(1);
+
+      await act(async () => {
+        finish();
+        await finished;
+      });
+      expect(screen.queryByText('Leaving')).not.toBeInTheDocument();
+      expect(screen.getByText('Staying')).toBeInTheDocument();
+    } finally {
+      Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations');
+    }
+  });
+
+  it('does not count leaving toasts against max', () => {
+    const finished = new Promise<void>(() => {});
+    Object.defineProperty(HTMLElement.prototype, 'getAnimations', {
+      configurable: true,
+      value: () => [{ finished } as unknown as Animation],
+    });
+
+    try {
+      renderProvider({ max: 2 });
+      let first = 0;
+      act(() => {
+        first = api.show('One');
+        api.show('Two');
+      });
+      act(() => api.dismiss(first));
+      act(() => {
+        api.show('Three');
+      });
+
+      expect(screen.getByText('One')).toBeInTheDocument();
+      expect(screen.getByText('Two')).toBeInTheDocument();
+      expect(screen.getByText('Three')).toBeInTheDocument();
+    } finally {
+      Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations');
+    }
   });
 
   it('does nothing without a provider', () => {
