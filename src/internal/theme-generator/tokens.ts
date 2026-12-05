@@ -17,6 +17,7 @@ export const THEME_DEPTH_TOKENS = [
   'recessed-shadow',
   'panel-shadow',
   'navbar-shadow',
+  'range-knob',
 ] as const;
 
 /** Generated tokens (without `--`), in the order the built-in `themes/*.css` palettes list them. */

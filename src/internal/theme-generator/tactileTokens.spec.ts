@@ -68,4 +68,24 @@ describe('Tactile theme', () => {
     });
     expect(generateTheme(config).light['action-hover-shadow']).toBe('none');
   });
+
+  it('switches Range to the knob in Tactile only', () => {
+    const tactile = generateTheme({ ...defaultThemeConfig, style: 'tactile' });
+    const baseline = generateTheme(defaultThemeConfig);
+    for (const scheme of ['light', 'dark'] as const) {
+      expect(tactile[scheme]['range-knob']).toBe('1');
+      expect(baseline[scheme]['range-knob']).toBeUndefined();
+    }
+  });
+
+  it('keeps the Default Range shape in one scheme when overridden', () => {
+    const config = parseThemeConfig({
+      ...defaultThemeConfig,
+      style: 'tactile',
+      overrides: { light: { 'range-knob': '0' } },
+    });
+    const theme = generateTheme(config);
+    expect(theme.light['range-knob']).toBe('0');
+    expect(theme.dark['range-knob']).toBe('1');
+  });
 });

@@ -49,5 +49,7 @@ export function tactileTokens(scheme: Scheme, neutral: Seed): ThemeTokens {
     // Reads `--paper-shadow`, so dark panels take the rim from there.
     'panel-shadow': 'inset 0 0 0 1px var(--hairline), var(--paper-shadow)',
     'navbar-shadow': `${LIP}, var(--elevation-1)`,
+    // Switches Range from daisyUI's thumb-height fill to a knob on a groove (see theme.css).
+    'range-knob': '1',
   };
 }

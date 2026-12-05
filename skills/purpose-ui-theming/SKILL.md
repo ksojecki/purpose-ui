@@ -45,7 +45,7 @@ npx purpose-ui-theme check purpose-ui.theme.json -o src/<name>.theme.css   # in 
 
 A config can name one colour and a harmony instead of every seed: `"harmony": { "base": "#2f6b7a", "scheme": "triadic" }` (monochromatic, analogous, complementary, split-complementary, triadic, tetradic). Seeds set in `colors` stay as written. Needs `>=0.5.0`.
 
-Set `"style": "tactile"` to use raised actions, recessed fields and stronger panel shadows in both schemes. Omitted style selects Default. Each style accepts the same per-scheme overrides, including the action, panel and navbar shadow tokens.
+Set `"style": "tactile"` to use raised actions, recessed fields and stronger panel shadows in both schemes. Omitted style selects Default. Each style accepts the same per-scheme overrides, including the action, panel and navbar shadow tokens. `range-knob` (`1` in Tactile) picks the knob-on-a-groove Range; override it with `0` to keep the Default slider.
 
 ## Themes users pick
 
