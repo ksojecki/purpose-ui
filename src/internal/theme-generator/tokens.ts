@@ -9,6 +9,8 @@ export const THEME_DEPTH_TOKENS = [
   'action-shadow',
   'action-gradient',
   'action-hover-shadow',
+  'action-border-gradient',
+  'action-border-color',
   'action-pressed-shadow',
   'action-press-motion',
   'choice-shadow',

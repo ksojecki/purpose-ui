@@ -28,18 +28,19 @@ export function tactileTokens(scheme: Scheme, neutral: Seed): ThemeTokens {
   const light = scheme === 'light';
   const shadow = light ? hexOf(0.21, Math.min(neutral.c, 0.04), neutral.h) : '#000000';
   const ink: Ink = (alpha) => rgbAlpha(shadow, alpha);
-  const top = light ? 'rgb(255 255 255 / 0.13)' : 'rgb(255 255 255 / 0.07)';
+  const [thumbHighlight, borderHighlight] = light ? [0.13, 0.39] : [0.07, 0.25];
   const bottom = ink(0.16);
-  const actionOutline = `inset 0 0 0 1px ${ink(0.28)}`;
   return {
     'surface-highlight': light ? 'rgb(255 255 255 / 0.36)' : 'rgb(255 255 255 / 0.12)',
     'paper-shadow': paperShadow(scheme, ink),
     'elevation-1': `0 2px 3px ${ink(light ? 0.16 : 0.44)}`,
     'elevation-2': `0 4px 10px ${ink(light ? 0.19 : 0.52)}`,
     'elevation-3': `0 8px 22px -3px ${ink(light ? 0.29 : 0.68)}`,
-    'action-gradient': `linear-gradient(${top}, transparent 34%, transparent 66%, ${bottom})`,
-    'action-shadow': `${LIP}, ${actionOutline}, var(--elevation-1)`,
-    'action-hover-shadow': `${LIP}, ${actionOutline}, var(--elevation-2)`,
+    'action-gradient': `linear-gradient(rgb(255 255 255 / ${thumbHighlight}), transparent 34%, transparent 66%, ${bottom})`,
+    'action-border-gradient': `linear-gradient(rgb(255 255 255 / ${borderHighlight}), transparent 48% 52%, ${ink(0.45)})`,
+    'action-border-color': 'transparent',
+    'action-shadow': `${LIP}, var(--elevation-1)`,
+    'action-hover-shadow': `${LIP}, var(--elevation-2)`,
     'action-pressed-shadow': `inset 0 1px 2px ${ink(light ? 0.24 : 0.45)}`,
     'action-press-motion': 'none',
     'choice-shadow': `${LIP}, 0 1px 2px ${ink(0.26)}`,

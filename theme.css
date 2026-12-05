@@ -11,6 +11,8 @@
     --action-shadow: initial;
     --action-gradient: initial;
     --action-hover-shadow: initial;
+    --action-border-gradient: initial;
+    --action-border-color: initial;
     --action-pressed-shadow: initial;
     --action-press-motion: initial;
     --choice-shadow: initial;
@@ -293,7 +295,16 @@ body {
   --filled-shadow: var(--action-shadow);
 
   &:not(:active, [aria-pressed='true'], .btn-active) {
-    background-image: var(--action-gradient, revert-layer);
+    /* The solid padding-box covers the gradient everywhere inside the border. */
+    --action-background:
+      linear-gradient(var(--btn-bg), var(--btn-bg)) padding-box,
+      var(--action-border-gradient) border-box var(--btn-bg);
+
+    background: var(--action-background, revert-layer);
+  }
+
+  &.btn-default:not(:active, [aria-pressed='true'], .btn-active) {
+    --default-action-border: var(--action-border-color);
   }
 
   /* daisyUI already transitions box-shadow, so the lift eases in without moving the button. */
@@ -318,7 +329,7 @@ body {
   --btn-color: var(--color-base-100);
   --btn-rest-fg: var(--color-base-content);
 
-  border-color: var(--hairline);
+  border-color: var(--default-action-border, var(--hairline));
   box-shadow: var(--filled-shadow, var(--shadow-xs));
 }
 
@@ -334,7 +345,6 @@ body {
 
 .segmented-track
   > .btn-default[aria-pressed='true']:not(:active, :disabled, [aria-disabled='true']) {
-  background-image: var(--action-gradient, revert-layer);
   --filled-shadow: var(--choice-shadow, var(--action-pressed-shadow));
 }
 
