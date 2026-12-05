@@ -180,6 +180,7 @@ Each line starts with the components it describes.
 - `Dropdown`: a menu that opens from a trigger.
 - `NavMenu`, `NavMenuItem`, `NavMenuColumn`: site navigation.
 - `Pagination`: previous and next buttons with the page status for a paged list.
+- `LanguageSwitcher`: a language choice for the navbar (dropdown, `nav` item or `column`); the app changes and stores the language in `onSelect`.
 
 ### overlays
 
@@ -193,6 +194,7 @@ Each line starts with the components it describes.
 ### theming
 
 - `ThemeSettings`: controlled form for a user's own theme (base colour, harmony, radius, contrast); pair it with `useStoredTheme`, see `purpose-ui-theming`.
+- `ColorSchemeOptions`: light, dark and system choice as a `NavMenuColumn`, stored under the app's key and applied to `<html data-theme>`.
 
 ### typography
 

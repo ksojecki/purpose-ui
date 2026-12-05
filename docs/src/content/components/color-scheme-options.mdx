@@ -1,0 +1,43 @@
+---
+title: ColorSchemeOptions
+description: A light, dark and system choice for a settings menu, kept in browser storage.
+group: theming
+components: [ColorSchemeOptions]
+---
+
+## Usage
+
+`ColorSchemeOptions` renders a titled column for a parent `NavMenuItem`. Choosing light or dark sets `data-theme` on `<html>` to the palette or its `-dark` theme and stores the choice under `storageKey`. Choosing system removes both, so `prefers-color-scheme` decides. Every label is a prop, so the app owns its wording.
+
+It is not run here, since it would restyle this site.
+
+```tsx
+import { ColorSchemeOptions } from '@ksojecki/purpose-ui/theming';
+import { NavMenu, NavMenuItem } from '@ksojecki/purpose-ui/navigation';
+
+export function SettingsMenu() {
+  return (
+    <NavMenu label="Menu">
+      <NavMenuItem label="Settings">
+        <ColorSchemeOptions
+          labels={{ light: 'Light', dark: 'Dark', system: 'System' }}
+          palette="roadsign"
+          storageKey="my-app-theme"
+          title="Theme"
+        />
+      </NavMenuItem>
+    </NavMenu>
+  );
+}
+```
+
+## Before first paint
+
+The component applies the stored choice after the app renders. To avoid a flash of the wrong scheme, read the same key in a small inline script in `<head>` and set `data-theme` there.
+
+`readStoredColorScheme`, `storeColorScheme` and `applyColorScheme` from `@ksojecki/purpose-ui/theming` read, write and apply the same value outside the component. The choice uses its own key and does not touch a theme stored by `useStoredTheme`.
+
+## Accessibility
+
+- Options are buttons with `aria-pressed`; the scheme in effect is pressed.
+- When browser storage is blocked, the choice still applies to the current page.

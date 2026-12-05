@@ -1,5 +1,5 @@
 /**
- * Links, menus, dropdowns, tabs, side navigation and the navigation megamenu.
+ * Links, menus, dropdowns, tabs, side navigation, the navigation megamenu and the language switcher.
  *
  * @module @ksojecki/purpose-ui/navigation
  */
@@ -17,3 +17,4 @@ export * from './Pagination';
 export * from './Tabs';
 export * from './SideNav';
 export * from './Dock';
+export * from './LanguageSwitcher';

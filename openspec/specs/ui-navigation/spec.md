@@ -192,3 +192,21 @@ Below the `lg` breakpoint, `SideNav` SHALL show only a button labelled `openLabe
 
 - **WHEN** `<ExternalLink href="https://example.com">Docs</ExternalLink>` renders
 - **THEN** its accessible name is "Docs opens in a new tab"
+
+### Requirement: LanguageSwitcher offers the caller's languages
+
+`LanguageSwitcher` SHALL list the languages the caller passes, each with its display name and `lang`, mark the current one as active and pressed, and call `onSelect` with the chosen code. It SHALL NOT change the app's language or store the choice. Added by the `ksojecki` store change `move-transport-heat-map`.
+
+#### Scenario: Choose a language
+
+- **WHEN** an app passes English and Polski with current language `en` and the visitor picks Polski
+- **THEN** `onSelect` is called once with `pl`, and Polski becomes pressed only after the app passes `pl` as `value`
+
+### Requirement: LanguageSwitcher fits the navbar in three forms
+
+`LanguageSwitcher` SHALL render as a dropdown whose trigger shows the current code, as a megamenu item, or as a titled column for a parent `NavMenuItem`. The dropdown trigger's accessible name SHALL be the label followed by the visible code; the other forms SHALL use the label as their title.
+
+#### Scenario: Dropdown form
+
+- **WHEN** the switcher renders as a dropdown with `value` `pl` and the label `Language`
+- **THEN** the trigger shows `PL`, its accessible name is `Language: PL`, and choosing an entry closes the dropdown

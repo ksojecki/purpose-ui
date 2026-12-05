@@ -1,0 +1,51 @@
+---
+title: LanguageSwitcher
+description: A language choice for the navbar, as a dropdown, a megamenu item or a column in a settings menu.
+group: navigation
+components: [LanguageSwitcher]
+---
+
+## Usage
+
+`LanguageSwitcher` lists the `languages` you pass and marks `value` as current. It does not change or store the language: `onSelect` gets the chosen code, and the app passes it to its i18n library and keeps it where it wants.
+
+The default form is a dropdown whose trigger shows the current code.
+
+<Example name="language-switcher/basic" />
+
+## In a settings menu
+
+`variant="column"` renders a titled column for a parent `NavMenuItem`, next to other settings such as `ColorSchemeOptions`. `variant="nav"` renders its own megamenu item.
+
+<Example name="language-switcher/navbar" />
+
+## With i18next
+
+```tsx
+import { useTranslation } from 'react-i18next';
+import { LanguageSwitcher } from '@ksojecki/purpose-ui/navigation';
+
+export function AppLanguageSwitcher() {
+  const { i18n, t } = useTranslation();
+  return (
+    <LanguageSwitcher
+      label={t('language')}
+      languages={[
+        { code: 'en', name: 'English' },
+        { code: 'pl', name: 'Polski' },
+      ]}
+      onSelect={(code) => {
+        localStorage.setItem('app-language', code);
+        void i18n.changeLanguage(code);
+      }}
+      value={i18n.resolvedLanguage ?? 'en'}
+    />
+  );
+}
+```
+
+## Accessibility
+
+- Write each language name in that language. Every entry carries its `lang`, so screen readers pronounce it correctly.
+- Entries are buttons with `aria-pressed`; the current language is pressed.
+- The dropdown trigger is named by `label` plus the visible code, such as "Language: PL", so speech input can target it by what it shows.
