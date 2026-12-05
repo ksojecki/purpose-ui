@@ -20,6 +20,9 @@ try {
         ? 'dark'
         : 'light';
   document.documentElement.dataset.theme = scheme === 'dark' ? `${palette}-dark` : palette;
+  if (choice?.style === 'tactile') {
+    document.documentElement.dataset.style = 'tactile';
+  }
 } catch {
   // Storage can be blocked; the light generic theme stays.
 }

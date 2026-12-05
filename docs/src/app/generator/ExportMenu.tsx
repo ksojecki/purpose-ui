@@ -49,7 +49,7 @@ export function UseOnSiteCheckbox({ config, valid }: { config: ThemeConfigInput;
   const { choice } = useCustomTheme();
   const live = useLiveTheme();
   const checked = live !== null && choice.palette === 'custom';
-  const { scheme } = choice;
+  const { scheme, style } = choice;
   // The config the site already shows. Opening the generator mounts a starter or draft config that
   // may differ from the saved theme, so only a later edit is saved.
   const applied = useRef(config);
@@ -61,16 +61,16 @@ export function UseOnSiteCheckbox({ config, valid }: { config: ThemeConfigInput;
     const timer = setTimeout(() => {
       applied.current = config;
       setConfig(config);
-      applyThemeChoice({ palette: 'custom', scheme }, config.name);
+      applyThemeChoice({ palette: 'custom', scheme, style }, config.name);
     }, LIVE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [checked, config, scheme, setConfig, valid]);
+  }, [checked, config, scheme, setConfig, style, valid]);
 
   function start() {
     const snapshot = { palette: choice.palette, config: savedConfig };
     applied.current = config;
     setConfig(config);
-    applyThemeChoice({ palette: 'custom', scheme }, config.name);
+    applyThemeChoice({ palette: 'custom', scheme, style }, config.name);
     startLive(snapshot);
   }
 
@@ -84,7 +84,7 @@ export function UseOnSiteCheckbox({ config, valid }: { config: ThemeConfigInput;
     } else {
       setConfig(live.config);
     }
-    applyThemeChoice({ palette: live.palette, scheme }, live.config?.name);
+    applyThemeChoice({ palette: live.palette, scheme, style }, live.config?.name);
   }
 
   return (

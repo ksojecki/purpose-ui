@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { generated, STARTER_CONFIG } from './generatorConfig';
-import { PreviewStage, type PreviewOptions } from './PreviewStage';
+import { PreviewStage, type PreviewOptions, type ThemeStyle } from './PreviewStage';
 
 const theme = generated(STARTER_CONFIG).theme!;
 
@@ -15,13 +15,18 @@ beforeAll(() => {
   })) as unknown as typeof window.matchMedia;
 });
 
-function renderStage(options: Partial<PreviewOptions> = {}) {
+function renderStage(
+  options: Partial<PreviewOptions> = {},
+  onThemeStyleChange = vi.fn<(style: ThemeStyle) => void>(),
+) {
   return render(
     <MemoryRouter>
       <PreviewStage
         onOptionsChange={() => undefined}
+        onThemeStyleChange={onThemeStyleChange}
         options={{ view: 'light', screen: 'budget', showRoles: false, ...options }}
         theme={theme}
+        themeStyle="default"
       />
     </MemoryRouter>,
   );
@@ -39,6 +44,15 @@ function roleLabelOf(element: HTMLElement) {
 }
 
 describe('PreviewStage', () => {
+  it('offers the theme style above the preview and reports the choice', () => {
+    const onThemeStyleChange = vi.fn<(style: ThemeStyle) => void>();
+    renderStage({}, onThemeStyleChange);
+    const style = within(screen.getByRole('group', { name: 'Theme style' }));
+    expect(style.getByRole('button', { name: 'Default', pressed: true })).toBeEnabled();
+    fireEvent.click(style.getByRole('button', { name: 'Tactile' }));
+    expect(onThemeStyleChange).toHaveBeenCalledWith('tactile');
+  });
+
   it('paints the checked controls and progress with the accent role', () => {
     renderStage();
     const pane = within(screen.getByRole('figure', { name: 'Light preview' }));

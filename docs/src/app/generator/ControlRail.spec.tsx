@@ -117,15 +117,6 @@ describe('ControlRail', () => {
     );
   });
 
-  it('selects Tactile and preserves the other config options', () => {
-    render(<Harness />);
-    const style = within(screen.getByRole('group', { name: 'Theme style' }));
-    expect(style.getByRole('button', { name: 'Default', pressed: true })).toBeEnabled();
-    fireEvent.click(style.getByRole('button', { name: 'Tactile' }));
-    expect(style.getByRole('button', { name: 'Tactile', pressed: true })).toBeEnabled();
-    expect(seen.config).toEqual({ ...STARTER_CONFIG, style: 'tactile' });
-  });
-
   it('switches the navbar between plain, light and strong', () => {
     render(<Harness />);
     const navbar = within(screen.getByRole('group', { name: 'Navbar style' }));

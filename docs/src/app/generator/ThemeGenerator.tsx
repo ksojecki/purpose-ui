@@ -78,7 +78,13 @@ function Generator({ restore }: { restore: boolean }) {
         controls={<ControlRail config={config} onChange={setConfig} seeds={seeds} />}
         preview={
           theme ? (
-            <PreviewStage onOptionsChange={setPreview} options={preview} theme={theme} />
+            <PreviewStage
+              onOptionsChange={setPreview}
+              onThemeStyleChange={(style) => setConfig({ ...config, style })}
+              options={preview}
+              theme={theme}
+              themeStyle={config.style ?? 'default'}
+            />
           ) : (
             <Alert purpose="warning">Fix the errors to see the preview.</Alert>
           )

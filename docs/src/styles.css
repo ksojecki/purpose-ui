@@ -9,6 +9,7 @@
 @import '@ksojecki/purpose-ui/themes/budget.css';
 @import '@ksojecki/purpose-ui/themes/traffic.css';
 @import '@ksojecki/purpose-ui/themes/roadsign.css';
+@import './tactile-palettes.css';
 
 @source '../../dist';
 

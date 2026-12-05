@@ -9,9 +9,11 @@ import {
   DEFAULT_THEME_CHOICE,
   isBuiltInTheme,
   PALETTES,
+  STYLES,
   themeName,
   type Palette,
   type Scheme,
+  type Style,
 } from './themeChoice';
 import { stopLive } from './liveTheme';
 
@@ -25,16 +27,22 @@ const PALETTE_LABELS: Record<Palette, string> = {
 
 const SCHEME_LABELS: Record<Scheme, string> = { dark: 'Dark', light: 'Light' };
 
+const STYLE_LABELS: Record<Style, string> = { default: 'Default', tactile: 'Tactile' };
+
 export const GENERATOR_PATH = '/theme-generator/';
 
 function readTheme() {
   return document.documentElement.dataset.theme ?? themeName(DEFAULT_THEME_CHOICE);
 }
 
+function readStyle(): Style {
+  return document.documentElement.dataset.style === 'tactile' ? 'tactile' : 'default';
+}
+
 /** `theme-init.js` sets the theme before hydration; later changes come from `applyThemeChoice`. */
 function subscribeToTheme(onChange: () => void) {
   const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  observer.observe(document.documentElement, { attributeFilter: ['data-theme', 'data-style'] });
   return () => {
     observer.disconnect();
   };
@@ -57,6 +65,7 @@ export function useCustomTheme() {
   const theme = useSyncExternalStore(subscribeToTheme, readTheme, () =>
     themeName(DEFAULT_THEME_CHOICE),
   );
+  const style = useSyncExternalStore(subscribeToTheme, readStyle, () => 'default' as const);
   const customName = config?.name;
 
   useEffect(() => {
@@ -65,19 +74,26 @@ export function useCustomTheme() {
     }
     const scheme = theme.endsWith('-dark') ? 'dark' : 'light';
     if (customName === undefined) {
-      applyThemeChoice({ palette: 'generic', scheme });
+      applyThemeChoice({ palette: 'generic', scheme, style: readStyle() });
     } else if (theme !== customName && theme !== `${customName}-dark`) {
       // Another tab saved Custom under a new name; keep this tab's mode without storing it.
       document.documentElement.dataset.theme = themeName({ palette: 'custom', scheme }, customName);
     }
   }, [customName, hydrated, theme]);
 
-  return { choice: currentThemeChoice(theme, customName), customName };
+  return {
+    choice: { ...currentThemeChoice(theme, customName), style },
+    customName,
+    customStyle: config?.style ?? 'default',
+  };
 }
 
 /** Icon button in the header that opens the palette and light or dark choices for the whole site. */
 export function ThemeMenu() {
-  const { choice, customName } = useCustomTheme();
+  const { choice, customName, customStyle } = useCustomTheme();
+  // A custom theme carries its Tactile or Default choice in its own config, set in the generator.
+  const styleLocked = choice.palette === 'custom';
+  const shownStyle = styleLocked ? customStyle : (choice.style ?? 'default');
   const palettes: Palette[] = customName === undefined ? [...PALETTES] : [...PALETTES, 'custom'];
 
   return (
@@ -120,6 +136,21 @@ export function ThemeMenu() {
               type="button"
             >
               {SCHEME_LABELS[scheme]}
+            </MenuButton>
+          </MenuItem>
+        ))}
+        <MenuTitle>Style</MenuTitle>
+        {STYLES.map((style) => (
+          <MenuItem active={style === shownStyle} key={style}>
+            <MenuButton
+              aria-pressed={style === shownStyle}
+              disabled={styleLocked}
+              onClick={() => {
+                applyThemeChoice({ ...choice, style }, customName);
+              }}
+              type="button"
+            >
+              {STYLE_LABELS[style]}
             </MenuButton>
           </MenuItem>
         ))}

@@ -41,4 +41,17 @@ describe('themeChoice', () => {
     applyThemeChoice({ palette: 'custom', scheme: 'light' }, undefined, root);
     expect(root.dataset.theme).toBe('generic');
   });
+
+  it('sets and clears data-style with the choice and stores it', () => {
+    const root = document.createElement('html');
+    applyThemeChoice({ palette: 'budget', scheme: 'light', style: 'tactile' }, undefined, root);
+    expect(root.dataset.style).toBe('tactile');
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '')).toEqual({
+      palette: 'budget',
+      scheme: 'light',
+      style: 'tactile',
+    });
+    applyThemeChoice({ palette: 'budget', scheme: 'light', style: 'default' }, undefined, root);
+    expect(root.dataset.style).toBeUndefined();
+  });
 });
