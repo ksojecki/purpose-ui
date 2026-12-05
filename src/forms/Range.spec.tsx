@@ -42,16 +42,32 @@ describe('Range', () => {
     expect(onChange).toHaveBeenCalledWith(41);
   });
 
-  it('keeps every Tactile shape rule switched by range-knob, so Default keeps daisyUI', () => {
+  it('falls back to daisyUI whenever range-knob is unset', () => {
     const css = readFileSync('theme.css', 'utf8');
-    const rules = css.match(/\.purpose-range[^{]*\{[^}]*\}/g) ?? [];
+    const start = css.indexOf(' * Range shape.');
+    const section = css.slice(start, css.indexOf('@media (forced-colors: active)', start));
 
-    expect(rules.length).toBeGreaterThanOrEqual(5);
-    for (const rule of rules.filter((candidate) => !candidate.includes("[dir='rtl']"))) {
-      expect(rule).toContain('var(--range-knob, 0)');
+    // No fallback on the switch: unset, every derived value is invalid and the property reverts.
+    expect(section).toContain('var(--range-knob)');
+    expect(section).not.toMatch(/var\(--range-knob,/);
+    const declarations =
+      section.match(
+        /^\s+(?:height|background-image|border-width|box-shadow|--range-fill):[^;]+;/gm,
+      ) ?? [];
+    expect(declarations.length).toBeGreaterThanOrEqual(9);
+    for (const declaration of declarations) {
+      expect(declaration).toContain('revert-layer)');
     }
     expect(css).toMatch(
-      /\.purpose-range\[dir='rtl'\] \{\s*--range-groove-fill: linear-gradient\(\s*to left,/,
+      /\.purpose-range\[dir='rtl'\] \{\s*--range-knob-groove: linear-gradient\(\s*to left,/,
+    );
+  });
+
+  it('keeps a real knob border in forced colours', () => {
+    const css = readFileSync('theme.css', 'utf8');
+
+    expect(css).toMatch(
+      /@media \(forced-colors: active\) \{\s*\.purpose-range \{\s*--range-knob-border: max\(1px,/,
     );
   });
 });
