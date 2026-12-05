@@ -1,5 +1,16 @@
 # @ksojecki/purpose-ui
 
+## 0.14.0
+
+### Minor Changes
+
+- 3d7ca22: Make Tactile depth visible in dark: panels and cards get a faint light rim, and recessed fields, tracks and the current navbar tab sit deeper. Filled Tactile actions now lift on hover through the new `action-hover-shadow` override token. The DataTable frame takes the box radius. Default themes look the same.
+- f3dec6d: Add the optional Tactile theme style for raised actions, recessed controls and deeper panel shadows in light and dark. Existing configs keep the Default style.
+
+### Patch Changes
+
+- a213d27: Draw the Tactile button gradient on the border. The border is lighter at the top, matches the fill halfway down and darkens at the bottom.
+
 ## 0.13.0
 
 ### Minor Changes
