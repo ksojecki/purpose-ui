@@ -1,5 +1,26 @@
 # @ksojecki/purpose-ui-docs
 
+## 0.15.0
+
+### Minor Changes
+
+- a190f96: Add a Style choice to the docs theme menu. Default or Tactile applies to the built-in palettes and is kept between visits. In the theme generator, Theme style now sits above the preview.
+
+### Patch Changes
+
+- 562ced7: In Tactile, Range is a round knob on a narrow recessed groove, and the fill runs inside the groove up to the knob. Default keeps daisyUI's slider. A new theme token, `range-knob`, switches the shape: Tactile sets it to `1`, and an override of `0` keeps the Default slider in a Tactile theme. `Range` now adds the `purpose-range` class and sets `--range-ratio` inline; a raw daisyUI `.range` keeps its look in both styles.
+- e93f8e6: Tactile now draws depth the same way across components. Framed Section, framed PageHeader and bordered Disclosure share the Card panel depth. Popover, the Combobox list, ModalWindow, Drawer, BottomSheet, ConsentBanner and Toast share the Dropdown overlay depth. The active Menu row is recessed like the current navbar link, the selected Calendar day is raised like the Switch thumb, Range and Progress tracks are recessed, Kbd is a small raised cap, and the brand Navbar takes the navbar depth. Light Tactile fields and unchecked choice controls have a slightly deeper recess.
+
+  Default changes in a few places, all toward the shared theme tokens:
+
+  - Framed Section, framed PageHeader and bordered Disclosure use the Card shadow (`--paper-shadow`) in place of `--elevation-1`.
+  - FloatingActionButton casts `--elevation-3`. Its `shadow-lg` never applied before.
+  - Drawer, BottomSheet and ConsentBanner use `--elevation-3` in place of Tailwind's `shadow-xl` and `shadow-lg`, and Toast gains `--elevation-3`.
+  - The ColorWheel handle uses `--elevation-2` in place of `shadow`.
+  - Footer has a hairline top border in place of an inner shadow.
+
+  No props, exports, theme tokens or theme config fields change.
+
 ## 0.14.0
 
 No changes in this release.
