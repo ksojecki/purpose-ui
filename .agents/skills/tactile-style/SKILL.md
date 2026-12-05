@@ -30,7 +30,7 @@ Unset, `var(--range-knob)` makes `--range-knob-border` invalid and the property 
 
 **Knobs are light caps in both schemes.** A dark `base-100` knob disappears on a dark track. Use `light-dark(var(--color-base-100), color-mix(in oklab, var(--color-base-content) 82%, var(--color-base-100)))` and a `--control-border` ring. An element that holds a label (a selected segment) must not take the knob cap: lift it about 12% toward `base-content` in dark, so the label keeps its contrast.
 
-**Keep the shadows of a knob on a track even.** A recess with a light lower lip plus a downward knob shadow makes a centred knob look lower than the track. Use a top inner shadow on the track and an even blur on the knob, and check at 8× zoom.
+**Keep a knob on a track even, in geometry and in shading.** Half-pixel paddings snap unevenly (daisyUI's switch padding is 2.5px at `toggle-sm`), so round them to whole pixels. A light lower lip on the track or a downward knob shadow makes a knob look low; a top-only recess or a darker knob bottom makes it look high. Use an even recess all round, an even blur on the knob and only a light top on its face, and check at 8× zoom (`compare.mjs --scale 8 --selector`). `pnpm test:geometry` checks the geometry in Chromium against the built docs and runs in CI.
 
 **Same kind, same depth.** Framed panels share `.paper-panel` and `.card` (`--paper-shadow`); floating surfaces share the `paper-overlay` utility (1px top highlight, a sheen that fades out in 2.5rem, `--elevation-3`). `src/depthTokens.spec.ts` fails on Tailwind's fixed shadow scale (`shadow`, `shadow-lg`, `shadow-inner`…) in `src/`. Utilities in a component are layered; an unlayered rule in `theme.css` (`.btn`, `.card`) beats them, so a `shadow-lg` on a button never applied.
 

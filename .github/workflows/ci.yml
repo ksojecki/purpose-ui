@@ -36,3 +36,15 @@ jobs:
           pnpm docs:build
           node docs/scripts/preparePackage.mts
           npm pack ./docs --dry-run
+      - name: Install Chromium for the control geometry check
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Check that knob controls sit on whole pixels in the built docs
+        env:
+          UI_DOCS_BASE: /ui/
+        run: |
+          pnpm --filter @ksojecki/purpose-ui-docs exec vite preview --outDir dist/client --port 4600 --strictPort &
+          for attempt in $(seq 1 30); do
+            curl --silent --fail http://localhost:4600/ui/ > /dev/null && break
+            sleep 1
+          done
+          pnpm test:geometry --base http://localhost:4600/ui/
