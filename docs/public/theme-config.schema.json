@@ -267,7 +267,8 @@
         "recessed-shadow",
         "panel-shadow",
         "navbar-shadow",
-        "range-knob"
+        "range-knob",
+        "choice-cap"
       ]
     }
   }

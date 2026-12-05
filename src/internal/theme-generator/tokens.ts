@@ -18,6 +18,7 @@ export const THEME_DEPTH_TOKENS = [
   'panel-shadow',
   'navbar-shadow',
   'range-knob',
+  'choice-cap',
 ] as const;
 
 /** Generated tokens (without `--`), in the order the built-in `themes/*.css` palettes list them. */

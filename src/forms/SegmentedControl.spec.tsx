@@ -24,3 +24,21 @@ it('keeps the depth hook on the group and selection on its buttons', () => {
   fireEvent.click(group.getByRole('button', { name: 'Mine' }));
   expect(change).toHaveBeenCalledWith('mine');
 });
+
+it('sets each option 3px inside the track corner, so the corners are concentric', () => {
+  render(
+    <SegmentedControl
+      label="Period"
+      onChange={vi.fn<(value: string) => void>()}
+      options={[
+        { value: 'week', label: 'Week' },
+        { value: 'month', label: 'Month' },
+      ]}
+      value="week"
+    />,
+  );
+
+  for (const option of screen.getAllByRole('button')) {
+    expect(option).toHaveClass('rounded-[max(0px,calc(var(--radius-field)-3px))]');
+  }
+});

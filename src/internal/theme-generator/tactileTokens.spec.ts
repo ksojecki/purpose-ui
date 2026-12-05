@@ -88,4 +88,19 @@ describe('Tactile theme', () => {
     expect(theme.light['range-knob']).toBe('0');
     expect(theme.dark['range-knob']).toBe('1');
   });
+
+  it('turns choice thumbs into caps in Tactile only', () => {
+    const tactile = generateTheme({ ...defaultThemeConfig, style: 'tactile' });
+    const baseline = generateTheme(defaultThemeConfig);
+    for (const scheme of ['light', 'dark'] as const) {
+      expect(tactile[scheme]['choice-cap']).toBe('1');
+      expect(baseline[scheme]['choice-cap']).toBeUndefined();
+    }
+    const config = parseThemeConfig({
+      ...defaultThemeConfig,
+      style: 'tactile',
+      overrides: { dark: { 'choice-cap': '0' } },
+    });
+    expect(generateTheme(config).dark['choice-cap']).toBe('0');
+  });
 });

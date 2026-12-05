@@ -24,7 +24,9 @@ export interface SegmentedControlProps {
 const TRACK_CLASS_NAME =
   'segmented-track gap-0.5 rounded-field border border-(--control-border) bg-base-200 p-0.5';
 // The track's 1px border and 2px padding come out of each option, so the control is as tall as a Button of the same size.
-const OPTION_CLASS_NAME = 'h-[calc(var(--size)-6px)]';
+// The same 3px come out of the corner radius, so the option's corners are concentric with the track's.
+const OPTION_CLASS_NAME =
+  'h-[calc(var(--size)-6px)] rounded-[max(0px,calc(var(--radius-field)-3px))]';
 
 /**
  * Single-selection toggle group: a bordered track with the selected option as a bordered sheet-coloured pill.

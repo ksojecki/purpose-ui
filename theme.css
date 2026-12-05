@@ -20,6 +20,7 @@
     --panel-shadow: initial;
     --navbar-shadow: initial;
     --range-knob: initial;
+    --choice-cap: initial;
   }
 }
 
@@ -202,13 +203,19 @@ body {
 }
 
 /*
- * Floating surfaces (menus, popovers, dialogs, sheets, banners) sit above the panels: the top
- * surface highlight and the highest elevation. Components keep their own edges and padding. It is a
+ * Floating surfaces (menus, popovers, dialogs, sheets, banners) sit above the panels: a 1px top
+ * highlight, a short sheen that fades out in the top 2.5rem, and the highest elevation. Components keep their own edges and padding. It is a
  * utility, so responsive variants such as `max-md:paper-overlay` work.
  */
 @utility paper-overlay {
-  background-image: linear-gradient(to bottom, var(--surface-highlight), transparent);
-  box-shadow: var(--elevation-3);
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--surface-highlight) 45%, transparent),
+    transparent 2.5rem
+  );
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight),
+    var(--elevation-3);
 }
 
 .input,
@@ -739,8 +746,13 @@ body {
 /* Dialogs: larger corners, the overlay highlight and a deep, soft shadow. */
 .modal-box {
   border-radius: 1rem;
-  background-image: linear-gradient(to bottom, var(--surface-highlight), transparent);
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--surface-highlight) 45%, transparent),
+    transparent 2.5rem
+  );
   box-shadow:
+    inset 0 1px 0 var(--surface-highlight),
     0 0 0 1px var(--hairline),
     var(--elevation-3);
 }
@@ -792,6 +804,79 @@ body {
 }
 
 /*
+ * Choice caps. Tactile sets `--choice-cap: 1`: the Switch knob, the selected SegmentedControl option
+ * and the Range knob become caps, light in both schemes, and the Switch track carries the state.
+ * Like the Range shape, each value is built on `var(--choice-cap)` with no fallback, so with the
+ * token unset it is invalid and the property reverts to daisyUI's own.
+ */
+.toggle,
+.segmented-track,
+.purpose-range {
+  --choice-cap-face: light-dark(
+    var(--color-base-100),
+    color-mix(in oklab, var(--color-base-content) 82%, var(--color-base-100))
+  );
+}
+
+.toggle:not(:disabled, [aria-disabled='true']) {
+  --toggle-cap-track: color-mix(
+    in oklab,
+    var(--color-base-200) calc(100% * var(--choice-cap)),
+    transparent
+  );
+  --toggle-cap-knob: color-mix(
+    in oklab,
+    var(--choice-cap-face) calc(100% * var(--choice-cap)),
+    currentColor
+  );
+  /*
+   * Both shadows are even top to bottom: the recess's light lower lip and a downward knob shadow
+   * made the knob look lower than the track's centre.
+   */
+  --toggle-cap-ink: light-dark(
+    color-mix(in oklab, var(--color-base-content) 22%, transparent),
+    rgb(0 0 0 / 0.55)
+  );
+  --toggle-cap-recess: inset 0 calc(var(--choice-cap) * 1px) 2px var(--toggle-cap-ink);
+  --toggle-cap-shadow:
+    inset 0 0 0 calc(var(--choice-cap) * 1px) var(--control-border),
+    inset 0 1px 0 var(--surface-highlight), 0 0 1.5px var(--toggle-cap-ink);
+
+  background-color: var(--toggle-cap-track, revert-layer);
+  box-shadow: var(--toggle-cap-recess, var(--recessed-shadow, revert-layer));
+}
+
+/* On, the track takes the role colour, which already reaches 3:1 on the page. */
+.toggle:is(:checked, [aria-checked='true']):not(:disabled, [aria-disabled='true']) {
+  --toggle-cap-track: color-mix(
+    in oklab,
+    var(--input-color) calc(100% * var(--choice-cap)),
+    var(--color-base-100)
+  );
+}
+
+.toggle:not(:disabled, [aria-disabled='true'])::before {
+  background-color: var(--toggle-cap-knob, revert-layer);
+  box-shadow: var(--toggle-cap-shadow, var(--choice-shadow, revert-layer));
+}
+
+.segmented-track > .btn-default[aria-pressed='true']:not(:disabled, [aria-disabled='true']) {
+  /* An option holds a label, so in dark it lifts only 12% toward the text colour and keeps its contrast. */
+  --segment-cap: color-mix(
+    in oklab,
+    light-dark(
+        var(--color-base-100),
+        color-mix(in oklab, var(--color-base-content) 12%, var(--color-base-100))
+      )
+      calc(100% * var(--choice-cap)),
+    var(--color-base-100)
+  );
+
+  --btn-bg: var(--segment-cap, revert-layer);
+  background-image: var(--action-gradient, revert-layer);
+}
+
+/*
  * Range shape. Tactile sets `--range-knob: 1` for a knob on a narrow groove. Each value below is
  * built on `var(--range-knob)` with no fallback, so with the token unset it is invalid and the
  * property falls back to `revert-layer`: daisyUI's own slider, whatever its version. The groove
@@ -818,12 +903,18 @@ body {
     inset 0 0 0 calc(var(--range-knob) * 1px) var(--control-border),
     var(--choice-shadow, 0 0 #0000),
     var(--range-fill-x) var(--range-fill-y) 0 var(--range-fill-spread);
+  --range-knob-face: color-mix(
+    in oklab,
+    var(--choice-cap-face) calc(100% * var(--choice-cap)),
+    var(--color-base-100)
+  );
   --range-knob-moz-thumb-shadow:
     inset 0 0 0 calc(var(--range-knob) * 1px) var(--control-border), var(--choice-shadow, 0 0 #0000);
 
   /* Room above and below the knob, so its shadow is not clipped by daisyUI's overflow: hidden. */
   height: var(--range-knob-input-height, revert-layer);
   --range-fill: var(--range-knob-fill, revert-layer);
+  --range-thumb: var(--range-knob-face, revert-layer);
 }
 
 /* Matches daisyUI's own right-to-left switch; :dir() is rewritten to a :lang() list by the build. */
@@ -1034,10 +1125,18 @@ select:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 summary:focus-visible,
-[tabindex]:focus-visible {
+[tabindex]:not([tabindex='-1']):focus-visible {
   outline: 3px solid var(--focus-ring-color);
 
   outline-offset: 2px;
+}
+
+/*
+ * Script and skip-link targets (`tabindex="-1"`) are not Tab stops. Safari counts focus moved to
+ * them after a tap as focus-visible, which drew a ring around a whole page or panel.
+ */
+[tabindex='-1']:focus {
+  outline: none;
 }
 
 /* A daisyUI field wrapper draws one ring; the bare control inside it must not add a second. */
