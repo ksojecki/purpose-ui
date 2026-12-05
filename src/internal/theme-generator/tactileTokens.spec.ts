@@ -35,4 +35,37 @@ describe('Tactile theme', () => {
       expect.objectContaining({ scheme: 'dark', foreground: '#aaaaaa', pass: true }),
     ]);
   });
+
+  it('adds a light rim and a deeper recess in dark only', () => {
+    const tactile = generateTheme({ ...defaultThemeConfig, style: 'tactile' });
+    const rim = '0 0 0 1px rgb(255 255 255 / 0.05)';
+    expect(tactile.dark['paper-shadow']).toContain(rim);
+    expect(tactile.light['paper-shadow']).not.toContain(rim);
+    expect(tactile.dark['panel-shadow']).not.toContain(rim);
+    expect(tactile.dark['recessed-shadow']).toMatch(/^inset 0 2px 4px /);
+    expect(tactile.light['recessed-shadow']).toMatch(/^inset 0 1px 3px /);
+  });
+
+  it('lifts hovered actions above their resting shadow', () => {
+    const tactile = generateTheme({ ...defaultThemeConfig, style: 'tactile' });
+    for (const scheme of ['light', 'dark'] as const) {
+      expect(tactile[scheme]['action-shadow']).toContain('var(--elevation-1)');
+      expect(tactile[scheme]['action-hover-shadow']).toContain('var(--elevation-2)');
+    }
+  });
+
+  it('leaves the hover token unset in Default', () => {
+    const baseline = generateTheme(defaultThemeConfig);
+    expect(baseline.light['action-hover-shadow']).toBeUndefined();
+    expect(baseline.dark['action-hover-shadow']).toBeUndefined();
+  });
+
+  it('accepts a hover override', () => {
+    const config = parseThemeConfig({
+      ...defaultThemeConfig,
+      style: 'tactile',
+      overrides: { light: { 'action-hover-shadow': 'none' } },
+    });
+    expect(generateTheme(config).light['action-hover-shadow']).toBe('none');
+  });
 });

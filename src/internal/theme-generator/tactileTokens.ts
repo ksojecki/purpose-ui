@@ -3,26 +3,49 @@ import type { Seed } from './lightness';
 import type { Scheme } from './roles';
 import type { ThemeTokens } from './tokens';
 
+type Ink = (alpha: number) => string;
+
+const LIP = 'inset 0 1px 0 var(--surface-highlight)';
+/** A faint light edge that separates dark panels from a near-black page, where a black shadow does not show. */
+const DARK_RIM = '0 0 0 1px rgb(255 255 255 / 0.05)';
+
+function paperShadow(scheme: Scheme, ink: Ink) {
+  if (scheme === 'light') {
+    return `${LIP}, inset 0 -1px 0 ${ink(0.1)}, 0 2px 4px ${ink(0.12)}`;
+  }
+  return `${LIP}, inset 0 -1px 0 ${ink(0.1)}, 0 2px 4px ${ink(0.4)}, ${DARK_RIM}`;
+}
+
+function recessedShadow(scheme: Scheme, ink: Ink) {
+  if (scheme === 'light') {
+    return `inset 0 1px 3px ${ink(0.15)}, inset 0 -1px 0 var(--surface-highlight)`;
+  }
+  // A black inner shadow needs more spread and opacity to show on a near-black surface.
+  return `inset 0 2px 4px ${ink(0.62)}, inset 0 -1px 0 var(--surface-highlight)`;
+}
+
 export function tactileTokens(scheme: Scheme, neutral: Seed): ThemeTokens {
   const light = scheme === 'light';
   const shadow = light ? hexOf(0.21, Math.min(neutral.c, 0.04), neutral.h) : '#000000';
-  const ink = (alpha: number) => rgbAlpha(shadow, alpha);
+  const ink: Ink = (alpha) => rgbAlpha(shadow, alpha);
   const top = light ? 'rgb(255 255 255 / 0.13)' : 'rgb(255 255 255 / 0.07)';
   const bottom = ink(0.16);
-  const lip = 'inset 0 1px 0 var(--surface-highlight)';
+  const actionOutline = `inset 0 0 0 1px ${ink(0.28)}`;
   return {
     'surface-highlight': light ? 'rgb(255 255 255 / 0.36)' : 'rgb(255 255 255 / 0.12)',
-    'paper-shadow': `${lip}, inset 0 -1px 0 ${ink(0.1)}, 0 2px 4px ${ink(light ? 0.12 : 0.4)}`,
+    'paper-shadow': paperShadow(scheme, ink),
     'elevation-1': `0 2px 3px ${ink(light ? 0.16 : 0.44)}`,
     'elevation-2': `0 4px 10px ${ink(light ? 0.19 : 0.52)}`,
     'elevation-3': `0 8px 22px -3px ${ink(light ? 0.29 : 0.68)}`,
     'action-gradient': `linear-gradient(${top}, transparent 34%, transparent 66%, ${bottom})`,
-    'action-shadow': `${lip}, inset 0 0 0 1px ${ink(0.28)}, var(--elevation-1)`,
+    'action-shadow': `${LIP}, ${actionOutline}, var(--elevation-1)`,
+    'action-hover-shadow': `${LIP}, ${actionOutline}, var(--elevation-2)`,
     'action-pressed-shadow': `inset 0 1px 2px ${ink(light ? 0.24 : 0.45)}`,
     'action-press-motion': 'none',
-    'choice-shadow': `${lip}, 0 1px 2px ${ink(0.26)}`,
-    'recessed-shadow': `inset 0 1px 3px ${ink(light ? 0.15 : 0.48)}, inset 0 -1px 0 var(--surface-highlight)`,
+    'choice-shadow': `${LIP}, 0 1px 2px ${ink(0.26)}`,
+    'recessed-shadow': recessedShadow(scheme, ink),
+    // Reads `--paper-shadow`, so dark panels take the rim from there.
     'panel-shadow': 'inset 0 0 0 1px var(--hairline), var(--paper-shadow)',
-    'navbar-shadow': `${lip}, var(--elevation-1)`,
+    'navbar-shadow': `${LIP}, var(--elevation-1)`,
   };
 }
