@@ -8,12 +8,13 @@ daisyUI draws Range with a thumb that has a `--range-p` border in the purpose co
 
 ### A numeric switch token
 
-`range-knob` joins the depth tokens: reset to `initial` on every `[data-theme]` scope and read as `var(--range-knob, 0)`. Tactile sets `1`. Every Range rule is written as a `calc()` that gives daisyUI's own value at `0`:
+`range-knob` joins the depth tokens and is reset to `initial` on every `[data-theme]` scope. Tactile sets `1`. `.purpose-range` derives each value from `var(--range-knob)` with no fallback, and each property reads it as `var(--range-knob-…, revert-layer)`. With the token unset the derived value is invalid and the property reverts to daisyUI's own, so Default keeps whatever slider the installed daisyUI version draws (5.6 and 5.7 paint the Firefox fill and thumb centre with thumb shadows; 5.8 does not). With `k = 1`:
 
 - `--range-fill: calc(1 - k)` turns off the thumb-shadow fill.
-- Track height goes from half the thumb to 0.3 of it.
+- Track height goes from half the thumb to 0.28 of it.
 - Thumb border width is `--range-p × (1 - k)`, and the input grows by `0.375rem × k` so the knob shadow is not clipped by daisyUI's `overflow: hidden`.
-- The thumb box shadow gains `inset 0 0 0 (k × 1px) var(--control-border)` and `var(--choice-shadow, 0 0 #0000)` in front of daisyUI's layers.
+- The thumb box shadow is `inset 0 0 0 (k × 1px) var(--control-border)` and `--choice-shadow`, plus the thumb-shadow fill layer in Chromium.
+- In forced colours, where shadows and gradients are dropped, the knob keeps a 1px real border.
 
 Alternatives: a set of separate tokens for each property (more config surface for one switch), or a container style query on a style token (not in Firefox), or daisyUI's `--depth` (changes every daisyUI component).
 
