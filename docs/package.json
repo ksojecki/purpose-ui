@@ -20,6 +20,7 @@
     "props": "node scripts/props.mts",
     "build": "pnpm run props && vite build --outDir dist/client && vite build --ssr src/entry-server.tsx --outDir dist/server && node scripts/prerender.mts",
     "typecheck": "pnpm run props && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json && tsc --noEmit -p tsconfig.node.json",
+    "tactile:write": "node scripts/writeTactilePalettes.mts",
     "test": "pnpm run props && vitest run --config vite.config.mts",
     "dev": "pnpm run props && vite"
   },

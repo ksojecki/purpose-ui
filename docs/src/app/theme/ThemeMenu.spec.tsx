@@ -14,6 +14,7 @@ afterEach(() => {
   localStorage.clear();
   removeTheme();
   delete root.dataset.theme;
+  delete root.dataset.style;
 });
 
 describe('useCustomTheme', () => {
@@ -34,7 +35,11 @@ describe('useCustomTheme', () => {
     // The menu reads data-theme through a MutationObserver, which reports after a microtask.
     await act(async () => undefined);
     expect(root.dataset.theme).toBe('second-dark');
-    expect(result.current.choice).toEqual({ palette: 'custom', scheme: 'dark' });
+    expect(result.current.choice).toEqual({
+      palette: 'custom',
+      scheme: 'dark',
+      style: 'default',
+    });
     expect(localStorage.getItem(STORAGE_KEY)).toBe(saved);
   });
 });
@@ -65,5 +70,37 @@ describe('ThemeMenu', () => {
     renderMenu();
     fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Custom' }));
     expect(localStorage.getItem(LIVE_THEME_KEY)).not.toBeNull();
+  });
+
+  it('switches a built-in palette to Tactile and back, and stores the choice', () => {
+    root.dataset.theme = 'budget';
+    renderMenu();
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Tactile' }));
+    expect(root.dataset.style).toBe('tactile');
+    expect(root.dataset.theme).toBe('budget');
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '').style).toBe('tactile');
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Default' }));
+    expect(root.dataset.style).toBeUndefined();
+  });
+
+  it('keeps the style when the palette or mode changes', async () => {
+    root.dataset.theme = 'generic';
+    root.dataset.style = 'tactile';
+    renderMenu();
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Traffic' }));
+    // The menu reads data-theme through a MutationObserver, which reports after a microtask.
+    await act(async () => undefined);
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Dark' }));
+    expect(root.dataset.theme).toBe('traffic-dark');
+    expect(root.dataset.style).toBe('tactile');
+  });
+
+  it('leaves the style to the config of a custom theme', () => {
+    storeTheme(CUSTOM_THEME_KEY, { version: 1, name: 'mine', harmony, style: 'tactile' }, 'light');
+    root.dataset.theme = 'mine';
+    renderMenu();
+    const tactile = screen.getByRole('button', { hidden: true, name: 'Tactile' });
+    expect(tactile).toBeDisabled();
+    expect(tactile).toHaveAttribute('aria-pressed', 'true');
   });
 });

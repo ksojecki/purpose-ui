@@ -1,5 +1,11 @@
 import { SegmentedControl, Switch } from '@ksojecki/purpose-ui/forms';
-import type { GeneratedTheme, ThemeTokens } from '@ksojecki/purpose-ui/theme-generator';
+import {
+  isOneOf,
+  THEME_STYLES,
+  type GeneratedTheme,
+  type ThemeConfigInput,
+  type ThemeTokens,
+} from '@ksojecki/purpose-ui/theme-generator';
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { BudgetScreen } from './BudgetScreen';
 import { previewStyle } from './generatorConfig';
@@ -9,6 +15,13 @@ import { WorkspaceScreen } from './WorkspaceScreen';
 
 export type PreviewView = 'light' | 'dark' | 'both';
 export type PreviewScreen = 'budget' | 'workspace' | 'tokens';
+
+export type ThemeStyle = NonNullable<ThemeConfigInput['style']>;
+
+const THEME_STYLE_OPTIONS = [
+  { value: 'default', label: 'Default' },
+  { value: 'tactile', label: 'Tactile' },
+];
 
 export interface PreviewOptions {
   view: PreviewView;
@@ -70,15 +83,19 @@ function PreviewPane({
   );
 }
 
-/** Screen, scheme and Show roles switches above the sample screen in the chosen schemes. */
+/** Theme style, screen, scheme and Show roles switches above the sample screen in the chosen schemes. */
 export function PreviewStage({
   onOptionsChange,
+  onThemeStyleChange,
   options,
   theme,
+  themeStyle,
 }: {
   onOptionsChange: (options: PreviewOptions) => void;
+  onThemeStyleChange: (style: ThemeStyle) => void;
   options: PreviewOptions;
   theme: GeneratedTheme;
+  themeStyle: ThemeStyle;
 }) {
   const wide = useWide();
   const shown = !wide && options.view === 'both' ? 'light' : options.view;
@@ -91,6 +108,17 @@ export function PreviewStage({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <SegmentedControl
+          label="Theme style"
+          onChange={(next) => {
+            if (isOneOf(THEME_STYLES, next)) {
+              onThemeStyleChange(next);
+            }
+          }}
+          options={THEME_STYLE_OPTIONS}
+          size="sm"
+          value={themeStyle}
+        />
         <SegmentedControl
           label="Preview screen"
           onChange={(next) => onOptionsChange({ ...options, screen: next as PreviewScreen })}

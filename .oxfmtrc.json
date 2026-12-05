@@ -4,6 +4,7 @@
   "tabWidth": 2,
   "useTabs": false,
   "ignorePatterns": [
+    "docs/src/tactile-palettes.css",
     ".agents/skills/openspec*/**",
     ".agents/skills/stop-slop/**",
     ".agents/skills/humanizer/**"
