@@ -48,9 +48,9 @@ describe('framed panels', () => {
 });
 
 describe('floating surfaces', () => {
-  it('use the overlay highlight and elevation', () => {
+  it('use a short top sheen, a 1px top highlight and the overlay elevation', () => {
     expect(css).toMatch(
-      /@utility paper-overlay \{\s*background-image: linear-gradient\(to bottom, var\(--surface-highlight\), transparent\);\s*box-shadow: var\(--elevation-3\);/,
+      /@utility paper-overlay \{\s*background-image: linear-gradient\(\s*to bottom,\s*color-mix\(in srgb, var\(--surface-highlight\) 45%, transparent\),\s*transparent 2\.5rem\s*\);\s*box-shadow:\s*inset 0 1px 0 var\(--surface-highlight\),\s*var\(--elevation-3\);/,
     );
     expect(COMBOBOX_PANEL_CLASS_NAME).toContain('paper-overlay');
   });
@@ -86,9 +86,9 @@ describe('floating surfaces', () => {
     expect(screen.getByText('We use cookies').closest('.paper-overlay')).not.toBeNull();
   });
 
-  it('give dialogs the overlay highlight', () => {
+  it('give dialogs the same sheen', () => {
     expect(css).toMatch(
-      /\.modal-box \{[^}]*background-image: linear-gradient\(to bottom, var\(--surface-highlight\), transparent\);/,
+      /\.modal-box \{[^}]*color-mix\(in srgb, var\(--surface-highlight\) 45%, transparent\),\s*transparent 2\.5rem[^}]*inset 0 1px 0 var\(--surface-highlight\),/,
     );
   });
 
@@ -139,5 +139,36 @@ describe('footer', () => {
     const footer = container.querySelector('footer');
     expect(footer?.classList.contains('border-t')).toBe(true);
     expect(footer?.classList.contains('shadow-inner')).toBe(false);
+  });
+});
+
+describe('choice caps', () => {
+  it('fall back to daisyUI whenever choice-cap is unset', () => {
+    const start = css.indexOf(' * Choice caps.');
+    const end = css.indexOf('}', css.indexOf('--btn-bg: var(--segment-cap, revert-layer);'));
+    const section = css.slice(start, end);
+
+    expect(section).toContain('var(--choice-cap)');
+    expect(section).not.toMatch(/var\(--choice-cap,/);
+    const declarations =
+      section.match(/^\s+(?:background-color|background-image|box-shadow|--btn-bg):[^;]+;/gm) ?? [];
+    expect(declarations.length).toBeGreaterThanOrEqual(5);
+    for (const declaration of declarations) {
+      expect(declaration).toMatch(/revert-layer\)+;$/);
+    }
+    expect(section).toContain('light-dark(');
+  });
+
+  it('give the Range knob the cap face', () => {
+    expect(css).toContain('--range-thumb: var(--range-knob-face, revert-layer);');
+    expect(css).toMatch(/--range-knob-face: color-mix\(\s*in oklab,\s*var\(--choice-cap-face\)/);
+  });
+});
+
+describe('focus ring', () => {
+  it('skips programmatic focus targets and keeps every Tab stop', () => {
+    expect(css).toContain("[tabindex]:not([tabindex='-1']):focus-visible {");
+    expect(css).not.toMatch(/^\[tabindex\]:focus-visible/m);
+    expect(css).toMatch(/\[tabindex='-1'\]:focus \{\s*outline: none;/);
   });
 });
