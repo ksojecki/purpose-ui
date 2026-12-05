@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from 'react';
+import type { ComponentPropsWithoutRef, CSSProperties } from 'react';
 import type { ControlSize } from './Field';
 import type { StatusPurpose } from '../internal/purpose';
 import { joinClassNames } from '../internal/classNames';
@@ -38,6 +38,14 @@ const RANGE_SIZE_CLASS_NAMES: Record<ControlSize, string> = {
   lg: 'range-lg',
 };
 
+/** Where `value` sits between `min` and `max`, from 0 to 1. The Tactile groove draws its fill up to it. */
+function rangeRatio(value: number, min: number, max: number) {
+  if (max <= min) {
+    return 0;
+  }
+  return Math.min(1, Math.max(0, (value - min) / (max - min)));
+}
+
 /**
  * Shared slider. Keyboard arrows and Home/End come from the native input. Pointer props reach the input for drag handling.
  *
@@ -63,7 +71,7 @@ export const Range = ({
     <input
       aria-label={label}
       className={joinClassNames(
-        'range',
+        'range purpose-range',
         RANGE_PURPOSE_CLASS_NAMES[purpose],
         RANGE_SIZE_CLASS_NAMES[size],
       )}
@@ -71,6 +79,7 @@ export const Range = ({
       min={min}
       onChange={(event) => onChange(Number(event.currentTarget.value))}
       step={step}
+      style={{ '--range-ratio': String(rangeRatio(value, min, max)) } as CSSProperties}
       type="range"
       value={value}
       {...pointer}
