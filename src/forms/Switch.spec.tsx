@@ -40,7 +40,7 @@ describe('Switch', () => {
 
     // daisyUI's 12.5% gives 2.5px at toggle-sm, which the browser snaps to 3px above and 2px below.
     expect(css).toMatch(
-      /\.toggle \{\s*--toggle-p: round\(nearest, calc\(var\(--size\) \* 0\.125\), 1px\);/,
+      /@supports \(padding: round\(nearest, 1em, 1px\)\) \{\s*\.toggle \{\s*--toggle-p: round\(nearest, calc\(var\(--size\) \* 0\.125\), 1px\);/,
     );
   });
 
