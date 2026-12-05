@@ -14,6 +14,7 @@ Work on a branch from `main` and open the PR against `main`. Follow `AGENTS.md`;
    - Colours come from a semantic `purpose` (types in `src/internal/purpose.ts`) and theme tokens, never hex values or palette classes. `tone`/`variant` stay escape hatches.
    - Layout blocks are unboxed by default; frame only when the box carries meaning and offer `appearance="plain"`.
    - Write JSDoc on the component and each prop; the docs props tables come from it.
+   - Draw shadows only from theme tokens; for depth or Tactile-only styling follow `.agents/skills/tactile-style/SKILL.md`.
 3. **Test.** Add `<Name>.spec.tsx` next to the component. Cover keyboard use, the accessible name and role, and each `purpose`. Check light and dark in every palette.
 4. **Document.**
    - Add or update `docs/src/content/components/<id>.mdx` and `docs/src/examples/<id>/` (see `docs/AGENTS.md`).
