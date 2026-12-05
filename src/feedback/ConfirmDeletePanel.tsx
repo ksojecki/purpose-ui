@@ -52,7 +52,7 @@ export const ConfirmDeletePanel = ({
   saving = false,
   warning,
 }: ConfirmDeletePanelProps) => (
-  <div className={joinClassNames('space-y-3', className)}>
+  <div className={joinClassNames('animate-fade-in space-y-3', className)}>
     {children}
     {warning ? (
       <Alert announce={false} emphasis="normal" purpose="warning">

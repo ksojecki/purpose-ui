@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -59,14 +60,36 @@ describe('Drawer', () => {
         <p>Content</p>
       </Drawer>,
     );
-    expect(container.querySelector('.animate-drawer-start')).not.toBeNull();
+    expect(container.querySelector('[data-drawer-panel]')?.getAttribute('data-side')).toBe('start');
 
     rerender(
       <Drawer onOpenChange={vi.fn<(open: boolean) => void>()} open side="end" title="Filters">
         <p>Content</p>
       </Drawer>,
     );
-    expect(container.querySelector('.animate-drawer-end')).not.toBeNull();
+    expect(container.querySelector('[data-drawer-panel]')?.getAttribute('data-side')).toBe('end');
+  });
+
+  // The slide and the backdrop fade are transitions in theme.css, so closing animates as well.
+  it('slides with transitions that run both ways and stop under reduced motion', () => {
+    const css = readFileSync('theme.css', 'utf8');
+
+    expect(css).toMatch(
+      /dialog\[data-drawer\] \{\s*transition:\s*display var\(--motion-slow\) allow-discrete,\s*overlay var\(--motion-slow\) allow-discrete;/,
+    );
+    expect(css).toMatch(/dialog\[data-drawer\]\[open\] \[data-drawer-panel\] \{\s*translate: 0 0;/);
+    expect(css).toMatch(
+      /@starting-style \{[^}]*\}\s*dialog\[data-drawer\]\[open\] \[data-drawer-panel\] \{\s*translate: var\(--drawer-offset\) 0;/,
+    );
+    expect(css).toMatch(
+      /\[data-drawer-panel\]\[data-side='end'\],\s*\[dir='rtl'\] \[data-drawer-panel\]\[data-side='start'\],\s*\[dir='rtl'\] \[dir='ltr'\] \[data-drawer-panel\]\[data-side='end'\] \{\s*--drawer-offset: 100%;/,
+    );
+    expect(css).toMatch(
+      /\[dir='rtl'\] \[data-drawer-panel\]\[data-side='end'\],\s*\[dir='rtl'\] \[dir='ltr'\] \[data-drawer-panel\]\[data-side='start'\] \{\s*--drawer-offset: -100%;/,
+    );
+    expect(css).toMatch(
+      /prefers-reduced-motion: reduce[\s\S]*dialog\[data-drawer\],\s*dialog\[data-drawer\]::backdrop,\s*\[data-drawer-panel\] \{\s*transition: none;/,
+    );
   });
 
   it('calls onOpenChange(false) when Escape cancels the dialog', () => {

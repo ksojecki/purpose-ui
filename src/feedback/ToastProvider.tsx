@@ -3,12 +3,14 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
 import { Toast, ToastRegion, type ToastPosition } from './Toast';
+import { whenExitAnimationEnds } from '../internal/exitAnimation';
 import type { StatusPurpose } from '../internal/purpose';
 
 export interface ToastOptions {
@@ -57,6 +59,8 @@ interface QueuedToast {
   message: ReactNode;
   purpose: StatusPurpose;
   duration: number | null;
+  /** Dismissed and playing its exit animation; removed when it ends. */
+  leaving: boolean;
 }
 
 const noopToastApi: ToastApi = { dismiss: () => undefined, show: () => -1 };
@@ -66,28 +70,61 @@ function TimedToast({
   dismissLabel,
   item,
   onDismiss,
+  onRemove,
 }: {
   dismissLabel: string;
   item: QueuedToast;
   onDismiss: (id: number) => void;
+  onRemove: (id: number) => void;
 }) {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
-    if (item.duration === null) {
+    if (item.duration === null || item.leaving) {
       return undefined;
     }
     const timer = setTimeout(() => onDismiss(item.id), item.duration);
     return () => clearTimeout(timer);
-  }, [item.duration, item.id, onDismiss]);
+  }, [item.duration, item.id, item.leaving, onDismiss]);
+
+  // The exit class is in the DOM by now, so its animation is already running.
+  useLayoutEffect(() => {
+    if (item.leaving) {
+      whenExitAnimationEnds(wrapperRef.current, () => onRemove(item.id));
+    }
+  }, [item.id, item.leaving, onRemove]);
 
   return (
-    <Toast dismissLabel={dismissLabel} onDismiss={() => onDismiss(item.id)} purpose={item.purpose}>
-      {item.message}
-    </Toast>
+    <div
+      aria-hidden={item.leaving ? true : undefined}
+      className={item.leaving ? 'animate-toast-out' : undefined}
+      inert={item.leaving}
+      ref={wrapperRef}
+    >
+      <Toast
+        dismissLabel={dismissLabel}
+        onDismiss={() => onDismiss(item.id)}
+        purpose={item.purpose}
+      >
+        {item.message}
+      </Toast>
+    </div>
   );
+}
+
+/** Drops the oldest shown toasts beyond `limit`. Leaving toasts do not count and finish their exit. */
+function keepNewest(toasts: QueuedToast[], limit: number): QueuedToast[] {
+  const shown = toasts.filter((item) => !item.leaving);
+  if (shown.length <= limit) {
+    return toasts;
+  }
+  const dropped = new Set(shown.slice(0, shown.length - limit).map((item) => item.id));
+  return toasts.filter((item) => !dropped.has(item.id));
 }
 
 /**
  * Queues toasts for `useToast` and renders them in one `ToastRegion`. Mount it once near the app root.
+ * A dismissed or expired toast fades out and the stack closes up before it is removed; under reduced motion it goes at once.
  *
  * @example
  * ```tsx
@@ -110,11 +147,19 @@ export function ToastProvider({
   const nextId = useRef(0);
   const visibleLimit = Math.max(1, max);
   // Permanently trim when `max` shrinks so raising `max` later does not resurrect evicted toasts.
-  if (toasts.length > visibleLimit) {
-    setToasts(toasts.slice(-visibleLimit));
+  const trimmed = keepNewest(toasts, visibleLimit);
+  if (trimmed !== toasts) {
+    setToasts(trimmed);
   }
 
+  // A dismissed toast stays mounted for its exit animation, then `remove` drops it.
   const dismiss = useCallback((id: number) => {
+    setToasts((current) =>
+      current.map((item) => (item.id === id ? { ...item, leaving: true } : item)),
+    );
+  }, []);
+
+  const remove = useCallback((id: number) => {
     setToasts((current) => current.filter((item) => item.id !== id));
   }, []);
 
@@ -125,9 +170,10 @@ export function ToastProvider({
         duration: options.duration === undefined ? duration : options.duration,
         id: nextId.current,
         message,
+        leaving: false,
         purpose: options.purpose ?? 'info',
       };
-      setToasts((current) => [...current, item].slice(-visibleLimit));
+      setToasts((current) => keepNewest([...current, item], visibleLimit));
       return item.id;
     },
     [duration, visibleLimit],
@@ -140,7 +186,13 @@ export function ToastProvider({
       {children}
       <ToastRegion className={className} position={position}>
         {toasts.map((item) => (
-          <TimedToast dismissLabel={dismissLabel} item={item} key={item.id} onDismiss={dismiss} />
+          <TimedToast
+            dismissLabel={dismissLabel}
+            item={item}
+            key={item.id}
+            onDismiss={dismiss}
+            onRemove={remove}
+          />
         ))}
       </ToastRegion>
     </ToastContext.Provider>

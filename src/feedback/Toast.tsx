@@ -31,6 +31,9 @@ export type ToastProps = ToastBaseProps &
     | { dismissLabel: string; onDismiss: () => void }
   );
 
+// Above positioned page content and below the consent banner (z-[1200]).
+const TOAST_REGION_CLASS_NAME = 'toast z-[1100]';
+
 // Literal class names so Tailwind's scanner picks them up.
 const TOAST_POSITION_CLASS_NAMES: Record<ToastPosition, string> = {
   'top-end': 'toast-top toast-end',
@@ -56,7 +59,11 @@ const TOAST_POSITION_CLASS_NAMES: Record<ToastPosition, string> = {
  */
 export const ToastRegion = ({ children, className, position = 'bottom-end' }: ToastRegionProps) => (
   <output
-    className={joinClassNames('toast', TOAST_POSITION_CLASS_NAMES[position], className)}
+    className={joinClassNames(
+      TOAST_REGION_CLASS_NAME,
+      TOAST_POSITION_CLASS_NAMES[position],
+      className,
+    )}
     data-print="hide"
   >
     {children}

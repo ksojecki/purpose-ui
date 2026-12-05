@@ -91,6 +91,7 @@ Components use daisyUI colour tokens (`primary`, `base-100`, `base-content`, `er
 | `--chart-1` … `--chart-6`, `--chart-n-content`                     | Series colours and text on them                                   |
 | `--color-highlight`                                                | Text selection and `mark`                                         |
 | `--motion-fast`, `--motion-base`, `--motion-slow`, `--motion-ease` | Durations and easing                                              |
+| `--motion-ease-exit`                                               | Easing for elements that leave                                    |
 
 `<role>` is `primary`, `secondary`, `accent`, `neutral`, `info`, `success`, `warning` or `error`. Each palette defines `ink`, `chart` and the `--role-soft-share` and `--highlight-share` mix ratios; `theme.css` computes the soft fills and the highlight from them with `color-mix()`, so a palette that changes a role colour gets matching soft fills. `--hairline` is 10% of `base-content`, so it follows the palette too. It only separates content; borders that must reach 3:1 use `--control-border`.
 
@@ -117,7 +118,46 @@ Never use hex values or palette classes in apps. If a colour is missing, add a t
 
 ## Motion
 
-`animate-fade-in`, `animate-slide-up` and `animate-scale-in` come from `theme.css` and switch off under `prefers-reduced-motion`.
+Motion shows where something came from and where it went. Components move as little as that needs: short fades, a slight scale or an offset of a few pixels, and slides only for panels that enter from an edge.
+
+| Token                | Value                        | Used for                                                      |
+| -------------------- | ---------------------------- | ------------------------------------------------------------- |
+| `--motion-fast`      | 120ms                        | Small pieces: a combobox list, an icon swap                   |
+| `--motion-base`      | 160ms                        | Most entries and exits: popovers, menus, dialogs, a panel out |
+| `--motion-slow`      | 240ms                        | Larger moves: a drawer sliding in, a toast leaving the stack  |
+| `--motion-ease`      | `cubic-bezier(0.2, 0, 0, 1)` | Entries; fast start, gentle settle                            |
+| `--motion-ease-exit` | `cubic-bezier(0.3, 0, 1, 1)` | Exits; gentle start, then away                                |
+
+What moves:
+
+- [Popover](../components/popover/), [Dropdown](../components/dropdown/) and the [NavMenu](../components/nav-menu/) panels fade and grow from 98% as they open, and reverse when they close.
+- [ModalWindow](../components/modal-window/) and [ConfirmDialog](../components/confirm-dialog/) fade the backdrop and scale the box in and out.
+- [Drawer](../components/drawer/) slides its panel in from its edge and back out, while the backdrop fades. The direction follows `dir="rtl"`.
+- Toasts from [ToastProvider](../components/toast-provider/) enter with a small scale. A dismissed or expired toast fades, then the stack closes up before it is removed.
+- The [Combobox](../components/combobox/) list pops in under its field. It closes at once, so a choice takes effect without delay.
+- The [Tabs](../components/tabs/) panel and the expanded [BottomSheet](../components/bottom-sheet/) body fade in. [Disclosure](../components/disclosure/) opens and closes its height where the browser can animate `details`.
+- [Alert](../components/alert/), [ConfirmDeletePanel](../components/confirm-delete-panel/) and [Page](../components/page/) fade in when they mount; [ConsentBanner](../components/consent-banner/) slides up. [CopyButton](../components/copy-button/) pops in its result icon.
+
+Exits that wait for an element to leave the DOM, like the toast and the drawer, need `transition-behavior: allow-discrete` or the Web Animations API. Browsers without them skip the exit and keep the entry.
+
+### Reduced motion
+
+Under `prefers-reduced-motion: reduce`, every `animate-*` utility, the drawer slide and the popover transitions switch off. Hover and press feedback shortens to an instant change. Spinners keep turning, slower, so loading stays visible. A toast that is dismissed goes at once, without waiting for an exit.
+
+### Utilities
+
+`theme.css` adds these to Tailwind, for your own elements:
+
+| Utility                                      | Movement                                       | Duration        |
+| -------------------------------------------- | ---------------------------------------------- | --------------- |
+| `animate-fade-in`                            | Opacity from 0                                 | `--motion-base` |
+| `animate-slide-up`                           | Opacity from 0, 8px up                         | `--motion-base` |
+| `animate-scale-in`                           | Opacity from 0, scale from 96%                 | `--motion-base` |
+| `animate-pop-in`                             | Opacity from 0, scale from 98%, 4px down       | `--motion-fast` |
+| `animate-toast-out`                          | Fades, then collapses height and the stack gap | `--motion-slow` |
+| `animate-drawer-start`, `animate-drawer-end` | Slide in from the start or end edge            | `--motion-base` |
+
+Each one plays when the element mounts or stops being `hidden`. For a transition of your own, pair a duration token with `--motion-ease` in and `--motion-ease-exit` out, and add `motion-reduce:transition-none`.
 
 ## Printing
 

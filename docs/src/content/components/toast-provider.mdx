@@ -5,7 +5,7 @@ group: feedback
 components: [ToastProvider]
 ---
 
-Mount one `ToastProvider` near the app root. Components call `useToast().show(message, { purpose })`, and the provider renders the toasts in its own [ToastRegion](../toast/). Toasts hide after `duration` (5 seconds by default) and only the newest `max` (3 by default) stay. Each toast has a dismiss button; pass a translated `dismissLabel`.
+Mount one `ToastProvider` near the app root. Components call `useToast().show(message, { purpose })`, and the provider renders the toasts in its own [ToastRegion](../toast/). Toasts hide after `duration` (5 seconds by default) and only the newest `max` (3 by default) stay. Each toast has a dismiss button; pass a translated `dismissLabel`. A toast that is dismissed or runs out fades, and the stack closes up before it leaves the DOM. While it leaves it is hidden from screen readers and cannot be clicked, and it does not count toward `max`.
 
 Outside a provider, `useToast()` does nothing, so components that show toasts still render in tests.
 

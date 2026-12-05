@@ -42,11 +42,14 @@ describe('CopyButton', () => {
     expect(screen.getByRole('status').textContent).toBe('Copied');
     expect(button.getAttribute('aria-label')).toBe('Copy link');
     expect(button.getAttribute('type')).toBe('button');
+    // The check icon pops in; the copy icon it replaces does not animate.
+    expect(button.querySelector('svg.animate-scale-in')).not.toBeNull();
 
     act(() => {
       vi.advanceTimersByTime(2000);
     });
     expect(screen.getByRole('status').textContent).toBe('');
+    expect(button.querySelector('svg.animate-scale-in')).toBeNull();
   });
 
   it('changes the status text on a repeated copy so it is announced again', async () => {

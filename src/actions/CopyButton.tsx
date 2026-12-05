@@ -40,7 +40,11 @@ export interface CopyButtonProps extends Omit<
 
 const RESET_MS = 2000;
 
-const RESULT_ICONS = { copied: <TbCheck />, failed: <TbX /> };
+// The result icon replaces the copy icon, so it mounts fresh and pops in when the result appears.
+const RESULT_ICONS = {
+  copied: <TbCheck className="animate-scale-in" />,
+  failed: <TbX className="animate-scale-in" />,
+};
 
 /**
  * Icon button that copies `value` to the clipboard and confirms the result for two seconds.

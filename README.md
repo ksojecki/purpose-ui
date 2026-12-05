@@ -71,7 +71,7 @@ Choose a `purpose` (`ActionPurpose`, `StatusPurpose`, `BadgePurpose`), not a col
 - `data`: `DataTable`, `Table`, `Metric`/`MetricGroup`
 - `icons`: the Tabler icon set
 
-Motion utilities (`animate-fade-in`, `animate-slide-up`, `animate-scale-in`) come from `theme.css` and switch off under `prefers-reduced-motion`.
+Motion utilities (`animate-fade-in`, `animate-slide-up`, `animate-scale-in`, `animate-pop-in`, `animate-toast-out`) come from `theme.css` and switch off under `prefers-reduced-motion`. Overlays, drawers and toasts animate both in and out.
 
 ## Agent skills
 

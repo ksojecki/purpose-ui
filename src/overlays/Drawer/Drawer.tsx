@@ -28,15 +28,15 @@ export type DrawerProps = {
   children: ReactNode;
 };
 
-// Literal class names so Tailwind's scanner picks them up.
+// Literal class names so Tailwind's scanner picks them up. The slide itself lives in theme.css.
 const SIDE_CLASS_NAMES: Record<DrawerSide, string> = {
-  start: 'me-auto animate-drawer-start',
-  end: 'ms-auto animate-drawer-end',
+  start: 'me-auto',
+  end: 'ms-auto',
 };
 
 /**
  * Side panel on a native `<dialog>`. It traps focus, makes the page behind it inert and returns focus to the opener when it closes.
- * Escape, the close button and a click on the backdrop call `onOpenChange(false)`. The slide does not animate when the user prefers reduced motion.
+ * Escape, the close button and a click on the backdrop call `onOpenChange(false)`. The panel slides in and back out while the backdrop fades; neither moves when the user prefers reduced motion.
  *
  * @example
  * ```tsx
@@ -86,7 +86,7 @@ export const Drawer = ({
     <dialog
       aria-labelledby={titleId}
       data-drawer=""
-      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-base-content/40 open:flex"
+      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 open:flex"
       onCancel={(event) => {
         event.preventDefault();
         onOpenChange(false);
@@ -95,6 +95,8 @@ export const Drawer = ({
     >
       <div
         className={`relative z-10 flex h-full w-80 max-w-full flex-col gap-4 overflow-y-auto paper-overlay bg-base-100 p-6 text-base-content outline-none ${SIDE_CLASS_NAMES[side]}`}
+        data-drawer-panel=""
+        data-side={side}
         ref={panelRef}
         tabIndex={-1}
       >
