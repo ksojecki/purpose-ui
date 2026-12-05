@@ -416,3 +416,12 @@ The docs SHALL use the same screen and generic palette to show Default and Tacti
 - **WHEN** the reader views either scheme
 - **THEN** both style examples display the same navbar, page header, filters, table and dialog with the same sample data
 - **AND** the selected scheme applies to both examples
+
+### Requirement: CI checks control geometry in a browser
+
+CI SHALL load the built docs in Chromium and fail when a Switch, Radio, Checkbox, Range or SegmentedControl in the examples has a height, vertical padding or border that is not a whole CSS pixel, or a switch knob with unequal gaps, in any palette and in both styles.
+
+#### Scenario: Half-pixel padding
+
+- **WHEN** a change gives the switch knob 2.5px of padding
+- **THEN** `pnpm test:geometry` lists each affected control with its palette, style and page and exits with an error

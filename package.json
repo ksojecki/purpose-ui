@@ -109,6 +109,7 @@
   "scripts": {
     "build": "vite build && tsc -p tsconfig.lib.json && node scripts/buildCatalog.mjs",
     "test:bins": "node scripts/packedBinsSmoke.mjs",
+    "test:geometry": "node scripts/controlGeometry.mjs",
     "changeset": "changeset",
     "format": "oxfmt --write",
     "format:check": "oxfmt --check",

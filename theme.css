@@ -804,6 +804,14 @@ body {
 }
 
 /*
+ * daisyUI pads the switch knob by 12.5% of its height: 2.5px at `toggle-sm`. The browser snaps the
+ * knob to whole pixels, leaving 3px above it and 2px below. A whole-pixel padding centres it.
+ */
+.toggle {
+  --toggle-p: round(nearest, calc(var(--size) * 0.125), 1px);
+}
+
+/*
  * Choice caps. Tactile sets `--choice-cap: 1`: the Switch knob, the selected SegmentedControl option
  * and the Range knob become caps, light in both schemes, and the Switch track carries the state.
  * At 0 each colour mixes back to daisyUI's own value for that control, so `0` restores Default colours.
@@ -831,14 +839,19 @@ body {
     currentColor
   );
   /*
-   * Both shadows are even top to bottom: the recess's light lower lip and a downward knob shadow
-   * made the knob look lower than the track's centre.
+   * The recess and the knob shadow are even all round: a light lower lip and a downward knob shadow
+   * made the knob look low, and a top-only recess with a dark knob bottom made it look high.
    */
   --toggle-cap-ink: light-dark(
     color-mix(in oklab, var(--color-base-content) 22%, transparent),
     rgb(0 0 0 / 0.55)
   );
-  --toggle-cap-recess: inset 0 calc(var(--choice-cap) * 1px) 2px var(--toggle-cap-ink);
+  --toggle-cap-recess: inset 0 0 calc(var(--choice-cap) * 2px) var(--toggle-cap-ink);
+  /* Only a light top that fades out by the middle: a darker bottom reads as shadow and lifts the knob. */
+  --toggle-cap-face: linear-gradient(
+    color-mix(in srgb, var(--surface-highlight) calc(100% * var(--choice-cap)), transparent),
+    transparent 50%
+  );
   --toggle-cap-shadow:
     inset 0 0 0 calc(var(--choice-cap) * 1px) var(--control-border),
     inset 0 1px 0 var(--surface-highlight), 0 0 1.5px var(--toggle-cap-ink);
@@ -858,6 +871,7 @@ body {
 
 .toggle:not(:disabled, [aria-disabled='true'])::before {
   background-color: var(--toggle-cap-knob, revert-layer);
+  background-image: var(--toggle-cap-face, var(--action-gradient, revert-layer));
   box-shadow: var(--toggle-cap-shadow, var(--choice-shadow, revert-layer));
 }
 

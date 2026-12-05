@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import { Switch } from './Switch';
 
@@ -32,5 +33,23 @@ describe('Switch', () => {
     const toggle = screen.getByLabelText('Dark mode') as HTMLInputElement;
     expect(toggle.getAttribute('aria-describedby')).toBe('external');
     expect(toggle.checked).toBe(false);
+  });
+
+  it('pads the knob by whole pixels, so it sits in the middle of the track', () => {
+    const css = readFileSync('theme.css', 'utf8');
+
+    // daisyUI's 12.5% gives 2.5px at toggle-sm, which the browser snaps to 3px above and 2px below.
+    expect(css).toMatch(
+      /\.toggle \{\s*--toggle-p: round\(nearest, calc\(var\(--size\) \* 0\.125\), 1px\);/,
+    );
+  });
+
+  it('keeps the Tactile knob and recess even top to bottom', () => {
+    const css = readFileSync('theme.css', 'utf8');
+
+    expect(css).toMatch(/--toggle-cap-recess: inset 0 0 calc\(var\(--choice-cap\) \* 2px\)/);
+    // A light top that fades out by the middle, with no darker bottom.
+    expect(css).toMatch(/--toggle-cap-face: linear-gradient\([\s\S]*?\),\s*transparent 50%\s*\);/);
+    expect(css).toContain('0 0 1.5px var(--toggle-cap-ink)');
   });
 });
