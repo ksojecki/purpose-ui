@@ -40,7 +40,11 @@ describe('Navbar', () => {
   it('renders the brand appearance header', () => {
     const { container } = renderNavbar({ appearance: 'brand' });
 
-    expect(container.querySelector('header')?.className).toContain('bg-primary');
+    const className = container.querySelector('header')?.className ?? '';
+    // A paper navbar in primary: it takes the navbar depth and the current-link rules.
+    expect(className).toContain('paper-navbar');
+    expect(className).toContain('[--navbar-bg:var(--color-primary)]');
+    expect(className).toContain('[--navbar-content:var(--color-primary-content)]');
   });
 
   it('marks only the item matching the current path as current', () => {

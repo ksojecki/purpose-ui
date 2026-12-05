@@ -57,7 +57,7 @@ export function FloatingActionButton({
   return (
     <IconButton
       className={joinClassNames(
-        'btn-circle fixed z-20 shadow-lg',
+        'floating-action btn-circle fixed z-20',
         PLACEMENT_CLASSES[placement],
         className,
       )}

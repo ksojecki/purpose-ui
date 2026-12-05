@@ -78,7 +78,7 @@ export const ToastRegion = ({ children, className, position = 'bottom-end' }: To
 export const Toast = ({ children, dismissLabel, onDismiss, purpose = 'info' }: ToastProps) => (
   <Alert
     announce={purpose === 'warning' || purpose === 'error'}
-    className="justify-between"
+    className="justify-between shadow-(--elevation-3)"
     emphasis="high"
     purpose={purpose}
   >

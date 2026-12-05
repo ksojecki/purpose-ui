@@ -187,13 +187,27 @@ body {
   letter-spacing: -0.022em;
 }
 
-/* Cards: a hairline edge, the box radius and a barely visible lift. */
-.card {
+/*
+ * Framed panels (Card, framed Section and PageHeader, bordered Disclosure): a hairline edge, the box
+ * radius and the paper lift. Every framed panel reads the same depth in both styles.
+ */
+.card,
+.paper-panel {
   background-color: var(--color-base-100);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-box);
 
   box-shadow: var(--paper-shadow);
+}
+
+/*
+ * Floating surfaces (menus, popovers, dialogs, sheets, banners) sit above the panels: the top
+ * surface highlight and the highest elevation. Components keep their own edges and padding. It is a
+ * utility, so responsive variants such as `max-md:paper-overlay` work.
+ */
+@utility paper-overlay {
+  background-image: linear-gradient(to bottom, var(--surface-highlight), transparent);
+  box-shadow: var(--elevation-3);
 }
 
 .input,
@@ -346,6 +360,22 @@ body {
 .segmented-track
   > .btn-default[aria-pressed='true']:not(:active, :disabled, [aria-disabled='true']) {
   --filled-shadow: var(--choice-shadow, var(--action-pressed-shadow));
+}
+
+/*
+ * A floating action button floats above the page in both styles. It keeps the filled-action lip and
+ * casts the overlay elevation; pressing it still flattens it. Doubled class outranks the filled rules.
+ */
+.floating-action.floating-action.btn:not(
+    :disabled,
+    [aria-disabled='true'],
+    :active,
+    [aria-pressed='true'],
+    .btn-active
+  ) {
+  box-shadow:
+    inset 0 1px 0 var(--surface-highlight),
+    var(--elevation-3);
 }
 
 /* Stronger resting tint than daisyUI's 8%; hover still turns the button solid. */
@@ -705,9 +735,10 @@ body {
   background-color: color-mix(in oklab, var(--color-base-content) 3%, transparent);
 }
 
-/* Dialogs: larger corners and a deep, soft shadow. */
+/* Dialogs: larger corners, the overlay highlight and a deep, soft shadow. */
 .modal-box {
   border-radius: 1rem;
+  background-image: linear-gradient(to bottom, var(--surface-highlight), transparent);
   box-shadow:
     0 0 0 1px var(--hairline),
     var(--elevation-3);
@@ -725,11 +756,38 @@ body {
   --menu-active-fg: var(--color-primary-ink, var(--color-primary));
 }
 
-/* The selected calendar day is accent; today stays primary. */
+/* The selected calendar day is accent; today stays primary. Like a knob on a track, it is raised in Tactile. */
 .cally ::part(selected),
 .cally ::part(selected):hover {
   color: var(--color-accent-content);
   background: var(--color-accent);
+  box-shadow: var(--choice-shadow, revert-layer);
+}
+
+/*
+ * The current or active menu row is a pressed pill: recessed in Tactile, like the current navbar
+ * link. Position markers (Tabs underline, SideNav gutter marker) stay flat.
+ */
+.menu li > :is(.menu-active, [aria-current]:not([aria-current='false'])) {
+  box-shadow: var(--recessed-shadow, revert-layer);
+}
+
+/* A keyboard key is a small raised cap in Tactile; Default keeps daisyUI's bottom border. */
+.kbd {
+  box-shadow: var(--choice-shadow, revert-layer);
+}
+
+/* Range and Progress tracks are recessed in Tactile, like the Switch track. daisyUI draws the Range fill with the thumb's shadow, so the thumb keeps its own. */
+.range::-webkit-slider-runnable-track {
+  box-shadow: var(--recessed-shadow, revert-layer);
+}
+
+.range::-moz-range-track {
+  box-shadow: var(--recessed-shadow, revert-layer);
+}
+
+.progress {
+  box-shadow: var(--recessed-shadow, revert-layer);
 }
 
 /*
@@ -954,7 +1012,8 @@ summary:focus-visible,
   background-color: var(--navbar-bg);
   box-shadow: var(--navbar-shadow, revert-layer);
 
-  border-bottom: 1px solid var(--hairline);
+  /* The brand navbar sets `--navbar-border` to a darker primary edge. */
+  border-bottom: 1px solid var(--navbar-border, var(--hairline));
 }
 
 /*

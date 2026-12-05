@@ -70,7 +70,7 @@ const SHIFT_FACTOR = 10;
 
 const HANDLE_CLASS_NAME = [
   'absolute size-6 -translate-x-1/2 -translate-y-1/2 cursor-[inherit] appearance-none rounded-full',
-  'pointer-events-none border-2 border-base-100 shadow',
+  'pointer-events-none border-2 border-base-100 shadow-(--elevation-2)',
   '[&::-moz-range-thumb]:size-0 [&::-moz-range-thumb]:border-0 [&::-moz-range-track]:bg-transparent',
   '[&::-webkit-slider-thumb]:size-0 [&::-webkit-slider-thumb]:appearance-none',
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-base-content',

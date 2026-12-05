@@ -39,8 +39,10 @@ export interface NavbarProps {
   width?: PageContainerWidth;
 }
 
+// The brand bar is a paper navbar in primary: it takes the navbar depth and current-link rules, and
+// keeps its darker edge and, outside Tactile, its own top highlight.
 const BRAND_HEADER_CLASS =
-  'navbar border-b border-[color-mix(in_oklch,var(--color-primary),black_14%)] bg-primary px-4 md:px-6 text-primary-content shadow-[inset_0_1px_0_color-mix(in_oklch,var(--color-primary),white_18%)]';
+  'navbar paper-navbar px-4 md:px-6 [--navbar-bg:var(--color-primary)] [--navbar-content:var(--color-primary-content)] [--navbar-border:color-mix(in_oklch,var(--color-primary),black_14%)] shadow-[inset_0_1px_0_color-mix(in_oklch,var(--color-primary),white_18%)]';
 
 /** Top bar with the brand link, navigation items and end controls; grouped items or children turn it into a megamenu.
  *

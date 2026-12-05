@@ -94,7 +94,7 @@ export const Drawer = ({
       ref={dialogRef}
     >
       <div
-        className={`relative z-10 flex h-full w-80 max-w-full flex-col gap-4 overflow-y-auto bg-base-100 p-6 text-base-content shadow-xl outline-none ${SIDE_CLASS_NAMES[side]}`}
+        className={`relative z-10 flex h-full w-80 max-w-full flex-col gap-4 overflow-y-auto paper-overlay bg-base-100 p-6 text-base-content outline-none ${SIDE_CLASS_NAMES[side]}`}
         ref={panelRef}
         tabIndex={-1}
       >

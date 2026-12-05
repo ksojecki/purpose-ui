@@ -1,23 +1,25 @@
-import { Button, IconButton } from '@ksojecki/purpose-ui/actions';
+import { Button, FloatingActionButton, IconButton } from '@ksojecki/purpose-ui/actions';
 import { DataTable } from '@ksojecki/purpose-ui/data';
+import { Progress } from '@ksojecki/purpose-ui/feedback';
 import {
   Checkbox,
   Input,
   Radio,
+  Range,
   SegmentedControl,
   Select,
   Switch,
 } from '@ksojecki/purpose-ui/forms';
-import { TbSettings } from '@ksojecki/purpose-ui/icons';
-import { Card, Navbar, PageHeader } from '@ksojecki/purpose-ui/layout';
-import { Dropdown } from '@ksojecki/purpose-ui/navigation';
+import { TbPlus, TbSettings } from '@ksojecki/purpose-ui/icons';
+import { Card, Navbar, PageHeader, Section } from '@ksojecki/purpose-ui/layout';
+import { Dropdown, Menu, MenuButton, MenuItem } from '@ksojecki/purpose-ui/navigation';
 import { ModalWindow, type ModalWindowApi } from '@ksojecki/purpose-ui/overlays';
 import {
   defaultThemeConfig,
   generateTheme,
   type Scheme,
 } from '@ksojecki/purpose-ui/theme-generator';
-import { Heading } from '@ksojecki/purpose-ui/typography';
+import { Heading, Kbd } from '@ksojecki/purpose-ui/typography';
 import { useId, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { previewStyle } from './generatorConfig';
@@ -108,6 +110,39 @@ function ProjectFilters({
   );
 }
 
+function ProjectProgress() {
+  const [effort, setEffort] = useState(60);
+  return (
+    <Section title="This week">
+      <div className="flex flex-wrap items-start gap-4">
+        <Menu className="w-36" size="sm">
+          <MenuItem active>
+            <MenuButton aria-current="true">Overview</MenuButton>
+          </MenuItem>
+          <MenuItem>
+            <MenuButton>Releases</MenuButton>
+          </MenuItem>
+        </Menu>
+        <div className="flex min-w-40 grow flex-col gap-3">
+          <Progress label="Tasks done" value={45} />
+          <Range
+            label="Planned effort"
+            max={100}
+            min={0}
+            onChange={setEffort}
+            size="sm"
+            value={effort}
+          />
+          <p className="text-xs">
+            Press <Kbd size="sm">N</Kbd> for a new task.
+          </p>
+        </div>
+      </div>
+      <FloatingActionButton className="static! self-end" icon={<TbPlus />} label="Quick add" />
+    </Section>
+  );
+}
+
 function ProjectSettings() {
   return (
     <Dropdown
@@ -161,6 +196,7 @@ function ProjectScreen() {
           title="Projects"
         />
         <ProjectFilters filters={filters} onChange={setFilters} />
+        <ProjectProgress />
         <DataTable
           columns={[
             { key: 'title', header: 'Task' },

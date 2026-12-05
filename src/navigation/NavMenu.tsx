@@ -96,7 +96,7 @@ export function NavMenu({ children, className, label }: NavMenuProps) {
       <div
         className={joinClassNames(
           // Below `md` the megamenu is a floating panel (daisyUI leaves it transparent); from `md` it is the inline bar, which inherits the navbar ink instead of the popover's UA `CanvasText`.
-          'megamenu max-md:megamenu-vertical md:gap-1 md:text-inherit max-md:rounded-box max-md:border max-md:border-(--hairline) max-md:bg-base-100 max-md:bg-linear-to-b max-md:from-(--surface-highlight) max-md:to-transparent max-md:fixed max-md:inset-x-3 max-md:[position-area:none] max-md:top-[4.9rem] max-md:bottom-auto max-md:m-0 max-md:w-auto max-md:p-2 max-md:text-base-content max-md:shadow-(--elevation-3)',
+          'megamenu max-md:megamenu-vertical md:gap-1 md:text-inherit max-md:rounded-box max-md:border max-md:border-(--hairline) max-md:bg-base-100 max-md:paper-overlay max-md:fixed max-md:inset-x-3 max-md:[position-area:none] max-md:top-[4.9rem] max-md:bottom-auto max-md:m-0 max-md:w-auto max-md:p-2 max-md:text-base-content',
           POPOVER_FADE_MOBILE,
           POPOVER_BACKDROP_MOBILE,
           className,
@@ -147,7 +147,7 @@ export function NavMenuItem({ children, label }: NavMenuItemProps) {
       </button>
       <div
         className={joinClassNames(
-          'text-base-content max-md:w-full md:[position-area:block-end_span-inline-start] md:bg-linear-to-b md:from-(--surface-highlight) md:to-transparent md:shadow-(--elevation-3)',
+          'text-base-content max-md:w-full md:[position-area:block-end_span-inline-start] md:paper-overlay',
           POPOVER_FADE_DESKTOP,
           POPOVER_BACKDROP,
         )}

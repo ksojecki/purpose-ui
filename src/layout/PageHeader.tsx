@@ -49,9 +49,7 @@ export function PageHeader({
       {...rest}
       className={joinClassNames(
         'flex flex-col',
-        appearance === 'plain'
-          ? 'gap-3 py-2'
-          : 'gap-4 rounded-box border border-(--hairline) bg-base-100 p-6 shadow-(--elevation-1)',
+        appearance === 'plain' ? 'gap-3 py-2' : 'paper-panel gap-4 p-6',
         className,
       )}
     >

@@ -44,12 +44,7 @@ export function Section({
   return (
     <section
       {...rest}
-      className={joinClassNames(
-        appearance === 'plain'
-          ? 'py-2'
-          : 'rounded-box border border-(--hairline) bg-base-100 p-6 shadow-(--elevation-1)',
-        className,
-      )}
+      className={joinClassNames(appearance === 'plain' ? 'py-2' : 'paper-panel p-6', className)}
     >
       <div
         className={joinClassNames(
