@@ -16,7 +16,10 @@ rules:
   design:
     - Use semantic purpose props and theme tokens, never fixed colours; cover light and dark themes.
     - Never plan modules or folders named utils, common, helpers or misc.
+    - For a Tactile-only look, switch it with a depth token that Default leaves unset; derive values without a fallback and read them with revert-layer, so Default and raw daisyUI classes keep their look. State which Default visuals change, if any.
+    - Nested rounded shapes are concentric, and a knob on a track has even shadows top to bottom.
   tasks:
     - Include tests next to the changed components and a keyboard and screen reader check.
+    - For a visual change, include before and after screenshots in both styles, light and dark, and a CSS test that pins the fallback of every new rule.
     - For every added or changed component, include its docs/ page update in the same change.
     - End with pnpm lint, pnpm format:check, pnpm typecheck, pnpm test, pnpm build and pnpm pack.
