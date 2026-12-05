@@ -110,7 +110,7 @@ function ProjectFilters({
   );
 }
 
-function ProjectProgress() {
+function ProjectProgress({ onQuickAdd }: { onQuickAdd: () => void }) {
   const [effort, setEffort] = useState(60);
   return (
     <Section title="This week">
@@ -134,11 +134,16 @@ function ProjectProgress() {
             value={effort}
           />
           <p className="text-xs">
-            Press <Kbd size="sm">N</Kbd> for a new task.
+            In the task dialog, <Kbd size="sm">Esc</Kbd> closes without saving.
           </p>
         </div>
       </div>
-      <FloatingActionButton className="static! self-end" icon={<TbPlus />} label="Quick add" />
+      <FloatingActionButton
+        className="static! self-end"
+        icon={<TbPlus />}
+        label="Quick add"
+        onClick={onQuickAdd}
+      />
     </Section>
   );
 }
@@ -196,7 +201,7 @@ function ProjectScreen() {
           title="Projects"
         />
         <ProjectFilters filters={filters} onChange={setFilters} />
-        <ProjectProgress />
+        <ProjectProgress onQuickAdd={() => dialog.current?.show()} />
         <DataTable
           columns={[
             { key: 'title', header: 'Task' },
