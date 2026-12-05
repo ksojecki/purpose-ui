@@ -807,8 +807,14 @@ body {
  * daisyUI pads the switch knob by 12.5% of its height: 2.5px at `toggle-sm`. The browser snaps the
  * knob to whole pixels, leaving 3px above it and 2px below. A whole-pixel padding centres it.
  */
-.toggle {
-  --toggle-p: round(nearest, calc(var(--size) * 0.125), 1px);
+/*
+ * A custom property accepts round() even where the browser cannot compute it (Chrome before 125),
+ * and the switch would then collapse to its border. Test round() on a real length first.
+ */
+@supports (padding: round(nearest, 1em, 1px)) {
+  .toggle {
+    --toggle-p: round(nearest, calc(var(--size) * 0.125), 1px);
+  }
 }
 
 /*

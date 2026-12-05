@@ -40,6 +40,8 @@ Unset, `var(--range-knob)` makes `--range-knob-border` invalid and the property 
 
 **Focus ring.** Elements with `tabindex="-1"` take focus from scripts and skip links and draw no ring; Safari treats focus after a tap as focus-visible.
 
+**Guard new CSS functions with `@supports` on a real property.** A custom property accepts any token, so `--toggle-p: round(...)` is kept by a browser that cannot compute `round()`, and every property that reads it becomes invalid (the switch collapsed to its border in Chrome 124). Wrap such rules in `@supports (padding: round(nearest, 1em, 1px))` or similar, with mixed units so the build cannot fold the query. `light-dark()` and `color-mix()` are lowered by the build with their own fallbacks.
+
 **Forced colours drop shadows and gradients.** A knob drawn only by `box-shadow` vanishes; keep a real 1px border under `@media (forced-colors: active)`.
 
 ## Compare before and after
