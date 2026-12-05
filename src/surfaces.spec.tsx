@@ -145,13 +145,18 @@ describe('footer', () => {
 describe('choice caps', () => {
   it('fall back to daisyUI whenever choice-cap is unset', () => {
     const start = css.indexOf(' * Choice caps.');
-    const end = css.indexOf('}', css.indexOf('--btn-bg: var(--segment-cap, revert-layer);'));
+    const end = css.indexOf(
+      '}',
+      css.indexOf('background-size: var(--segment-cap-sheen, revert-layer);'),
+    );
     const section = css.slice(start, end);
 
     expect(section).toContain('var(--choice-cap)');
     expect(section).not.toMatch(/var\(--choice-cap,/);
     const declarations =
-      section.match(/^\s+(?:background-color|background-image|box-shadow|--btn-bg):[^;]+;/gm) ?? [];
+      section.match(
+        /^\s+(?:background-color|background-image|background-size|box-shadow):[^;]+;/gm,
+      ) ?? [];
     expect(declarations.length).toBeGreaterThanOrEqual(5);
     for (const declaration of declarations) {
       expect(declaration).toMatch(/revert-layer\)+;$/);
@@ -160,8 +165,18 @@ describe('choice caps', () => {
   });
 
   it('give the Range knob the cap face', () => {
-    expect(css).toContain('--range-thumb: var(--range-knob-face, revert-layer);');
-    expect(css).toMatch(/--range-knob-face: color-mix\(\s*in oklab,\s*var\(--choice-cap-face\)/);
+    expect(css).toContain('background-color: var(--range-knob-face, revert-layer);');
+    // At 0 the face mixes back to daisyUI's thumb colour for the purpose, not to base-100.
+    expect(css).toMatch(
+      /--range-knob-face: color-mix\(\s*in oklab,\s*var\(--choice-cap-face\) calc\(100% \* var\(--choice-cap\)\),\s*var\(--range-thumb\)\s*\);/,
+    );
+  });
+
+  it('mix the selected segment back to daisyUI at 0', () => {
+    expect(css).toMatch(
+      /--segment-cap: color-mix\([\s\S]*?calc\(100% \* var\(--choice-cap\)\),\s*var\(--btn-bg\)\s*\);/,
+    );
+    expect(css).toContain('--segment-cap-sheen: calc(100% * var(--choice-cap)) 100%;');
   });
 });
 
