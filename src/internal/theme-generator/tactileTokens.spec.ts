@@ -43,7 +43,7 @@ describe('Tactile theme', () => {
     expect(tactile.light['paper-shadow']).not.toContain(rim);
     expect(tactile.dark['panel-shadow']).not.toContain(rim);
     expect(tactile.dark['recessed-shadow']).toMatch(/^inset 0 2px 4px /);
-    expect(tactile.light['recessed-shadow']).toMatch(/^inset 0 1px 3px /);
+    expect(tactile.light['recessed-shadow']).toMatch(/^inset 0 1px 2px /);
   });
 
   it('lifts hovered actions above their resting shadow', () => {

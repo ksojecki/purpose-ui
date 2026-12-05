@@ -18,7 +18,7 @@ export interface CardProps extends Omit<ComponentPropsWithoutRef<'section'>, 'ti
   title?: ReactNode;
 }
 
-const CARD_BASE_CLASS_NAME = 'card bg-base-100 shadow';
+const CARD_BASE_CLASS_NAME = 'card bg-base-100';
 const CARD_BODY_CLASS_NAME = 'card-body';
 const CARD_ACTIONS_CLASS_NAME = 'card-actions justify-end';
 

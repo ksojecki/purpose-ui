@@ -59,7 +59,7 @@ export function BottomSheet({
     <section
       {...rest}
       className={joinClassNames(
-        'flex min-h-0 shrink-0 animate-slide-up flex-col rounded-t-box border-t border-(--hairline) bg-base-100 shadow-lg',
+        'flex min-h-0 shrink-0 animate-slide-up flex-col rounded-t-box border-t border-(--hairline) bg-base-100 paper-overlay',
         className,
       )}
     >

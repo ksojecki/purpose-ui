@@ -42,7 +42,7 @@ export function Footer({ actions = [], links = [], sections = [], text }: Footer
   return (
     <footer
       data-print="hide"
-      className="footer footer-center bg-base-100 p-4 text-base-content shadow-inner"
+      className="footer footer-center border-t border-(--hairline) bg-base-100 p-4 text-base-content"
     >
       <div className="flex flex-col items-center gap-2">
         {text ? <p>{text}</p> : null}

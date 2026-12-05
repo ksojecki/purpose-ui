@@ -5,7 +5,7 @@ describe('Card', () => {
   it('uses the md size class by default', () => {
     const { container } = render(<Card>Content</Card>);
 
-    expect(container.firstElementChild?.className).toBe('card bg-base-100 shadow card-md');
+    expect(container.firstElementChild?.className).toBe('card bg-base-100 card-md');
   });
 
   it('maps each size to its daisyUI class', () => {

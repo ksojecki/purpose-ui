@@ -18,7 +18,8 @@ function paperShadow(scheme: Scheme, ink: Ink) {
 
 function recessedShadow(scheme: Scheme, ink: Ink) {
   if (scheme === 'light') {
-    return `inset 0 1px 3px ${ink(0.15)}, inset 0 -1px 0 var(--surface-highlight)`;
+    // Deep enough that small choice controls read as recessed next to the fields.
+    return `inset 0 1px 2px ${ink(0.22)}, inset 0 -1px 0 var(--surface-highlight)`;
   }
   // A black inner shadow needs more spread and opacity to show on a near-black surface.
   return `inset 0 2px 4px ${ink(0.62)}, inset 0 -1px 0 var(--surface-highlight)`;
