@@ -82,7 +82,10 @@ describe('Drawer', () => {
       /@starting-style \{[^}]*\}\s*dialog\[data-drawer\]\[open\] \[data-drawer-panel\] \{\s*translate: var\(--drawer-offset\) 0;/,
     );
     expect(css).toMatch(
-      /\[data-drawer-panel\]\[data-side='start'\]:dir\(rtl\) \{\s*--drawer-offset: 100%;/,
+      /\[data-drawer-panel\]\[data-side='end'\],\s*\[dir='rtl'\] \[data-drawer-panel\]\[data-side='start'\],\s*\[dir='rtl'\] \[dir='ltr'\] \[data-drawer-panel\]\[data-side='end'\] \{\s*--drawer-offset: 100%;/,
+    );
+    expect(css).toMatch(
+      /\[dir='rtl'\] \[data-drawer-panel\]\[data-side='end'\],\s*\[dir='rtl'\] \[dir='ltr'\] \[data-drawer-panel\]\[data-side='start'\] \{\s*--drawer-offset: -100%;/,
     );
     expect(css).toMatch(
       /prefers-reduced-motion: reduce[\s\S]*dialog\[data-drawer\],\s*dialog\[data-drawer\]::backdrop,\s*\[data-drawer-panel\] \{\s*transition: none;/,

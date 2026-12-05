@@ -1178,12 +1178,18 @@ body {
     transition: translate var(--motion-base) var(--motion-ease-exit);
   }
 
+  /*
+   * Not :dir(rtl): Lightning CSS rewrites it to a :lang() list that misses a dir attribute.
+   * The [dir='rtl'] [dir='ltr'] pair puts an LTR island inside an RTL page back.
+   */
   [data-drawer-panel][data-side='end'],
-  [data-drawer-panel][data-side='start']:dir(rtl) {
+  [dir='rtl'] [data-drawer-panel][data-side='start'],
+  [dir='rtl'] [dir='ltr'] [data-drawer-panel][data-side='end'] {
     --drawer-offset: 100%;
   }
 
-  [data-drawer-panel][data-side='end']:dir(rtl) {
+  [dir='rtl'] [data-drawer-panel][data-side='end'],
+  [dir='rtl'] [dir='ltr'] [data-drawer-panel][data-side='start'] {
     --drawer-offset: -100%;
   }
 
