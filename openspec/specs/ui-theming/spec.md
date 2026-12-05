@@ -127,3 +127,21 @@ An app that loads `theme-init.js` SHALL also apply the stored theme at startup, 
 
 - **WHEN** an app passes labels without `navbar`
 - **THEN** no navbar choice is shown
+
+### Requirement: ColorSchemeOptions offers light, dark and system
+
+`ColorSchemeOptions` SHALL render a titled `NavMenuColumn` with light, dark and system options labelled by the caller, and mark the scheme in effect as active and pressed. Light and dark SHALL set `<html data-theme>` to the palette or its `-dark` theme; system SHALL remove the attribute. Added by the `ksojecki` store change `move-transport-heat-map`.
+
+#### Scenario: Choose dark
+
+- **WHEN** the visitor chooses dark with the palette `roadsign`
+- **THEN** `<html>` has `data-theme="roadsign-dark"` and the dark option has `aria-pressed="true"`
+
+### Requirement: Colour scheme choice persists under its own key
+
+`ColorSchemeOptions` SHALL store light or dark under the caller's key and remove the key for system, without touching a theme stored by `useStoredTheme`. A missing, invalid or unreadable value SHALL read as system, and a storage failure SHALL leave the choice applied to the current page.
+
+#### Scenario: Storage throws
+
+- **WHEN** browser storage throws and the visitor chooses dark
+- **THEN** the dark theme applies and no error reaches the page

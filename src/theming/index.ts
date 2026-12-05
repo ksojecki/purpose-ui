@@ -1,6 +1,6 @@
 /**
  * Runtime themes: apply a generated theme without a CSS build, keep a user's theme in browser storage,
- * and edit it with a settings form.
+ * edit it with a settings form, and let visitors pick light, dark or system.
  *
  * @module @ksojecki/purpose-ui/theming
  */
@@ -30,3 +30,12 @@ export {
   type ThemeSettingsLabels,
   type ThemeSettingsProps,
 } from '../internal/theming/ThemeSettings';
+export {
+  ColorSchemeOptions,
+  type ColorSchemeOptionsProps,
+} from '../internal/theming/ColorSchemeOptions';
+export {
+  applyColorScheme,
+  readStoredColorScheme,
+  storeColorScheme,
+} from '../internal/theming/colorSchemePreference';
