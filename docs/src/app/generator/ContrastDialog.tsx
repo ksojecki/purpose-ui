@@ -63,7 +63,7 @@ export function ContrastReport({ report, target }: { report: ContrastPair[]; tar
   );
 }
 
-/** The button that opens the report: a warning when pairs miss the target, otherwise an outline button like Export. */
+/** The button that opens the report: with a warning icon when pairs miss the target, otherwise a plain button like Export. */
 function StatusButton({
   failing,
   onOpen,
@@ -75,14 +75,14 @@ function StatusButton({
 }) {
   if (failing) {
     return (
-      <Button onClick={onOpen} size="sm" tone="warning" type="button" variant="soft">
-        <TbAlertTriangle aria-hidden="true" />
+      <Button onClick={onOpen} purpose="utility" size="sm" type="button">
+        <TbAlertTriangle aria-hidden="true" className="text-warning" />
         {summary}
       </Button>
     );
   }
   return (
-    <Button onClick={onOpen} size="sm" type="button" variant="outline">
+    <Button onClick={onOpen} purpose="neutral" size="sm" type="button">
       Contrast report
     </Button>
   );

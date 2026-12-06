@@ -38,15 +38,7 @@ describe('PropsTable', () => {
   });
 
   it('notes props inherited from an omitted base type', () => {
-    renderTable('EditButton');
-    expect(screen.getByText(/Inherits props from/)).toHaveTextContent('IconButtonProps');
-  });
-
-  it('marks deprecated props and says what replaces them', () => {
-    renderTable('Button');
-    const row = rowOf('tone');
-    expect(within(row).getByText('deprecated')).toBeInTheDocument();
-    expect(within(row).getByText(/Pick a `purpose` instead/)).toBeInTheDocument();
-    expect(within(rowOf('purpose')).queryByText('deprecated')).not.toBeInTheDocument();
+    renderTable('PrintButton');
+    expect(screen.getByText(/Inherits props from/)).toHaveTextContent('IntentActionProps');
   });
 });

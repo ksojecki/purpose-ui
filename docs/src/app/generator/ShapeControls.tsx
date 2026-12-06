@@ -29,16 +29,15 @@ export function ShapeControls({
         <legend className="sr-only">Corners</legend>
         {RADIUS_PRESETS.map((preset) => (
           <IconButton
-            aria-pressed={radius === preset.value}
+            pressed={radius === preset.value}
             icon={preset.icon}
             key={preset.value}
             label={preset.label}
             onClick={() =>
               onChange({ ...config, shape: { ...config.shape, radius: preset.value } })
             }
-            tone={radius === preset.value ? 'primary' : undefined}
+            purpose="toggle"
             type="button"
-            variant={radius === preset.value ? 'soft' : undefined}
           />
         ))}
       </fieldset>

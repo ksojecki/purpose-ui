@@ -8,7 +8,7 @@ export default function ConsentBannerBasic() {
 
   return (
     <>
-      <Button onClick={() => setShown(true)} tone="neutral">
+      <Button onClick={() => setShown(true)} purpose="utility">
         Show banner
       </Button>
       {shown && (

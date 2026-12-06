@@ -71,7 +71,7 @@ function Swatch({ config, onChange, role, seeds }: SwatchProps & { role: ColorRo
           </span>
         }
         triggerLabel={`${ROLE_LABELS[role]} colour, ${value}`}
-        triggerTone="ghost"
+        triggerPurpose="dismiss"
         triggerSize="sm"
       >
         <div className="flex flex-col gap-2">

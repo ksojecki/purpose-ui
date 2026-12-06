@@ -46,7 +46,7 @@ Start here. Find the intent, then read the component's line under Components for
 
 - Import from a group subpath (`@ksojecki/purpose-ui/actions`), never from the package root.
 - Do not hand-write daisyUI component classes (`btn`, `alert`, `badge`, `table`, `input`, `select`, `card`, `modal`, ...) or raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<dialog>` and `<h1>`-`<h4>` when a component below covers them.
-- Pick a semantic `purpose`, never a colour, and use `emphasis` (`high`, `normal`, `low`) to change how loud an action is. `tone` and `variant` are deprecated and a later release removes them; do not write them in new code.
+- Pick a semantic `purpose`, never a colour, and use `emphasis` (`high`, `normal`, `low`) to change how loud an action is. Actions and `Alert` take no `tone` or `variant`; `Dropdown` and `Popover` set their trigger with `triggerPurpose`.
 - Lay out with Tailwind utilities in your JSX (flex, grid, gap, responsive variants). Do not add local classes or components that repeat a pattern the library has.
 - Do not size icons inside `Button` or `IconButton`; the button sizes them.
 - `react-router` is an optional peer. Imports from `layout`, `navigation` or `overlays` need it installed. `Link`, `MenuNavLink`, `SideNav`, `Navbar`, `Footer` (when given links), `PublicLayout` and the consent components render `react-router` links or outlets, so mount them inside a router.
@@ -99,7 +99,6 @@ Each line starts with the components it describes.
 - `BackButton`: returns in history; `onBack`, `onNoHistory`. Use `BackLink` when the parent route is known.
 - `CloseButton`: the icon-only dismiss button for panels, dialogs and alerts.
 - `ToggleButton`: a two-state icon button (`pressed`, `onPressedChange`, optional `pressedIcon`). Name the thing, not the state.
-- `EditButton`, `DeleteButton`, `NewButton`: deprecated; use `IconButton` with `purpose="edit"`, `"delete"` or `"create"`.
 - `ButtonSizeProvider`: sets the size of every button inside it.
 
 ### data

@@ -104,7 +104,7 @@ export function ThemeMenu() {
       triggerLabel="Theme"
       triggerSize="sm"
       triggerSquare
-      triggerTone="ghost"
+      triggerPurpose="dismiss"
     >
       <Menu size="sm">
         <MenuTitle>Palette</MenuTitle>

@@ -62,14 +62,13 @@ export function HarmonyPicker({
       <legend className="sr-only">Harmony</legend>
       {HARMONY_SCHEMES.map((scheme) => (
         <IconButton
-          aria-pressed={harmony.scheme === scheme}
+          pressed={harmony.scheme === scheme}
           icon={<HarmonyDiagram scheme={scheme} />}
           key={scheme}
           label={SCHEME_LABELS[scheme]}
           onClick={() => onChange({ ...config, harmony: { ...harmony, scheme } })}
-          tone={harmony.scheme === scheme ? 'primary' : undefined}
+          purpose="toggle"
           type="button"
-          variant={harmony.scheme === scheme ? 'soft' : undefined}
         />
       ))}
     </fieldset>

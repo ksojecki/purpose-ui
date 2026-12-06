@@ -29,20 +29,25 @@ A `toggle` button switches something on and off. Pass `pressed` and update it in
 
 <Example name="button/toggle" />
 
-## Replacing tone and variant
+## Moving off tone and variant
 
-`tone` and `variant` still work and are deprecated: pick a purpose and, if needed, an `emphasis` instead. A later release removes both.
+`Button`, `IconButton`, `ExpandToggle` and `Link` no longer take `tone` or `variant`. `Dropdown` and `Popover` no longer take `triggerTone`. Pick a purpose and, if needed, an `emphasis`:
 
-| Instead of         | Use                                                    |
-| ------------------ | ------------------------------------------------------ |
-| `tone="primary"`   | `purpose="save"`, `"confirm"` or `"proceed"`           |
-| `tone="secondary"` | `purpose="create"`                                     |
-| `tone="neutral"`   | `purpose="edit"`, `"retry"`, `"utility"` or `"toggle"` |
-| `tone="default"`   | `purpose="cancel"` or `"back"`                         |
-| `tone="ghost"`     | `purpose="dismiss"`, or `emphasis="low"`               |
-| `tone="error"`     | `purpose="delete"` (never for a retry)                 |
-| `variant="soft"`   | `emphasis="normal"`                                    |
-| `variant="solid"`  | `emphasis="high"`                                      |
+| Removed                                        | Use                                                                         |
+| ---------------------------------------------- | --------------------------------------------------------------------------- |
+| `tone="primary"`                               | `purpose="save"`, `"confirm"` or `"proceed"`                                |
+| `tone="secondary"`                             | `purpose="create"`                                                          |
+| `tone="neutral"`                               | `purpose="edit"`, `"retry"`, `"utility"` or `"toggle"`                      |
+| `tone="default"`                               | `purpose="cancel"`, `"back"` or `"neutral"`                                 |
+| `tone="ghost"`                                 | `purpose="dismiss"`, or `emphasis="low"`                                    |
+| `tone="error"`                                 | `purpose="delete"` (never for a retry)                                      |
+| `tone="accent"`                                | the purpose of the action; `Badge purpose="highlight"` for a featured label |
+| `variant="soft"`                               | `emphasis="normal"`                                                         |
+| `variant="solid"`                              | `emphasis="high"`                                                           |
+| `triggerTone="ghost"`, `triggerTone="default"` | `triggerPurpose="dismiss"`, `triggerPurpose="neutral"`                      |
+| `NewButton`, `EditButton`, `DeleteButton`      | `IconButton` with `purpose="create"`, `"edit"` or `"delete"`                |
+
+`variant="outline"` has no replacement; use the purpose's own look.
 
 ## Sizes
 
