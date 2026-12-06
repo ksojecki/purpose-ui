@@ -101,7 +101,7 @@ An item with `status` "active" SHALL have `aria-current="step"`. An item with `s
 
 ### Requirement: Alert loudness is set by emphasis
 
-`Alert` SHALL accept `emphasis`: `high` renders the solid variant (the role's fill with its content colour) and `normal` renders the soft variant (the role's soft tint, base content text and a decorative border in the role colour). `variant` SHALL keep working and is deprecated; when both are given, `emphasis` wins.
+`Alert` SHALL accept `emphasis`: `high` renders the solid variant (the role's fill with its content colour) and `normal` renders the soft variant (the role's soft tint, base content text and a decorative border in the role colour). `Alert` SHALL NOT accept `variant`.
 
 #### Scenario: High emphasis
 
@@ -110,12 +110,12 @@ An item with `status` "active" SHALL have `aria-current="step"`. An item with `s
 
 #### Scenario: Deprecated variant
 
-- **WHEN** an app renders `<Alert purpose="error" variant="solid">`
-- **THEN** it renders the same as `emphasis="high"`
+- **WHEN** a consumer writes `<Alert purpose="error" variant="solid">`
+- **THEN** TypeScript reports that `variant` does not exist on the props
 
 ### Requirement: Inline Alert defaults to normal emphasis
 
-`Alert` SHALL render the soft variant when neither `emphasis` nor `variant` is given, and its text SHALL reach 4.5:1 on the soft tint in every built-in palette, light and dark.
+`Alert` SHALL render the soft variant when `emphasis` is not given, and its text SHALL reach 4.5:1 on the soft tint in every built-in palette, light and dark.
 
 #### Scenario: No emphasis
 

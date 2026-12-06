@@ -59,7 +59,7 @@ After a copy, `CopyButton` SHALL announce `copiedLabel` or `failedLabel` in a po
 
 ### Requirement: Button purposes map to colour roles
 
-`Button` and `Link asButton` SHALL map `save`, `confirm` and `proceed` to solid primary, `create` to soft secondary, `edit`, `retry`, `utility` and `toggle` to soft neutral, `delete` to soft error, `cancel`, `back` and `neutral` to the default tone, and `dismiss` to ghost. An explicit `emphasis`, `tone` or `variant` SHALL override the mapping.
+`Button` and `Link asButton` SHALL map `save`, `confirm` and `proceed` to solid primary, `create` to soft secondary, `edit`, `retry`, `utility` and `toggle` to soft neutral, `delete` to soft error, `cancel`, `back` and `neutral` to the default tone, and `dismiss` to ghost. An explicit `emphasis` SHALL override the purpose's variant. Without `purpose`, an action SHALL be solid primary.
 
 #### Scenario: Create button
 
@@ -68,22 +68,18 @@ After a copy, `CopyButton` SHALL announce `copiedLabel` or `failedLabel` in a po
 
 #### Scenario: Explicit tone wins
 
-- **WHEN** `<Button purpose="create" tone="primary">` renders
-- **THEN** it has the primary tone and the soft variant
+- **WHEN** `<Button purpose="create" emphasis="high">` renders, which replaced `tone` as the override
+- **THEN** it has the secondary tone and the solid variant
 
 #### Scenario: Retry is not an error
 
 - **WHEN** `<Button purpose="retry">Retry</Button>` renders
 - **THEN** it has the neutral tone and the soft variant
 
-### Requirement: Button has an accent tone
+#### Scenario: Tone is rejected
 
-`ButtonTone` SHALL include `accent`, rendered with `--color-accent` and `--color-accent-content` in the solid variant and with `--color-accent-soft` and `--color-accent-ink` in the soft variant.
-
-#### Scenario: Soft accent
-
-- **WHEN** `<Button tone="accent" variant="soft">` renders
-- **THEN** its background is `--color-accent-soft` and its text is `--color-accent-ink`
+- **WHEN** a consumer writes `<Button tone="primary">`
+- **THEN** TypeScript reports that `tone` does not exist on the props
 
 ### Requirement: FloatingActionButton is a fixed icon action
 
@@ -98,20 +94,6 @@ After a copy, `CopyButton` SHALL announce `copiedLabel` or `failedLabel` in a po
 
 - **WHEN** the button has focus and the user presses Enter or Space
 - **THEN** `onClick` is called once
-
-### Requirement: Icon action wrappers follow their purpose
-
-`NewButton`, `EditButton` and `DeleteButton` SHALL render the same tone and variant as `IconButton` with `purpose` `create`, `edit` and `delete`. An explicit `tone` or `variant` SHALL still override it.
-
-#### Scenario: New button
-
-- **WHEN** `<NewButton label="New invoice" />` renders
-- **THEN** it has the secondary tone and the soft variant
-
-#### Scenario: Same colour as the purpose
-
-- **WHEN** `<EditButton label="Edit" />` and `<IconButton purpose="edit" icon={...} label="Edit" />` render
-- **THEN** both have the neutral tone and the soft variant
 
 ### Requirement: Every action purpose renders the same on every action component
 
@@ -158,15 +140,6 @@ An action with `purpose="toggle"` SHALL render `aria-pressed` from its `pressed`
 
 - **WHEN** `<IconButton purpose="back" icon={<TbHome />} label="Home" />` renders
 - **THEN** it shows the home icon
-
-### Requirement: Tone and variant are deprecated on action components
-
-`tone` and `variant` on `Button`, `IconButton`, `ExpandToggle` and `Link` SHALL keep their current behaviour and SHALL be marked deprecated in the published type declarations, naming `purpose` and `emphasis` as the replacement.
-
-#### Scenario: Editor hint
-
-- **WHEN** a consumer writes `<Button tone="neutral">` in a TypeScript editor
-- **THEN** the `tone` prop shows as deprecated and the build still succeeds
 
 ### Requirement: PrintButton prints the page
 
@@ -254,12 +227,3 @@ An action with `purpose="toggle"` SHALL render `aria-pressed` from its `pressed`
 
 - **WHEN** a `ToggleButton` with `label="Ignore transaction"` and `pressed={false}` is activated
 - **THEN** `onPressedChange` is called with `true` and the name stays "Ignore transaction"
-
-### Requirement: Icon action wrappers are deprecated
-
-`NewButton`, `EditButton` and `DeleteButton` SHALL keep working and SHALL be marked deprecated in the type declarations, naming `IconButton` with `purpose` `create`, `edit` or `delete` as the replacement.
-
-#### Scenario: Editor hint
-
-- **WHEN** a consumer imports `NewButton`
-- **THEN** the editor shows it as deprecated and the build succeeds

@@ -32,3 +32,18 @@
 
 **Reason**: Colour comes from purpose only. Accent marks checked, current and highlighted states, which components set themselves.
 **Migration**: Use the purpose that matches the action. For a featured label, use `Badge purpose="highlight"`.
+
+### Requirement: Tone and variant are deprecated on action components
+
+**Reason**: `tone` and `variant` are removed, so there is nothing left to mark deprecated.
+**Migration**: Use `purpose` and `emphasis`; the Button docs page has the table.
+
+### Requirement: Icon action wrappers are deprecated
+
+**Reason**: `NewButton`, `EditButton` and `DeleteButton` are removed.
+**Migration**: Use `IconButton` with `purpose` `create`, `edit` or `delete`.
+
+### Requirement: Icon action wrappers follow their purpose
+
+**Reason**: The wrappers are removed.
+**Migration**: `IconButton` with the same purpose renders the same tone and variant.

@@ -12,12 +12,12 @@
 
 - [x] 2.1 Remove the deprecated props and wrappers from the docs pages, add a migration table to the Button page and the `variant` to `emphasis` mapping to the Alert page, and check examples in light and dark; verify `pnpm build` and `pnpm docs:test` pass
 - [x] 2.2 Remove the wrappers from `skills/purpose-ui/SKILL.md`; verify `skills.spec.ts` passes
-- [ ] 2.3 Check with keyboard and a screen reader that buttons and links keep names, focus and pressed state
+- [x] 2.3 Check with keyboard and a screen reader that buttons and links keep names, focus and pressed state
 - [x] 2.4 Add a minor changeset with `pnpm changeset` listing each removal and its replacement
 
 ## 3. Checks
 
-- [ ] 3.1 Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm pack` and `pnpm test:bins`; all pass, and install the archive in web-projects with `pnpm ui:link` to confirm it type-checks
+- [x] 3.1 Run `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm pack` and `pnpm test:bins`; all pass, and install the archive in web-projects with `pnpm ui:link` to confirm it type-checks
 
 ## Workflow follow-up
 

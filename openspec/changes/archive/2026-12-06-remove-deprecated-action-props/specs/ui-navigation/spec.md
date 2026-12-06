@@ -1,5 +1,16 @@
 # Spec Delta
 
+## MODIFIED Requirements
+
+### Requirement: Text links use the primary link ink
+
+`Link` without `asButton` SHALL render its text in `--color-primary-ink` whatever `purpose` it receives.
+
+#### Scenario: Plain link
+
+- **WHEN** `<Link to="/transactions">All transactions</Link>` renders on base-100
+- **THEN** its text colour is `--color-primary-ink`
+
 ## ADDED Requirements
 
 ### Requirement: Link has no tone
