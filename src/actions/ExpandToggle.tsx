@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes } from 'react';
-import { Button, type ButtonEmphasis, type ButtonTone, type ButtonVariant } from './Button';
+import { Button, type ButtonEmphasis } from './Button';
 import { IconButton, type IconButtonSize } from './IconButton';
 import { TbChevronDown } from '../icons';
 import type { ActionPurpose } from '../internal/purpose';
@@ -29,24 +29,12 @@ export interface ExpandToggleProps extends Omit<
    * @default false
    */
   fullWidth?: boolean;
-  /** Semantic action meaning, as on `Button`. Without `purpose` or `tone`, the icon-only toggle is a ghost button. */
+  /** Semantic action meaning, as on `Button`. Without `purpose`, the icon-only toggle is a ghost button. */
   purpose?: ActionPurpose;
   /** How loud the toggle is, in the colour of its purpose. */
   emphasis?: ButtonEmphasis;
   /** Button size. */
   size?: IconButtonSize;
-  /**
-   * Explicit override of the purpose tone.
-   *
-   * @deprecated Pick a `purpose` instead. A later release removes `tone`.
-   */
-  tone?: ButtonTone;
-  /**
-   * Explicit override of the purpose variant.
-   *
-   * @deprecated Use `emphasis` instead. A later release removes `variant`.
-   */
-  variant?: ButtonVariant;
 }
 
 const Chevron = ({ expanded }: { expanded: boolean }) => (

@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type ReactNode, type ToggleEvent } from 'react';
-import { Button, type ButtonSize, type ButtonTone } from '../../actions/Button';
+import { Button, type ButtonSize } from '../../actions/Button';
 import { joinClassNames } from '../../internal/classNames';
 import { POPOVER_FADE } from '../../internal/popoverFade';
 import type { ActionPurpose } from '../../internal/purpose';
@@ -34,10 +34,12 @@ export interface PopoverProps {
    * @default false
    */
   disabled?: boolean;
-  /** @default 'neutral' */
+  /**
+   * Sets the trigger's colour; `dismiss` gives a ghost trigger, such as in a navbar.
+   *
+   * @default 'neutral'
+   */
   triggerPurpose?: ActionPurpose;
-  /** Explicit trigger tone; wins over the tone of `triggerPurpose`. */
-  triggerTone?: ButtonTone;
   /** Trigger button size; `xs` suits a help button next to a label. */
   triggerSize?: ButtonSize;
   /**
@@ -79,7 +81,6 @@ export function Popover({
   triggerClassName,
   disabled = false,
   triggerPurpose = 'neutral',
-  triggerTone,
   triggerSize,
   triggerSquare = false,
 }: PopoverProps) {
@@ -112,7 +113,6 @@ export function Popover({
         size={triggerSize}
         square={triggerSquare}
         style={{ anchorName }}
-        tone={triggerTone}
       >
         {trigger}
       </Button>

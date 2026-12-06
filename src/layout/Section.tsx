@@ -24,7 +24,7 @@ export interface SectionProps extends Omit<ComponentPropsWithoutRef<'section'>, 
  *
  * @example
  * ```tsx
- * <Section actions={<EditButton label="Edit address" />} title="Address">
+ * <Section actions={<IconButton label="Edit address" purpose="edit" />} title="Address">
  *   <Paragraph>ul. Długa 1, Gdańsk</Paragraph>
  * </Section>
  * ```

@@ -8,7 +8,6 @@ export * from './ButtonGroup';
 export * from './IconButton';
 export * from './FloatingActionButton';
 export * from './ExpandToggle';
-export * from './IconActionButtons';
 export * from './CopyButton';
 export * from './PrintButton';
 export * from './DownloadButton';

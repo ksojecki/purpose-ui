@@ -1,5 +1,6 @@
 import { IconButton } from '../../actions/IconButton';
-import { buttonClassName, type ButtonSize } from '../../actions/Button';
+import type { ButtonSize } from '../../actions/Button';
+import { styledButtonClassName } from '../../internal/buttonStyle';
 import type { ControlSize } from '../Field';
 import { TbFile, TbUpload, TbX } from '../../icons';
 import { joinClassNames } from '../../internal/classNames';
@@ -41,11 +42,11 @@ export function DropPrompt({
       </span>
       <span
         aria-hidden="true"
-        className={buttonClassName({
+        className={styledButtonClassName({
           className: 'pointer-events-none shrink-0',
+          look: 'outline',
           size: ACTION_SIZES[controlSize],
           tone: 'default',
-          variant: 'outline',
         })}
       >
         {browseText}

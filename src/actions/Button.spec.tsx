@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
-import { Button, resolveButtonStyle } from './Button';
+import { resolveButtonStyle } from '../internal/buttonStyle';
+import { Button, type ButtonProps } from './Button';
 
 describe('Button emphasis', () => {
   it('renders high emphasis solid, normal soft and low as the ghost look in the purpose colour', () => {
@@ -64,16 +65,9 @@ describe('Button emphasis', () => {
     expect(screen.getByRole('button', { name: 'Plain' })).toHaveClass('btn-primary', 'btn-ghost');
   });
 
-  it('lets a deprecated explicit variant win over emphasis', () => {
-    render(
-      <Button emphasis="low" purpose="create" variant="outline">
-        Outlined
-      </Button>,
-    );
-
-    const button = screen.getByRole('button', { name: 'Outlined' });
-    expect(button).toHaveClass('btn-outline');
-    expect(button).not.toHaveClass('btn-ghost');
+  it('rejects tone and variant', () => {
+    expectTypeOf<ButtonProps>().not.toHaveProperty('tone');
+    expectTypeOf<ButtonProps>().not.toHaveProperty('variant');
   });
 });
 
@@ -104,7 +98,7 @@ describe('Button toggle purpose', () => {
   });
 
   it('keeps a pressed toggle solid at low emphasis so the state stays visible', () => {
-    expect(resolveButtonStyle({ emphasis: 'low', pressed: true, purpose: 'toggle' }).variant).toBe(
+    expect(resolveButtonStyle({ emphasis: 'low', pressed: true, purpose: 'toggle' }).look).toBe(
       'solid',
     );
   });

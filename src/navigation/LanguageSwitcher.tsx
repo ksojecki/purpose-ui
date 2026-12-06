@@ -86,7 +86,7 @@ export function LanguageSwitcher({
       trigger={code}
       triggerLabel={`${label}: ${code}`}
       triggerSize="sm"
-      triggerTone="ghost"
+      triggerPurpose="dismiss"
     >
       <Menu>{entries}</Menu>
     </Dropdown>

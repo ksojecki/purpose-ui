@@ -70,7 +70,7 @@ export function BottomSheet({
         className="h-auto w-full shrink-0 flex-col gap-2 rounded-none rounded-t-box py-3"
         fullWidth
         onClick={toggle}
-        tone="default"
+        purpose="neutral"
       >
         <span aria-hidden="true" className="h-1 w-10 rounded-full bg-base-300" />
         <span>{title}</span>

@@ -1,4 +1,5 @@
-import { Button, type ButtonSize } from '../actions/Button';
+import type { ButtonSize } from '../actions/Button';
+import { StyledButton } from '../internal/StyledButton';
 
 export interface SegmentedOption {
   value: string;
@@ -62,7 +63,7 @@ export const SegmentedControl = ({
       const selected = option.value === value;
 
       return (
-        <Button
+        <StyledButton
           aria-pressed={selected}
           className={
             fullWidth ? `${OPTION_CLASS_NAME} flex-1 px-1 whitespace-nowrap` : OPTION_CLASS_NAME
@@ -74,7 +75,7 @@ export const SegmentedControl = ({
           tone={selected ? 'default' : 'ghost'}
         >
           {option.label}
-        </Button>
+        </StyledButton>
       );
     })}
   </fieldset>

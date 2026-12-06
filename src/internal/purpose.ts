@@ -1,4 +1,4 @@
-import type { ButtonTone, ButtonVariant } from '../actions/Button';
+import type { ButtonLook, ButtonTone } from './buttonStyle';
 
 /**
  * What an action does. The purpose picks the colour role and weight, so apps never choose a tone.
@@ -27,19 +27,21 @@ export type ActionPurpose =
 
 export type StatusPurpose = 'info' | 'success' | 'warning' | 'error';
 
-export const ACTION_PURPOSES: Record<ActionPurpose, { tone: ButtonTone; variant: ButtonVariant }> =
-  {
-    save: { tone: 'primary', variant: 'solid' },
-    confirm: { tone: 'primary', variant: 'solid' },
-    proceed: { tone: 'primary', variant: 'solid' },
-    create: { tone: 'secondary', variant: 'soft' },
-    edit: { tone: 'neutral', variant: 'soft' },
-    retry: { tone: 'neutral', variant: 'soft' },
-    utility: { tone: 'neutral', variant: 'soft' },
-    toggle: { tone: 'neutral', variant: 'soft' },
-    delete: { tone: 'error', variant: 'soft' },
-    cancel: { tone: 'default', variant: 'solid' },
-    back: { tone: 'default', variant: 'solid' },
-    dismiss: { tone: 'ghost', variant: 'solid' },
-    neutral: { tone: 'default', variant: 'solid' },
-  };
+export const ACTION_PURPOSES: Record<
+  ActionPurpose,
+  { tone: ButtonTone; variant: Extract<ButtonLook, 'solid' | 'soft'> }
+> = {
+  save: { tone: 'primary', variant: 'solid' },
+  confirm: { tone: 'primary', variant: 'solid' },
+  proceed: { tone: 'primary', variant: 'solid' },
+  create: { tone: 'secondary', variant: 'soft' },
+  edit: { tone: 'neutral', variant: 'soft' },
+  retry: { tone: 'neutral', variant: 'soft' },
+  utility: { tone: 'neutral', variant: 'soft' },
+  toggle: { tone: 'neutral', variant: 'soft' },
+  delete: { tone: 'error', variant: 'soft' },
+  cancel: { tone: 'default', variant: 'solid' },
+  back: { tone: 'default', variant: 'solid' },
+  dismiss: { tone: 'ghost', variant: 'solid' },
+  neutral: { tone: 'default', variant: 'solid' },
+};

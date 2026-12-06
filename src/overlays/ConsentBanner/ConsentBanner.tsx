@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { To } from 'react-router';
 import { Button } from '../../actions/Button';
+import { StyledButton } from '../../internal/StyledButton';
 import { Link } from '../../navigation/Link';
 import { Heading } from '../../typography/Heading';
 import { Paragraph } from '../../typography/Paragraph';
@@ -19,9 +20,9 @@ export interface ConsentBannerProps {
 
 // Reject and accept share one style on purpose: neither choice is pre-selected or emphasised.
 const CHOICE_BUTTON_PROPS = {
+  look: 'outline',
   size: 'md',
   tone: 'neutral',
-  variant: 'outline',
 } as const;
 
 /**
@@ -76,15 +77,15 @@ export function ConsentBanner({
           </Paragraph>
         </div>
         <div className="flex flex-wrap items-center gap-2 md:shrink-0 md:flex-nowrap">
-          <Button onClick={onSettings} size="md" tone="ghost">
+          <Button onClick={onSettings} purpose="dismiss" size="md">
             {settingsLabel}
           </Button>
-          <Button {...CHOICE_BUTTON_PROPS} onClick={onReject}>
+          <StyledButton {...CHOICE_BUTTON_PROPS} onClick={onReject}>
             {rejectLabel}
-          </Button>
-          <Button {...CHOICE_BUTTON_PROPS} onClick={onAccept}>
+          </StyledButton>
+          <StyledButton {...CHOICE_BUTTON_PROPS} onClick={onAccept}>
             {acceptLabel}
-          </Button>
+          </StyledButton>
         </div>
       </div>
     </section>

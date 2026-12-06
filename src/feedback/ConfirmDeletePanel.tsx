@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { DeleteButton, IconButton } from '../actions';
+import { IconButton } from '../actions';
 import { joinClassNames } from '../internal/classNames';
 import { TbX } from '../icons';
 import { Alert } from './Alert';
@@ -72,7 +72,13 @@ export const ConfirmDeletePanel = ({
         onClick={onCancel}
         size="sm"
       />
-      <DeleteButton disabled={saving} label={confirmLabel} onClick={onConfirm} size="sm" />
+      <IconButton
+        disabled={saving}
+        label={confirmLabel}
+        onClick={onConfirm}
+        purpose="delete"
+        size="sm"
+      />
     </div>
   </div>
 );

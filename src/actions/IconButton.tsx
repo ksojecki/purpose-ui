@@ -1,11 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import {
-  Button,
-  type ButtonEmphasis,
-  type ButtonSize,
-  type ButtonTone,
-  type ButtonVariant,
-} from './Button';
+import { Button, type ButtonEmphasis, type ButtonSize } from './Button';
 import type { ActionPurpose } from '../internal/purpose';
 import { purposeIcon, type DefaultIconPurpose } from '../internal/purposeIcons';
 import { joinClassNames } from '../internal/classNames';
@@ -20,18 +14,6 @@ interface IconButtonBaseProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Pressed state of a `toggle` action. Sets `aria-pressed`, and a pressed toggle renders solid. */
   pressed?: boolean;
   size?: IconButtonSize;
-  /**
-   * Explicit override of the purpose tone.
-   *
-   * @deprecated Pick a `purpose` instead. A later release removes `tone`.
-   */
-  tone?: ButtonTone;
-  /**
-   * Explicit override of the purpose variant.
-   *
-   * @deprecated Use `emphasis` instead. A later release removes `variant`.
-   */
-  variant?: ButtonVariant;
 }
 
 /** A purpose with a default icon makes `icon` optional. */
@@ -44,7 +26,7 @@ interface IconButtonWithDefaultIconProps extends IconButtonBaseProps {
 
 /** `utility`, `toggle`, `neutral` and no purpose cover many actions, so the icon says which one. */
 interface IconButtonWithIconProps extends IconButtonBaseProps {
-  /** `utility`, `toggle` and `neutral` need an `icon`. Without a purpose or `tone`, the button is a ghost button. */
+  /** `utility`, `toggle` and `neutral` need an `icon`. Without a purpose, the button is a ghost button. */
   purpose?: Exclude<ActionPurpose, DefaultIconPurpose>;
   /** Required unless the purpose has a default icon. Decorative: `label` names the button. */
   icon: ReactNode;
@@ -53,7 +35,7 @@ interface IconButtonWithIconProps extends IconButtonBaseProps {
 export type IconButtonProps = IconButtonWithDefaultIconProps | IconButtonWithIconProps;
 
 /**
- * Square icon-only button. `label` is its accessible name and tooltip. Without `purpose` or `tone` it is a ghost button.
+ * Square icon-only button. `label` is its accessible name and tooltip. Without `purpose` it is a ghost button.
  * `save`, `cancel`, `delete`, `create`, `edit`, `confirm`, `proceed`, `back`, `dismiss` and `retry` show their own icon,
  * so `icon` is optional for them.
  *
@@ -65,27 +47,16 @@ export type IconButtonProps = IconButtonWithDefaultIconProps | IconButtonWithIco
  *
  * @intent icon button, icon-only action, edit, delete, create
  */
-export function IconButton({
-  icon,
-  label,
-  purpose,
-  size,
-  tone,
-  variant,
-  className,
-  ...props
-}: IconButtonProps) {
+export function IconButton({ icon, label, purpose, size, className, ...props }: IconButtonProps) {
   return (
     <Button
       {...props}
       aria-label={label}
       className={joinClassNames('btn-square', className)}
-      purpose={purpose}
+      // Without a purpose, icon-only buttons are ghost buttons, the look of `dismiss`.
+      purpose={purpose ?? 'dismiss'}
       size={size}
       title={label}
-      // Without a purpose or explicit tone, icon-only buttons default to ghost.
-      tone={tone ?? (purpose ? undefined : 'ghost')}
-      variant={variant}
     >
       {icon ?? purposeIcon(purpose)}
     </Button>

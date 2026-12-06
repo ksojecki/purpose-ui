@@ -2,11 +2,11 @@
 
 ## 1. Remove the props
 
-- [ ] 1.1 Add `src/internal/buttonStyle.ts` and `StyledButton` with the tone and look maps, render `Button` through them, and move internal callers: exact matches to `purpose`/`emphasis`, outline and selected-state buttons to `StyledButton`; verify `pnpm test` passes and class names are unchanged
-- [ ] 1.2 Remove `tone` and `variant` from `Button`, `IconButton`, `ExpandToggle` and `Link`, and the accent tone; stop exporting `ButtonTone`, `ButtonVariant` and `LinkTone`; update their spec files with the `tone is rejected` type tests using `expectTypeOf`; verify `pnpm typecheck` and `pnpm test` pass
-- [ ] 1.3 Remove `variant` and `AlertVariant` from `Alert` and its exports, move callers in `src/` and `docs/` to `emphasis`, and replace the deprecated-variant test with a `variant is rejected` type test; verify `pnpm typecheck` and `pnpm test` pass
-- [ ] 1.4 Remove `triggerTone` from `Dropdown` and `Popover` and move internal and docs callers to `triggerPurpose`; add `triggerTone is rejected` type tests; verify `pnpm typecheck` and `pnpm test` pass
-- [ ] 1.5 Delete `NewButton`, `EditButton` and `DeleteButton` and their spec file; verify `pnpm typecheck` passes
+- [x] 1.1 Add `src/internal/buttonStyle.ts` and `StyledButton` with the tone and look maps, render `Button` through them, and move internal callers: exact matches to `purpose`/`emphasis`, outline and selected-state buttons to `StyledButton`; verify `pnpm test` passes and class names are unchanged
+- [x] 1.2 Remove `tone` and `variant` from `Button`, `IconButton`, `ExpandToggle` and `Link`, and the accent tone; stop exporting `ButtonTone`, `ButtonVariant` and `LinkTone`; update their spec files with the `tone is rejected` type tests using `expectTypeOf`; verify `pnpm typecheck` and `pnpm test` pass
+- [x] 1.3 Remove `variant` and `AlertVariant` from `Alert` and its exports, move callers in `src/` and `docs/` to `emphasis`, and replace the deprecated-variant test with a `variant is rejected` type test; verify `pnpm typecheck` and `pnpm test` pass
+- [x] 1.4 Remove `triggerTone` from `Dropdown` and `Popover` and move internal and docs callers to `triggerPurpose`; add `triggerTone is rejected` type tests; verify `pnpm typecheck` and `pnpm test` pass
+- [x] 1.5 Delete `NewButton`, `EditButton` and `DeleteButton` and their spec file; verify `pnpm typecheck` passes
 
 ## 2. Docs
 

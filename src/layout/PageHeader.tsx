@@ -25,7 +25,7 @@ export interface PageHeaderProps extends Omit<ComponentPropsWithoutRef<'header'>
  * @example
  * ```tsx
  * <PageHeader
- *   actions={<NewButton label="New invoice" />}
+ *   actions={<IconButton label="New invoice" purpose="create" />}
  *   description="All invoices issued this year."
  *   eyebrow="Billing"
  *   title="Invoices"

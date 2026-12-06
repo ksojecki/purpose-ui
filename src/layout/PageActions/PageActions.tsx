@@ -1,5 +1,6 @@
 import { Children, isValidElement, useEffect, type ReactNode } from 'react';
-import { Button, resolveButtonStyle } from '../../actions/Button';
+import { Button } from '../../actions/Button';
+import { resolveButtonStyle, type ButtonStyleOptions } from '../../internal/buttonStyle';
 import { PageActionsRow, type PageActionEntry } from './PageActionsRow';
 
 export interface PageActionsItemProps {
@@ -54,7 +55,7 @@ function toEntries(children: ReactNode): PageActionEntry[] {
 }
 
 function isSolidPrimaryAction(action: ReactNode): boolean {
-  if (!isValidElement<Parameters<typeof resolveButtonStyle>[0]>(action)) {
+  if (!isValidElement<ButtonStyleOptions>(action)) {
     return false;
   }
   // Only elements that take button props: a plain `<span>` has no purpose to resolve.
@@ -62,7 +63,7 @@ function isSolidPrimaryAction(action: ReactNode): boolean {
     return false;
   }
   const style = resolveButtonStyle(action.props);
-  return style.tone === 'primary' && style.variant === 'solid';
+  return style.tone === 'primary' && style.look === 'solid';
 }
 
 function countSolidPrimaryActions(entries: PageActionEntry[]): number {

@@ -5,6 +5,7 @@ import { IconButton } from '../../actions/IconButton';
 import { Switch } from '../../forms/Switch';
 import { TbX } from '../../icons';
 import { Link } from '../../navigation/Link';
+import { StyledButton } from '../../internal/StyledButton';
 import { Paragraph } from '../../typography/Paragraph';
 import { NativeDialog } from '../ModalWindow/ModalWindow';
 
@@ -103,10 +104,10 @@ export function ConsentSettings({
           onClick={onClose}
           size="sm"
         />
-        <Button onClick={() => onSave(rum)} tone="neutral" variant="outline">
+        <StyledButton look="outline" onClick={() => onSave(rum)} tone="neutral">
           {saveLabel}
-        </Button>
-        <Button onClick={onAcceptAll} tone="primary">
+        </StyledButton>
+        <Button onClick={onAcceptAll} purpose="confirm">
           {acceptAllLabel}
         </Button>
       </div>

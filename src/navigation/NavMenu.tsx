@@ -88,8 +88,8 @@ export function NavMenu({ children, className, label }: NavMenuProps) {
         aria-haspopup="true"
         className="md:hidden"
         popoverTarget={id}
+        purpose="dismiss"
         size="sm"
-        tone="ghost"
       >
         {label}
       </Button>

@@ -12,7 +12,7 @@ export type FilterBarProps = ComponentPropsWithoutRef<'div'> & {
  *
  * @example
  * ```tsx
- * <FilterBar actions={<Button tone="ghost">Clear</Button>}>
+ * <FilterBar actions={<Button purpose="dismiss">Clear</Button>}>
  *   <Input aria-label="Search" placeholder="Search" />
  *   <Select aria-label="Status">
  *     <option>All</option>

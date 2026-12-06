@@ -91,7 +91,7 @@ export const Toast = ({ children, dismissLabel, onDismiss, purpose = 'info' }: T
   >
     <span>{children}</span>
     {onDismiss && dismissLabel !== undefined ? (
-      <IconButton icon={<TbX />} label={dismissLabel} onClick={onDismiss} size="xs" tone="ghost" />
+      <IconButton icon={<TbX />} label={dismissLabel} onClick={onDismiss} size="xs" />
     ) : null}
   </Alert>
 );

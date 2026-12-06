@@ -25,7 +25,7 @@ const TOOLTIP_POSITION_CLASS_NAMES: Record<TooltipPosition, string> = {
  * @example
  * ```tsx
  * <Tooltip text="Includes VAT">
- *   <Button tone="ghost">Total</Button>
+ *   <Button purpose="dismiss">Total</Button>
  * </Tooltip>
  * ```
  *

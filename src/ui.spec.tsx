@@ -96,7 +96,7 @@ describe('@ksojecki/purpose-ui', () => {
 
   it('renders a shared button in loading state', () => {
     render(
-      <Button isLoading tone="secondary">
+      <Button isLoading purpose="create">
         Save changes
       </Button>,
     );
@@ -106,12 +106,14 @@ describe('@ksojecki/purpose-ui', () => {
     expect(button.hasAttribute('disabled')).toBe(true);
   });
 
-  it('renders an accessible icon-only button with its tone', () => {
-    const { getByRole } = render(<IconButton icon={<TbPlus />} label="Add item" tone="success" />);
+  it('renders an accessible icon-only button with its purpose', () => {
+    const { getByRole } = render(
+      <IconButton icon={<TbPlus />} label="Add item" purpose="create" />,
+    );
     const button = getByRole('button', { name: 'Add item' });
 
     expect(button.getAttribute('title')).toBe('Add item');
-    expect(button.className).toContain('btn-success');
+    expect(button.className).toContain('btn-secondary');
     expect(button.textContent).toBe('');
   });
 
@@ -143,52 +145,6 @@ describe('@ksojecki/purpose-ui', () => {
       expect(ACTION_PURPOSES[purpose].tone).toBeTruthy();
       unmount();
     }
-  });
-
-  it('renders an outline variant with the default tone class', () => {
-    render(
-      <Button tone="default" variant="outline" fullWidth>
-        Continue with Google
-      </Button>,
-    );
-    const button = screen.getByRole('button', { name: 'Continue with Google' });
-
-    expect(button.className).toBe('btn btn-default btn-outline w-full');
-  });
-
-  it('keeps the purpose variant when only the tone is overridden', () => {
-    render(
-      <Button purpose="create" tone="primary">
-        Add
-      </Button>,
-    );
-    const button = screen.getByRole('button', { name: 'Add' });
-    expect(button.classList.contains('btn-primary')).toBe(true);
-    expect(button.classList.contains('btn-soft')).toBe(true);
-  });
-
-  it('renders the accent tone', () => {
-    render(
-      <Button tone="accent" variant="soft">
-        Highlight
-      </Button>,
-    );
-    const button = screen.getByRole('button', { name: 'Highlight' });
-    expect(button.classList.contains('btn-accent')).toBe(true);
-    expect(button.classList.contains('btn-soft')).toBe(true);
-  });
-
-  it('lets explicit tone and variant override the purpose', () => {
-    render(
-      <Button purpose="delete" tone="success" variant="solid">
-        Remove
-      </Button>,
-    );
-    const button = screen.getByRole('button', { name: 'Remove' });
-
-    expect(button.classList.contains('btn-success')).toBe(true);
-    expect(button.classList.contains('btn-error')).toBe(false);
-    expect(button.classList.contains('btn-soft')).toBe(false);
   });
 
   it('maps button sizes to daisyUI classes and adds no class for md', () => {

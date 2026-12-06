@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { Alert } from './Alert';
+import { Alert, type AlertProps } from './Alert';
 
 describe('Alert', () => {
   it('renders no role when announce is false', () => {
@@ -43,21 +43,8 @@ describe('Alert', () => {
     expect(alert.classList.contains('alert-soft')).toBe(false);
   });
 
-  it('maps the deprecated variant and lets emphasis win', () => {
-    const { unmount } = render(
-      <Alert purpose="error" variant="solid">
-        Solid
-      </Alert>,
-    );
-    expect(screen.getByRole('alert').classList.contains('alert-soft')).toBe(false);
-    unmount();
-
-    render(
-      <Alert emphasis="normal" purpose="error" variant="solid">
-        Soft
-      </Alert>,
-    );
-    expect(screen.getByRole('alert').classList.contains('alert-soft')).toBe(true);
+  it('rejects variant', () => {
+    expectTypeOf<AlertProps>().not.toHaveProperty('variant');
   });
 
   it('shows a different hidden icon for each purpose', () => {
