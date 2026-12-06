@@ -184,6 +184,15 @@ describe('purpose-ui intent table', () => {
 });
 
 describe('component catalogue', () => {
+  it('finds IconButton for add and new, which NewButton used to answer', () => {
+    for (const query of ['add', 'new']) {
+      const names = catalog
+        .filter((entry) => entry.intents.some((intent) => intent.includes(query)))
+        .map((entry) => entry.name);
+      expect(names).toContain('IconButton');
+    }
+  });
+
   it('has an entry with intents for every exported component', () => {
     const names = catalog.map((entry) => entry.name).toSorted();
     expect(names).toEqual(documentedComponents.toSorted());

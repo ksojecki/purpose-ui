@@ -45,7 +45,7 @@ export type IconButtonProps = IconButtonWithDefaultIconProps | IconButtonWithIco
  * <IconButton label="Retry" purpose="retry" onClick={reload} />
  * ```
  *
- * @intent icon button, icon-only action, edit, delete, create
+ * @intent icon button, icon-only action, edit, delete, create, add, new
  */
 export function IconButton({ icon, label, purpose, size, className, ...props }: IconButtonProps) {
   return (
