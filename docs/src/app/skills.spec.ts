@@ -162,8 +162,10 @@ describe('purpose-ui intent table', () => {
   });
 
   it('fails and names the row when a component was renamed', () => {
-    const renamed = usageSkill.replace('| `PrintButton`', '| `PrintAction`');
-    expect(intentTableProblems(renamed)).toEqual(['print the page: PrintAction is not exported']);
+    const renamed = usageSkill.replace('| `ExportMenu`', '| `ExportAction`');
+    expect(intentTableProblems(renamed)).toEqual([
+      'export in several formats: ExportAction is not exported',
+    ]);
   });
 
   it('fails when a row names a purpose no component accepts', () => {
@@ -177,9 +179,9 @@ describe('purpose-ui intent table', () => {
     expect(uncovered).toEqual([]);
   });
 
-  it('points print at PrintButton', () => {
+  it('points print at a Button driven by usePrint', () => {
     const row = intentRows(usageSkill).find((entry) => entry.intent.includes('print'));
-    expect(row?.components).toEqual(['PrintButton']);
+    expect(row?.components).toEqual(['Button']);
   });
 });
 

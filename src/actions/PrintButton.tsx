@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
 import { TbPrinter } from '../icons';
 import { IntentButton, type IntentActionProps } from '../internal/IntentButton';
+import { usePrint, type UsePrintOptions } from './usePrint';
 
-export interface PrintButtonProps extends Omit<IntentActionProps, 'isLoading' | 'onClick'> {
+export interface PrintButtonProps
+  extends Omit<IntentActionProps, 'isLoading' | 'onClick'>, UsePrintOptions {
   /**
    * Show the loading state, in addition to the wait for `onBeforePrint`.
    *
@@ -15,12 +16,13 @@ export interface PrintButtonProps extends Omit<IntentActionProps, 'isLoading' | 
    * @default 'Print'
    */
   label?: string;
-  /** Runs before printing, such as loading the rest of the data. The button shows loading until it resolves. */
-  onBeforePrint?: () => void | Promise<void>;
 }
 
 /**
  * Prints the page with `window.print()`. A `utility` action with a printer icon.
+ *
+ * @deprecated Use `usePrint` with a `Button`: `<Button icon={<TbPrinter />} isLoading={print.isPending} onClick={() => void print.run()} purpose="utility">`.
+ * This component is removed in the next breaking release.
  *
  * @example
  * ```tsx
@@ -36,37 +38,15 @@ export function PrintButton({
   onBeforePrint,
   ...props
 }: PrintButtonProps) {
-  const [preparing, setPreparing] = useState(false);
-  const [printRequests, setPrintRequests] = useState(0);
-
-  // Print from an effect, so state the `onBeforePrint` callback set is in the DOM first.
-  useEffect(() => {
-    if (printRequests > 0) {
-      window.print();
-    }
-  }, [printRequests]);
-
-  async function prepareAndPrint() {
-    if (!onBeforePrint) {
-      window.print();
-      return;
-    }
-    setPreparing(true);
-    try {
-      await onBeforePrint();
-      setPrintRequests((count) => count + 1);
-    } finally {
-      setPreparing(false);
-    }
-  }
+  const print = usePrint({ onBeforePrint });
 
   return (
     <IntentButton
       {...props}
       icon={<TbPrinter />}
-      isLoading={isLoading || preparing}
+      isLoading={isLoading || print.isPending}
       label={label}
-      onClick={() => void prepareAndPrint()}
+      onClick={() => void print.run()}
       purpose="utility"
     />
   );

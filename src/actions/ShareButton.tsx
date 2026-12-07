@@ -1,64 +1,23 @@
 import { TbShare } from '../icons';
-import { writeClipboard } from '../internal/clipboard';
 import { IntentButton, type IntentActionProps } from '../internal/IntentButton';
-import { useLiveStatus } from '../internal/useLiveStatus';
+import { useShare, type ShareData, type UseShareOptions } from './useShare';
 
-export type ShareResult = 'shared' | 'copied' | 'failed';
-
-export interface ShareButtonProps extends Omit<IntentActionProps, 'onClick'> {
+export interface ShareButtonProps
+  extends Omit<IntentActionProps, 'onClick'>, ShareData, UseShareOptions {
   /**
    * Accessible name, and the visible text unless `iconOnly`.
    *
    * @default 'Share'
    */
   label?: string;
-  /** Address to share. */
-  url: string;
-  /** Title for the share sheet. */
-  title?: string;
-  /** Text for the share sheet. */
-  text?: string;
-  /**
-   * Announced after the link is copied because the browser has no share sheet.
-   *
-   * @default 'Link copied'
-   */
-  copiedLabel?: string;
-  /**
-   * Announced when sharing and copying both fail.
-   *
-   * @default 'Sharing failed'
-   */
-  failedLabel?: string;
-  /** Called after each attempt, for example to show a toast. A share the user cancels does not call it. */
-  onShareResult?: (result: ShareResult) => void;
-}
-
-function isAbortError(error: unknown) {
-  return error instanceof DOMException && error.name === 'AbortError';
-}
-
-type ShareOutcome = ShareResult | 'cancelled';
-
-async function shareOrCopy(data: {
-  url: string;
-  title?: string;
-  text?: string;
-}): Promise<ShareOutcome> {
-  if (typeof navigator.share !== 'function') {
-    return writeClipboard(data.url);
-  }
-  try {
-    await navigator.share(data);
-    return 'shared';
-  } catch (error) {
-    return isAbortError(error) ? 'cancelled' : 'failed';
-  }
 }
 
 /**
  * Shares a link with the share sheet where the browser has one, and otherwise copies it to the clipboard
  * and announces it. A `utility` action with a share icon.
+ *
+ * @deprecated Use `useShare` with a `Button`: `<Button icon={<TbShare />} onClick={() => void share.run({ url })} purpose="utility">`.
+ * It also works from a menu item or a dock entry. This component is removed in the next breaking release.
  *
  * @example
  * ```tsx
@@ -68,8 +27,8 @@ async function shareOrCopy(data: {
  * @intent share
  */
 export function ShareButton({
-  copiedLabel = 'Link copied',
-  failedLabel = 'Sharing failed',
+  copiedLabel,
+  failedLabel,
   label = 'Share',
   onShareResult,
   text,
@@ -77,21 +36,7 @@ export function ShareButton({
   url,
   ...props
 }: ShareButtonProps) {
-  const { status, announce } = useLiveStatus();
-
-  async function share() {
-    const outcome = await shareOrCopy({ url, title, text });
-    if (outcome === 'cancelled') {
-      return;
-    }
-    if (outcome === 'copied') {
-      announce(copiedLabel);
-    }
-    if (outcome === 'failed') {
-      announce(failedLabel);
-    }
-    onShareResult?.(outcome);
-  }
+  const share = useShare({ copiedLabel, failedLabel, onShareResult });
 
   return (
     <span className="relative inline-flex">
@@ -99,10 +44,10 @@ export function ShareButton({
         {...props}
         icon={<TbShare />}
         label={label}
-        onClick={() => void share()}
+        onClick={() => void share.run({ text, title, url })}
         purpose="utility"
       />
-      <output className="sr-only">{status}</output>
+      {share.liveRegion}
     </span>
   );
 }

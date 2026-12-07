@@ -11,36 +11,36 @@ Use `@ksojecki/purpose-ui` for every pattern it covers. Docs with live examples 
 
 Start here. Find the intent, then read the component's line under Components for its props. `purpose-ui-skills catalog --intent <word>` prints the matching catalogue entries.
 
-| I want to                          | Use                                                          |
-| ---------------------------------- | ------------------------------------------------------------ |
-| save a form                        | `Button` or `IconButton` with `purpose="save"`               |
-| cancel                             | `Button` or `IconButton` with `purpose="cancel"`             |
-| delete an item                     | `IconButton` with `purpose="delete"`, then `ConfirmDialog`   |
-| create or add an item              | `Button` or `IconButton` with `purpose="create"`             |
-| edit an item                       | `IconButton` with `purpose="edit"`                           |
-| confirm a step                     | `Button` with `purpose="confirm"`                            |
-| go forward (Next, Continue)        | `Button` with `purpose="proceed"`, or `Link` to a route      |
-| go back                            | `BackLink` when the parent route is known, else `BackButton` |
-| close a panel, dialog or message   | `CloseButton`                                                |
-| retry after a failure              | `RetryButton`                                                |
-| refresh data                       | `RefreshButton`                                              |
-| print the page                     | `PrintButton`                                                |
-| download a file                    | `DownloadButton`                                             |
-| export in several formats          | `ExportMenu`                                                 |
-| share a link                       | `ShareButton`                                                |
-| copy a value                       | `CopyButton`                                                 |
-| switch something on and off        | `ToggleButton`, or `Switch` in a form                        |
-| search as the user types           | `SearchInput`                                                |
-| enter a password                   | `PasswordInput`                                              |
-| show that a load failed            | `ErrorState`                                                 |
-| show that something is loading     | `LoadingState`                                               |
-| ask "are you sure?" before a step  | `ConfirmDialog`                                              |
-| guard unsaved changes              | `UnsavedChangesGuard`                                        |
-| step through periods (month, week) | `PeriodNavigator`                                            |
-| link to another site               | `ExternalLink`                                               |
-| skip to the main content           | `SkipLink`                                                   |
-| keep page actions tidy on a phone  | `PageActions`                                                |
-| show something only when printing  | `PrintOnly`, or `ScreenOnly` for screen only                 |
+| I want to                          | Use                                                                                                      |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| save a form                        | `Button` or `IconButton` with `purpose="save"`                                                           |
+| cancel                             | `Button` or `IconButton` with `purpose="cancel"`                                                         |
+| delete an item                     | `IconButton` with `purpose="delete"`, then `ConfirmDialog`                                               |
+| create or add an item              | `Button` or `IconButton` with `purpose="create"`                                                         |
+| edit an item                       | `IconButton` with `purpose="edit"`                                                                       |
+| confirm a step                     | `Button` with `purpose="confirm"`                                                                        |
+| go forward (Next, Continue)        | `Button` with `purpose="proceed"`, or `Link` to a route                                                  |
+| go back                            | `BackLink` when the parent route is known, else `useGoBack` with an `icon` `Button` and `purpose="back"` |
+| close a panel, dialog or message   | `IconButton` with `purpose="dismiss"`                                                                    |
+| retry after a failure              | `Button` with `icon` and `purpose="retry"`                                                               |
+| refresh data                       | `Button` with a refresh `icon` and `purpose="utility"`                                                   |
+| print the page                     | `usePrint` with a `utility` `Button`                                                                     |
+| download a file                    | `DownloadButton`                                                                                         |
+| export in several formats          | `ExportMenu`                                                                                             |
+| share a link                       | `useShare` with a `utility` `Button` or menu item                                                        |
+| copy a value                       | `CopyButton`, or `useCopy` from a menu item                                                              |
+| switch something on and off        | `ToggleButton`, or `Switch` in a form                                                                    |
+| search as the user types           | `SearchInput`                                                                                            |
+| enter a password                   | `PasswordInput`                                                                                          |
+| show that a load failed            | `ErrorState`                                                                                             |
+| show that something is loading     | `LoadingState`                                                                                           |
+| ask "are you sure?" before a step  | `ConfirmDialog`                                                                                          |
+| guard unsaved changes              | `UnsavedChangesGuard`                                                                                    |
+| step through periods (month, week) | `PeriodNavigator`                                                                                        |
+| link to another site               | `ExternalLink`                                                                                           |
+| skip to the main content           | `SkipLink`                                                                                               |
+| keep page actions tidy on a phone  | `PageActions`                                                                                            |
+| show something only when printing  | `PrintOnly`, or `ScreenOnly` for screen only                                                             |
 
 ## Rules
 
@@ -85,19 +85,20 @@ Each line starts with the components it describes.
 
 ### actions
 
-- `Button`: a labelled action; set `purpose` and `type`.
+- `Button`: a labelled action; set `purpose` and `type`. `icon` adds an icon before the label, and `icon` alone uses the purpose's default icon (`back`, `retry`, `dismiss` and the other purposes `IconButton` has icons for).
 - `ButtonGroup`: buttons that belong together.
 - `IconButton`: an icon-only action; always pass an accessible `label`.
 - `FloatingActionButton`: the main action of a page as an icon button fixed to a viewport corner; pass `label` and `placement`.
 - `ExpandToggle`: a chevron button with `aria-expanded` that shows and hides content elsewhere; pass `controls`.
-- `CopyButton`: an icon button that copies `value` to the clipboard and announces the result; pass a specific `label` such as "Copy link".
-- `PrintButton`: prints the page with `window.print()`; `onBeforePrint` can load content first. A `utility` action.
+- `useGoBack`, `usePrint`, `useShare`, `useCopy`, `useDownload`: the intent behaviours as hooks, for a `Button`, a menu item or a dock entry. `useShare`, `useCopy` and `useDownload` return `liveRegion`; render it once.
+- `CopyButton`: copies `value` to the clipboard and announces the result; icon-only unless `iconOnly={false}`. Pass a specific `label` such as "Copy link".
+- `PrintButton`: deprecated, use `usePrint`. Prints the page with `window.print()`; `onBeforePrint` can load content first. A `utility` action.
 - `DownloadButton`: saves a file; `href` for an existing file, or `getFile` returning a `Blob` plus `filename` for one the app builds (shows loading, reports `onDownloadResult`).
 - `ExportMenu`: a menu button with one item per file format (`formats` with `label`, `filename`, `getFile`).
-- `ShareButton`: opens the share sheet with `url`, or copies the link where the browser has none.
-- `RefreshButton`, `RetryButton`: reload data; `isLoading` disables them and shows a spinner. Use `RetryButton` after a failure, not an error-coloured button.
-- `BackButton`: returns in history; `onBack`, `onNoHistory`. Use `BackLink` when the parent route is known.
-- `CloseButton`: the icon-only dismiss button for panels, dialogs and alerts.
+- `ShareButton`: deprecated, use `useShare`. Opens the share sheet with `url`, or copies the link where the browser has none.
+- `RefreshButton`, `RetryButton`: deprecated, use `Button` with `icon` and `purpose="retry"`. Reload data; `isLoading` disables them and shows a spinner. Retry after a failure with the `retry` purpose, not an error-coloured button.
+- `BackButton`: deprecated, use `useGoBack`. Returns in history; `onBack`, `onNoHistory`. Use `BackLink` when the parent route is known.
+- `CloseButton`: deprecated, use `IconButton` with `purpose="dismiss"`. The icon-only dismiss button for panels, dialogs and alerts.
 - `ToggleButton`: a two-state icon button (`pressed`, `onPressedChange`, optional `pressedIcon`). Name the thing, not the state.
 - `ButtonSizeProvider`: sets the size of every button inside it.
 
@@ -124,7 +125,7 @@ Each line starts with the components it describes.
 - `StepList`: an ordered list of steps with a `pending`, `active`, `done` or `failed` status each; `labels` translates the status words.
 - `Tooltip`: a short hint for a control.
 - `ConfirmDeletePanel`: inline confirmation before a destructive action.
-- `ErrorState`: an error message for a region that failed to load, with a `RetryButton` when `onRetry` is given.
+- `ErrorState`: an error message for a region that failed to load, with a retry button when `onRetry` is given.
 - `LoadingState`: a spinner or skeleton for a loading region, with a hidden `label` in a status region.
 - `EmptyState`: what to show when a list or page has no data yet.
 

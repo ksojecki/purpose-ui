@@ -17,6 +17,12 @@ Set `purpose` to say what the button does. The purpose picks the colour and weig
 
 Keep to one solid primary button (`save`, `confirm` or `proceed`) per page header, form or dialog.
 
+## Icon
+
+`icon` adds an icon before the label, hidden from screen readers. Write `icon` alone to use the purpose's own icon, the one [IconButton](../icon-button/) shows: `save`, `cancel`, `delete`, `create`, `edit`, `confirm`, `proceed`, `back`, `dismiss` and `retry` have one. Pass an element for any other purpose. A loading button shows the spinner in place of the icon.
+
+<Example name="button/icon" />
+
 ## Emphasis
 
 `emphasis` sets how loud a button is without changing its colour. `high` is solid, `normal` is soft and `low` has no fill and draws its text in the role's `ink` colour, with the soft tint on hover. Use `low` for a secondary action next to a solid one. A ghost purpose such as `dismiss` has no fill, so `emphasis` leaves it as it is.

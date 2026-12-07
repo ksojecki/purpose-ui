@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef } from 'react';
 import type { ReactNode, RefObject } from 'react';
-import { CloseButton } from '../../actions/CloseButton';
+import { IconButton } from '../../actions/IconButton';
 import { joinClassNames } from '../../internal/classNames';
 import { Heading } from '../../typography/Heading';
 
@@ -24,6 +24,11 @@ export type ModalWindowProps = {
   children: ReactNode;
   title: string;
   onClose?: () => void;
+  /**
+   * Accessible name and tooltip of the close button.
+   *
+   * @default 'Close'
+   */
   closeLabel?: string;
   /**
    * Dialog width. Default `lg`.
@@ -166,15 +171,16 @@ export const ModalWindow = ({
   children,
   title,
   onClose,
-  closeLabel,
+  closeLabel = 'Close',
   size = 'lg',
 }: ModalWindowProps) => (
   <NativeDialog api={api} onClose={onClose} size={size} title={title}>
     <div className="py-4">{children}</div>
     <form method="dialog" className="modal-action">
-      <CloseButton
+      <IconButton
         className="absolute right-4 top-4 rounded-full"
         label={closeLabel}
+        purpose="dismiss"
         size="sm"
         type="submit"
       />

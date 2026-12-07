@@ -1,6 +1,6 @@
 ---
 title: CopyButton
-description: An icon button that copies a value to the clipboard.
+description: A button that copies a value to the clipboard.
 group: actions
 components: [CopyButton]
 ---
@@ -8,6 +8,8 @@ components: [CopyButton]
 Pass the text to copy as `value` and name what it copies in `label`, such as "Copy share link". After a click the icon turns into a check for two seconds, and screen readers hear "Copied" from a status message next to the button. The button keeps its name, so focus does not jump.
 
 <Example name="copy-button/basic" />
+
+It is icon-only by default. Set `iconOnly={false}` to show `label` beside the icon. Without `purpose` it is a ghost button. To copy from a menu item or another control, use [useCopy](../action-hooks/).
 
 ## Failures and toasts
 

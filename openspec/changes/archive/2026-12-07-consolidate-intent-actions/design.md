@@ -27,15 +27,19 @@ Current state, from the source:
 
 **`icon` on `Button`, with `true` for the purpose default.** It reuses `PURPOSE_ICONS`, so `Button` and `IconButton` show the same icon per purpose. The type allows `true` only for `DefaultIconPurpose`, as `IconButton` does today. Alternative: a separate `IntentButton` export. Rejected: it would be a tenth button with the same props as `Button`. Alternative: icons only as children. Rejected: callers would have to know the right icon and the RTL mirror rule.
 
-**Hooks return a live region element.** Each hook owns its announcement, so callers cannot forget it. The element is a visually hidden `role="status"` span; the caller renders it once next to the trigger. Alternative: return only the message string. Rejected: every caller would rebuild the same region. Alternative: announce through `ToastProvider`. Rejected: it would make the hooks depend on a provider, and the result callbacks already let apps add a toast.
+**Hooks that announce return a live region element.** `useShare`, `useCopy` and `useDownload` announce a result; `useGoBack` and `usePrint` have nothing to announce, so `useGoBack` returns the go-back function and `usePrint` returns `run` and `isPending`. Each hook owns its announcement, so callers cannot forget it. The element is a visually hidden `role="status"` span; the caller renders it once next to the trigger. Alternative: return only the message string. Rejected: every caller would rebuild the same region. Alternative: announce through `ToastProvider`. Rejected: it would make the hooks depend on a provider, and the result callbacks already let apps add a toast.
 
 **Hooks live in `actions/`, next to the components that use them** (`useShare.ts`, `useCopy.ts` …). `internal/saveBlob`, `internal/clipboard` and `internal/useLiveStatus` stay internal and move under the hooks without change.
 
-**`CopyButton` moves to `IntentButton`.** Its `purpose` prop goes away (it becomes `utility`, as Share and Download are). This is the one prop removal in the change; it is kept accepted at runtime and typed `@deprecated` for this release so it does not break callers.
+**`CopyButton` moves to `IntentButton` and keeps its look.** It stays icon-only and ghost by default (`purpose` falls back to `dismiss`, as `IconButton` does), so existing callers see no change. `purpose` stays a supported prop; `iconOnly={false}` shows the label.
 
 **`IntentButton` stays internal** and becomes `Button` with `icon`; the three remaining composites and the deprecated wrappers render through it until removal.
 
-**Deprecated pages** collapse into one docs page, "Intent actions", with a table: intent, replacement code, hook. Each old page id redirects to an anchor on it, so links from older releases still resolve. `coverage.spec.ts` keeps listing the deprecated components on that page.
+**Deprecated pages stay.** The docs have no redirects, so the six pages keep their paths and open with a deprecation line that links to a new "Action hooks" page. That page documents the hooks, `Button` `icon` and a before/after table for each deprecated component. A component page may now list no components, so the hooks page has no props table.
+
+**The live region alternates from the second message.** `useLiveStatus` now leaves the first message as written and adds the no-break space from the second repeat, as `CopyButton` did; `CopyButton` also empties the region when its result clears.
+
+**`ButtonProps` is a type alias**, an intersection with a union of `{ icon?: ReactElement; purpose?: ActionPurpose }` and `{ icon: true; purpose: DefaultIconPurpose }`. It lists `ButtonHTMLAttributes` directly so the docs props table still names `<button>`.
 
 ## Risks / Trade-offs
 

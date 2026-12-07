@@ -15,6 +15,9 @@ function propsHeadingId(name: string) {
 
 /** Contents entries for the props part, which is rendered here rather than in the MDX page. */
 export function propsHeadings(components: string[]): DocsHeading[] {
+  if (components.length === 0) {
+    return [];
+  }
   return [
     { depth: 2, id: 'props', text: 'Props' },
     ...(components.length > 1
@@ -25,7 +28,11 @@ export function propsHeadings(components: string[]): DocsHeading[] {
 
 export function ComponentView({ page }: { page: ComponentPage }) {
   const groupLabel = GROUPS.find((group) => group.id === page.group)?.label;
-  const sourceUrl = `${REPOSITORY_URL}/blob/main/${componentDoc(page.components[0]).file}`;
+  const [mainComponent] = page.components;
+  const sourceUrl =
+    mainComponent === undefined
+      ? undefined
+      : `${REPOSITORY_URL}/blob/main/${componentDoc(mainComponent).file}`;
   const groupPath = `${COMPONENTS_PATH}#${page.group}`;
 
   return (
@@ -46,21 +53,23 @@ export function ComponentView({ page }: { page: ComponentPage }) {
       headings={[...page.headings, ...propsHeadings(page.components)]}
     >
       <MdxBody Content={page.Content} />
-      <section aria-labelledby="props" className="flex flex-col gap-4">
-        <Heading id="props" level={2}>
-          Props
-        </Heading>
-        {page.components.map((name) => (
-          <div className="flex flex-col gap-4" key={name}>
-            {page.components.length > 1 ? (
-              <Heading id={propsHeadingId(name)} level={3}>
-                {name}
-              </Heading>
-            ) : null}
-            <PropsTable of={name} />
-          </div>
-        ))}
-      </section>
+      {page.components.length > 0 ? (
+        <section aria-labelledby="props" className="flex flex-col gap-4">
+          <Heading id="props" level={2}>
+            Props
+          </Heading>
+          {page.components.map((name) => (
+            <div className="flex flex-col gap-4" key={name}>
+              {page.components.length > 1 ? (
+                <Heading id={propsHeadingId(name)} level={3}>
+                  {name}
+                </Heading>
+              ) : null}
+              <PropsTable of={name} />
+            </div>
+          ))}
+        </section>
+      ) : null}
     </DocsArticle>
   );
 }

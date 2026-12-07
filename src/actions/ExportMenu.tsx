@@ -1,18 +1,13 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, type KeyboardEvent } from 'react';
 import { Dropdown } from '../navigation/Dropdown';
 import { Menu, MenuButton, MenuItem } from '../navigation/Menu';
 import { TbFileExport } from '../icons';
-import { saveGeneratedFile, type DownloadResult } from '../internal/saveBlob';
-import { useLiveStatus } from '../internal/useLiveStatus';
 import type { ButtonProps } from './Button';
+import { useDownload, type DownloadResult, type GeneratedFile } from './useDownload';
 
-export interface ExportFormat {
+export interface ExportFormat extends GeneratedFile {
   /** Menu text, such as "CSV". */
   label: string;
-  /** Name the file is saved under. */
-  filename: string;
-  /** Builds the file in this format. */
-  getFile: () => Promise<Blob>;
 }
 
 export interface ExportMenuProps extends Pick<ButtonProps, 'className' | 'disabled' | 'size'> {
@@ -80,17 +75,12 @@ export function ExportMenu({
   savedLabel = 'Export complete',
   size,
 }: ExportMenuProps) {
-  const [exporting, setExporting] = useState(false);
-  const { status, announce } = useLiveStatus();
+  const download = useDownload<ExportFormat>({
+    failedLabel,
+    onDownloadResult: onExportResult,
+    savedLabel,
+  });
   const menuRef = useRef<HTMLDivElement>(null);
-
-  async function exportFormat(format: ExportFormat) {
-    setExporting(true);
-    const result = await saveGeneratedFile(format.getFile, format.filename);
-    setExporting(false);
-    announce(result === 'saved' ? savedLabel : failedLabel);
-    onExportResult?.(result, format);
-  }
 
   function focusFirstFormat(open: boolean) {
     if (open) {
@@ -121,7 +111,7 @@ export function ExportMenu({
         align={align}
         className={className}
         closeOnSelect
-        disabled={disabled || exporting}
+        disabled={disabled || download.isPending}
         onOpenChange={focusFirstFormat}
         trigger={
           <>
@@ -139,13 +129,13 @@ export function ExportMenu({
           <Menu>
             {formats.map((format) => (
               <MenuItem key={format.label}>
-                <MenuButton onClick={() => void exportFormat(format)}>{format.label}</MenuButton>
+                <MenuButton onClick={() => void download.run(format)}>{format.label}</MenuButton>
               </MenuItem>
             ))}
           </Menu>
         </div>
       </Dropdown>
-      <output className="sr-only">{status}</output>
+      {download.liveRegion}
     </span>
   );
 }

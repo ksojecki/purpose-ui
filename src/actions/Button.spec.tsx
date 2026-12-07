@@ -127,3 +127,62 @@ describe('Button toggle purpose', () => {
     );
   });
 });
+
+describe('Button icon', () => {
+  it('shows the purpose default icon before the label, hidden from assistive tech', () => {
+    render(
+      <Button icon purpose="retry">
+        Try again
+      </Button>,
+    );
+
+    const button = screen.getByRole('button', { name: 'Try again' });
+    const icon = button.querySelector('svg');
+    expect(icon).not.toBeNull();
+    expect(icon?.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(button.firstElementChild).toContainElement(icon);
+  });
+
+  it('mirrors a directional default icon in right-to-left text', () => {
+    render(
+      <Button icon purpose="back">
+        Back
+      </Button>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Back' }).querySelector('svg')).toHaveClass(
+      'rtl:-scale-x-100',
+    );
+  });
+
+  it('renders an icon element of its own', () => {
+    render(
+      <Button icon={<svg data-testid="own-icon" />} purpose="utility">
+        Export
+      </Button>,
+    );
+
+    expect(screen.getByTestId('own-icon').closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('shows the spinner instead of the icon while loading', () => {
+    render(
+      <Button icon isLoading purpose="retry">
+        Try again
+      </Button>,
+    );
+
+    const button = screen.getByRole('button', { name: 'Try again' });
+    expect(button).toBeDisabled();
+    expect(button.querySelector('[aria-hidden="true"] svg')).toBeNull();
+  });
+
+  it('accepts the default icon only for purposes that have one', () => {
+    expectTypeOf<{ children: string; icon: true; purpose: 'retry' }>().toExtend<ButtonProps>();
+    expectTypeOf<{
+      children: string;
+      icon: true;
+      purpose: 'utility';
+    }>().not.toExtend<ButtonProps>();
+  });
+});

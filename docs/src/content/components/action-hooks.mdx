@@ -1,0 +1,41 @@
+---
+title: Action hooks
+description: Go back, print, share, copy and download from any button, menu item or dock entry.
+group: actions
+components: []
+---
+
+The intent buttons tie one behaviour to one look. The hooks keep the behaviour and leave the look to you, so the same share or download works from a `Button`, a `MenuButton` or a `Dock` entry. Import them from `@ksojecki/purpose-ui/actions`.
+
+| Hook          | `run`                        | Announces | Replaces                        |
+| ------------- | ---------------------------- | --------- | ------------------------------- |
+| `useGoBack`   | the returned function itself | no        | `BackButton`                    |
+| `usePrint`    | `run()`                      | no        | `PrintButton`                   |
+| `useShare`    | `run({ url, title, text })`  | yes       | `ShareButton`                   |
+| `useCopy`     | `run(value)`                 | yes       | `CopyButton` outside a button   |
+| `useDownload` | `run({ filename, getFile })` | yes       | `DownloadButton` with `getFile` |
+
+## On a button
+
+`Button` takes an `icon`. Write `icon` alone to use the purpose's own icon, as `IconButton` does: `back` gets an arrow that mirrors in right-to-left text and `retry` a refresh arrow. Pass an element for a purpose without one, such as `utility`. `isLoading` from `isPending` swaps the icon for a spinner.
+
+<Example name="action-hooks/buttons" />
+
+## In a menu
+
+`useShare`, `useCopy` and `useDownload` return `liveRegion`, a hidden status message that tells screen readers the result. Render it once, outside the menu, so it stays in the page after the menu closes. Each hook takes the same labels and result callbacks as the button it replaces.
+
+<Example name="action-hooks/menu" />
+
+## Replacing the deprecated buttons
+
+`BackButton`, `CloseButton`, `PrintButton`, `RefreshButton`, `RetryButton` and `ShareButton` still work in 0.20 and are removed in the next breaking release.
+
+| Before                               | After                                                                              |
+| ------------------------------------ | ---------------------------------------------------------------------------------- |
+| `<CloseButton />`                    | `<IconButton label="Close" purpose="dismiss" />`                                   |
+| `<RetryButton onClick={reload} />`   | `<Button icon onClick={reload} purpose="retry">Retry</Button>`                     |
+| `<RefreshButton onClick={reload} />` | `<Button icon={<TbRefresh />} onClick={reload} purpose="utility">Refresh</Button>` |
+| `<BackButton />`                     | `useGoBack()` with `<Button icon purpose="back">`                                  |
+| `<PrintButton />`                    | `usePrint()` with a `utility` `Button`                                             |
+| `<ShareButton url={url} />`          | `useShare()` with a `utility` `Button`                                             |

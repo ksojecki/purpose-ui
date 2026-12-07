@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { RetryButton } from '../actions/RetryButton';
+import { Button } from '../actions/Button';
 import { Alert } from './Alert';
 
 export interface ErrorStateProps {
@@ -28,7 +28,7 @@ export interface ErrorStateProps {
 
 /**
  * Tells the user a region failed to load and offers to try again. An error alert, announced when it appears,
- * with a `RetryButton` when `onRetry` is given.
+ * with a retry button when `onRetry` is given.
  *
  * @example
  * ```tsx
@@ -42,13 +42,15 @@ export function ErrorState({
   message = 'Something went wrong.',
   onRetry,
   retrying = false,
-  retryLabel,
+  retryLabel = 'Retry',
 }: ErrorStateProps) {
   return (
     <Alert className={className} emphasis="normal" purpose="error">
       <span>{message}</span>
       {onRetry ? (
-        <RetryButton isLoading={retrying} label={retryLabel} onClick={onRetry} size="sm" />
+        <Button icon isLoading={retrying} onClick={onRetry} purpose="retry" size="sm">
+          {retryLabel}
+        </Button>
       ) : null}
     </Alert>
   );

@@ -5,7 +5,7 @@ group: feedback
 components: [ErrorState]
 ---
 
-`ErrorState` is an error [Alert](../alert/) with `message` and, when you pass `onRetry`, a [RetryButton](../refresh-button/). Screen readers hear the message as soon as it appears. Without `onRetry` no button renders. While `retrying` is true the button shows loading and is disabled.
+`ErrorState` is an error [Alert](../alert/) with `message` and, when you pass `onRetry`, a [Button](../button/) with `purpose="retry"`. Screen readers hear the message as soon as it appears. Without `onRetry` no button renders. While `retrying` is true the button shows loading and is disabled.
 
 <Example name="error-state/basic" />
 

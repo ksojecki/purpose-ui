@@ -16,7 +16,7 @@
 
 ### Requirement: Intent behaviour is available as hooks
 
-The package SHALL export `useGoBack`, `usePrint`, `useShare`, `useCopy` and `useDownload` from `@ksojecki/purpose-ui/actions`. Each SHALL return a `run` function, an `isPending` flag, the last result, and a live region element that announces the result politely when rendered.
+The package SHALL export `useGoBack`, `usePrint`, `useShare`, `useCopy` and `useDownload` from `@ksojecki/purpose-ui/actions`. `useGoBack` SHALL return the function that goes back. `usePrint` SHALL return `run` and `isPending`. `useShare`, `useCopy` and `useDownload` SHALL return `run`, `isPending`, the last result, and a live region element that announces the result politely when rendered.
 
 #### Scenario: Share from a menu item
 
@@ -50,7 +50,7 @@ Each hook SHALL behave as the matching button does in 0.19: `useGoBack` falls ba
 
 ### Requirement: CopyButton copies a value
 
-`CopyButton` SHALL write `value` to the clipboard with `navigator.clipboard.writeText` through `useCopy` and call `onCopyResult` with `copied` or `failed`. It SHALL take the props the other intent actions take (`iconOnly`, `size`, `emphasis`, `label`) instead of `IconButton`'s. Without `iconOnly` it SHALL show the label beside the icon.
+`CopyButton` SHALL write `value` to the clipboard with `navigator.clipboard.writeText` through `useCopy` and call `onCopyResult` with `copied` or `failed`. It SHALL take the props the other intent actions take (`iconOnly`, `size`, `emphasis`, `label`) and keep `purpose`. It SHALL stay icon-only and ghost by default, and show the label beside the icon when `iconOnly` is `false`.
 
 #### Scenario: Successful copy
 
@@ -69,5 +69,5 @@ Each hook SHALL behave as the matching button does in 0.19: `useGoBack` falls ba
 
 #### Scenario: Visible label
 
-- **WHEN** an app renders `<CopyButton label="Copy code" value={code} />`
+- **WHEN** an app renders `<CopyButton iconOnly={false} label="Copy code" value={code} />`
 - **THEN** the button shows the copy icon and "Copy code"

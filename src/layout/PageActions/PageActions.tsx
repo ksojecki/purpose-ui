@@ -4,7 +4,7 @@ import { resolveButtonStyle, type ButtonStyleOptions } from '../../internal/butt
 import { PageActionsRow, type PageActionEntry } from './PageActionsRow';
 
 export interface PageActionsItemProps {
-  /** One action: a button, link or `PrintButton`. */
+  /** One action: a button or a link. */
   children: ReactNode;
   /**
    * Keeps this action visible when the row runs out of room. Without a marked item, the first action is primary.
@@ -81,7 +81,7 @@ function countSolidPrimaryActions(entries: PageActionEntry[]): number {
  *   actions={
  *     <PageActions>
  *       <Button purpose="save">Save</Button>
- *       <PrintButton />
+ *       <Button purpose="utility">Print</Button>
  *       <Button purpose="delete">Delete</Button>
  *     </PageActions>
  *   }

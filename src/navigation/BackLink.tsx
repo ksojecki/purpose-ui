@@ -16,7 +16,7 @@ export interface BackLinkProps extends Omit<
 
 /**
  * Link to the parent page as a `back` button with an arrow that mirrors in right-to-left text.
- * Use it when the route is known, and `BackButton` to return to wherever the user came from.
+ * Use it when the route is known, and `useGoBack` to return to wherever the user came from.
  *
  * @example
  * ```tsx
