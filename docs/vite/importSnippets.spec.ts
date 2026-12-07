@@ -15,4 +15,16 @@ describe('importSnippets', () => {
   it('skips pages without a group', () => {
     expect(readImportFrontmatter('---\ntitle: X\n---\n')).toBeUndefined();
   });
+
+  it('uses imports over components, for pages without props tables', () => {
+    const mdx = '---\ngroup: actions\ncomponents: []\nimports: [useCopy, useShare]\n---\n';
+    expect(readImportFrontmatter(mdx)).toEqual({
+      components: ['useCopy', 'useShare'],
+      group: 'actions',
+    });
+  });
+
+  it('gives no import line for a page with no names', () => {
+    expect(readImportFrontmatter('---\ngroup: actions\ncomponents: []\n---\n')).toBeUndefined();
+  });
 });

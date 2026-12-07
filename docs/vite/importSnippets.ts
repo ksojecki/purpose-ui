@@ -11,13 +11,26 @@ interface ImportFrontmatter {
   group: string;
 }
 
+function namesOf(list: string | undefined) {
+  return (list ?? '')
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Names for the page's import line: `imports` when the page sets it, such as hooks that have no props table,
+ * otherwise `components`. A page with no names gets no import line.
+ */
 export function readImportFrontmatter(mdx: string): ImportFrontmatter | undefined {
+  const imports = /^imports:\s*\[(.*)\]\s*$/m.exec(mdx)?.[1];
   const components = /^components:\s*\[(.*)\]\s*$/m.exec(mdx)?.[1];
   const group = /^group:\s*(\S+)\s*$/m.exec(mdx)?.[1];
-  if (components === undefined || group === undefined) {
+  const names = namesOf(imports ?? components);
+  if (names.length === 0 || group === undefined) {
     return undefined;
   }
-  return { components: components.split(',').map((name) => name.trim()), group };
+  return { components: names, group };
 }
 
 export function importStatement({ components, group }: ImportFrontmatter) {

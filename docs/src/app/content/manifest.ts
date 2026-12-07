@@ -24,6 +24,8 @@ interface ComponentFrontmatter {
   components: string[];
   description: string;
   group: GroupId;
+  /** Names for the page's import line when they differ from `components`, such as hooks. */
+  imports?: string[];
   /** Second navigation level inside the group; one of the group's `SUBGROUPS`. */
   subgroup?: string;
   title: string;
