@@ -5,10 +5,12 @@
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Make the primitive/composite/pattern split visible in navigation and on each page.
 - Keep the split checked so it cannot drift from the code.
 
 **Non-Goals:**
+
 - Moving files, changing exports or adding a `patterns` subpath.
 - Resolving the `actions → navigation` and `forms → navigation` imports.
 - Reworking the Forms subgroups.
@@ -20,11 +22,13 @@
 **Forms keeps subgroups in the sidebar.** Three levels (group, subgroup, tier) is too deep for a 30-item list. Forms pages still carry a tier, shown on the page and in the index. Alternative: tier headings in Forms and subgroups dropped. Open to revision; it is a change in `DocsNav` only.
 
 **Definitions** (written in `docs/AGENTS.md` and the Components guide):
+
 - `primitive`: one element or one small group of native elements; imports no other library component.
 - `composite`: assembles primitives from one domain and owns behaviour (state, async, focus, announcements).
 - `pattern`: a ready-made fragment of a page or flow, joining components from more than one group.
 
 **Initial assignment**, from the current imports:
+
 - actions: primitive: Button, ButtonGroup, IconButton, FloatingActionButton, ToggleButton, ExpandToggle; composite: BackButton, CloseButton, CopyButton, DownloadButton, ExportMenu, PrintButton, RefreshButton, RetryButton, ShareButton.
 - data: primitive: Amount, Avatar, Delta, DescriptionList, Legend, Metric, Table, Timeline; composite: DataTable.
 - feedback: primitive: Alert, Badge, Progress, Skeleton, Spinner, Status, StepList, Tooltip; composite: Toast, ToastProvider; pattern: ConfirmDeletePanel, EmptyState, ErrorState, LoadingState.
