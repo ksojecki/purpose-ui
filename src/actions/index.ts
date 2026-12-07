@@ -19,3 +19,8 @@ export * from './BackButton';
 export * from './CloseButton';
 export * from './ToggleButton';
 export * from '../internal/purpose';
+export * from './useCopy';
+export * from './useDownload';
+export * from './useGoBack';
+export * from './usePrint';
+export * from './useShare';

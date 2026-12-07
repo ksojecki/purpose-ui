@@ -14,6 +14,8 @@ export interface RetryButtonProps extends IntentActionProps {
  * Tries again after a failure. A `retry` action with a refresh icon, neutral rather than error, because recovering is not destructive.
  * While `isLoading` it is disabled and shows a spinner.
  *
+ * @deprecated Use `<Button icon purpose="retry">Retry</Button>`. This component is removed in the next breaking release.
+ *
  * @example
  * ```tsx
  * <RetryButton isLoading={isRetrying} onClick={reload} />

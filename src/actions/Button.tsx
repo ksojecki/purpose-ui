@@ -1,5 +1,6 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactElement, ReactNode } from 'react';
 import type { ActionPurpose } from '../internal/purpose';
+import { purposeIcon, type DefaultIconPurpose } from '../internal/purposeIcons';
 import {
   ButtonSizeContext,
   resolveButtonStyle,
@@ -12,14 +13,12 @@ import { StyledButton } from '../internal/StyledButton';
 export type { ButtonEmphasis, ButtonSize } from '../internal/buttonStyle';
 export { useButtonSize } from '../internal/buttonStyle';
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonOwnProps {
   children: ReactNode;
   /** @default false */
   fullWidth?: boolean;
   /** @default false */
   isLoading?: boolean;
-  /** Semantic action meaning. The colour comes from it. */
-  purpose?: ActionPurpose;
   /** How loud the action is, in the colour of its purpose. Without it the purpose's own weight applies. */
   emphasis?: ButtonEmphasis;
   /**
@@ -30,6 +29,26 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Square icon-only button. */
   square?: boolean;
 }
+
+/** An icon of your own, before the label. */
+interface ButtonWithIconElement {
+  /** Icon before the label, hidden from assistive technology. `true` uses the purpose's default icon. */
+  icon?: ReactElement;
+  /** Semantic action meaning. The colour comes from it. */
+  purpose?: ActionPurpose;
+}
+
+/** The purpose's default icon, the same one `IconButton` shows. */
+interface ButtonWithPurposeIcon {
+  /** Icon before the label, hidden from assistive technology. `true` uses the purpose's default icon. */
+  icon: true;
+  /** Semantic action meaning. The colour and, with `icon`, the icon come from it. */
+  purpose: DefaultIconPurpose;
+}
+
+export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
+  ButtonOwnProps &
+  (ButtonWithIconElement | ButtonWithPurposeIcon);
 
 export interface ButtonClassOptions {
   className?: string;
@@ -86,6 +105,9 @@ export function buttonClassName({
  * <Button isLoading purpose="save">
  *   Saving
  * </Button>
+ * <Button icon purpose="retry" onClick={reload}>
+ *   Try again
+ * </Button>
  * <Button emphasis="low" purpose="create">
  *   Add another
  * </Button>
@@ -96,7 +118,33 @@ export function buttonClassName({
  *
  * @intent button, action, submit, save, cancel, confirm, delete, create
  */
-export const Button = ({ emphasis, pressed, purpose, ...props }: ButtonProps) => {
+export const Button = ({ children, emphasis, icon, pressed, purpose, ...props }: ButtonProps) => {
   const { tone, look } = resolveButtonStyle({ emphasis, pressed, purpose });
-  return <StyledButton {...props} look={look} pressed={pressed} tone={tone} />;
+  return (
+    <StyledButton {...props} look={look} pressed={pressed} tone={tone}>
+      <ButtonIcon icon={icon} isLoading={props.isLoading ?? false} purpose={purpose} />
+      {children}
+    </StyledButton>
+  );
 };
+
+/** The icon is decoration: the label names the button. A loading button shows the spinner instead. */
+function ButtonIcon({
+  icon,
+  isLoading,
+  purpose,
+}: {
+  icon: ReactElement | true | undefined;
+  isLoading: boolean;
+  purpose: ActionPurpose | undefined;
+}) {
+  if (icon === undefined || isLoading) {
+    return null;
+  }
+  const element = icon === true ? purposeIcon(purpose) : icon;
+  return (
+    <span aria-hidden="true" className="contents">
+      {element}
+    </span>
+  );
+}

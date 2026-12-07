@@ -1,44 +1,27 @@
-import { useEffect, useState, type ButtonHTMLAttributes } from 'react';
-import { IconButton, type IconButtonSize } from './IconButton';
 import { TbCheck, TbCopy, TbX } from '../icons';
-import { writeClipboard, type ClipboardResult } from '../internal/clipboard';
+import { IntentButton, type IntentActionProps } from '../internal/IntentButton';
 import type { ActionPurpose } from '../internal/purpose';
+import { useCopy, type UseCopyOptions } from './useCopy';
 
-export type CopyResult = ClipboardResult;
-
-export interface CopyButtonProps extends Omit<
-  ButtonHTMLAttributes<HTMLButtonElement>,
-  'children' | 'onClick' | 'type' | 'value'
-> {
+export interface CopyButtonProps
+  extends Omit<IntentActionProps, 'isLoading' | 'onClick'>, UseCopyOptions {
   /** Text written to the clipboard. */
   value: string;
   /**
-   * Accessible name and tooltip, such as "Copy link".
+   * Accessible name and tooltip, such as "Copy link", and the visible text when `iconOnly` is `false`.
    *
    * @default 'Copy'
    */
   label?: string;
   /**
-   * Announced after a successful copy.
+   * Show only the icon. `label` still names the button and shows as its tooltip.
    *
-   * @default 'Copied'
+   * @default true
    */
-  copiedLabel?: string;
-  /**
-   * Announced when the clipboard is unavailable or refuses the write.
-   *
-   * @default 'Copying failed'
-   */
-  failedLabel?: string;
-  /** Called after each attempt, for example to show a toast. */
-  onCopyResult?: (result: CopyResult) => void;
+  iconOnly?: boolean;
   /** Semantic action meaning, as on `IconButton`. Without it the button is a ghost button. */
   purpose?: ActionPurpose;
-  /** Button size. */
-  size?: IconButtonSize;
 }
-
-const RESET_MS = 2000;
 
 // The result icon replaces the copy icon, so it mounts fresh and pops in when the result appears.
 const RESULT_ICONS = {
@@ -47,54 +30,43 @@ const RESULT_ICONS = {
 };
 
 /**
- * Icon button that copies `value` to the clipboard and confirms the result for two seconds.
+ * Copies `value` to the clipboard and confirms the result for two seconds. Icon-only unless `iconOnly` is `false`.
+ * To copy from a menu item or another control, use `useCopy`.
  *
  * @example
  * ```tsx
  * <CopyButton label="Copy link" value={shareUrl} />
+ * <CopyButton iconOnly={false} label="Copy code" value={code} />
  * ```
  *
  * @intent copy, clipboard
  */
 export function CopyButton({
-  value,
+  copiedLabel,
+  failedLabel,
+  iconOnly = true,
   label = 'Copy',
-  copiedLabel = 'Copied',
-  failedLabel = 'Copying failed',
   onCopyResult,
-  ...rest
+  purpose,
+  value,
+  ...props
 }: CopyButtonProps) {
-  const [result, setResult] = useState<{ value: CopyResult; attempt: number }>();
-
-  useEffect(() => {
-    if (!result) {
-      return undefined;
-    }
-    const timer = setTimeout(() => setResult(undefined), RESET_MS);
-    return () => clearTimeout(timer);
-  }, [result]);
-
-  const copy = async () => {
-    const next = await writeClipboard(value);
-    // A new object restarts the reset timer on repeated clicks.
-    setResult((previous) => ({ value: next, attempt: (previous?.attempt ?? 0) + 1 }));
-    onCopyResult?.(next);
-  };
-
-  const message = result ? { copied: copiedLabel, failed: failedLabel }[result.value] : '';
-  // Screen readers only announce a changed live region, so a repeated result alternates a trailing no-break space.
-  const status = result && result.attempt % 2 === 0 ? `${message}\u00A0` : message;
+  const copy = useCopy({ copiedLabel, failedLabel, onCopyResult });
 
   return (
     <span className="relative inline-flex">
-      <IconButton
-        {...rest}
-        icon={result ? RESULT_ICONS[result.value] : <TbCopy />}
+      <IntentButton
+        {...props}
+        icon={copy.result ? RESULT_ICONS[copy.result] : <TbCopy />}
+        iconOnly={iconOnly}
         label={label}
-        onClick={() => void copy()}
-        type="button"
+        onClick={() => void copy.run(value)}
+        // Without a purpose it keeps the ghost look of an icon-only `IconButton`.
+        purpose={purpose ?? 'dismiss'}
       />
-      <output className="sr-only">{status}</output>
+      {copy.liveRegion}
     </span>
   );
 }
+
+export type { CopyResult } from './useCopy';

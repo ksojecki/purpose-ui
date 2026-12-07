@@ -14,6 +14,8 @@ export interface RefreshButtonProps extends IntentActionProps {
  * Reloads data the user can already see. A `utility` action with a refresh icon. While `isLoading` it is disabled and shows a spinner.
  * Use `RetryButton` to recover from a failure.
  *
+ * @deprecated Use `<Button icon={<TbRefresh />} purpose="utility">Refresh</Button>`. This component is removed in the next breaking release.
+ *
  * @example
  * ```tsx
  * <RefreshButton isLoading={isFetching} onClick={refetch} />

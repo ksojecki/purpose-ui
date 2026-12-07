@@ -5,6 +5,8 @@ group: actions
 components: [ShareButton]
 ---
 
+Deprecated in 0.20 and removed in the next breaking release. Use [useShare](../action-hooks/) with a `Button`, which also works from a menu item.
+
 `ShareButton` calls `navigator.share` with `url`, `title` and `text` where the browser has it, which covers most phones. Elsewhere it copies `url` to the clipboard and announces `copiedLabel` in a status region.
 
 <Example name="share-button/basic" />

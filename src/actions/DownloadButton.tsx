@@ -1,11 +1,7 @@
-import { useState } from 'react';
 import { buttonClassName, useButtonSize, type ButtonProps } from './Button';
 import { TbDownload } from '../icons';
 import { IntentButton } from '../internal/IntentButton';
-import { saveGeneratedFile, type DownloadResult } from '../internal/saveBlob';
-import { useLiveStatus } from '../internal/useLiveStatus';
-
-export type { DownloadResult };
+import { useDownload, type DownloadResult } from './useDownload';
 
 interface DownloadCommonProps extends Pick<
   ButtonProps,
@@ -91,43 +87,39 @@ function DownloadLink({
 }
 
 function GeneratedDownload({
-  failedLabel = 'Download failed',
+  failedLabel,
   filename,
   getFile,
   label = 'Download',
   onDownloadResult,
-  savedLabel = 'Download complete',
+  savedLabel,
   ...props
 }: GeneratedDownloadProps) {
-  const [isLoading, setIsLoading] = useState(false);
-  const { status, announce } = useLiveStatus();
-
-  async function download() {
-    setIsLoading(true);
-    const result = await saveGeneratedFile(getFile, filename);
-    setIsLoading(false);
-    announce(result === 'saved' ? savedLabel : failedLabel);
-    onDownloadResult?.(result);
-  }
+  const download = useDownload({
+    failedLabel,
+    onDownloadResult: onDownloadResult && ((result) => onDownloadResult(result)),
+    savedLabel,
+  });
 
   return (
     <span className="relative inline-flex">
       <IntentButton
         {...props}
         icon={<TbDownload />}
-        isLoading={isLoading}
+        isLoading={download.isPending}
         label={label}
-        onClick={() => void download()}
+        onClick={() => void download.run({ filename, getFile })}
         purpose="utility"
       />
-      <output className="sr-only">{status}</output>
+      {download.liveRegion}
     </span>
   );
 }
 
 /**
  * Saves a file. Pass `href` for a file that exists, or `getFile` and `filename` for one the app builds,
- * such as a CSV from the rows on screen. A `utility` action with a download icon.
+ * such as a CSV from the rows on screen. A `utility` action with a download icon. To save a generated file
+ * from another control, use `useDownload`.
  *
  * @example
  * ```tsx
