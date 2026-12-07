@@ -3,8 +3,6 @@ import type { StatusPurpose } from '../internal/purpose';
 import { joinClassNames } from '../internal/classNames';
 import { STATUS_PURPOSE_ICONS } from '../internal/purposeIcons';
 
-export type AlertVariant = 'solid' | 'soft';
-
 /** How loud an alert is: `high` is a solid fill, `normal` a soft tint. */
 export type AlertEmphasis = 'high' | 'normal';
 
@@ -18,7 +16,7 @@ export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   /**
    * How loud the alert is. `high` fills it with the purpose colour, for messages that must not be
-   * missed; `normal` is a soft tint, for inline messages. Takes precedence over `variant`.
+   * missed; `normal` is a soft tint, for inline messages.
    *
    * @default 'normal'
    */
@@ -33,10 +31,6 @@ export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
    * @default 'info'
    */
   purpose?: StatusPurpose;
-  /**
-   * @deprecated Use `emphasis` instead: `solid` is `high`, `soft` is `normal`. A later release removes `variant`.
-   */
-  variant?: AlertVariant;
 }
 
 const ALERT_PURPOSE_CLASS_NAMES: Record<StatusPurpose, string> = {
@@ -51,11 +45,6 @@ const ALERT_EMPHASIS_CLASS_NAMES: Record<AlertEmphasis, string> = {
   normal: 'alert-soft',
 };
 
-const VARIANT_EMPHASIS: Record<AlertVariant, AlertEmphasis> = {
-  solid: 'high',
-  soft: 'normal',
-};
-
 // Problems interrupt assistive tech; routine status is announced politely.
 const ALERT_ROLE: Record<StatusPurpose, 'alert' | 'status'> = {
   info: 'status',
@@ -63,20 +52,6 @@ const ALERT_ROLE: Record<StatusPurpose, 'alert' | 'status'> = {
   warning: 'alert',
   error: 'alert',
 };
-
-/** `emphasis` wins, then the deprecated `variant`, then inline alerts are soft. */
-function resolveEmphasis(
-  emphasis: AlertEmphasis | undefined,
-  variant: AlertVariant | undefined,
-): AlertEmphasis {
-  if (emphasis) {
-    return emphasis;
-  }
-  if (variant) {
-    return VARIANT_EMPHASIS[variant];
-  }
-  return 'normal';
-}
 
 function AlertIcon({
   icon,
@@ -121,11 +96,10 @@ export const Alert = ({
   announce = true,
   children,
   className,
-  emphasis,
+  emphasis = 'normal',
   icon,
   purpose = 'info',
   role,
-  variant,
   ...props
 }: AlertProps) => (
   <div
@@ -134,7 +108,7 @@ export const Alert = ({
       'alert',
       'animate-fade-in',
       ALERT_PURPOSE_CLASS_NAMES[purpose],
-      ALERT_EMPHASIS_CLASS_NAMES[resolveEmphasis(emphasis, variant)],
+      ALERT_EMPHASIS_CLASS_NAMES[emphasis],
       className,
     )}
     {...props}

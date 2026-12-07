@@ -5,13 +5,9 @@ import {
   useButtonSize,
   type ButtonEmphasis,
   type ButtonSize,
-  type ButtonTone,
-  type ButtonVariant,
 } from '../actions/Button';
 import type { ActionPurpose } from '../internal/purpose';
 import { joinClassNames } from '../internal/classNames';
-
-export type LinkTone = ButtonTone;
 
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   children: ReactNode;
@@ -32,35 +28,9 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
    * @default false
    */
   square?: boolean;
-  /**
-   * Explicit colour override.
-   *
-   * @deprecated Text links use the primary link ink and button links take their colour from `purpose`. A later release removes `tone`.
-   */
-  tone?: LinkTone;
-  /**
-   * Explicit variant override for a button link.
-   *
-   * @deprecated Use `emphasis` instead. A later release removes `variant`.
-   */
-  variant?: ButtonVariant;
 }
 
-const LINK_BASE_CLASS_NAME = 'link';
-
-// daisyUI has no `link-ghost`; a ghost plain link is the bare `link` class.
-const LINK_TONE_CLASS_NAMES: Record<ButtonTone, string> = {
-  default: '',
-  primary: 'link-primary',
-  secondary: 'link-secondary',
-  accent: 'link-accent',
-  ghost: '',
-  neutral: 'link-neutral',
-  info: 'link-info',
-  success: 'link-success',
-  warning: 'link-warning',
-  error: 'link-error',
-};
+const LINK_CLASS_NAME = 'link link-primary';
 
 /**
  * Link component that can render as a styled link or button.
@@ -86,8 +56,6 @@ export const Link = ({
   purpose,
   size,
   square = false,
-  tone,
-  variant,
   ...props
 }: LinkProps) => {
   const resolvedSize = useButtonSize(size);
@@ -99,10 +67,8 @@ export const Link = ({
         purpose,
         size: resolvedSize,
         square,
-        tone,
-        variant,
       })
-    : joinClassNames(LINK_BASE_CLASS_NAME, LINK_TONE_CLASS_NAMES[tone ?? 'primary'], className);
+    : joinClassNames(LINK_CLASS_NAME, className);
 
   return (
     <RouterLink className={resolvedClassName} to={to} {...props}>

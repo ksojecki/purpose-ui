@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type ToggleEvent } from 'react';
-import { Button, type ButtonSize, type ButtonTone } from '../actions/Button';
+import { Button, type ButtonSize } from '../actions/Button';
 import type { ActionPurpose } from '../internal/purpose';
 import { joinClassNames } from '../internal/classNames';
 import { useControlledPopover } from '../internal/useControlledPopover';
@@ -38,10 +38,12 @@ export interface DropdownProps {
   triggerLabel?: string;
   /** Id of the trigger button, for a `<label htmlFor>`. */
   triggerId?: string;
-  /** @default 'neutral' */
+  /**
+   * Sets the trigger's colour; `dismiss` gives a ghost trigger, such as in a navbar.
+   *
+   * @default 'neutral'
+   */
   triggerPurpose?: ActionPurpose;
-  /** Explicit trigger tone; wins over the tone of `triggerPurpose`. */
-  triggerTone?: ButtonTone;
   triggerSize?: ButtonSize;
   /** @default false */
   triggerSquare?: boolean;
@@ -86,7 +88,6 @@ export function Dropdown({
   triggerPurpose = 'neutral',
   triggerSize,
   triggerSquare = false,
-  triggerTone,
 }: DropdownProps) {
   const id = useId();
   const anchorName = `--dropdown-${id.replaceAll(/\W/g, '')}`;
@@ -133,7 +134,6 @@ export function Dropdown({
         size={triggerSize}
         square={triggerSquare}
         style={{ anchorName }}
-        tone={triggerTone}
       >
         {trigger}
       </Button>

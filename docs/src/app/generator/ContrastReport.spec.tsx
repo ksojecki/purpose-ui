@@ -32,6 +32,7 @@ describe('ContrastStatus', () => {
   it('warns how many pairs miss the target', () => {
     const failing = report.map((pair, index) => (index < 2 ? { ...pair, pass: false } : pair));
     render(<ContrastStatus report={failing} target="AA" />);
-    expect(screen.getByRole('button', { name: '2 pairs miss AA' })).toHaveClass('btn-warning');
+    const button = screen.getByRole('button', { name: '2 pairs miss AA' });
+    expect(button.querySelector('svg')).toHaveClass('text-warning');
   });
 });

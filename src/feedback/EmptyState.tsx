@@ -22,7 +22,7 @@ export interface EmptyStateProps {
  *
  * @example
  * ```tsx
- * <EmptyState action={<NewButton label="New invoice" />} title="No invoices yet">
+ * <EmptyState action={<IconButton label="New invoice" purpose="create" />} title="No invoices yet">
  *   Create the first one to get started.
  * </EmptyState>
  * ```

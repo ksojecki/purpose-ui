@@ -3,34 +3,20 @@ import { render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
 import { Button, ButtonSizeProvider } from '../actions/Button';
-import { Link } from './Link';
+import { Link, type LinkProps } from './Link';
 import { TbPlus } from '../icons';
 
 const renderLink = (element: ReactNode) => render(<MemoryRouter>{element}</MemoryRouter>);
 
 describe('Link', () => {
-  it('renders a plain link with the tone class and no ghost class', () => {
-    const { unmount } = renderLink(<Link to="/home">Home</Link>);
+  it('renders a plain link with the primary link ink', () => {
+    renderLink(<Link to="/home">Home</Link>);
     expect(screen.getByRole('link', { name: 'Home' }).className).toBe('link link-primary');
-    unmount();
-
-    renderLink(
-      <Link tone="ghost" to="/home">
-        Ghost
-      </Link>,
-    );
-    const ghost = screen.getByRole('link', { name: 'Ghost' });
-    expect(ghost.className).toBe('link');
-    expect(ghost.className).not.toContain('link-ghost');
   });
 
-  it('renders the accent tone class', () => {
-    renderLink(
-      <Link tone="accent" to="/new">
-        New
-      </Link>,
-    );
-    expect(screen.getByRole('link', { name: 'New' }).className).toBe('link link-accent');
+  it('rejects tone and variant', () => {
+    expectTypeOf<LinkProps>().not.toHaveProperty('tone');
+    expectTypeOf<LinkProps>().not.toHaveProperty('variant');
   });
 
   it('paints link text with the role ink in theme.css', () => {
@@ -78,9 +64,9 @@ describe('Link', () => {
     expect(link.classList.contains('btn-soft')).toBe(true);
   });
 
-  it('applies size, square and explicit tone to a button link', () => {
+  it('applies size, square and purpose to a button link', () => {
     renderLink(
-      <Link asButton fullWidth size="sm" square tone="secondary" to="/add">
+      <Link asButton fullWidth purpose="create" size="sm" square to="/add">
         <TbPlus />
       </Link>,
     );

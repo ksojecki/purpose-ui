@@ -141,9 +141,9 @@ export function ShareButton({ config, valid }: { config: ThemeConfigInput; valid
           .writeText(`${location.origin}${location.pathname}${shareHash(config)}`)
           .then(() => setCopied(true));
       }}
+      purpose="neutral"
       size="sm"
       type="button"
-      variant="outline"
     >
       {copied ? 'Link copied' : 'Share'}
     </Button>

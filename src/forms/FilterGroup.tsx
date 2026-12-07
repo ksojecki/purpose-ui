@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Button, type ButtonSize } from '../actions/Button';
+import { StyledButton } from '../internal/StyledButton';
 import type { SegmentedOption } from './SegmentedControl';
 
 export interface FilterGroupProps {
@@ -62,7 +63,7 @@ export const FilterGroup = ({
   return (
     <fieldset aria-label={label} className="flex flex-wrap items-center gap-2" ref={groupRef}>
       {options.map((option) => (
-        <Button
+        <StyledButton
           aria-pressed={option.value === value}
           disabled={option.disabled}
           key={option.value}
@@ -71,10 +72,10 @@ export const FilterGroup = ({
           tone={option.value === value ? 'primary' : 'ghost'}
         >
           {option.label}
-        </Button>
+        </StyledButton>
       ))}
       {value === '' ? null : (
-        <Button onClick={reset} size={size} tone="ghost">
+        <Button onClick={reset} purpose="dismiss" size={size}>
           {resetLabel}
         </Button>
       )}

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Popover } from './Popover';
+import { Popover, type PopoverProps } from './Popover';
 
 function getPanel() {
   const panel = screen
@@ -94,5 +94,9 @@ describe('Popover', () => {
     expect(
       screen.getByRole('button', { name: 'About walking time' }).hasAttribute('disabled'),
     ).toBe(true);
+  });
+
+  it('rejects triggerTone', () => {
+    expectTypeOf<PopoverProps>().not.toHaveProperty('triggerTone');
   });
 });

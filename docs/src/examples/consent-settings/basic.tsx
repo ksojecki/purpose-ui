@@ -8,7 +8,7 @@ export default function ConsentSettingsBasic() {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)} tone="neutral">
+      <Button onClick={() => setOpen(true)} purpose="utility">
         Cookie settings
       </Button>
       <ConsentSettings

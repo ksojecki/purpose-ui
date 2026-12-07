@@ -174,7 +174,7 @@ function NavbarBurger({ appearance, children, label }: NavbarBurgerProps) {
         triggerClassName={appearance === 'brand' ? 'text-primary-content' : undefined}
         triggerLabel={label}
         triggerSquare
-        triggerTone="ghost"
+        triggerPurpose="dismiss"
       >
         <Menu>{children}</Menu>
       </Dropdown>

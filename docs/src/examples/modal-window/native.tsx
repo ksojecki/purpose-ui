@@ -8,7 +8,7 @@ export default function NativeDialogExample() {
 
   return (
     <>
-      <Button onClick={() => dialog.current?.show()} tone="neutral">
+      <Button onClick={() => dialog.current?.show()} purpose="utility">
         Open plain dialog
       </Button>
       <NativeDialog api={dialog} backdropLabel="Close" size="sm" title="Plain dialog">

@@ -73,7 +73,7 @@ export function Footer({ actions = [], links = [], sections = [], text }: Footer
               <FooterLinkItem key={link.to} link={link} />
             ))}
             {actions.map((action) => (
-              <Button key={action.label} onClick={action.onClick} size="sm" tone="ghost">
+              <Button key={action.label} onClick={action.onClick} purpose="dismiss" size="sm">
                 {action.label}
               </Button>
             ))}

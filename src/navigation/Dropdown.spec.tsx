@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Dropdown } from './Dropdown';
+import { Dropdown, type DropdownProps } from './Dropdown';
 
 function renderDropdown(props: Partial<Parameters<typeof Dropdown>[0]> = {}) {
   return render(
@@ -35,8 +35,12 @@ describe('Dropdown', () => {
     expect(screen.getByRole('button', { name: 'Language' }).classList).toContain('btn-square');
   });
 
-  it('applies the explicit trigger tone and class', () => {
-    renderDropdown({ triggerClassName: 'text-primary-content', triggerTone: 'ghost' });
+  it('rejects triggerTone', () => {
+    expectTypeOf<DropdownProps>().not.toHaveProperty('triggerTone');
+  });
+
+  it('gives a dismiss trigger the ghost style and keeps its class', () => {
+    renderDropdown({ triggerClassName: 'text-primary-content', triggerPurpose: 'dismiss' });
 
     const classes = screen.getByRole('button', { name: 'Open' }).classList;
     expect(classes).toContain('btn-ghost');

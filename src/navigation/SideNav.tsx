@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, type To } from 'react-router';
-import { Button } from '../actions/Button';
 import { IconButton } from '../actions/IconButton';
 import { TbMenu2, TbX } from '../icons';
+import { StyledButton } from '../internal/StyledButton';
 import { HEADING_INK_TEXT, NAV_MARKER_BACKGROUND } from '../internal/layoutInk';
 
 export interface SideNavProps {
@@ -121,19 +121,19 @@ export function SideNav({
 
   return (
     <nav aria-label={label} className={className} data-print="hide">
-      <Button
+      <StyledButton
         aria-controls={drawerId}
         aria-expanded={open}
         aria-haspopup="dialog"
         className="lg:hidden"
         onClick={show}
+        look="outline"
         size="sm"
         tone="default"
-        variant="outline"
       >
         <TbMenu2 aria-hidden="true" />
         {openLabel}
-      </Button>
+      </StyledButton>
       <dialog
         aria-labelledby={headingId}
         className="modal modal-start lg:hidden"
