@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import { Calendar } from './Calendar';
 
@@ -148,7 +148,7 @@ describe('Calendar', () => {
   it('moves the tab stop with focus in both directions', () => {
     render(<Harness initialValue="2026-03-14" />);
 
-    day('14 March 2026').focus();
+    act(() => day('14 March 2026').focus());
     press('ArrowRight');
     expect(day('15 March 2026').getAttribute('tabindex')).toBe('0');
     expect(day('14 March 2026').getAttribute('tabindex')).toBe('-1');
@@ -162,7 +162,7 @@ describe('Calendar', () => {
   it('keeps the tab stop on the focused day after a keyboard month change', () => {
     render(<Harness initialValue="2026-03-31" />);
 
-    day('31 March 2026').focus();
+    act(() => day('31 March 2026').focus());
     press('ArrowRight');
 
     expect(day('1 April 2026').getAttribute('tabindex')).toBe('0');
@@ -191,7 +191,7 @@ describe('Calendar', () => {
     it('moves a week down with Down Arrow', () => {
       render(<Harness initialValue="2026-03-11" />);
 
-      day('11 March 2026').focus();
+      act(() => day('11 March 2026').focus());
       press('ArrowDown');
 
       expect(document.activeElement).toBe(day('18 March 2026'));
@@ -200,7 +200,7 @@ describe('Calendar', () => {
     it('moves a week up with Up Arrow', () => {
       render(<Harness initialValue="2026-03-11" />);
 
-      day('11 March 2026').focus();
+      act(() => day('11 March 2026').focus());
       press('ArrowUp');
 
       expect(document.activeElement).toBe(day('4 March 2026'));
@@ -209,7 +209,7 @@ describe('Calendar', () => {
     it('moves a day with Left and Right Arrow', () => {
       render(<Harness initialValue="2026-03-11" />);
 
-      day('11 March 2026').focus();
+      act(() => day('11 March 2026').focus());
       press('ArrowRight');
       expect(document.activeElement).toBe(day('12 March 2026'));
       press('ArrowLeft');
@@ -220,7 +220,7 @@ describe('Calendar', () => {
     it('moves to the start and end of the week with Home and End', () => {
       render(<Harness initialValue="2026-03-11" />);
 
-      day('11 March 2026').focus();
+      act(() => day('11 March 2026').focus());
       press('Home');
       expect(document.activeElement).toBe(day('9 March 2026'));
       press('End');
@@ -231,7 +231,7 @@ describe('Calendar', () => {
       const onMonthChange = vi.fn<(month: string) => void>();
       render(<Harness initialValue="2026-03-31" onMonthChange={onMonthChange} />);
 
-      day('31 March 2026').focus();
+      act(() => day('31 March 2026').focus());
       press('ArrowRight');
 
       expect(onMonthChange).toHaveBeenCalledWith('2026-04');
@@ -244,7 +244,7 @@ describe('Calendar', () => {
         <Harness initialValue="2026-01-31" initialMonth="2026-01" onMonthChange={onMonthChange} />,
       );
 
-      day('31 January 2026').focus();
+      act(() => day('31 January 2026').focus());
       press('PageDown');
       expect(onMonthChange).toHaveBeenLastCalledWith('2026-02');
       expect(document.activeElement).toBe(day('28 February 2026'));
@@ -257,7 +257,7 @@ describe('Calendar', () => {
     it('does not move focus onto a day before min', () => {
       render(<Harness initialValue="2026-03-10" min="2026-03-10" />);
 
-      day('10 March 2026').focus();
+      act(() => day('10 March 2026').focus());
       press('ArrowLeft');
 
       expect(document.activeElement).toBe(day('10 March 2026'));
@@ -267,7 +267,7 @@ describe('Calendar', () => {
       const onValueChange = vi.fn<(value: string) => void>();
       render(<Harness initialValue="2026-03-11" onValueChange={onValueChange} />);
 
-      day('11 March 2026').focus();
+      act(() => day('11 March 2026').focus());
       press('ArrowRight');
       fireEvent.click(day('12 March 2026'));
 

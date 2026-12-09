@@ -11,10 +11,13 @@ describe('SearchInput', () => {
   });
 
   it('renders a search landmark with a labelled search input', () => {
+    // jsdom has no HTMLSearchElement, so React warns that <search> is an unknown tag. Browsers render it.
+    const unknownTagWarning = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { container } = render(
       <SearchInput label="Search" onSearch={vi.fn<(text: string) => void>()} />,
     );
 
+    expect(unknownTagWarning.mock.calls.flat().join(' ')).toContain('search');
     expect(container.querySelector('search')).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Search' })).toBeInTheDocument();
   });
