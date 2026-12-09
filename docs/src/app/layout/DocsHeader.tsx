@@ -45,9 +45,8 @@ export function DocsHeader() {
           </Link>
           <Link
             asButton
-            className="ml-1"
-            emphasis="high"
-            purpose="create"
+            className="ml-1 hidden md:inline-flex"
+            emphasis="low"
             size="sm"
             to={GENERATOR_PATH}
           >

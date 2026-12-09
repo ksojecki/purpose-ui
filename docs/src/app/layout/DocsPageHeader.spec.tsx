@@ -26,6 +26,26 @@ describe('DocsPageHeader', () => {
     expect(screen.getByRole('link', { name: 'View source on GitHub' })).toBeInTheDocument();
   });
 
+  it('shows the headline as the h1 and drops the rule', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <DocsPageHeader headline="Say what a control does" title="Overview" />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Say what a control does');
+    expect(screen.queryByRole('heading', { name: 'Overview' })).not.toBeInTheDocument();
+    expect(container.querySelector('.divider')).toBeNull();
+  });
+
+  it('keeps the rule under a title without a headline', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <DocsPageHeader title="Overview" />
+      </MemoryRouter>,
+    );
+    expect(container.querySelector('.divider')).not.toBeNull();
+  });
+
   it('renders the title alone', () => {
     render(
       <MemoryRouter>

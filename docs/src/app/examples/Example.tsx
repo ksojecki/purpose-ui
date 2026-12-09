@@ -25,10 +25,13 @@ function stayOnPage(event: MouseEvent) {
   }
 }
 
-/** Live preview of `src/examples/<name>.tsx` with its highlighted source below a divider. */
-export function Example({ name }: { name: string }) {
+/**
+ * Live preview of `src/examples/<name>.tsx` with its highlighted source below a divider.
+ * `source` shows another example's code, for a preview that only arranges that example.
+ */
+export function Example({ name, source = name }: { name: string; source?: string }) {
   const Preview = previews[`../../examples/${name}.tsx`]?.default;
-  const code = sources[`../../examples/${name}.tsx`];
+  const code = sources[`../../examples/${source}.tsx`];
   if (Preview === undefined || code === undefined) {
     throw new Error(`Missing example src/examples/${name}.tsx`);
   }

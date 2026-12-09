@@ -1,5 +1,12 @@
 import { TbPalette } from '@ksojecki/purpose-ui/icons';
-import { Dropdown, Menu, MenuButton, MenuItem, MenuTitle } from '@ksojecki/purpose-ui/navigation';
+import {
+  Dropdown,
+  Link,
+  Menu,
+  MenuButton,
+  MenuItem,
+  MenuTitle,
+} from '@ksojecki/purpose-ui/navigation';
 import { useStoredTheme } from '@ksojecki/purpose-ui/theming';
 import { useEffect, useSyncExternalStore } from 'react';
 import {
@@ -154,6 +161,10 @@ export function ThemeMenu() {
             </MenuButton>
           </MenuItem>
         ))}
+        {/* Below `md` the header hides the theme builder button, so the menu offers it instead. */}
+        <li className="md:hidden">
+          <Link to={GENERATOR_PATH}>Theme builder</Link>
+        </li>
       </Menu>
     </Dropdown>
   );

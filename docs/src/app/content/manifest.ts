@@ -13,6 +13,8 @@ interface MdxModule<Frontmatter> {
 
 interface GuideFrontmatter {
   description: string;
+  /** Large heading of the page; the title stays in the navigation and the browser tab. */
+  headline?: string;
   /** `wide` drops the contents column so the body uses the full width. */
   layout?: 'wide';
   order: number;
@@ -41,6 +43,7 @@ interface PageBase {
 
 export interface GuidePage extends PageBase {
   Content: ComponentType;
+  headline?: string;
   kind: 'guide';
   layout?: 'wide';
   order: number;
@@ -93,6 +96,7 @@ export const guides: GuidePage[] = Object.entries(guideModules)
     Content: module.default,
     description: module.frontmatter.description,
     headings: module.headings,
+    headline: module.frontmatter.headline,
     kind: 'guide' as const,
     layout: module.frontmatter.layout,
     order: module.frontmatter.order,

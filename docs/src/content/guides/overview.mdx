@@ -1,20 +1,21 @@
 ---
 title: Overview
 description: React components and daisyUI themes with semantic purpose props, shared by Kamil Sojecki's apps.
+headline: Say what a control does, and the palette decides how it looks
 order: 0
 ---
 
 `@ksojecki/purpose-ui` is the component library behind my apps. It gives them the same buttons, forms, tables, feedback, navigation, overlays and page layout, so a new app starts with a finished interface and all apps look and behave alike.
 
-<Example name="guides/overview" />
+<Example name="guides/overview-palettes" source="guides/overview" />
 
 ## Principles
 
-- **Semantic purposes.** Components take a `purpose` such as `save`, `delete` or `warning`. The library maps it to a tone and variant, so the meaning stays the same across apps and palettes. See [Purposes](purposes/).
-- **Themes.** Four palettes (generic, budget, traffic and roadsign) each come in light and dark. Components use theme tokens only, so switching the palette restyles them all. Try the switcher in the header.
-- **Accessible by default.** Controls are native elements with native labels. Hint and error text connect through `aria-describedby`, focus is visible, and reduced motion is supported.
-- **Composition.** Props stay small. You build complex screens by combining components, not by adding options.
-- **No app logic.** The library has no data fetching, routing setup or app state. Apps always pass text in, so they own their wording and translations.
+- Semantic purposes. Components take a `purpose` such as `save`, `delete` or `warning`. The library maps it to a tone and variant, so the meaning stays the same across apps and palettes. See [Purposes](purposes/).
+- Themes. Four palettes (generic, budget, traffic and roadsign) each come in light and dark. Components use theme tokens only, so switching the palette restyles them all. Try the switcher in the header.
+- Accessibility. Controls are native elements with native labels. Hint and error text connect through `aria-describedby`, focus is visible, and reduced motion is supported.
+- Composition. Each component has few props. Complex screens come from combining components.
+- No app logic. The library has no data fetching, routing setup or app state. Apps always pass text in, so they own their wording and translations.
 
 ## Built with
 
