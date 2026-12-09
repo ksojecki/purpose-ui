@@ -125,6 +125,9 @@ describe('tracks and keys', () => {
       expect(css).toContain(`${selector} {\n  box-shadow: var(--recessed-shadow, revert-layer);`);
     }
     expect(css).toContain('.kbd {\n  box-shadow: var(--choice-shadow, revert-layer);');
+    expect(css).toContain(
+      '.purpose-file-zone:not(:has(input:disabled)) {\n  box-shadow: var(--recessed-shadow, var(--shadow-xs));',
+    );
   });
 });
 

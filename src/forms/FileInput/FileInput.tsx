@@ -24,6 +24,8 @@ export interface FileInputProps extends Omit<ComponentPropsWithRef<'input'>, 'si
   fullWidth?: boolean;
   /** Prompt in the drop zone. Defaults to "Drag and drop a file here" ("…files here" with `multiple`). */
   dropText?: string;
+  /** File requirements shown inside the drop zone (for example, accepted formats and maximum size). */
+  requirements?: string;
   /** Text of the picker action. Defaults to "Choose file" ("Choose files" with `multiple`). */
   browseText?: string;
   /** Accessible name of the remove button. Defaults to "Remove file" ("Remove files" with `multiple`). */
@@ -39,23 +41,24 @@ export interface FileInputProps extends Omit<ComponentPropsWithRef<'input'>, 'si
 }
 
 const ZONE_CLASS_NAME =
-  'relative items-center rounded-box border-2 border-dashed bg-base-100 transition-colors has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-(--focus-ring-color)';
+  'purpose-file-zone relative items-center rounded-box border bg-base-200/45 transition-colors has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-(--focus-ring-color)';
 
 type ZoneState = 'error' | 'dragging' | 'disabled' | 'idle';
 
 const ZONE_STATE_CLASS_NAMES: Record<ZoneState, string> = {
-  error: 'border-error',
-  dragging: 'border-primary bg-primary/5',
-  disabled: 'border-(--control-border) opacity-60',
-  idle: 'border-(--control-border) hover:border-primary',
+  error: 'border-error bg-error/5',
+  dragging: 'border-primary bg-primary/8',
+  disabled: 'border-(--control-border) bg-base-200/30 opacity-60',
+  idle: 'border-(--control-border) hover:border-primary/70 hover:bg-base-200/75',
 };
 
-function zoneClassName(controlSize: ControlSize, state: ZoneState) {
+function zoneClassName(controlSize: ControlSize, state: ZoneState, fullWidth: boolean) {
   return joinClassNames(
     ZONE_CLASS_NAME,
     ZONE_SIZE_CLASS_NAMES[controlSize],
     COMPACT[controlSize] ? undefined : 'flex-col justify-center text-center',
     ZONE_STATE_CLASS_NAMES[state],
+    fullWidth ? 'flex w-full' : 'inline-flex self-start justify-self-start',
   );
 }
 
@@ -78,6 +81,29 @@ function resolveZoneTexts({
   };
 }
 
+function resolveDescribedBy({
+  controlId,
+  callerDescribedBy,
+  requirements,
+  hasFiles,
+  hint,
+  error,
+}: {
+  controlId: string;
+  callerDescribedBy?: string;
+  requirements?: string;
+  hasFiles: boolean;
+  hint?: string;
+  error?: string;
+}) {
+  const requirementsId = requirements && !hasFiles ? `${controlId}-requirements` : undefined;
+  const describedBy =
+    [callerDescribedBy, requirementsId, fieldDescribedBy(controlId, hint, error)]
+      .filter(Boolean)
+      .join(' ') || undefined;
+  return { requirementsId, describedBy };
+}
+
 function zoneState(error: string | undefined, dragging: boolean, disabled?: boolean): ZoneState {
   if (dragging) {
     return 'dragging';
@@ -92,12 +118,18 @@ function FileZoneBody({
   files,
   controlSize,
   disabled,
+  dragging,
+  requirements,
+  requirementsId,
   texts,
   onRemove,
 }: {
   files: File[];
   controlSize: ControlSize;
   disabled?: boolean;
+  dragging: boolean;
+  requirements?: string;
+  requirementsId?: string;
   texts: ZoneTexts;
   onRemove: () => void;
 }) {
@@ -113,7 +145,14 @@ function FileZoneBody({
     );
   }
   return (
-    <DropPrompt browseText={texts.browseText} controlSize={controlSize} dropText={texts.dropText} />
+    <DropPrompt
+      browseText={texts.browseText}
+      controlSize={controlSize}
+      dragging={dragging}
+      dropText={texts.dropText}
+      requirements={requirements}
+      requirementsId={requirementsId}
+    />
   );
 }
 
@@ -141,6 +180,34 @@ function wrapField(
   );
 }
 
+function useFileZone({
+  input,
+  accept,
+  multiple,
+  disabled,
+  onChange,
+  onReject,
+}: Pick<FileInputProps, 'accept' | 'multiple' | 'disabled' | 'onChange' | 'onReject'> & {
+  input: HTMLInputElement | null;
+}) {
+  const [rejected, setRejected] = useState(false);
+  const selection = useFileSelection(input, (event) => {
+    setRejected(false);
+    onChange?.(event);
+  });
+  const drop = useFileDrop({
+    input,
+    accept,
+    multiple,
+    disabled,
+    onReject: (files) => {
+      setRejected(true);
+      onReject?.(files);
+    },
+  });
+  return { rejected, selection, drop };
+}
+
 /**
  * Drop zone with a file picker. Clicking it, or Enter and Space on it, opens the picker; dropped files are
  * selected too, after a check against `accept`. The selected files are listed with a remove button.
@@ -149,7 +216,7 @@ function wrapField(
  *
  * @example
  * ```tsx
- * <FileInput accept=".csv,text/csv" hint="CSV up to 5 MB." label="Statement" onChange={pick} />
+ * <FileInput accept=".csv,text/csv" label="Statement" onChange={pick} requirements="CSV up to 5 MB." />
  * ```
  *
  * @intent file, upload, attach
@@ -161,6 +228,7 @@ export function FileInput({
   controlSize = 'md',
   fullWidth = true,
   dropText,
+  requirements,
   browseText,
   removeLabel,
   rejectText = "This file type isn't accepted.",
@@ -174,31 +242,31 @@ export function FileInput({
 }: FileInputProps) {
   const generatedId = useId();
   const controlId = id ?? generatedId;
-  const [rejected, setRejected] = useState(false);
-  const shownError = error ?? (rejected ? rejectText : undefined);
-  const texts = resolveZoneTexts({ multiple: props.multiple, dropText, browseText, removeLabel });
   const [input, inputRef] = useInputNode(ref);
-  const selection = useFileSelection(input, (event) => {
-    setRejected(false);
-    onChange?.(event);
-  });
-  const drop = useFileDrop({
+  const { rejected, selection, drop } = useFileZone({
     input,
     accept: props.accept,
     multiple: props.multiple,
     disabled: props.disabled,
-    onReject: (files) => {
-      setRejected(true);
-      onReject?.(files);
-    },
+    onChange,
+    onReject,
   });
-  const widthClass = fullWidth ? 'flex w-full' : 'inline-flex self-start justify-self-start';
-  const control = (
+  const shownError = error ?? (rejected ? rejectText : undefined);
+  const texts = resolveZoneTexts({ multiple: props.multiple, dropText, browseText, removeLabel });
+  const described = resolveDescribedBy({
+    controlId,
+    callerDescribedBy,
+    requirements,
+    hasFiles: selection.files.length > 0,
+    hint,
+    error: shownError,
+  });
+
+  return wrapField(
     <div
       {...drop.handlers}
       className={joinClassNames(
-        zoneClassName(controlSize, zoneState(shownError, drop.dragging, props.disabled)),
-        widthClass,
+        zoneClassName(controlSize, zoneState(shownError, drop.dragging, props.disabled), fullWidth),
         className,
       )}
       data-dragging={drop.dragging || undefined}
@@ -206,7 +274,7 @@ export function FileInput({
     >
       <input
         {...props}
-        aria-describedby={fieldDescribedBy(controlId, hint, shownError, callerDescribedBy)}
+        aria-describedby={described.describedBy}
         aria-invalid={shownError ? true : props['aria-invalid']}
         className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
         id={controlId}
@@ -217,15 +285,17 @@ export function FileInput({
       <FileZoneBody
         controlSize={controlSize}
         disabled={props.disabled}
+        dragging={drop.dragging}
         files={selection.files}
         onRemove={selection.clear}
+        requirements={requirements}
+        requirementsId={described.requirementsId}
         texts={texts}
       />
       <span aria-live="polite" className="sr-only">
         {selection.files.map((file) => file.name).join(', ')}
       </span>
-    </div>
+    </div>,
+    { controlId, label, hint, error: shownError },
   );
-
-  return wrapField(control, { controlId, label, hint, error: shownError });
 }

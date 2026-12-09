@@ -235,6 +235,14 @@ body {
   box-shadow: var(--recessed-shadow, var(--shadow-xs));
 }
 
+.purpose-file-zone:not(:has(input:disabled)) {
+  box-shadow: var(--recessed-shadow, var(--shadow-xs));
+}
+
+.purpose-file-zone[data-dragging='true'] {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-primary) 20%, transparent);
+}
+
 .toggle:not(:disabled, [aria-disabled='true']),
 :is(.checkbox, .radio):not(
   :checked,
