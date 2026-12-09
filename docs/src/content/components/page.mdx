@@ -5,8 +5,14 @@ group: layout
 components: [Page]
 ---
 
-`Page` takes exactly two children: `Page.Title` and `Page.Content`.
+`Page` takes a `Page.Content` child and an optional `Page.Title`. The title, when present, comes first.
 
 ## Usage
 
 <Example name="page/basic" />
+
+## Without a title
+
+Leave out `Page.Title` and the frame stays the same. The page then has no level-1 heading, so add one in the content if the page needs it.
+
+<Example name="page/without-title" />

@@ -2,7 +2,8 @@ import { Page as PageComponent } from './Page';
 import { Content, Title } from './Content';
 
 /**
- * Page shell: a `main` element with a `Page.Title` heading and a `Page.Content` body, in that order.
+ * Page shell: a `main` element with a `Page.Content` body and an optional `Page.Title` heading before it.
+ * Without a title the frame is unchanged; the page then has no level-1 heading, so supply one elsewhere if the page needs it.
  *
  * @example
  * ```tsx
