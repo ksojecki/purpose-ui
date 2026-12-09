@@ -1,5 +1,11 @@
 # @ksojecki/purpose-ui-docs
 
+## 0.23.0
+
+### Patch Changes
+
+- eb91c04: Docs: the overview describes the library without the owner's apps, and palettes are presented as unlimited, with the default and example palettes listed. The changelog lists each release's date and npm and GitHub links, and sits in the Guides sidebar after Get started.
+
 ## 0.22.0
 
 No changes in this release.
