@@ -41,7 +41,10 @@ export const mdxComponents = {
     <CodeBlock html={html} language={language} source={source} />
   ),
   table: ({ children }: ChildrenProps) => (
-    <Table className="[&_tr>:first-child]:pl-0">{children}</Table>
+    // Table sizes its rows at 12px for `sm`; `md` keeps body and inline code at 14px.
+    <Table className="[&_tr>:first-child]:pl-0" tableSize="md">
+      {children}
+    </Table>
   ),
   ProseSection,
   StyleComparison,

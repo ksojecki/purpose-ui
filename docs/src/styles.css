@@ -20,6 +20,12 @@
   background-color: var(--shiki-light-bg, var(--color-base-200));
 }
 
+/* Long lines wrap inside the block instead of scrolling sideways. */
+.docs-code pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* Room for the "Terminal" label above shell commands. */
 .docs-code[data-shell='true'] pre {
   padding-top: 2.25rem;

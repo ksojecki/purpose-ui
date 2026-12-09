@@ -12,6 +12,7 @@ export function GuideView({ page }: { page: GuidePage }) {
     <DocsPageHeader
       breadcrumbs={[{ label: 'Guide' }, { label: page.title }]}
       description={page.description}
+      headline={page.headline}
       title={page.title}
     />
   );

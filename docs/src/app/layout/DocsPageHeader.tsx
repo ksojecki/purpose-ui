@@ -5,6 +5,8 @@ import { CodeBlock } from '../code/CodeBlock';
 
 interface DocsPageHeaderProps {
   title: string;
+  /** Replaces the title as the h1 of the page; the title still names the page in the navigation. */
+  headline?: string;
   /** Trail above the title; the last item is the current page. */
   breadcrumbs?: BreadcrumbItem[];
   description?: string;
@@ -14,9 +16,13 @@ interface DocsPageHeaderProps {
   sourceUrl?: string;
 }
 
-/** Docs page head: breadcrumb, title and lead with the import and a source link, then one rule. */
+/**
+ * Docs page head: breadcrumb, title and lead with the import and a source link, then one rule.
+ * A `headline` takes the h1 and drops the rule, so the page leads straight into its body.
+ */
 export function DocsPageHeader({
   title,
+  headline,
   breadcrumbs,
   description,
   importSnippet,
@@ -27,7 +33,7 @@ export function DocsPageHeader({
       <div className="flex min-w-0 flex-col gap-4">
         {breadcrumbs === undefined ? null : <Breadcrumbs items={breadcrumbs} />}
         <Heading className="font-semibold" level={1}>
-          {title}
+          {headline ?? title}
         </Heading>
         {description === undefined ? null : (
           <Paragraph className="max-w-2xl text-lg" tone="muted">
@@ -45,7 +51,7 @@ export function DocsPageHeader({
           </Link>
         )}
       </div>
-      <Divider className="my-0" />
+      {headline === undefined ? <Divider className="my-0" /> : null}
     </header>
   );
 }
