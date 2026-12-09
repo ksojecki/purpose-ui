@@ -2,12 +2,12 @@
 
 ### Requirement: Header search matches page text
 
-The docs header search SHALL match the text of guide and component pages as well as their titles, in the browser and without a search service. Title matches SHALL rank before group matches, and group matches before text matches. A text match SHALL show a short snippet around the matched words. The page text SHALL load as a separate chunk, outside the main bundle, and code blocks SHALL be left out of it.
+The docs header search SHALL match the text of guide and component pages as well as their titles, in the browser and without a search service. Title matches SHALL rank before group matches, and group matches before text matches. Text-only matches SHALL be listed under a `Page text` group heading. The page text SHALL load as a separate chunk, outside the main bundle, and code blocks SHALL be left out of it. Inline code in the page text SHALL stay searchable, with its text kept as written.
 
 #### Scenario: Hook name in the page body
 
 - **WHEN** a reader types `useShare` in the header search
-- **THEN** the Action hooks page is listed with a snippet containing `useShare`
+- **THEN** the Action hooks page is listed under the `Page text` heading
 
 #### Scenario: Title outranks text
 

@@ -61,37 +61,28 @@ describe('searchPages page text', () => {
     title: 'Action hooks',
   };
 
-  it('finds a word in the page text and returns a snippet around it', () => {
+  it('finds a word in the page text and flags the result as a text match', () => {
     const [result] = searchPages('useShare', [bodyPage]);
 
     expect(result?.title).toBe('Action hooks');
-    expect(result?.snippet).toBe(
-      '…hooks read the state. Call useShare with the page URL to open the…',
-    );
+    expect(result?.matchedText).toBe(true);
   });
 
-  it('cuts the snippet at word boundaries with an ellipsis at each cut end', () => {
-    const longText = `${'alpha '.repeat(20)}needle ${'omega '.repeat(20)}`.trim();
-    const [result] = searchPages('needle', [{ ...bodyPage, text: longText }]);
-
-    expect(result?.snippet?.startsWith('…alpha')).toBe(true);
-    expect(result?.snippet?.endsWith('omega…')).toBe(true);
-    expect(result?.snippet).toContain('needle');
-  });
-
-  it('ranks a title match before a text match', () => {
+  it('flags title and group matches as not text matches', () => {
     const titled: SearchEntry = { groupLabel: 'Guides', path: '/a/', title: 'Share sheet' };
     const results = searchPages('share', [bodyPage, titled]);
 
-    expect(results.map((result) => result.title)).toEqual(['Share sheet', 'Action hooks']);
-    expect(results[0]?.snippet).toBeUndefined();
+    expect(results.map((result) => [result.title, result.matchedText])).toEqual([
+      ['Share sheet', false],
+      ['Action hooks', true],
+    ]);
   });
 
   it('does not change the entries it was given', () => {
     const pages = [bodyPage];
     searchPages('useShare', pages);
 
-    expect(pages[0]).not.toHaveProperty('snippet');
+    expect(pages[0]).not.toHaveProperty('matchedText');
   });
 });
 

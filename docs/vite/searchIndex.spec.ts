@@ -40,6 +40,13 @@ describe('mdxToText', () => {
     expect(text).toBe('A text input that suggests options. Props Name Type size sm See the guide.');
   });
 
+  it('keeps inline code verbatim, so a tag in backticks is text and a real tag is not', () => {
+    const text = mdxToText(page('Wrap the body in `<fieldset>`.\n\n<Example name="x" />'));
+
+    expect(text).toContain('<fieldset>');
+    expect(text).not.toContain('Example');
+  });
+
   it('keeps underscores inside identifiers', () => {
     expect(mdxToText(page('Set use_share once.'))).toContain('use_share');
   });

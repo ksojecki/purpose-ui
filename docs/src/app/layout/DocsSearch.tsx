@@ -34,8 +34,14 @@ function isSearchShortcut(event: KeyboardEvent) {
   return event.key === '/' && !isEditableTarget(event.target);
 }
 
+/** Text-only matches share one "Page text" heading, so they sit apart from title and group matches. */
 function toOption(entry: SearchResult): ComboboxOption {
-  return { description: entry.snippet ?? entry.groupLabel, label: entry.title, value: entry.path };
+  return {
+    description: entry.groupLabel,
+    group: entry.matchedText ? 'Page text' : undefined,
+    label: entry.title,
+    value: entry.path,
+  };
 }
 
 /**

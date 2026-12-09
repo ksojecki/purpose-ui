@@ -8,7 +8,7 @@ The docs header search matches page titles and group labels only. Typing a prop 
 
 - A Vite plugin serves `virtual:search-index`: the path and plain text of every guide and component page, with frontmatter, code fences, JSX tags and Markdown syntax removed. The frontmatter description stays in the text.
 - `DocsSearch` imports the index on first focus, so it ships as one chunk outside the main bundle. Title search works while it loads.
-- A body match ranks after title and group matches, and its row shows a short snippet around the match.
+- A text-only match ranks after title and group matches and is listed under a `Page text` group heading.
 - Search stays in the browser. No service or new dependency.
 
 The published package does not change, so there is no changeset.
