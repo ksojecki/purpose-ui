@@ -58,9 +58,9 @@ describe('ThemeMenu', () => {
     root.dataset.theme = 'mine';
     startLive({ palette: 'generic', config: null });
     renderMenu();
-    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Budget' }));
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Ocean' }));
     expect(localStorage.getItem(LIVE_THEME_KEY)).toBeNull();
-    expect(root.dataset.theme).toBe('budget');
+    expect(root.dataset.theme).toBe('ocean');
   });
 
   it('keeps it when Custom itself is picked', () => {
@@ -73,11 +73,11 @@ describe('ThemeMenu', () => {
   });
 
   it('switches a built-in palette to Tactile and back, and stores the choice', () => {
-    root.dataset.theme = 'budget';
+    root.dataset.theme = 'ocean';
     renderMenu();
     fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Tactile' }));
     expect(root.dataset.style).toBe('tactile');
-    expect(root.dataset.theme).toBe('budget');
+    expect(root.dataset.theme).toBe('ocean');
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '').style).toBe('tactile');
     fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Default' }));
     expect(root.dataset.style).toBeUndefined();
@@ -87,11 +87,11 @@ describe('ThemeMenu', () => {
     root.dataset.theme = 'generic';
     root.dataset.style = 'tactile';
     renderMenu();
-    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Traffic' }));
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Forest' }));
     // The menu reads data-theme through a MutationObserver, which reports after a microtask.
     await act(async () => undefined);
     fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Dark' }));
-    expect(root.dataset.theme).toBe('traffic-dark');
+    expect(root.dataset.theme).toBe('forest-dark');
     expect(root.dataset.style).toBe('tactile');
   });
 

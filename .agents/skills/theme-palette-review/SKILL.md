@@ -9,7 +9,7 @@ description: Check every Purpose UI palette in themes/*.css, light and dark. Ver
 
 ```sh
 node .agents/skills/theme-palette-review/scripts/palettes.mjs              # all palettes
-node .agents/skills/theme-palette-review/scripts/palettes.mjs themes/budget.css
+node .agents/skills/theme-palette-review/scripts/palettes.mjs themes/ocean.css
 ```
 
 The script exits with 1 when a pair fails or a theme misses a token, so it can run in CI. It uses `culori`, the same library as the theme generator in `src/internal/theme-generator/`.

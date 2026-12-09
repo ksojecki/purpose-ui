@@ -78,7 +78,7 @@ An item with `status` "active" SHALL have `aria-current="step"`. An item with `s
 
 ### Requirement: ErrorState explains a failed load
 
-`ErrorState` SHALL render an error `Alert` with `message` (default "Something went wrong.") and, when `onRetry` is given, a `RetryButton` that calls it. While `retrying` is true the retry button SHALL show loading.
+`ErrorState` SHALL render an error `Alert` with `message` (default "Something went wrong.") and, when `onRetry` is given, a `Button` with `purpose="retry"` and `icon` that calls it. While `retrying` is true the retry button SHALL show loading.
 
 #### Scenario: Retry
 
@@ -162,7 +162,7 @@ Role colouring in an alert SHALL apply only to the alert's own icon. Buttons and
 #### Scenario: Retry inside ErrorState
 
 - **WHEN** `ErrorState` renders with `onRetry`
-- **THEN** the retry button's icon colour equals that of a `RetryButton` outside the alert
+- **THEN** the retry button's icon colour equals that of a `Button` with `purpose="retry"` and `icon` outside the alert
 
 #### Scenario: Toast dismiss
 

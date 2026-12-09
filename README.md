@@ -25,7 +25,9 @@ In your app's main stylesheet, import Tailwind, then one palette entry:
 
 Each entry loads daisyUI with its built-in themes off, the shared rules from `theme.css` (including the Inter font and motion utilities), one palette, and a Tailwind `@source` for the built components, so their classes are generated.
 
-Palettes: `generic`, `budget`, `traffic`, `roadsign`. Each defines a light theme `<name>` and a dark theme `<name>-dark`. With no `data-theme` on `<html>`, the OS colour scheme decides. Set `data-theme="<name>"` or `"<name>-dark"` to force one. Use exactly one entry.
+Palettes: `generic`, `ocean`, `forest`, `ember`. Each defines a light theme `<name>` and a dark theme `<name>-dark`. With no `data-theme` on `<html>`, the OS colour scheme decides. Set `data-theme="<name>"` or `"<name>-dark"` to force one. Use exactly one entry.
+
+The package ships `generic` plus `ocean`, `forest` and `ember` as examples. Keep your own palette in your app's repository, generated with `purpose-ui-theme` from a JSON config (see the [theme generator](https://sojecki.pl/ui/theme-generator/)). The built-in names are reserved.
 
 To compose the pieces yourself, import `@ksojecki/purpose-ui/theme.css` and one `@ksojecki/purpose-ui/themes/<name>.css` after `@plugin 'daisyui' { themes: false; }`, and add `@source '../node_modules/@ksojecki/purpose-ui/dist';`.
 
@@ -93,7 +95,7 @@ The `purpose-ui` skill opens with an "I want to" table that maps an intent ("pri
 
 ```sh
 npx purpose-ui-skills catalog                 # every component, as JSON
-npx purpose-ui-skills catalog --intent back   # BackButton, BackLink; exits 1 when nothing matches
+npx purpose-ui-skills catalog --intent back   # BackLink; exits 1 when nothing matches
 ```
 
 Import it as data with `import catalog from '@ksojecki/purpose-ui/catalog.json' with { type: 'json' }`.

@@ -38,7 +38,7 @@ describe('PropsTable', () => {
   });
 
   it('notes props inherited from an omitted base type', () => {
-    renderTable('PrintButton');
+    renderTable('CopyButton');
     expect(screen.getByText(/Inherits props from/)).toHaveTextContent('IntentActionProps');
   });
 });

@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 
 const THEME_STORAGE_KEY = 'ui-docs-theme';
-const PALETTES = ['generic', 'budget', 'traffic', 'roadsign'];
+const PALETTES = ['generic', 'ocean', 'forest', 'ember'];
 const STYLES = ['default', 'tactile'];
 const PAGES = [
   'components/switch/',
@@ -33,29 +33,27 @@ function parseCliArgs() {
   };
 }
 
-// Runs in the page. Returns one problem per control edge that is not a whole pixel, and per
-// switch whose knob is not centred.
+// Runs in the page, so it cannot use helpers from this module. Returns one problem per control
+// edge that is not a whole pixel, and per switch whose knob is not centred.
 function measureControls(selector) {
-  const isWhole = (value) => Math.abs(value - Math.round(value)) < 0.01;
-  const pixels = (text) => Number.parseFloat(text) || 0;
   const problems = [];
   for (const element of document.querySelectorAll(selector)) {
     const style = getComputedStyle(element);
     const name = `${element.tagName.toLowerCase()}.${[...element.classList].join('.')}`;
     const edges = {
       height: element.getBoundingClientRect().height,
-      'padding-top': pixels(style.paddingTop),
-      'padding-bottom': pixels(style.paddingBottom),
-      'border-top': pixels(style.borderTopWidth),
-      'border-bottom': pixels(style.borderBottomWidth),
+      'padding-top': Number.parseFloat(style.paddingTop),
+      'padding-bottom': Number.parseFloat(style.paddingBottom),
+      'border-top': Number.parseFloat(style.borderTopWidth),
+      'border-bottom': Number.parseFloat(style.borderBottomWidth),
     };
     for (const [edge, value] of Object.entries(edges)) {
-      if (!isWhole(value)) {
+      if (!(Math.abs(value - Math.round(value)) < 0.01)) {
         problems.push(`${name}: ${edge} is ${value}px`);
       }
     }
     if (element.classList.contains('toggle')) {
-      const knob = pixels(getComputedStyle(element, '::before').height);
+      const knob = Number.parseFloat(getComputedStyle(element, '::before').height) || 0;
       const above = edges['border-top'] + edges['padding-top'];
       const below = edges.height - above - knob;
       if (Math.abs(above - below) > 0.01) {
@@ -64,6 +62,14 @@ function measureControls(selector) {
     }
   }
   return problems;
+}
+
+async function measurePage(context, config, palette, style, path) {
+  const page = await context.newPage();
+  await page.goto(new URL(path, config.base).href, { waitUntil: 'networkidle' });
+  const found = await page.evaluate(measureControls, CONTROLS);
+  await page.close();
+  return found.map((problem) => `${palette} ${style} /${path}: ${problem}`);
 }
 
 async function checkCombination(browser, config, palette, style) {
@@ -76,34 +82,35 @@ async function checkCombination(browser, config, palette, style) {
     ([key, value]) => localStorage.setItem(key, value),
     [THEME_STORAGE_KEY, JSON.stringify(choice)],
   );
-  const page = await context.newPage();
-  const problems = [];
-  for (const path of PAGES) {
-    await page.goto(new URL(path, config.base).href, { waitUntil: 'networkidle' });
-    const found = await page.evaluate(measureControls, CONTROLS);
-    problems.push(...found.map((problem) => `${palette} ${style} /${path}: ${problem}`));
-  }
+  const pageProblems = await Promise.all(
+    PAGES.map((path) => measurePage(context, config, palette, style, path)),
+  );
   await context.close();
-  return problems;
+  return pageProblems.flat();
+}
+
+function reportProblems(problems) {
+  const unique = [...new Set(problems)];
+  if (unique.length > 0) {
+    process.stderr.write(
+      `${unique.length} control edges are off the pixel grid:\n${unique.join('\n')}\n`,
+    );
+    process.exitCode = 1;
+    return;
+  }
+  const pageCount = PALETTES.length * STYLES.length * PAGES.length;
+  process.stdout.write(`Control geometry: ${pageCount} pages checked.\n`);
 }
 
 async function main() {
   const config = parseCliArgs();
   const browser = await chromium.launch({ executablePath: config.executable });
-  const problems = [];
-  for (const palette of PALETTES) {
-    for (const style of STYLES) {
-      problems.push(...(await checkCombination(browser, config, palette, style)));
-    }
-  }
+  const combinations = PALETTES.flatMap((palette) => STYLES.map((style) => ({ palette, style })));
+  const results = await Promise.all(
+    combinations.map(({ palette, style }) => checkCombination(browser, config, palette, style)),
+  );
   await browser.close();
-  const unique = [...new Set(problems)];
-  if (unique.length > 0) {
-    console.error(`${unique.length} control edges are off the pixel grid:\n${unique.join('\n')}`);
-    process.exitCode = 1;
-    return;
-  }
-  console.log(`Control geometry: ${PALETTES.length * STYLES.length * PAGES.length} pages checked.`);
+  reportProblems(results.flat());
 }
 
 await main();

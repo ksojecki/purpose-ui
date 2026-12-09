@@ -13,9 +13,9 @@ import { PALETTES, type BuiltInPalette, type Scheme } from './themeChoice';
  */
 const NEUTRAL_SEEDS: Record<BuiltInPalette, string> = {
   generic: '#2f3742',
-  budget: '#2c302c',
-  traffic: '#3b424c',
-  roadsign: '#1a1d21',
+  ocean: '#26323d',
+  forest: '#2a3530',
+  ember: '#3a2e2a',
 };
 
 function themeConfig(neutral: string, style: 'default' | 'tactile'): ThemeConfigInput {

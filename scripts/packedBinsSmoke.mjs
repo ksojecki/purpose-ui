@@ -35,49 +35,63 @@ function expectFile(path) {
   }
 }
 
+function installLibrary(workdir) {
+  const tarball = packLibrary(workdir);
+  const consumer = join(workdir, 'consumer');
+  mkdirSync(consumer);
+  writeFileSync(
+    join(consumer, 'package.json'),
+    JSON.stringify({ name: 'consumer', private: true }),
+  );
+  run(
+    'npm',
+    ['install', '--no-audit', '--no-fund', '--ignore-scripts', '--legacy-peer-deps', tarball],
+    consumer,
+  );
+  return consumer;
+}
+
+function checkThemeBin(consumer) {
+  const themeBin = join(consumer, 'node_modules', '.bin', 'purpose-ui-theme');
+  run(themeBin, ['init'], consumer);
+  expectFile(join(consumer, 'purpose-ui.theme.json'));
+  run(themeBin, ['build', 'purpose-ui.theme.json', '-o', 'smoke.theme.css'], consumer);
+  expectFile(join(consumer, 'smoke.theme.css'));
+  if (readFileSync(join(consumer, 'smoke.theme.css'), 'utf8').trim() === '') {
+    throw new Error('purpose-ui-theme build wrote an empty file');
+  }
+  run(themeBin, ['check', 'purpose-ui.theme.json', '-o', 'smoke.theme.css'], consumer);
+}
+
+function checkSkillsBin(consumer) {
+  const skillsBin = join(consumer, 'node_modules', '.bin', 'purpose-ui-skills');
+  run(skillsBin, ['sync'], consumer);
+  expectFile(join(consumer, '.agents', 'skills'));
+  run(skillsBin, ['sync', '--check'], consumer);
+  const found = JSON.parse(run(skillsBin, ['catalog', '--intent', 'print'], consumer));
+  if (!found.some((entry) => entry.name === 'PrintOnly')) {
+    throw new Error('purpose-ui-skills catalog --intent print did not list PrintOnly');
+  }
+}
+
+function checkCatalogJson(consumer) {
+  run(
+    'node',
+    [
+      '-e',
+      "JSON.parse(require('node:fs').readFileSync(require.resolve('@ksojecki/purpose-ui/catalog.json'), 'utf8'))",
+    ],
+    consumer,
+  );
+}
+
 function main() {
   const workdir = mkdtempSync(join(tmpdir(), 'purpose-ui-bins-'));
   try {
-    const tarball = packLibrary(workdir);
-    const consumer = join(workdir, 'consumer');
-    mkdirSync(consumer);
-    writeFileSync(
-      join(consumer, 'package.json'),
-      JSON.stringify({ name: 'consumer', private: true }),
-    );
-    run(
-      'npm',
-      ['install', '--no-audit', '--no-fund', '--ignore-scripts', '--legacy-peer-deps', tarball],
-      consumer,
-    );
-
-    const themeBin = join(consumer, 'node_modules', '.bin', 'purpose-ui-theme');
-    run(themeBin, ['init'], consumer);
-    expectFile(join(consumer, 'purpose-ui.theme.json'));
-    run(themeBin, ['build', 'purpose-ui.theme.json', '-o', 'smoke.theme.css'], consumer);
-    expectFile(join(consumer, 'smoke.theme.css'));
-    if (readFileSync(join(consumer, 'smoke.theme.css'), 'utf8').trim() === '') {
-      throw new Error('purpose-ui-theme build wrote an empty file');
-    }
-    run(themeBin, ['check', 'purpose-ui.theme.json', '-o', 'smoke.theme.css'], consumer);
-
-    const skillsBin = join(consumer, 'node_modules', '.bin', 'purpose-ui-skills');
-    run(skillsBin, ['sync'], consumer);
-    expectFile(join(consumer, '.agents', 'skills'));
-    run(skillsBin, ['sync', '--check'], consumer);
-    const found = JSON.parse(run(skillsBin, ['catalog', '--intent', 'print'], consumer));
-    if (!found.some((entry) => entry.name === 'PrintButton')) {
-      throw new Error('purpose-ui-skills catalog --intent print did not list PrintButton');
-    }
-    run(
-      'node',
-      [
-        '-e',
-        "JSON.parse(require('node:fs').readFileSync(require.resolve('@ksojecki/purpose-ui/catalog.json'), 'utf8'))",
-      ],
-      consumer,
-    );
-
+    const consumer = installLibrary(workdir);
+    checkThemeBin(consumer);
+    checkSkillsBin(consumer);
+    checkCatalogJson(consumer);
     process.stdout.write('packed bins smoke test passed\n');
   } finally {
     rmSync(workdir, { force: true, recursive: true });

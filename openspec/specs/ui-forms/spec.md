@@ -482,7 +482,7 @@ When the input holds text, `SearchInput` SHALL show a clear button named by `cle
 
 Each SegmentedControl option SHALL use the track's corner radius minus the 3px that separate it from the track's outer edge (1px border and 2px padding), and never less than 0.
 
-#### Scenario: Budget palette
+#### Scenario: Ocean palette
 
 - **WHEN** a SegmentedControl renders with `--radius-field` of 0.5rem
 - **THEN** the selected option's corner radius is 5px

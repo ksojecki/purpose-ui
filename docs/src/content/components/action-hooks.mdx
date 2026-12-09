@@ -8,13 +8,13 @@ imports: [useGoBack, usePrint, useShare, useCopy, useDownload]
 
 The intent buttons tie one behaviour to one look. The hooks keep the behaviour and leave the look to you, so the same share or download works from a `Button`, a `MenuButton` or a `Dock` entry. Import them from `@ksojecki/purpose-ui/actions`.
 
-| Hook          | `run`                        | Announces | Replaces                        |
-| ------------- | ---------------------------- | --------- | ------------------------------- |
-| `useGoBack`   | the returned function itself | no        | `BackButton`                    |
-| `usePrint`    | `run()`                      | no        | `PrintButton`                   |
-| `useShare`    | `run({ url, title, text })`  | yes       | `ShareButton`                   |
-| `useCopy`     | `run(value)`                 | yes       | `CopyButton` outside a button   |
-| `useDownload` | `run({ filename, getFile })` | yes       | `DownloadButton` with `getFile` |
+| Hook          | `run`                        | Announces |
+| ------------- | ---------------------------- | --------- |
+| `useGoBack`   | the returned function itself | no        |
+| `usePrint`    | `run()`                      | no        |
+| `useShare`    | `run({ url, title, text })`  | yes       |
+| `useCopy`     | `run(value)`                 | yes       |
+| `useDownload` | `run({ filename, getFile })` | yes       |
 
 ## On a button
 
@@ -24,19 +24,19 @@ The intent buttons tie one behaviour to one look. The hooks keep the behaviour a
 
 ## In a menu
 
-`useShare`, `useCopy` and `useDownload` return `liveRegion`, a hidden status message that tells screen readers the result. Render it once, outside the menu, so it stays in the page after the menu closes. Each hook takes the same labels and result callbacks as the button it replaces.
+`useShare`, `useCopy` and `useDownload` return `liveRegion`, a hidden status message that tells screen readers the result. Render it once, outside the menu, so it stays in the page after the menu closes. Each hook takes the labels and result callbacks you would pass to a button.
 
 <Example name="action-hooks/menu" />
 
-## Replacing the deprecated buttons
+## Migrating from the removed buttons
 
-`BackButton`, `CloseButton`, `PrintButton`, `RefreshButton`, `RetryButton` and `ShareButton` still work in 0.20 and are removed in the next breaking release.
+`BackButton`, `CloseButton`, `PrintButton`, `RefreshButton`, `RetryButton` and `ShareButton` were deprecated in 0.20 and removed in 0.23. Each one is a `Button` or a hook with the same behaviour:
 
-| Before                               | After                                                                              |
+| Removed in 0.23                      | Use instead                                                                        |
 | ------------------------------------ | ---------------------------------------------------------------------------------- |
-| `<CloseButton />`                    | `<IconButton label="Close" purpose="dismiss" />`                                   |
-| `<RetryButton onClick={reload} />`   | `<Button icon onClick={reload} purpose="retry">Retry</Button>`                     |
-| `<RefreshButton onClick={reload} />` | `<Button icon={<TbRefresh />} onClick={reload} purpose="utility">Refresh</Button>` |
 | `<BackButton />`                     | `useGoBack()` with `<Button icon purpose="back">`                                  |
+| `<CloseButton />`                    | `<IconButton label="Close" purpose="dismiss" />`                                   |
 | `<PrintButton />`                    | `usePrint()` with a `utility` `Button`                                             |
+| `<RefreshButton onClick={reload} />` | `<Button icon={<TbRefresh />} onClick={reload} purpose="utility">Refresh</Button>` |
+| `<RetryButton onClick={reload} />`   | `<Button icon onClick={reload} purpose="retry">Retry</Button>`                     |
 | `<ShareButton url={url} />`          | `useShare()` with a `utility` `Button`                                             |

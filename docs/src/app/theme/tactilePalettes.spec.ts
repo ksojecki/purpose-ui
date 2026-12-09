@@ -12,7 +12,7 @@ describe('tactilePalettesCss', () => {
 
   it('scopes a light and a dark rule to every built-in palette', () => {
     const css = tactilePalettesCss();
-    for (const name of ['generic', 'budget', 'traffic', 'roadsign']) {
+    for (const name of ['generic', 'ocean', 'forest', 'ember']) {
       expect(css).toContain(`[data-theme='${name}'][data-style='tactile'] {`);
       expect(css).toContain(`[data-theme='${name}-dark'][data-style='tactile'] {`);
     }

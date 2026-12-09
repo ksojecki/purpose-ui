@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { DownloadButton } from './DownloadButton';
 import { ExportMenu, type ExportFormat } from './ExportMenu';
-import { ShareButton } from './ShareButton';
 
 function deferred<T>() {
   const resolvers: Array<(value: T) => void> = [];
@@ -28,10 +27,6 @@ function stubFileSaving() {
     saved.push({ download: this.download });
   });
   return saved;
-}
-
-function setNavigatorMember(name: 'clipboard' | 'share', value: unknown) {
-  Object.defineProperty(navigator, name, { configurable: true, value });
 }
 
 describe('DownloadButton', () => {
@@ -197,73 +192,5 @@ describe('ExportMenu', () => {
     expect(pdf).toHaveFocus();
     fireEvent.keyDown(pdf, { key: 'Home' });
     expect(csv).toHaveFocus();
-  });
-});
-
-describe('ShareButton', () => {
-  afterEach(() => {
-    setNavigatorMember('share', undefined);
-    setNavigatorMember('clipboard', undefined);
-    vi.restoreAllMocks();
-  });
-
-  it('uses the share sheet when the browser has one', async () => {
-    const share = vi.fn<(data: ShareData) => Promise<void>>(() => Promise.resolve());
-    const onShareResult = vi.fn<(result: string) => void>();
-    setNavigatorMember('share', share);
-    render(
-      <ShareButton onShareResult={onShareResult} title="Pancakes" url="https://example.com/1" />,
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-
-    await waitFor(() => expect(onShareResult).toHaveBeenCalledWith('shared'));
-    expect(share).toHaveBeenCalledWith({
-      url: 'https://example.com/1',
-      title: 'Pancakes',
-      text: undefined,
-    });
-  });
-
-  it('copies the link and announces it when there is no share sheet', async () => {
-    const writeText = vi.fn<(text: string) => Promise<void>>(() => Promise.resolve());
-    setNavigatorMember('share', undefined);
-    setNavigatorMember('clipboard', { writeText });
-    render(<ShareButton url="https://example.com/1" />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Link copied'));
-    expect(writeText).toHaveBeenCalledWith('https://example.com/1');
-  });
-
-  it('does not report a cancelled share as a failure', async () => {
-    const share = vi.fn<(data: ShareData) => Promise<void>>(() =>
-      Promise.reject(new DOMException('cancelled', 'AbortError')),
-    );
-    const onShareResult = vi.fn<(result: string) => void>();
-    setNavigatorMember('share', share);
-    render(<ShareButton onShareResult={onShareResult} url="https://example.com/1" />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-
-    await waitFor(() => expect(share).toHaveBeenCalled());
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(onShareResult).not.toHaveBeenCalled();
-    expect(screen.getByRole('status')).toHaveTextContent('');
-  });
-
-  it('reports a failure when sharing and copying are both unavailable', async () => {
-    const onShareResult = vi.fn<(result: string) => void>();
-    setNavigatorMember('share', undefined);
-    setNavigatorMember('clipboard', undefined);
-    render(<ShareButton onShareResult={onShareResult} url="https://example.com/1" />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-
-    await waitFor(() => expect(onShareResult).toHaveBeenCalledWith('failed'));
-    expect(screen.getByRole('status')).toHaveTextContent('Sharing failed');
   });
 });

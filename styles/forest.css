@@ -1,0 +1,9 @@
+/* One-line setup: `@import '@ksojecki/purpose-ui/styles/forest.css';` after `@import 'tailwindcss';`. */
+@plugin 'daisyui' {
+  themes: false;
+}
+
+@import '../theme.css';
+@import '../themes/forest.css';
+
+@source '../dist';

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import {
   SideNav,
   SideNavGroup,
@@ -13,6 +14,9 @@ import {
   type ComponentPage,
 } from '../content/manifest';
 import { useDocsDrawer } from './DocsDrawerContext';
+
+/** The changelog sits in the guides section right after this guide. */
+const CHANGELOG_AFTER_GUIDE = '/getting-started/';
 
 function PageLink({ page }: { page: ComponentPage }) {
   return (
@@ -44,16 +48,23 @@ function GroupLinks({ groupId, pages }: { groupId: GroupId; pages: ComponentPage
   );
 }
 
-/** Sidebar: guides by `order`, one section per component group, then the index and changelog. */
+/** Sidebar: guides by `order` with the changelog after getting started, one section per component group, then the index. */
 export function DocsNav() {
   const { open, setOpen } = useDocsDrawer();
   return (
     <SideNav label="Documentation" onOpenChange={setOpen} open={open}>
       <SideNavSection title="Guides">
         {guides.map((guide) => (
-          <SideNavLink end key={guide.path} to={guide.path}>
-            {guide.title}
-          </SideNavLink>
+          <Fragment key={guide.path}>
+            <SideNavLink end to={guide.path}>
+              {guide.title}
+            </SideNavLink>
+            {guide.path === CHANGELOG_AFTER_GUIDE ? (
+              <SideNavLink end to={CHANGELOG_PATH}>
+                Changelog
+              </SideNavLink>
+            ) : null}
+          </Fragment>
         ))}
       </SideNavSection>
       {GROUPS.map((group) => {
@@ -70,9 +81,6 @@ export function DocsNav() {
       <SideNavSection title="More">
         <SideNavLink end to={COMPONENTS_PATH}>
           All components
-        </SideNavLink>
-        <SideNavLink end to={CHANGELOG_PATH}>
-          Changelog
         </SideNavLink>
       </SideNavSection>
     </SideNav>
