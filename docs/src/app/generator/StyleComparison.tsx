@@ -11,7 +11,7 @@ import {
   Switch,
 } from '@ksojecki/purpose-ui/forms';
 import { TbPlus, TbSettings } from '@ksojecki/purpose-ui/icons';
-import { Card, Navbar, PageHeader, Section } from '@ksojecki/purpose-ui/layout';
+import { Card, Navbar, PageHeader, ScreenOnly, Section } from '@ksojecki/purpose-ui/layout';
 import { Dropdown, Menu, MenuButton, MenuItem } from '@ksojecki/purpose-ui/navigation';
 import { ModalWindow, type ModalWindowApi } from '@ksojecki/purpose-ui/overlays';
 import {
@@ -243,19 +243,21 @@ export function StyleComparison() {
   const [scheme, setScheme] = useState<Scheme>('light');
   return (
     <div className="flex flex-col items-start gap-4">
-      <SegmentedControl
-        label="Comparison scheme"
-        onChange={(value) => setScheme(value === 'dark' ? 'dark' : 'light')}
-        options={schemes}
-        size="sm"
-        value={scheme}
-      />
+      <ScreenOnly>
+        <SegmentedControl
+          label="Comparison scheme"
+          onChange={(value) => setScheme(value === 'dark' ? 'dark' : 'light')}
+          options={schemes}
+          size="sm"
+          value={scheme}
+        />
+      </ScreenOnly>
       <div className="grid w-full gap-4 xl:grid-cols-2">
         {styles.map(({ label, theme }) => (
           <section aria-label={label} className="flex min-w-0 flex-col gap-2" key={label}>
             <Heading level={3}>{label}</Heading>
             <div
-              className="overflow-hidden rounded-box border border-(--hairline) bg-base-100 text-base-content"
+              className="overflow-hidden rounded-box border border-(--hairline) bg-base-100 text-base-content print:grayscale"
               style={previewStyle(theme[scheme], scheme)}
             >
               <ProjectScreen />

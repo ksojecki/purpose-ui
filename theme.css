@@ -1442,10 +1442,15 @@ summary:focus-visible,
 
 /*
  * Printing. Components mark app chrome with `data-print="hide"` and print-only content with `data-print="only"`;
- * an app can add either marker to its own elements. Every palette, light or dark, prints black on white.
+ * an app can add either marker to its own elements. Every palette, light or dark, prints in monochrome on white
+ * with compact paper typography and clean page breaks.
  */
 [data-print='only'] {
   display: none;
+}
+
+@page {
+  margin: 1.5cm;
 }
 
 @media print {
@@ -1460,14 +1465,119 @@ summary:focus-visible,
   /* Doubled selectors outrank a palette rule, including one a runtime theme adds later. */
   :root:root,
   [data-theme][data-theme] {
-    --color-base-100: white;
-    --color-base-200: white;
+    color-scheme: light;
+    --color-base-100: #ffffff;
+    --color-base-200: #f5f5f5;
     --color-base-300: #d4d4d4;
-    --color-base-content: black;
+    --color-base-content: #000000;
+
+    --color-primary: #262626;
+    --color-primary-content: #ffffff;
+    --color-primary-ink: #000000;
+    --color-secondary: #404040;
+    --color-secondary-content: #ffffff;
+    --color-secondary-ink: #171717;
+    --color-accent: #404040;
+    --color-accent-content: #ffffff;
+    --color-accent-ink: #171717;
+    --color-neutral: #262626;
+    --color-neutral-content: #ffffff;
+    --color-neutral-ink: #171717;
+    --color-info: #404040;
+    --color-info-content: #ffffff;
+    --color-info-ink: #171717;
+    --color-success: #404040;
+    --color-success-content: #ffffff;
+    --color-success-ink: #171717;
+    --color-warning: #404040;
+    --color-warning-content: #ffffff;
+    --color-warning-ink: #171717;
+    --color-error: #262626;
+    --color-error-content: #ffffff;
+    --color-error-ink: #000000;
+
+    --paper-dark: #e5e5e5;
+    --paper-border: #a3a3a3;
+    --ink-muted: #525252;
+    --control-border: #737373;
+    --hairline: #d4d4d4;
+    --heading-ink: #000000;
+    --nav-marker: #000000;
+
+    --chart-1: #171717;
+    --chart-1-content: #ffffff;
+    --chart-2: #404040;
+    --chart-2-content: #ffffff;
+    --chart-3: #737373;
+    --chart-3-content: #ffffff;
+    --chart-4: #a3a3a3;
+    --chart-4-content: #000000;
+    --chart-5: #d4d4d4;
+    --chart-5-content: #000000;
+    --chart-6: #525252;
+    --chart-6-content: #ffffff;
+
+    --paper-shadow: none;
+    --elevation-1: none;
+    --elevation-2: none;
+    --elevation-3: none;
+    --surface-highlight: transparent;
+    --action-shadow: none;
+    --action-gradient: none;
+    --action-hover-shadow: none;
+    --action-border-gradient: none;
+    --action-border-color: #737373;
+    --action-pressed-shadow: none;
+    --choice-shadow: none;
+    --recessed-shadow: none;
+    --panel-shadow: none;
+    --navbar-shadow: none;
+  }
+
+  html {
+    font-size: 10pt;
   }
 
   body {
-    background: white;
-    color: black;
+    background: #ffffff;
+    color: #000000;
+    line-height: 1.45;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    transition: none !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  pre,
+  blockquote,
+  figure,
+  tr,
+  img {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
   }
 }

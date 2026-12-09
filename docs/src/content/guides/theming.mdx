@@ -163,13 +163,13 @@ Each one plays when the element mounts or stops being `hidden`. For a transition
 
 ## Printing
 
-`theme.css` has an `@media print` block. Printed pages drop app chrome and use black text on white, whichever palette is active, light or dark.
+`theme.css` has an `@media print` block and a `1.5cm` `@page` margin. Printed pages drop app chrome, switch every semantic token (base, roles, inks, borders and charts) to a black-and-white palette, drop shadows, set the root font size to `10pt` and keep headings attached to what follows them. This applies whichever palette is active, light or dark.
 
 - `data-print="hide"` leaves an element off the page. `Navbar`, `SideNav`, `Footer`, `PageActions`, `SkipLink` and toasts carry it, and so does everything inside [ScreenOnly](../components/screen-only/).
 - `data-print="only"` shows an element on the printed page only. [PrintOnly](../components/print-only/) renders it.
-- Add either attribute to your own elements.
+- Add either attribute to your own elements, and collapse multi-column app shells with `print:block` so the content uses the full width of the sheet.
 
-Black on white drops brand colour on purpose, for printers and toner. To keep a colour, override it inside your own `@media print` rule. The print colours use a doubled selector so they win over any palette, so match that specificity (`:root:root`) when you override them.
+Monochrome drops brand colour on purpose, for printers and toner. To keep a colour, override it inside your own `@media print` rule. The print tokens use a doubled selector so they win over any palette, so match that specificity (`:root:root`) when you override them.
 
 ## Your own palette
 

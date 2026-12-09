@@ -58,8 +58,11 @@ export function DocsShell() {
   useNavigationEffects();
   useSidebarRegistration();
   return (
-    <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
-      <aside className="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pb-6">
+    <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10 print:block">
+      <aside
+        className="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pb-6"
+        data-print="hide"
+      >
         <DocsNav />
       </aside>
       <div className="min-w-0" id="content" tabIndex={-1}>

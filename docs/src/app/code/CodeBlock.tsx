@@ -47,7 +47,7 @@ export function CodeBlock({ html, source, language = 'text' }: CodeBlockProps) {
       {isShell ? (
         <span className="absolute top-2 left-4 text-xs font-medium opacity-60">Terminal</span>
       ) : null}
-      <div className="absolute top-2 right-2">
+      <div className="absolute top-2 right-2" data-print="hide">
         {/* Solid chip: long lines scroll underneath the button instead of running through the icon. */}
         <IconButton
           className="border border-(--hairline) bg-base-100 shadow-sm"
