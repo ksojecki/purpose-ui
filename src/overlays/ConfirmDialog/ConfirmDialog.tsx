@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../../actions/Button';
+import { Alert } from '../../feedback/Alert';
 import { NativeDialog, type DialogSize } from '../ModalWindow/ModalWindow';
 
 export type ConfirmDialogPurpose = 'confirm' | 'proceed' | 'delete';
@@ -25,6 +26,8 @@ export interface ConfirmDialogProps {
    * @default 'Confirm'
    */
   confirmLabel?: string;
+  /** Shown below the body as an assertive error alert. */
+  error?: ReactNode;
   /** Called by the cancel button, Escape and the backdrop. */
   onCancel: () => void;
   /**
@@ -74,6 +77,7 @@ export function ConfirmDialog({
   cancelLabel = 'Cancel',
   children,
   confirmLabel = 'Confirm',
+  error,
   onCancel,
   onConfirm,
   open,
@@ -115,7 +119,14 @@ export function ConfirmDialog({
       size={size}
       title={title}
     >
-      <div className="py-4">{children}</div>
+      <div className="py-4">
+        {children}
+        {error ? (
+          <Alert aria-live="assertive" className="mt-3" emphasis="high" purpose="error">
+            {error}
+          </Alert>
+        ) : null}
+      </div>
       <div className="modal-action" ref={actionsRef}>
         <Button disabled={confirming} onClick={onCancel} purpose="cancel">
           {cancelLabel}

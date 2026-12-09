@@ -140,4 +140,12 @@ describe('Link', () => {
     expect(link).toHaveClass('btn-primary');
     expect(link).not.toHaveClass('btn-soft', 'btn-ghost');
   });
+
+  it('renders the default purpose icon when asButton and square have no children', () => {
+    renderLink(<Link aria-label="Edit recipe" asButton purpose="edit" square to="/edit" />);
+
+    const link = screen.getByRole('link', { name: 'Edit recipe' });
+    expect(link).toHaveClass('btn', 'btn-neutral', 'btn-soft', 'btn-square');
+    expect(link.querySelector('svg')).not.toBeNull();
+  });
 });

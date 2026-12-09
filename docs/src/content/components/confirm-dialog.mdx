@@ -13,6 +13,6 @@ components: [ConfirmDialog]
 
 ## Slow steps
 
-When `onConfirm` returns a promise, the confirm button shows loading and the dialog stays open, with its buttons disabled and Escape and the backdrop ignored, until the promise settles. If it rejects, the dialog stays open, so show the error from your own handler.
+When `onConfirm` returns a promise, the confirm button shows loading and the dialog stays open, with its buttons disabled and Escape and the backdrop ignored, until the promise settles. If it rejects, the dialog stays open; pass `error` to show the failure below the body.
 
 Use [ConfirmDeletePanel](../confirm-delete-panel/) when the item is already on screen and a dialog would be heavy.

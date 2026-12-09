@@ -5,7 +5,7 @@ group: feedback
 components: [LoadingState]
 ---
 
-`LoadingState` shows a spinner, or skeleton lines with `appearance="skeleton"`, and a hidden `label` in a polite status region, so a screen reader hears "Loading accounts" without being interrupted. Name what loads rather than keeping the default "Loading".
+`LoadingState` shows a spinner, or skeleton lines with `appearance="skeleton"`, and a hidden `label` in a polite status region, so a screen reader hears "Loading accounts" without being interrupted. Name what loads rather than keeping the default "Loading". Set `delayMs` to wait before showing the indicator so fast loads do not flash.
 
 <Example name="loading-state/basic" />
 

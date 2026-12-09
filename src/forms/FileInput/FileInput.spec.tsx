@@ -346,4 +346,27 @@ describe('FileInput', () => {
     expect(zoneOf(screen.getByLabelText('Large')).className).toContain('inline-flex');
     expect(zoneOf(screen.getByLabelText('Large')).className).not.toMatch(/\bw-/);
   });
+
+  it('clears the selection after onChange when clearOnSelect is set', () => {
+    const pickedNames: string[] = [];
+    render(
+      <FileInput
+        aria-label="Photos"
+        clearOnSelect
+        onChange={(event) => {
+          for (const file of Array.from(event.currentTarget.files ?? [])) {
+            pickedNames.push(file.name);
+          }
+        }}
+      />,
+    );
+    const input = screen.getByLabelText<HTMLInputElement>('Photos');
+
+    pick(input, [png]);
+
+    expect(pickedNames).toEqual(['photo.png']);
+    expect(input.value).toBe('');
+    expect(screen.getByText('Drag and drop a file here')).toBeTruthy();
+    expect(screen.queryByRole('listitem')).toBeNull();
+  });
 });

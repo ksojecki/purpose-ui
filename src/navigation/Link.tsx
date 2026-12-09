@@ -7,10 +7,12 @@ import {
   type ButtonSize,
 } from '../actions/Button';
 import type { ActionPurpose } from '../internal/purpose';
+import { purposeIcon } from '../internal/purposeIcons';
 import { joinClassNames } from '../internal/classNames';
 
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
-  children: ReactNode;
+  /** Link text or icon. Optional when `asButton` and `square` are set with a `purpose` that has a default icon. */
+  children?: ReactNode;
   to: To;
   /** @default false */
   asButton?: boolean;
@@ -70,9 +72,11 @@ export const Link = ({
       })
     : joinClassNames(LINK_CLASS_NAME, className);
 
+  const content = children ?? (asButton && square ? purposeIcon(purpose) : null);
+
   return (
     <RouterLink className={resolvedClassName} to={to} {...props}>
-      {children}
+      {content}
     </RouterLink>
   );
 };

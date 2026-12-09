@@ -8,6 +8,6 @@ components: [SearchInput]
 
 `SearchInput` calls `onSearch` with the text 300 ms after the last key, and at once on Enter. Set `debounceMs={0}` to search on every change.
 
-The clear button appears when the field holds text. It and Escape empty the field, call `onSearch('')` and keep focus in the input. Rename the button with `clearLabel`. The field sits in an element with `role="search"`, so screen reader users can jump to it.
+The clear button appears when the field holds text. It and Escape empty the field, call `onSearch('')` and keep focus in the input. Pass `value` and `onValueChange` to control the text from outside, or pass `ref` to focus the input directly. Rename the button with `clearLabel`. The field sits in an element with `role="search"`, so screen reader users can jump to it.
 
 <Example name="search-input/basic" />

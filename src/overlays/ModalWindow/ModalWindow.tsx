@@ -19,7 +19,10 @@ export type ModalWindowApi = {
 };
 
 export type ModalWindowProps = {
-  api: RefObject<ModalWindowApi | null>;
+  /** Imperative handle for opening and closing the dialog. Optional when controlled with `open`. */
+  api?: RefObject<ModalWindowApi | null>;
+  /** Controls whether the dialog is open. Use either `open` or the `api` ref. */
+  open?: boolean;
   actions?: ReactNode;
   children: ReactNode;
   title: string;
@@ -169,12 +172,13 @@ export const ModalWindow = ({
   actions,
   api,
   children,
+  open,
   title,
   onClose,
   closeLabel = 'Close',
   size = 'lg',
 }: ModalWindowProps) => (
-  <NativeDialog api={api} onClose={onClose} size={size} title={title}>
+  <NativeDialog api={api} onClose={onClose} open={open} size={size} title={title}>
     <div className="py-4">{children}</div>
     <form method="dialog" className="modal-action">
       <IconButton

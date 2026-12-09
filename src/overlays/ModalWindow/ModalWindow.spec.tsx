@@ -76,6 +76,28 @@ describe('native dialog primitives', () => {
     act(() => api.current?.close());
     expect(dialog.hasAttribute('open')).toBe(false);
   });
+
+  it('supports controlled open state on ModalWindow without an api ref', () => {
+    const onClose = vi.fn<() => void>();
+    const { container, rerender } = render(
+      <ModalWindow onClose={onClose} open={false} title="Controlled modal">
+        Content
+      </ModalWindow>,
+    );
+    const dialog = container.querySelector('dialog')!;
+    expect(dialog.hasAttribute('open')).toBe(false);
+
+    rerender(
+      <ModalWindow onClose={onClose} open title="Controlled modal">
+        Content
+      </ModalWindow>,
+    );
+    expect(dialog.hasAttribute('open')).toBe(true);
+
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
+    expect(dialog.hasAttribute('open')).toBe(false);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('dialog size and title', () => {
