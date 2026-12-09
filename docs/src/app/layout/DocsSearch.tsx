@@ -23,8 +23,11 @@ function isEditableTarget(target: EventTarget | null) {
   );
 }
 
-/** `/` focuses the field unless the user is typing; Ctrl or Cmd with K always does. */
+/** `/` focuses the field unless the user is typing; Ctrl or Cmd with K always does. Keys pressed in an open dialog never do, since the field is behind it. */
 function isSearchShortcut(event: KeyboardEvent) {
+  if (event.target instanceof Element && event.target.closest('dialog[open]') !== null) {
+    return false;
+  }
   if (event.metaKey || event.ctrlKey) {
     return event.key.toLowerCase() === 'k';
   }
@@ -121,7 +124,8 @@ export function DocsSearch() {
           inputValue={query}
           onInputChange={setQuery}
           onKeyDown={(event) => {
-            if (event.key === 'Escape') {
+            // Escape ends an IME composition first; the combobox keeps that Escape too.
+            if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
               collapse(true);
             }
           }}

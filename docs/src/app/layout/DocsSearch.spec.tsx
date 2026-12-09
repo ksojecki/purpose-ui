@@ -101,6 +101,33 @@ describe('DocsSearch', () => {
     expect(frame).toHaveClass('hidden');
   });
 
+  it('ignores the shortcuts while a dialog is open over the field', () => {
+    const input = renderSearch();
+    const frame = input.parentElement?.parentElement as HTMLElement;
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    dialog.innerHTML = '<button type="button">Browse</button>';
+    document.body.append(dialog);
+    const browse = dialog.querySelector('button') as HTMLButtonElement;
+
+    browse.focus();
+    fireEvent.keyDown(browse, { key: '/' });
+
+    expect(frame).toHaveClass('hidden');
+    expect(input).not.toHaveFocus();
+    dialog.remove();
+  });
+
+  it('keeps the mobile field open on Escape during IME composition', () => {
+    const input = renderSearch();
+    const frame = input.parentElement?.parentElement as HTMLElement;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Search docs' }));
+    fireEvent.keyDown(input, { isComposing: true, key: 'Escape' });
+
+    expect(frame).not.toHaveClass('hidden');
+  });
+
   it('collapses the mobile field when focus leaves it', () => {
     const input = renderSearch();
     const frame = input.parentElement?.parentElement as HTMLElement;
