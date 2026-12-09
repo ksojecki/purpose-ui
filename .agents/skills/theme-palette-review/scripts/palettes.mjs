@@ -52,6 +52,37 @@ function mixOklab(foreground, share, background) {
   return formatHex(interpolate([background, foreground], 'oklab')(share));
 }
 
+// Navbar links: non-current links at 82% of the navbar text, the current link on an 8% tint.
+function navbarLinkPairs(theme) {
+  const color = (name) => theme[`--color-${name}`];
+  return [
+    [
+      'navbar muted link (content 82%) on navbar-bg',
+      mixColors(theme['--navbar-content'], 0.82, theme['--navbar-bg']),
+      theme['--navbar-bg'],
+      4.5,
+    ],
+    [
+      'navbar current link on 8% tint',
+      theme['--navbar-content'],
+      mixColors(theme['--navbar-content'], 0.08, theme['--navbar-bg']),
+      4.5,
+    ],
+    [
+      'brand navbar muted link (primary-content 82%) on primary',
+      mixColors(color('primary-content'), 0.82, color('primary')),
+      color('primary'),
+      4.5,
+    ],
+    [
+      'brand navbar current link on 8% tint',
+      color('primary-content'),
+      mixColors(color('primary-content'), 0.08, color('primary')),
+      4.5,
+    ],
+  ];
+}
+
 function contrastPairs(theme) {
   const color = (name) => theme[`--color-${name}`];
   const softShare = Number.parseFloat(theme['--soft-ink-share'] ?? '100') / 100;
@@ -78,6 +109,7 @@ function contrastPairs(theme) {
       4.5,
     ],
     ['navbar-content on navbar-bg', theme['--navbar-content'], theme['--navbar-bg'], 4.5],
+    ...navbarLinkPairs(theme),
     ...COLOR_ROLES.map((role) => [
       `${role}-content on ${role} (solid)`,
       color(`${role}-content`),

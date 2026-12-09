@@ -1366,10 +1366,26 @@ summary:focus-visible,
   background-color: rgb(0 0 0 / 0.12);
 }
 
-/* Active links in the bar: a translucent navbar-ink pill, not daisyUI's `neutral` (a bright block in dark themes). */
+/* Active links in the bar: a faint navbar-ink tint, not daisyUI's `neutral` (a bright block in dark themes). */
 .paper-navbar .menu:not([popover] *) {
-  --menu-active-bg: color-mix(in srgb, var(--navbar-content) 16%, transparent);
+  --menu-active-bg: color-mix(in srgb, var(--navbar-content) 8%, transparent);
   --menu-active-fg: var(--navbar-content);
+}
+
+/*
+ * Links that are not the current page are muted. Hover and focus are left out of this selector, so
+ * the rule below restores the full navbar text without a specificity contest.
+ */
+.paper-navbar
+  .menu:not([popover] *)
+  li
+  > :is(a, button):not(
+    .menu-active,
+    [aria-current]:not([aria-current='false']),
+    :hover,
+    :focus-visible
+  ) {
+  color: color-mix(in srgb, var(--navbar-content) 82%, transparent);
 }
 
 /*
