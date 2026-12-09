@@ -1,5 +1,11 @@
 # @ksojecki/purpose-ui
 
+## 0.25.1
+
+### Patch Changes
+
+- e9d714c: Switch all semantic theme tokens to a monochrome palette in `@media print`, set `10pt` base print typography with `1.5cm` page margins and clean page-break rules, drop `PageContainer` width caps on print, and hide non-document chrome in the docs site.
+
 ## 0.25.0
 
 ### Minor Changes
