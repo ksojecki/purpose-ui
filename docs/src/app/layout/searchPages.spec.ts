@@ -1,5 +1,5 @@
 import type { ComponentPage, GuidePage } from '../content/manifest';
-import { buildSearchIndex, searchPages, type SearchEntry } from './searchPages';
+import { buildSearchIndex, searchPages, withPageText, type SearchEntry } from './searchPages';
 
 const entries: SearchEntry[] = [
   { groupLabel: 'Forms', path: '/components/combobox/', title: 'Combobox' },
@@ -50,6 +50,67 @@ describe('searchPages', () => {
 
     expect(searchPages('item', many)).toHaveLength(8);
     expect(searchPages('item', many, 3)).toHaveLength(3);
+  });
+});
+
+describe('searchPages page text', () => {
+  const bodyPage: SearchEntry = {
+    groupLabel: 'Guides',
+    path: '/actions/',
+    text: 'Action hooks read the state. Call useShare with the page URL to open the sheet.',
+    title: 'Action hooks',
+  };
+
+  it('finds a word in the page text and returns a snippet around it', () => {
+    const [result] = searchPages('useShare', [bodyPage]);
+
+    expect(result?.title).toBe('Action hooks');
+    expect(result?.snippet).toBe(
+      '…hooks read the state. Call useShare with the page URL to open the…',
+    );
+  });
+
+  it('cuts the snippet at word boundaries with an ellipsis at each cut end', () => {
+    const longText = `${'alpha '.repeat(20)}needle ${'omega '.repeat(20)}`.trim();
+    const [result] = searchPages('needle', [{ ...bodyPage, text: longText }]);
+
+    expect(result?.snippet?.startsWith('…alpha')).toBe(true);
+    expect(result?.snippet?.endsWith('omega…')).toBe(true);
+    expect(result?.snippet).toContain('needle');
+  });
+
+  it('ranks a title match before a text match', () => {
+    const titled: SearchEntry = { groupLabel: 'Guides', path: '/a/', title: 'Share sheet' };
+    const results = searchPages('share', [bodyPage, titled]);
+
+    expect(results.map((result) => result.title)).toEqual(['Share sheet', 'Action hooks']);
+    expect(results[0]?.snippet).toBeUndefined();
+  });
+
+  it('does not change the entries it was given', () => {
+    const pages = [bodyPage];
+    searchPages('useShare', pages);
+
+    expect(pages[0]).not.toHaveProperty('snippet');
+  });
+});
+
+describe('withPageText', () => {
+  it('merges the text of each page by path without changing the input', () => {
+    const pageEntries: SearchEntry[] = [
+      { groupLabel: 'Guides', path: '/theming/', title: 'Theming' },
+      { groupLabel: 'Forms', path: '/components/combobox/', title: 'Combobox' },
+    ];
+    const merged = withPageText(pageEntries, [{ path: '/theming/', text: 'Palette tokens.' }]);
+
+    expect(merged[0]).toEqual({
+      groupLabel: 'Guides',
+      path: '/theming/',
+      text: 'Palette tokens.',
+      title: 'Theming',
+    });
+    expect(merged[1]?.text).toBeUndefined();
+    expect(pageEntries[0]).not.toHaveProperty('text');
   });
 });
 

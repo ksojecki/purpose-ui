@@ -13,6 +13,7 @@ import { importSnippets } from './vite/importSnippets.ts';
 import { rehypeCodeBlocks } from './vite/rehypeCodeBlocks.ts';
 import { remarkExportHeadings } from './vite/remarkExportHeadings.ts';
 import { remarkProseSections } from './vite/remarkProseSections.ts';
+import { searchIndexSource } from './vite/searchIndex.ts';
 
 export default defineConfig(({ command }) => ({
   base: process.env.UI_DOCS_BASE ?? '/',
@@ -23,6 +24,7 @@ export default defineConfig(({ command }) => ({
   },
   plugins: [
     changelogSource(import.meta.dirname + '/..'),
+    searchIndexSource(import.meta.dirname + '/src/content'),
     {
       enforce: 'pre',
       ...mdx({

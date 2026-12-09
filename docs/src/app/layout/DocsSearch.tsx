@@ -4,7 +4,7 @@ import { TbSearch, TbX } from '@ksojecki/purpose-ui/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { componentPages, guides } from '../content/manifest';
-import { buildSearchIndex, searchPages, type SearchEntry } from './searchPages';
+import { buildSearchIndex, searchPages, withPageText, type SearchResult } from './searchPages';
 
 const SEARCH_ENTRIES = buildSearchIndex(guides, componentPages);
 
@@ -34,8 +34,8 @@ function isSearchShortcut(event: KeyboardEvent) {
   return event.key === '/' && !isEditableTarget(event.target);
 }
 
-function toOption(entry: SearchEntry): ComboboxOption {
-  return { description: entry.groupLabel, label: entry.title, value: entry.path };
+function toOption(entry: SearchResult): ComboboxOption {
+  return { description: entry.snippet ?? entry.groupLabel, label: entry.title, value: entry.path };
 }
 
 /**
@@ -83,14 +83,31 @@ function useSearchOpening() {
 }
 
 /**
- * Title search for the docs header, built from the library `Combobox`. Picking a match opens the
- * page and clears the field. Below `md` a button opens the field over the bar.
+ * Header search for the docs, built from the library `Combobox`. Titles and groups match at once;
+ * the page text loads on the first focus. Picking a match opens the page and clears the field.
+ * Below `md` a button opens the field over the bar.
  */
 export function DocsSearch() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  const [searchEntries, setSearchEntries] = useState(SEARCH_ENTRIES);
+  const textRequested = useRef(false);
   const { collapse, expanded, inputRef, open, toggleSlotRef } = useSearchOpening();
-  const results = searchPages(query, SEARCH_ENTRIES);
+  const results = searchPages(query, searchEntries);
+
+  function loadPageText() {
+    if (textRequested.current) {
+      return;
+    }
+    textRequested.current = true;
+    void import('virtual:search-index').then(
+      ({ default: pageTexts }) => setSearchEntries(withPageText(SEARCH_ENTRIES, pageTexts)),
+      // A failed chunk load leaves title search working and retries on the next focus.
+      () => {
+        textRequested.current = false;
+      },
+    );
+  }
 
   function choose(option: ComboboxOption) {
     setQuery('');
@@ -122,6 +139,7 @@ export function DocsSearch() {
           controlSize="sm"
           emptyText="No results"
           inputValue={query}
+          onFocus={loadPageText}
           onInputChange={setQuery}
           onKeyDown={(event) => {
             // Escape ends an IME composition first; the combobox keeps that Escape too.
