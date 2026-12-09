@@ -65,7 +65,7 @@ export function Navbar({
 
   return (
     <header className={headerClassName(appearance)} data-print="hide">
-      <PageContainer className="flex items-center justify-between gap-2" width={width}>
+      <PageContainer className="flex items-center gap-2" width={width}>
         <Link aria-label={brandLabel} className={brandLinkClassName(appearance)} to={brandTo}>
           {brandLogo ?? brandLabel}
         </Link>
@@ -79,13 +79,13 @@ export function Navbar({
             {children}
           </GroupedNav>
         ) : (
-          <nav className={menuLabel === undefined ? 'ml-auto' : 'ml-auto hidden md:block'}>
+          <nav className={menuLabel === undefined ? 'ml-6' : 'ml-6 hidden md:block'}>
             <Menu className={inlineMenuClassName(appearance)} horizontal>
               {renderLinks(ungrouped)}
             </Menu>
           </nav>
         )}
-        <div className="flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1">
           {!mega && menuLabel !== undefined ? (
             <NavbarBurger appearance={appearance} label={menuLabel}>
               {renderLinks(ungrouped)}
@@ -134,7 +134,7 @@ interface GroupedNavProps {
 // daisyUI allows one megamenu per bar. Its mobile popover also lists the ungrouped links, which the top bar hides below `md`.
 function GroupedNav({ appearance, children, groups, menuLabel, ungrouped }: GroupedNavProps) {
   return (
-    <nav className="ml-auto flex items-center gap-1">
+    <nav className="ml-6 flex items-center gap-1">
       <div className="hidden md:block">
         <Menu className={inlineMenuClassName(appearance, 'px-0')} horizontal>
           {renderLinks(ungrouped)}
@@ -170,7 +170,7 @@ function NavbarBurger({ appearance, children, label }: NavbarBurgerProps) {
         align="end"
         closeOnSelect
         contentClassName="w-52"
-        trigger={<TbMenu2 aria-hidden="true" className="size-6" />}
+        trigger={<TbMenu2 aria-hidden="true" className="size-5" />}
         triggerClassName={appearance === 'brand' ? 'text-primary-content' : undefined}
         triggerLabel={label}
         triggerSquare
@@ -193,6 +193,6 @@ function headerClassName(appearance: NavbarAppearance): string {
 
 function brandLinkClassName(appearance: NavbarAppearance): string {
   return appearance === 'brand'
-    ? 'inline-flex items-center text-lg text-primary-content'
-    : 'inline-flex items-center text-lg';
+    ? 'inline-flex items-center text-lg font-medium text-primary-content'
+    : 'inline-flex items-center text-lg font-medium';
 }

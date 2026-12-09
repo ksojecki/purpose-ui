@@ -59,6 +59,35 @@ describe('Navbar', () => {
     ).toBeNull();
   });
 
+  it('places the inline links after the brand with a 32px margin and the end controls at the right', () => {
+    const { container } = renderNavbar({ end: <button type="button">Language</button> });
+
+    const brand = screen.getByRole('link', { name: 'Budget' });
+    const inlineNav = container.querySelector('nav') as HTMLElement;
+    const endWrapper = screen.getByRole('button', { name: 'Language' }).parentElement;
+    expect(brand.className).toContain('font-medium');
+    expect(inlineNav.className).toContain('ml-6');
+    expect(inlineNav.className).not.toContain('ml-auto');
+    expect(endWrapper?.className).toContain('ml-auto');
+  });
+
+  it('tabs through the brand, the inline links and then the end controls', () => {
+    const { container } = renderNavbar({ end: <button type="button">Language</button> });
+
+    const focusable = [...container.querySelectorAll<HTMLElement>('a, button')].map(
+      (element) => element.textContent,
+    );
+    expect(focusable).toEqual(['Budget', 'Home', 'Categories', 'Language']);
+  });
+
+  it('renders the mobile toggle icon at 20px', () => {
+    const { container } = renderNavbar({ menuLabel: 'Open menu' });
+
+    const toggle = screen.getByRole('button', { name: 'Open menu' });
+    expect(toggle.querySelector('svg')?.getAttribute('class')).toContain('size-5');
+    expect(container.querySelector('.size-6')).toBeNull();
+  });
+
   it('renders the burger menu with the items when menuLabel is set', () => {
     const { container } = renderNavbar({ menuLabel: 'Open menu' });
 
