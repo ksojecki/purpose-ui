@@ -114,7 +114,9 @@
     "format": "oxfmt --write",
     "format:check": "oxfmt --check",
     "lint": "oxlint src tests vite.config.mts docs/src docs/scripts docs/vite docs/vite.config.mts .agents/skills",
+    "prepare": "husky",
     "test": "vitest run --config vite.config.mts",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "typecheck": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.spec.json",
     "docs:build": "pnpm --filter @ksojecki/purpose-ui-docs build",
     "docs:dev": "pnpm --filter @ksojecki/purpose-ui-docs dev",
@@ -138,7 +140,9 @@
     "@vitejs/plugin-react": "6.3.0",
     "ajv": "8.20.0",
     "daisyui": "5.8.1",
+    "husky": "9.1.7",
     "jsdom": "31.0.1",
+    "lint-staged": "17.7.0",
     "oxfmt": "0.79.0",
     "oxlint": "1.94.0",
     "playwright": "1.64.1",
@@ -164,6 +168,15 @@
     "react-router": {
       "optional": true
     }
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,mjs,mts,cjs,cts}": [
+      "oxlint --fix",
+      "oxfmt --write"
+    ],
+    "*.{json,md,css,html,yml,yaml}": [
+      "oxfmt --write"
+    ]
   },
   "packageManager": "pnpm@12.16.1"
 }
