@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useId,
   useRef,
@@ -79,25 +80,38 @@ function frameClassNames(
   );
 }
 
-function attachInputRef(
+function attachRef<T>(ref: Ref<T> | undefined, node: T) {
+  if (typeof ref === 'function') {
+    const cleanup = ref(node);
+    return typeof cleanup === 'function' ? cleanup : () => ref(null);
+  }
+  if (ref) {
+    ref.current = node;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => undefined;
+}
+
+function useMergedInputRef(
   localRef: { current: HTMLInputElement | null },
   callerRef?: Ref<HTMLInputElement>,
 ) {
-  return (node: HTMLInputElement | null) => {
-    localRef.current = node;
-    if (typeof callerRef === 'function') {
-      const cleanup = callerRef(node);
-      if (typeof cleanup === 'function') {
-        return () => {
-          localRef.current = null;
-          cleanup();
-        };
+  return useCallback(
+    (node: HTMLInputElement | null) => {
+      localRef.current = node;
+      if (node === null) {
+        return undefined;
       }
-    } else if (callerRef) {
-      callerRef.current = node;
-    }
-    return undefined;
-  };
+      const detach = attachRef(callerRef, node);
+      return () => {
+        localRef.current = null;
+        detach();
+      };
+    },
+    [localRef, callerRef],
+  );
 }
 
 function useDebouncedSearch(
@@ -183,6 +197,7 @@ export function SearchInput({
     onSearch,
     debounceMs,
   );
+  const mergedInputRef = useMergedInputRef(inputRef, ref);
 
   const clear = () => {
     updateText('');
@@ -215,7 +230,7 @@ export function SearchInput({
         id={controlId}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
-        ref={attachInputRef(inputRef, ref)}
+        ref={mergedInputRef}
         type="search"
         value={text}
       />

@@ -141,10 +141,22 @@ describe('SearchInput', () => {
     expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument();
   });
 
-  it('forwards ref to the input element', () => {
-    const ref = { current: null as HTMLInputElement | null };
-    render(<SearchInput label="Search" onSearch={vi.fn<(text: string) => void>()} ref={ref} />);
+  it('forwards ref to the input element without resetting it on keystrokes', () => {
+    const refCallback = vi.fn<(node: HTMLInputElement | null) => void>();
+    render(
+      <SearchInput
+        debounceMs={0}
+        label="Search"
+        onSearch={vi.fn<(text: string) => void>()}
+        ref={refCallback}
+      />,
+    );
 
-    expect(ref.current).toBe(screen.getByRole('searchbox'));
+    const input = screen.getByRole('searchbox');
+    expect(refCallback).toHaveBeenCalledTimes(1);
+    expect(refCallback).toHaveBeenLastCalledWith(input);
+
+    fireEvent.change(input, { target: { value: 'soup' } });
+    expect(refCallback).toHaveBeenCalledTimes(1);
   });
 });
