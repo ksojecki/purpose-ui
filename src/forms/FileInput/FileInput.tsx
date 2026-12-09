@@ -38,6 +38,12 @@ export interface FileInputProps extends Omit<ComponentPropsWithRef<'input'>, 'si
   rejectText?: string;
   /** Called with the dropped files that don't match `accept`; nothing is selected then. */
   onReject?: (files: File[]) => void;
+  /**
+   * Clears the native input after `onChange` so picked files can be appended to an external list without remounting.
+   *
+   * @default false
+   */
+  clearOnSelect?: boolean;
 }
 
 const ZONE_CLASS_NAME =
@@ -185,16 +191,24 @@ function useFileZone({
   accept,
   multiple,
   disabled,
+  clearOnSelect,
   onChange,
   onReject,
-}: Pick<FileInputProps, 'accept' | 'multiple' | 'disabled' | 'onChange' | 'onReject'> & {
+}: Pick<
+  FileInputProps,
+  'accept' | 'multiple' | 'disabled' | 'clearOnSelect' | 'onChange' | 'onReject'
+> & {
   input: HTMLInputElement | null;
 }) {
   const [rejected, setRejected] = useState(false);
-  const selection = useFileSelection(input, (event) => {
-    setRejected(false);
-    onChange?.(event);
-  });
+  const selection = useFileSelection(
+    input,
+    (event) => {
+      setRejected(false);
+      onChange?.(event);
+    },
+    clearOnSelect,
+  );
   const drop = useFileDrop({
     input,
     accept,
@@ -234,6 +248,7 @@ export function FileInput({
   rejectText = "This file type isn't accepted.",
   id,
   className,
+  clearOnSelect = false,
   ref,
   onChange,
   onReject,
@@ -248,6 +263,7 @@ export function FileInput({
     accept: props.accept,
     multiple: props.multiple,
     disabled: props.disabled,
+    clearOnSelect,
     onChange,
     onReject,
   });

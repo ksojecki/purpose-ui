@@ -21,4 +21,15 @@ describe('EmptyState', () => {
     expect(screen.getByRole('heading', { name: 'No accounts' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add account' })).toBeTruthy();
   });
+
+  it('renders an optional decorative icon above the title', () => {
+    render(
+      <EmptyState icon={<svg data-testid="empty-icon" />} title="No recipes">
+        Pick one from the list.
+      </EmptyState>,
+    );
+
+    const icon = screen.getByTestId('empty-icon');
+    expect(icon.parentElement).toHaveAttribute('aria-hidden', 'true');
+  });
 });

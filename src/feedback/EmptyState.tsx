@@ -4,6 +4,8 @@ import { joinClassNames } from '../internal/classNames';
 
 export interface EmptyStateProps {
   children?: ReactNode;
+  /** Optional decorative icon shown above the title. */
+  icon?: ReactNode;
   /** Short heading above the message. */
   title?: ReactNode;
   /** Optional call to action rendered below the message. */
@@ -33,6 +35,7 @@ export const EmptyState = ({
   action,
   children,
   className,
+  icon,
   size = 'md',
   title,
 }: EmptyStateProps) => (
@@ -43,6 +46,14 @@ export const EmptyState = ({
       className,
     )}
   >
+    {icon ? (
+      <div
+        aria-hidden="true"
+        className="mb-2 flex justify-center text-base-content/60 [&_svg]:size-8"
+      >
+        {icon}
+      </div>
+    ) : null}
     {title ? (
       <Heading className="mb-1 font-semibold text-base-content" level={3} size={4}>
         {title}

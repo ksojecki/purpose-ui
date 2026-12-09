@@ -121,8 +121,8 @@ Each line starts with the components it describes.
 - `Tooltip`: a short hint for a control.
 - `ConfirmDeletePanel`: inline confirmation before a destructive action.
 - `ErrorState`: an error message for a region that failed to load, with a retry button when `onRetry` is given.
-- `LoadingState`: a spinner or skeleton for a loading region, with a hidden `label` in a status region.
-- `EmptyState`: what to show when a list or page has no data yet.
+- `LoadingState`: a spinner or skeleton for a loading region, with a hidden `label` in a status region and optional `delayMs`.
+- `EmptyState`: what to show when a list or page has no data yet, with optional `icon`, `title` and `action`.
 
 ### forms
 
@@ -133,7 +133,7 @@ Each line starts with the components it describes.
 - `ColorWheel`: related colours on an OKLCH hue circle; handles are `main`, `linked` (joined by a line) or `free`; `maxChroma` defaults to `'auto'` (rim fitted to the colours), `size="fluid"` fills the width up to 352 px; pair with a `ColorInput` per colour.
 - `SwatchPicker`: one colour from a fixed palette, as native radios; options take `label`, `color` (any CSS background), `description` and `marked`.
 - `NumberInput`: a number field with a `number | null` value and an optional `unit` suffix such as g or zł.
-- `SearchInput`: a search field in a search landmark. `onSearch` fires after `debounceMs` (300) and on Enter; Escape and the clear button empty it.
+- `SearchInput`: a search field in a search landmark. `onSearch` fires after `debounceMs` (300) and on Enter; Escape and the clear button empty it. Pass `value` and `onValueChange` to control it from outside; forwards `ref` to the input.
 - `PasswordInput`: a password field with a show and hide `ToggleButton` that keeps the caret. Set `autoComplete`.
 - `DatePicker`, `TimePicker`: date and time entry.
 - `Calendar`: a visible month grid that picks one day (`value`, `month`, `onValueChange`, `onMonthChange`, `min`, `max`, `locale`); full keyboard map.
@@ -141,13 +141,13 @@ Each line starts with the components it describes.
 - `SegmentedControl`: one choice from a few options shown side by side.
 - `FilterGroup`: filter options where none may be selected, with a reset control; use `SegmentedControl` when one must always be chosen.
 - `FilterBar`, `FilterRow`: filters above a list or table.
-- `FormActions`: the submit and cancel row of a form.
+- `FormActions`: the submit and optional cancel row of a form.
 
 ### layout
 
 - `Page`: the page frame, with `Page.Content` and an optional `Page.Title`.
 - `PageContainer`: the width and padding of page content.
-- `PageHeader`: page title, description and actions.
+- `PageHeader`: page title, optional `back` link, description and actions.
 - `PageActions`: a row of page actions for the `PageHeader` `actions` slot. The first action (or the `PageActions.Item primary`) stays visible; the rest move into a "More" menu when the row is narrow. Warns in development when two actions are solid primary.
 - `PrintOnly`, `ScreenOnly`: content shown only on the printed page, or only on screen. `Navbar`, `SideNav`, `Footer`, `PageActions` and toasts already hide when printing; add `data-print="hide"` to your own chrome.
 - `Section`: a titled block of a page.
@@ -162,7 +162,7 @@ Each line starts with the components it describes.
 
 ### navigation
 
-- `Link`: a router link with an optional `purpose`.
+- `Link`: a router link with an optional `purpose`; with `asButton` and `square`, omits `children` to use the purpose's default icon.
 - `BackLink`: a link to the parent page styled as a `back` button; `to` is required.
 - `ExternalLink`: a link to another site; opens a new tab and says so in its accessible name. Needs no router.
 - `PeriodNavigator`: previous and next buttons around a period `label` that is announced when it changes. The app computes the label.
@@ -179,8 +179,8 @@ Each line starts with the components it describes.
 
 ### overlays
 
-- `ModalWindow`, `NativeDialog`: dialogs (`size`: `sm`, `md`, `lg`).
-- `ConfirmDialog`: a modal question before a step (`open`, `purpose`: `confirm`, `proceed` or `delete`, `onConfirm` may return a promise, `onCancel`). Prefer it to building a dialog by hand.
+- `ModalWindow`, `NativeDialog`: dialogs (`size`: `sm`, `md`, `lg`); control with `open` or an `api` ref.
+- `ConfirmDialog`: a modal question before a step (`open`, `purpose`: `confirm`, `proceed` or `delete`, optional `error`, `onConfirm` may return a promise, `onCancel`). Prefer it to building a dialog by hand.
 - `UnsavedChangesGuard`: warns before leaving with unsaved changes (`when`, and a router `blocker` such as `useBlocker(when)`).
 - `Drawer`: side panel for navigation or filters, controlled with `open` and `onOpenChange` (`side`: `start`, `end`).
 - `ConsentBanner`, `ConsentSettings`: cookie consent.

@@ -87,4 +87,11 @@ describe('FormActions', () => {
     expect(error).toHaveClass('alert-error');
     expect(error).not.toHaveClass('alert-soft');
   });
+
+  it('renders only the submit button when onCancel is omitted', () => {
+    render(<FormActions saveLabel="Save" />);
+
+    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+  });
 });

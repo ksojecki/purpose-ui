@@ -17,6 +17,7 @@ function clearFileInput(input: HTMLInputElement | null) {
 export function useFileSelection(
   input: HTMLInputElement | null,
   onChange?: ChangeEventHandler<HTMLInputElement>,
+  clearOnSelect = false,
 ) {
   const [files, setFiles] = useState<File[]>([]);
 
@@ -39,6 +40,12 @@ export function useFileSelection(
   return {
     files,
     handleChange: (event: ChangeEvent<HTMLInputElement>) => {
+      if (clearOnSelect) {
+        onChange?.(event);
+        event.currentTarget.value = '';
+        setFiles([]);
+        return;
+      }
       setFiles(Array.from(event.currentTarget.files ?? []));
       onChange?.(event);
     },

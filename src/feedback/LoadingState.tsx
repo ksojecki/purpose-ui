@@ -1,4 +1,4 @@
-import { Children, type ReactNode } from 'react';
+import { Children, useEffect, useState, type ReactNode } from 'react';
 import { Skeleton } from './Skeleton';
 import { Spinner } from './Spinner';
 
@@ -8,6 +8,12 @@ export interface LoadingStateProps {
   /** Content of the region that is loading, such as the previous data. It is wrapped in an `aria-busy` region; the status is not. */
   children?: ReactNode;
   className?: string;
+  /**
+   * Milliseconds to wait before showing the indicator, so fast loads do not flash.
+   *
+   * @default 0
+   */
+  delayMs?: number;
   /**
    * What a screen reader announces.
    *
@@ -55,14 +61,32 @@ export function LoadingState({
   appearance = 'spinner',
   children,
   className,
+  delayMs = 0,
   label = 'Loading',
 }: LoadingStateProps) {
+  const [delayedVisible, setDelayedVisible] = useState(false);
+
+  useEffect(() => {
+    if (delayMs <= 0) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setDelayedVisible(true), delayMs);
+    return () => {
+      clearTimeout(timer);
+      setDelayedVisible(false);
+    };
+  }, [delayMs]);
+
+  const visible = delayMs <= 0 || delayedVisible;
+
   return (
     <div className={className}>
-      <output className="flex items-center justify-center py-4">
-        <LoadingIndicator appearance={appearance} />
-        <span className="sr-only">{label}</span>
-      </output>
+      {visible ? (
+        <output className="flex items-center justify-center py-4">
+          <LoadingIndicator appearance={appearance} />
+          <span className="sr-only">{label}</span>
+        </output>
+      ) : null}
       {hasContent(children) ? <div aria-busy="true">{children}</div> : null}
     </div>
   );

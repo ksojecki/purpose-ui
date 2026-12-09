@@ -145,6 +145,16 @@ describe('ConfirmDialog', () => {
 
     expect(confirm).toBeEnabled();
   });
+
+  it('renders an assertive solid error alert when error is provided', () => {
+    renderDialog({ error: 'Could not delete account.' });
+
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('Could not delete account.');
+    expect(alert).toHaveAttribute('aria-live', 'assertive');
+    expect(alert).toHaveClass('alert-error');
+    expect(alert).not.toHaveClass('alert-soft');
+  });
 });
 
 function deferred() {

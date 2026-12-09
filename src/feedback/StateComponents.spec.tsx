@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ErrorState } from './ErrorState';
 import { LoadingState } from './LoadingState';
 
@@ -122,5 +122,25 @@ describe('LoadingState', () => {
     );
 
     expect(container.querySelector('[aria-busy]')).toBeNull();
+  });
+
+  it('delays showing the loading indicator when delayMs is set', () => {
+    vi.useFakeTimers();
+    const { container } = render(<LoadingState delayMs={200} label="Loading recipe" />);
+
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(container.querySelector('.loading-spinner')).toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(199);
+    });
+    expect(screen.queryByRole('status')).toBeNull();
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Loading recipe');
+    expect(container.querySelector('.loading-spinner')).not.toBeNull();
+    vi.useRealTimers();
   });
 });

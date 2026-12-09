@@ -107,4 +107,44 @@ describe('SearchInput', () => {
 
     expect(onSearch).not.toHaveBeenCalled();
   });
+
+  it('supports controlled value and onValueChange', () => {
+    const onSearch = vi.fn<(text: string) => void>();
+    const onValueChange = vi.fn<(text: string) => void>();
+    const { rerender } = render(
+      <SearchInput
+        debounceMs={0}
+        label="Search"
+        onSearch={onSearch}
+        onValueChange={onValueChange}
+        value="soup"
+      />,
+    );
+    const input = screen.getByRole('searchbox');
+    expect(input).toHaveValue('soup');
+
+    fireEvent.change(input, { target: { value: 'bread' } });
+    expect(onValueChange).toHaveBeenCalledWith('bread');
+    expect(onSearch).toHaveBeenCalledWith('bread');
+    expect(input).toHaveValue('soup');
+
+    rerender(
+      <SearchInput
+        debounceMs={0}
+        label="Search"
+        onSearch={onSearch}
+        onValueChange={onValueChange}
+        value=""
+      />,
+    );
+    expect(input).toHaveValue('');
+    expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument();
+  });
+
+  it('forwards ref to the input element', () => {
+    const ref = { current: null as HTMLInputElement | null };
+    render(<SearchInput label="Search" onSearch={vi.fn<(text: string) => void>()} ref={ref} />);
+
+    expect(ref.current).toBe(screen.getByRole('searchbox'));
+  });
 });

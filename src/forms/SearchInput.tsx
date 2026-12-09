@@ -6,6 +6,7 @@ import {
   type ChangeEvent,
   type KeyboardEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
 import { IconButton } from '../actions/IconButton';
 import { TbSearch, TbX } from '../icons';
@@ -18,11 +19,15 @@ export interface SearchInputProps extends Omit<
   'type' | 'value' | 'onChange' | 'defaultValue'
 > {
   /**
-   * Starting text. The field keeps its own text after that.
+   * Starting text for uncontrolled use. Ignored when `value` is passed.
    *
    * @default ''
    */
   defaultValue?: string;
+  /** Controlled text value. Pair with `onValueChange` to update or clear the field from outside. */
+  value?: string;
+  /** Called immediately on every text change and with `''` on clear. */
+  onValueChange?: (text: string) => void;
   /**
    * Control height.
    *
@@ -74,12 +79,36 @@ function frameClassNames(
   );
 }
 
+function attachInputRef(
+  localRef: { current: HTMLInputElement | null },
+  callerRef?: Ref<HTMLInputElement>,
+) {
+  return (node: HTMLInputElement | null) => {
+    localRef.current = node;
+    if (typeof callerRef === 'function') {
+      const cleanup = callerRef(node);
+      if (typeof cleanup === 'function') {
+        return () => {
+          localRef.current = null;
+          cleanup();
+        };
+      }
+    } else if (callerRef) {
+      callerRef.current = node;
+    }
+    return undefined;
+  };
+}
+
 function useDebouncedSearch(
   defaultValue: string,
+  controlledValue: string | undefined,
+  onValueChange: ((text: string) => void) | undefined,
   onSearch: (text: string) => void,
   debounceMs: number,
 ) {
-  const [text, setText] = useState(defaultValue);
+  const [ownText, setOwnText] = useState(defaultValue);
+  const text = controlledValue ?? ownText;
   const inputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const onSearchRef = useRef(onSearch);
@@ -90,6 +119,13 @@ function useDebouncedSearch(
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
+  const updateText = (next: string) => {
+    if (controlledValue === undefined) {
+      setOwnText(next);
+    }
+    onValueChange?.(next);
+  };
+
   const searchNow = (next: string) => {
     clearTimeout(timerRef.current);
     onSearchRef.current(next);
@@ -97,7 +133,7 @@ function useDebouncedSearch(
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const next = event.currentTarget.value;
-    setText(next);
+    updateText(next);
     clearTimeout(timerRef.current);
     if (debounceMs <= 0) {
       onSearchRef.current(next);
@@ -106,7 +142,7 @@ function useDebouncedSearch(
     timerRef.current = setTimeout(() => onSearchRef.current(next), debounceMs);
   };
 
-  return { text, setText, inputRef, handleChange, searchNow };
+  return { text, updateText, inputRef, handleChange, searchNow };
 }
 
 /**
@@ -122,6 +158,8 @@ function useDebouncedSearch(
  */
 export function SearchInput({
   defaultValue = '',
+  value,
+  onValueChange,
   onSearch,
   debounceMs = 300,
   clearLabel = 'Clear search',
@@ -132,19 +170,22 @@ export function SearchInput({
   fullWidth = true,
   className,
   id,
+  ref,
   'aria-describedby': callerDescribedBy,
   ...props
 }: SearchInputProps) {
   const generatedId = useId();
   const controlId = id ?? generatedId;
-  const { text, setText, inputRef, handleChange, searchNow } = useDebouncedSearch(
+  const { text, updateText, inputRef, handleChange, searchNow } = useDebouncedSearch(
     defaultValue,
+    value,
+    onValueChange,
     onSearch,
     debounceMs,
   );
 
   const clear = () => {
-    setText('');
+    updateText('');
     searchNow('');
     inputRef.current?.focus();
   };
@@ -174,7 +215,7 @@ export function SearchInput({
         id={controlId}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
-        ref={inputRef}
+        ref={attachInputRef(inputRef, ref)}
         type="search"
         value={text}
       />
