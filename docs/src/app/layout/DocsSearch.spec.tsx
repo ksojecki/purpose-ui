@@ -1,0 +1,113 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { DocsSearch } from './DocsSearch';
+
+function renderSearch() {
+  const router = createMemoryRouter(
+    [
+      {
+        element: (
+          <>
+            <DocsSearch />
+            <input aria-label="Notes" />
+          </>
+        ),
+        path: '/',
+      },
+      { element: <p>Theming page</p>, path: '/theming/' },
+      { element: <p>Combobox page</p>, path: '/components/combobox/' },
+    ],
+    { initialEntries: ['/'] },
+  );
+  render(<RouterProvider router={router} />);
+  return screen.getByRole('combobox', { name: 'Search docs' });
+}
+
+describe('DocsSearch', () => {
+  it('focuses the field with / and Ctrl+K', () => {
+    const input = renderSearch();
+
+    fireEvent.keyDown(document, { key: '/' });
+    expect(input).toHaveFocus();
+
+    act(() => input.blur());
+    fireEvent.keyDown(document, { ctrlKey: true, key: 'k' });
+    expect(input).toHaveFocus();
+  });
+
+  it('ignores / while the user types in another field', () => {
+    const input = renderSearch();
+    const notes = screen.getByRole('textbox', { name: 'Notes' });
+
+    notes.focus();
+    fireEvent.keyDown(notes, { key: '/' });
+
+    expect(notes).toHaveFocus();
+    expect(input).not.toHaveFocus();
+  });
+
+  it('lists matching pages with their group and says so when nothing matches', () => {
+    const input = renderSearch();
+
+    fireEvent.change(input, { target: { value: 'theming' } });
+    expect(screen.getAllByRole('option')[0]).toHaveTextContent(/Theming\s*Guides/);
+
+    fireEvent.change(input, { target: { value: 'zzqx' } });
+    expect(screen.getByText('No results')).toBeInTheDocument();
+  });
+
+  it('opens the highlighted match with ArrowDown and Enter, then clears the field', () => {
+    const input = renderSearch();
+
+    fireEvent.change(input, { target: { value: 'theming' } });
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(screen.getByText('Theming page')).toBeInTheDocument();
+    expect(input).toHaveValue('');
+  });
+
+  it('opens the first match on Enter when nothing is highlighted', () => {
+    const input = renderSearch();
+
+    fireEvent.change(input, { target: { value: 'combobox' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+
+    expect(screen.getByText('Combobox page')).toBeInTheDocument();
+  });
+
+  it('opens a match when it is clicked', () => {
+    const input = renderSearch();
+
+    fireEvent.change(input, { target: { value: 'combobox' } });
+    fireEvent.click(screen.getByRole('option', { name: /Combobox/ }));
+
+    expect(screen.getByText('Combobox page')).toBeInTheDocument();
+    expect(input).toHaveValue('');
+  });
+
+  it('opens the mobile field from its button and returns focus to the button on Escape', () => {
+    const input = renderSearch();
+    const toggle = screen.getByRole('button', { name: 'Search docs' });
+    const frame = input.parentElement?.parentElement as HTMLElement;
+
+    expect(frame).toHaveClass('hidden');
+    fireEvent.click(toggle);
+
+    expect(frame).not.toHaveClass('hidden');
+    expect(input).toHaveFocus();
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(toggle).toHaveFocus();
+    expect(frame).toHaveClass('hidden');
+  });
+
+  it('collapses the mobile field when focus leaves it', () => {
+    const input = renderSearch();
+    const frame = input.parentElement?.parentElement as HTMLElement;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Search docs' }));
+    act(() => input.blur());
+
+    expect(frame).toHaveClass('hidden');
+  });
+});
