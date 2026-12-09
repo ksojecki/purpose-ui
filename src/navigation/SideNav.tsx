@@ -183,7 +183,7 @@ export function SideNav({
         onClose={onClosed}
         ref={dialog}
       >
-        <div className="modal-box flex h-dvh max-h-dvh w-80 max-w-[85vw] flex-col gap-4 p-0">
+        <div className="modal-box flex h-dvh max-h-dvh w-80 max-w-[85vw] flex-col gap-4 p-0 rounded-none!">
           <div className="flex items-center justify-between gap-2 border-b border-(--hairline) py-2 pr-2 pl-4">
             <p className="font-semibold" id={headingId}>
               {label}

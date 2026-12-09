@@ -37,9 +37,7 @@ export function DocsHeader() {
       brandLogo={
         <span className="inline-flex items-center gap-2 font-semibold">
           {BRAND}
-          <Badge className="hidden sm:inline-flex" size="sm">
-            v{PACKAGE_VERSION}
-          </Badge>
+          <Badge size="sm">v{PACKAGE_VERSION}</Badge>
         </span>
       }
       brandTo="/"
