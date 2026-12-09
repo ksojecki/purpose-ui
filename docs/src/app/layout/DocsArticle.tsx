@@ -28,11 +28,11 @@ export function DocsArticle({ children, header, headings, wide = false }: DocsAr
     );
   }
   return (
-    <article className="flex flex-col gap-10">
+    <article className="flex flex-col gap-10 print:gap-4">
       {header}
-      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_12rem]">
-        <div className="flex min-w-0 flex-col gap-8">{children}</div>
-        <aside className="hidden xl:block">
+      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_12rem] print:block">
+        <div className="flex min-w-0 flex-col gap-8 print:gap-5">{children}</div>
+        <aside className="hidden xl:block" data-print="hide">
           <div className="sticky top-4">
             <TableOfContents headings={headings} />
           </div>

@@ -55,4 +55,22 @@ describe('DocsPageHeader', () => {
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Theme generator');
   });
+
+  it('hides breadcrumbs and source links when printing', () => {
+    render(
+      <MemoryRouter>
+        <DocsPageHeader
+          breadcrumbs={[{ label: 'Guide' }, { label: 'Theming' }]}
+          sourceUrl="https://example.com/source"
+          title="Theming"
+        />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByRole('navigation', { name: 'Breadcrumb' }).closest('[data-print="hide"]'),
+    ).not.toBeNull();
+    expect(
+      screen.getByRole('link', { name: 'View source on GitHub' }).closest('[data-print="hide"]'),
+    ).not.toBeNull();
+  });
 });

@@ -11,8 +11,8 @@ export interface PageContainerProps extends ComponentPropsWithoutRef<'div'> {
 }
 
 const WIDTH_CLASS: Record<PageContainerWidth, string> = {
-  standard: 'max-w-5xl',
-  wide: 'max-w-6xl',
+  standard: 'max-w-5xl print:max-w-none',
+  wide: 'max-w-6xl print:max-w-none',
   full: '',
 };
 

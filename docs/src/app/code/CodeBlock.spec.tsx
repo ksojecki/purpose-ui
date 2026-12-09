@@ -36,4 +36,11 @@ describe('CodeBlock', () => {
     expect(region).not.toBeNull();
     expect(region).toBeEmptyDOMElement();
   });
+
+  it('hides the copy button when printing', () => {
+    render(<CodeBlock source="pnpm install" />);
+    expect(
+      screen.getByRole('button', { name: 'Copy code' }).closest('[data-print="hide"]'),
+    ).not.toBeNull();
+  });
 });

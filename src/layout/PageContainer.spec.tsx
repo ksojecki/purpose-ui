@@ -10,13 +10,17 @@ describe('PageContainer', () => {
     );
 
     expect(container.firstElementChild?.id).toBe('page');
-    expect(container.firstElementChild?.className).toBe('mx-auto w-full max-w-6xl px-4');
+    expect(container.firstElementChild?.className).toBe(
+      'mx-auto w-full max-w-6xl print:max-w-none px-4',
+    );
     expect(screen.getByText('Content')).toBeTruthy();
   });
 
   it('uses max-w-5xl when no width is given', () => {
     const { container } = render(<PageContainer>Content</PageContainer>);
-    expect(container.firstElementChild?.className).toBe('mx-auto w-full max-w-5xl');
+    expect(container.firstElementChild?.className).toBe(
+      'mx-auto w-full max-w-5xl print:max-w-none',
+    );
   });
 
   it('has no max width when full', () => {

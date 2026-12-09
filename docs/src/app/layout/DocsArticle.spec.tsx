@@ -29,4 +29,17 @@ describe('DocsArticle', () => {
     expect(screen.getByText('Body')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Intro' })).not.toBeInTheDocument();
   });
+
+  it('hides the contents list when printing', () => {
+    render(
+      <MemoryRouter>
+        <DocsArticle header={<h1>Guide</h1>} headings={headings}>
+          <p>Body</p>
+        </DocsArticle>
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByRole('navigation', { name: 'On this page' }).closest('aside'),
+    ).toHaveAttribute('data-print', 'hide');
+  });
 });
