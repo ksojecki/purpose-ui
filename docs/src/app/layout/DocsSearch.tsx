@@ -4,9 +4,18 @@ import { TbSearch, TbX } from '@ksojecki/purpose-ui/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { componentPages, guides } from '../content/manifest';
+import { componentDoc, documentedComponents } from '../props/propsData';
 import { buildSearchIndex, searchPages, withPageText, type SearchResult } from './searchPages';
 
-const SEARCH_ENTRIES = buildSearchIndex(guides, componentPages);
+/** Prop names of a documented component; a name without a props table contributes nothing. */
+function propNamesOf(component: string): string[] {
+  if (!documentedComponents.includes(component)) {
+    return [];
+  }
+  return componentDoc(component).props.map((prop) => prop.name);
+}
+
+const SEARCH_ENTRIES = buildSearchIndex(guides, componentPages, propNamesOf);
 
 // Below `md` the field is hidden until the toggle opens it over the bar.
 const COLLAPSED_CLASS_NAME = 'hidden items-center gap-2 md:flex md:w-48 lg:w-72';

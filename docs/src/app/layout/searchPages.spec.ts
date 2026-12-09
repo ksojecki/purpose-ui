@@ -8,6 +8,8 @@ const entries: SearchEntry[] = [
   { groupLabel: 'Navigation', path: '/components/menu/', title: 'Menu' },
 ];
 
+const noProps = () => [];
+
 describe('searchPages', () => {
   it('returns nothing for a blank query', () => {
     expect(searchPages('', entries)).toEqual([]);
@@ -103,18 +105,88 @@ describe('withPageText', () => {
     expect(merged[1]?.text).toBeUndefined();
     expect(pageEntries[0]).not.toHaveProperty('text');
   });
+
+  it('appends the page text after the prop names already in the entry', () => {
+    const pageEntries: SearchEntry[] = [
+      {
+        groupLabel: 'Forms',
+        path: '/components/combobox/',
+        text: 'listLabel options',
+        title: 'Combobox',
+      },
+    ];
+    const merged = withPageText(pageEntries, [
+      { path: '/components/combobox/', text: 'Choose one option.' },
+    ]);
+
+    expect(merged[0]?.text).toBe('listLabel options Choose one option.');
+  });
 });
 
 describe('buildSearchIndex', () => {
   it('labels guides as Guides and components with their group title', () => {
     const index = buildSearchIndex(
       [{ path: '/theming/', title: 'Theming' } as GuidePage],
-      [{ group: 'forms', path: '/components/combobox/', title: 'Combobox' } as ComponentPage],
+      [
+        {
+          components: ['Combobox'],
+          group: 'forms',
+          path: '/components/combobox/',
+          title: 'Combobox',
+        } as ComponentPage,
+      ],
+      noProps,
     );
 
     expect(index).toEqual([
       { groupLabel: 'Guides', path: '/theming/', title: 'Theming' },
-      { groupLabel: 'Forms', path: '/components/combobox/', title: 'Combobox' },
+      { groupLabel: 'Forms', path: '/components/combobox/', text: '', title: 'Combobox' },
     ]);
+  });
+
+  it('puts the prop names of every component on a page into its text', () => {
+    const propNames: Record<string, string[]> = {
+      Combobox: ['listLabel', 'options'],
+      ComboboxItem: ['value'],
+    };
+    const [page] = buildSearchIndex(
+      [],
+      [
+        {
+          components: ['Combobox', 'ComboboxItem'],
+          group: 'forms',
+          path: '/components/combobox/',
+          title: 'Combobox',
+        } as ComponentPage,
+      ],
+      (component) => propNames[component] ?? [],
+    );
+
+    expect(page?.text).toBe('listLabel options value');
+  });
+
+  it('finds a component page by one of its prop names as a text match', () => {
+    const index = buildSearchIndex(
+      [],
+      [
+        {
+          components: ['Combobox'],
+          group: 'forms',
+          path: '/components/combobox/',
+          title: 'Combobox',
+        } as ComponentPage,
+        {
+          components: ['Menu'],
+          group: 'navigation',
+          path: '/components/menu/',
+          title: 'Menu',
+        } as ComponentPage,
+      ],
+      (component) => (component === 'Combobox' ? ['listLabel'] : []),
+    );
+    const [result] = searchPages('listLabel', index);
+
+    expect(result?.title).toBe('Combobox');
+    expect(result?.matchedText).toBe(true);
   });
 });

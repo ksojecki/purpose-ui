@@ -64,7 +64,7 @@ describe('DocsSearch', () => {
     const input = renderSearch();
 
     fireEvent.focus(input);
-    fireEvent.change(input, { target: { value: 'palette' } });
+    fireEvent.change(input, { target: { value: 'tokens for the' } });
 
     expect(await screen.findByText('Page text')).toBeInTheDocument();
     expect(screen.getByRole('option', { name: /Theming/ })).toBeInTheDocument();

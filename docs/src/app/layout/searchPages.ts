@@ -20,28 +20,39 @@ export interface SearchResult extends SearchEntry {
 
 const GROUP_LABELS = new Map<string, string>(GROUPS.map((group) => [group.id, group.label]));
 
-/** Guides first, then component pages, in the order the manifest gives them. */
+/**
+ * Guides first, then component pages, in the order the manifest gives them. A component page's
+ * text starts with the prop names of its components, which live outside the MDX body.
+ */
 export function buildSearchIndex(
   guides: readonly GuidePage[],
   components: readonly ComponentPage[],
+  propNamesOf: (component: string) => string[],
 ): SearchEntry[] {
   return [
     ...guides.map((page) => ({ groupLabel: 'Guides', path: page.path, title: page.title })),
     ...components.map((page) => ({
       groupLabel: GROUP_LABELS.get(page.group) ?? page.group,
       path: page.path,
+      text: page.components.flatMap(propNamesOf).join(' '),
       title: page.title,
     })),
   ];
 }
 
-/** Index entries with the text of their page merged in by path; the input is not changed. */
+/** Index entries with the text of their page appended by path; the input is not changed. */
 export function withPageText(
   entries: readonly SearchEntry[],
   index: readonly { path: string; text: string }[],
 ): SearchEntry[] {
   const textByPath = new Map(index.map((page) => [page.path, page.text]));
-  return entries.map((entry) => ({ ...entry, text: textByPath.get(entry.path) ?? entry.text }));
+  return entries.map((entry) => {
+    const pageText = textByPath.get(entry.path);
+    if (pageText === undefined) {
+      return entry;
+    }
+    return { ...entry, text: `${entry.text ?? ''} ${pageText}`.trim() };
+  });
 }
 
 /**
