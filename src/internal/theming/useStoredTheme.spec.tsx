@@ -26,7 +26,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  clearStoredTheme('hook');
+  act(() => clearStoredTheme('hook'));
   removeTheme();
   root.removeAttribute('data-theme');
   localStorage.clear();
@@ -76,7 +76,10 @@ describe('useStoredTheme', () => {
     });
     expect(result.current.config?.name).toBe('tab');
     expect(root.dataset.theme).toBe('tab');
-    clearStoredTheme('scratch');
+    act(() => {
+      other.unmount();
+      clearStoredTheme('scratch');
+    });
   });
 
   it('clears the entry, the CSS and its data-theme', () => {

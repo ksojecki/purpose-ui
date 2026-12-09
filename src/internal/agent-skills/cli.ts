@@ -23,18 +23,21 @@ const USAGE = `Usage:
 
 function parse(args: string[]) {
   try {
-    return parseArgs({
-      args,
-      allowPositionals: true,
-      options: {
-        target: { type: 'string', short: 't' },
-        check: { type: 'boolean' },
-        intent: { type: 'string' },
-        help: { type: 'boolean', short: 'h', default: false },
-      },
-    });
+    return {
+      ok: true as const,
+      ...parseArgs({
+        args,
+        allowPositionals: true,
+        options: {
+          target: { type: 'string', short: 't' },
+          check: { type: 'boolean' },
+          intent: { type: 'string' },
+          help: { type: 'boolean', short: 'h', default: false },
+        },
+      }),
+    };
   } catch (error) {
-    return error as Error;
+    return { ok: false as const, message: (error as Error).message };
   }
 }
 
@@ -96,7 +99,7 @@ function catalogCommand({ target, check: checkOnly, intent }: OptionValues): Par
 
 function parseCommand(args: string[]): ParsedCommand {
   const parsed = parse(args);
-  if (parsed instanceof Error) {
+  if (!parsed.ok) {
     return { kind: 'error', message: parsed.message };
   }
   if (parsed.values.help) {

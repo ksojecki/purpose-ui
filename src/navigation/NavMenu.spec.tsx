@@ -72,6 +72,8 @@ describe('NavMenu', () => {
     renderNavMenu();
 
     const link = screen.getByRole('link', { hidden: true, name: 'Shirts' });
+    // jsdom cannot navigate, so cancel the link's default action and keep the click for the menu.
+    link.addEventListener('click', (event) => event.preventDefault());
     fireEvent.click(link);
 
     expect(hidePopover).toHaveBeenCalled();

@@ -94,7 +94,10 @@ describe('ConfirmDialog', () => {
     const { onCancel } = renderDialog();
     const backdrop = screen.getByRole('button', { name: 'Close' });
 
-    // The backdrop is a method="dialog" form button; jsdom does not close the dialog from it, so the close event is sent by hand.
+    // The backdrop is a method="dialog" form button. jsdom cannot submit it, so cancel the submit and send the close event by hand.
+    screen
+      .getByRole('dialog')
+      .addEventListener('submit', (event) => event.preventDefault(), { once: true });
     fireEvent.click(backdrop);
     screen.getByRole('dialog').dispatchEvent(new Event('close'));
 

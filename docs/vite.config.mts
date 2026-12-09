@@ -49,11 +49,13 @@ export default defineConfig(({ command }) => ({
   test: {
     globals: true,
     environment: 'jsdom',
+    pool: 'vmThreads',
     setupFiles: ['./src/test-setup.ts'],
     reporters: [
       'default',
-      ...(process.env.CI ? ['github-actions'] : []),
-      ['junit', { outputFile: './test-output/vitest/junit.xml' }],
+      ...(process.env.CI
+        ? ['github-actions', ['junit', { outputFile: './test-output/vitest/junit.xml' }]]
+        : []),
     ],
     include: ['src/**/*.{spec,test}.{ts,tsx}', 'vite/**/*.spec.ts', 'scripts/**/*.spec.mts'],
   },

@@ -66,11 +66,13 @@ export default defineConfig(() => ({
     fsModuleCachePath: 'node_modules/.vitest-cache',
     globals: true,
     environment: 'jsdom',
+    pool: 'vmThreads',
     setupFiles: ['./src/test-setup.ts'],
     reporters: [
       'default',
-      ...(process.env.CI ? ['github-actions'] : []),
-      ['junit', { outputFile: './test-output/vitest/junit.xml' }],
+      ...(process.env.CI
+        ? ['github-actions', ['junit', { outputFile: './test-output/vitest/junit.xml' }]]
+        : []),
     ],
     include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
   },
