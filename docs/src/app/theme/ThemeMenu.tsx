@@ -8,7 +8,7 @@ import {
   MenuTitle,
 } from '@ksojecki/purpose-ui/navigation';
 import { useStoredTheme } from '@ksojecki/purpose-ui/theming';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   applyThemeChoice,
   currentThemeChoice,
@@ -102,10 +102,14 @@ export function ThemeMenu() {
   const styleLocked = choice.palette === 'custom';
   const shownStyle = styleLocked ? customStyle : (choice.style ?? 'default');
   const palettes: Palette[] = customName === undefined ? [...PALETTES] : [...PALETTES, 'custom'];
+  // Theme choices keep the menu open so visitors can compare; leaving for the builder closes it.
+  const [open, setOpen] = useState(false);
 
   return (
     <Dropdown
       align="end"
+      onOpenChange={setOpen}
+      open={open}
       contentClassName="w-56"
       trigger={<TbPalette aria-hidden="true" className="size-5" />}
       triggerLabel="Theme"
@@ -163,7 +167,14 @@ export function ThemeMenu() {
         ))}
         {/* Below `md` the header hides the theme builder button, so the menu offers it instead. */}
         <li className="md:hidden">
-          <Link to={GENERATOR_PATH}>Theme builder</Link>
+          <Link
+            onClick={() => {
+              setOpen(false);
+            }}
+            to={GENERATOR_PATH}
+          >
+            Theme builder
+          </Link>
         </li>
       </Menu>
     </Dropdown>
