@@ -1,5 +1,19 @@
 # @ksojecki/purpose-ui
 
+## 0.22.0
+
+### Minor Changes
+
+- 060c23b: `SideNav` takes `open` and `onOpenChange` to control its drawer from a button elsewhere, and `openLabel` is now optional: without it no button is rendered. Without `open`, the drawer keeps its own state as before.
+
+  `Navbar` takes a `start` slot, rendered before the brand link. It no longer renders an empty inline navigation landmark when it has no `items`.
+
+- 6794b93: `Page.Title` is optional. A `Page` with only `Page.Content` keeps the same frame, padding and spacing as a titled page, but renders no level-1 heading, so add one in the content if the page needs one.
+
+### Patch Changes
+
+- 07c98db: The `SideNav` drawer now has square corners and sits flush against the left edge of the screen.
+
 ## 0.21.0
 
 ### Minor Changes
