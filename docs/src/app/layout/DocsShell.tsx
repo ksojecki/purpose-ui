@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { findPage, pageTitle } from '../content/manifest';
 import { BRAND } from '../projectConfig';
+import { useDocsDrawer } from './DocsDrawerContext';
 import { DocsNav } from './DocsNav';
 
 function fragmentTarget(hash: string) {
@@ -14,6 +15,18 @@ function fragmentTarget(hash: string) {
   } catch {
     return document.getElementById(id);
   }
+}
+
+/** Tells the header that this page has a sidebar, and closes its drawer when the page goes away. */
+function useSidebarRegistration() {
+  const { setHasSidebar, setOpen } = useDocsDrawer();
+  useEffect(() => {
+    setHasSidebar(true);
+    return () => {
+      setHasSidebar(false);
+      setOpen(false);
+    };
+  }, [setHasSidebar, setOpen]);
 }
 
 /** Client navigation keeps the tab title and in-page links working like full page loads. */
@@ -40,9 +53,10 @@ function useNavigationEffects() {
   }, [hash]);
 }
 
-/** Sidebar next to the routed page; below `lg` a button above the page opens the same navigation in a drawer. */
+/** Sidebar next to the routed page; below `lg` the header button opens the same navigation in a drawer. */
 export function DocsShell() {
   useNavigationEffects();
+  useSidebarRegistration();
   return (
     <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
       <aside className="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pb-6">

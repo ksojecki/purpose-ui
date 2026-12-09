@@ -12,6 +12,7 @@ import {
   guides,
   type ComponentPage,
 } from '../content/manifest';
+import { useDocsDrawer } from './DocsDrawerContext';
 
 function PageLink({ page }: { page: ComponentPage }) {
   return (
@@ -45,8 +46,9 @@ function GroupLinks({ groupId, pages }: { groupId: GroupId; pages: ComponentPage
 
 /** Sidebar: guides by `order`, one section per component group, then the index and changelog. */
 export function DocsNav() {
+  const { open, setOpen } = useDocsDrawer();
   return (
-    <SideNav label="Documentation" openLabel="Browse docs">
+    <SideNav label="Documentation" onOpenChange={setOpen} open={open}>
       <SideNavSection title="Guides">
         {guides.map((guide) => (
           <SideNavLink end key={guide.path} to={guide.path}>
