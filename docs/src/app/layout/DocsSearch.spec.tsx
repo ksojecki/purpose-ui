@@ -1,6 +1,10 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { DocsSearch } from './DocsSearch';
+
+vi.mock('virtual:search-index', () => ({
+  default: [{ path: '/theming/', text: 'Palette tokens for the docs.' }],
+}));
 
 function renderSearch() {
   const router = createMemoryRouter(
@@ -54,6 +58,17 @@ describe('DocsSearch', () => {
 
     fireEvent.change(input, { target: { value: 'zzqx' } });
     expect(screen.getByText('No results')).toBeInTheDocument();
+  });
+
+  it('lists text-only matches under a Page text heading', async () => {
+    const input = renderSearch();
+
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'tokens for the' } });
+
+    expect(await screen.findByText('Page text')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /Theming/ })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1));
   });
 
   it('opens the highlighted match with ArrowDown and Enter, then clears the field', () => {

@@ -4,9 +4,18 @@ import { TbSearch, TbX } from '@ksojecki/purpose-ui/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { componentPages, guides } from '../content/manifest';
-import { buildSearchIndex, searchPages, type SearchEntry } from './searchPages';
+import { componentDoc, documentedComponents } from '../props/propsData';
+import { buildSearchIndex, searchPages, withPageText, type SearchResult } from './searchPages';
 
-const SEARCH_ENTRIES = buildSearchIndex(guides, componentPages);
+/** Prop names of a documented component; a name without a props table contributes nothing. */
+function propNamesOf(component: string): string[] {
+  if (!documentedComponents.includes(component)) {
+    return [];
+  }
+  return componentDoc(component).props.map((prop) => prop.name);
+}
+
+const SEARCH_ENTRIES = buildSearchIndex(guides, componentPages, propNamesOf);
 
 // Below `md` the field is hidden until the toggle opens it over the bar.
 const COLLAPSED_CLASS_NAME = 'hidden items-center gap-2 md:flex md:w-48 lg:w-72';
@@ -34,8 +43,14 @@ function isSearchShortcut(event: KeyboardEvent) {
   return event.key === '/' && !isEditableTarget(event.target);
 }
 
-function toOption(entry: SearchEntry): ComboboxOption {
-  return { description: entry.groupLabel, label: entry.title, value: entry.path };
+/** Text-only matches share one "Page text" heading, so they sit apart from title and group matches. */
+function toOption(entry: SearchResult): ComboboxOption {
+  return {
+    description: entry.groupLabel,
+    group: entry.matchedText ? 'Page text' : undefined,
+    label: entry.title,
+    value: entry.path,
+  };
 }
 
 /**
@@ -83,14 +98,31 @@ function useSearchOpening() {
 }
 
 /**
- * Title search for the docs header, built from the library `Combobox`. Picking a match opens the
- * page and clears the field. Below `md` a button opens the field over the bar.
+ * Header search for the docs, built from the library `Combobox`. Titles and groups match at once;
+ * the page text loads on the first focus. Picking a match opens the page and clears the field.
+ * Below `md` a button opens the field over the bar.
  */
 export function DocsSearch() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  const [searchEntries, setSearchEntries] = useState(SEARCH_ENTRIES);
+  const textRequested = useRef(false);
   const { collapse, expanded, inputRef, open, toggleSlotRef } = useSearchOpening();
-  const results = searchPages(query, SEARCH_ENTRIES);
+  const results = searchPages(query, searchEntries);
+
+  function loadPageText() {
+    if (textRequested.current) {
+      return;
+    }
+    textRequested.current = true;
+    void import('virtual:search-index').then(
+      ({ default: pageTexts }) => setSearchEntries(withPageText(SEARCH_ENTRIES, pageTexts)),
+      // A failed chunk load leaves title search working and retries on the next focus.
+      () => {
+        textRequested.current = false;
+      },
+    );
+  }
 
   function choose(option: ComboboxOption) {
     setQuery('');
@@ -122,6 +154,7 @@ export function DocsSearch() {
           controlSize="sm"
           emptyText="No results"
           inputValue={query}
+          onFocus={loadPageText}
           onInputChange={setQuery}
           onKeyDown={(event) => {
             // Escape ends an IME composition first; the combobox keeps that Escape too.
