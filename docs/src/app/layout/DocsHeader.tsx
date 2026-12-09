@@ -1,21 +1,34 @@
+import { IconButton } from '@ksojecki/purpose-ui/actions';
 import { Badge } from '@ksojecki/purpose-ui/feedback';
-import { TbBrandGithub } from '@ksojecki/purpose-ui/icons';
+import { TbBrandGithub, TbMenu2 } from '@ksojecki/purpose-ui/icons';
 import { Navbar } from '@ksojecki/purpose-ui/layout';
 import { Link } from '@ksojecki/purpose-ui/navigation';
-import { CHANGELOG_PATH, COMPONENTS_PATH } from '../content/manifest';
 import { BRAND, PACKAGE_VERSION, REPOSITORY_URL } from '../projectConfig';
 import { GENERATOR_PATH, ThemeMenu } from '../theme/ThemeMenu';
+import { useDocsDrawer } from './DocsDrawerContext';
 
-const SECTION_LINKS = [
-  { label: 'Get started', to: '/getting-started/' },
-  { label: 'Components', to: COMPONENTS_PATH },
-  { label: 'Theming', to: '/theming/' },
-  { label: 'Changelog', to: CHANGELOG_PATH },
-];
+/** Opens the sidebar drawer. Shown only on pages with a sidebar and only below `lg`, where the sidebar is hidden. */
+function SidebarButton() {
+  const { hasSidebar, open, setOpen } = useDocsDrawer();
+  if (!hasSidebar) {
+    return null;
+  }
+  return (
+    <IconButton
+      aria-expanded={open}
+      aria-haspopup="dialog"
+      className="lg:hidden"
+      icon={<TbMenu2 aria-hidden="true" className="size-5" />}
+      label="Browse docs"
+      onClick={() => setOpen(true)}
+      size="sm"
+    />
+  );
+}
 
 /**
  * Docs header drawn by the library `Navbar`, so a theme applied with "Use on this site" styles it
- * the way the theme builder preview does. Below `md` the sections move into a menu.
+ * the way the theme builder preview does. The sidebar opens from a button at the start of the bar.
  */
 export function DocsHeader() {
   return (
@@ -54,8 +67,7 @@ export function DocsHeader() {
           </Link>
         </>
       }
-      items={SECTION_LINKS}
-      menuLabel="Menu"
+      start={<SidebarButton />}
       width="wide"
     />
   );

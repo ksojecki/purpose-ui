@@ -9,7 +9,9 @@ Put `SideNavLink` router links in titled `SideNavSection` blocks inside one `Sid
 
 A long section can add a second level: wrap links in `SideNavGroup` to put a small label above them. Use it when a section passes about a dozen links; shorter sections read better flat.
 
-From the `lg` breakpoint the sections render inline, so place `SideNav` in a sidebar column and make that column sticky if the page is long. Below `lg` only a button labelled `openLabel` is shown; it opens the sections in a drawer from the start edge. Narrow this window, or open the page on a phone, to see it.
+From the `lg` breakpoint the sections render inline, so place `SideNav` in a sidebar column and make that column sticky if the page is long. Below `lg` a button labelled `openLabel` opens the sections in a drawer from the start edge. Narrow this window, or open the page on a phone, to see it.
+
+Leave out `openLabel` to hide that button and open the drawer from somewhere else, such as a header. Pass `open` and `onOpenChange` to control the drawer: `onOpenChange` receives the new state on every open and close, and the drawer follows `open`.
 
 Use `SideNav` for many pages in a few groups, such as docs or settings. For a short list of actions or links in a box, use [Menu](../menu/); for the site's top navigation, use [NavMenu](../nav-menu/).
 
@@ -19,4 +21,4 @@ Use `SideNav` for many pages in a few groups, such as docs or settings. For a sh
 
 ## Accessibility
 
-`label` names the navigation landmark and the drawer. Each section title and group label names its list. The drawer is a modal dialog: focus moves into it, Escape, the backdrop and the close button close it, and it closes after a link is followed. Focus then returns to the button.
+`label` names the navigation landmark and the drawer. Each section title and group label names its list. The drawer is a modal dialog: focus moves into it, Escape, the backdrop and the close button close it, and it closes after a link is followed. Focus then returns to the element that opened it. Without `openLabel`, give the opening button `aria-expanded` and `aria-haspopup="dialog"` yourself.

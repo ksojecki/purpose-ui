@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router';
-import { SideNav, SideNavGroup, SideNavLink, SideNavSection } from './SideNav';
+import { SideNav, SideNavGroup, SideNavLink, SideNavSection, type SideNavProps } from './SideNav';
 
 function showModal(this: HTMLDialogElement) {
   this.setAttribute('open', '');
@@ -43,6 +43,20 @@ function renderNav(path = '/guides/theming/') {
         </SideNavSection>
         <SideNavSection>
           <SideNavLink to="/changelog/">Changelog</SideNavLink>
+        </SideNavSection>
+      </SideNav>
+    </MemoryRouter>,
+  );
+}
+
+function renderControlledNav(props: Partial<SideNavProps> = {}) {
+  return render(
+    <MemoryRouter initialEntries={['/guides/theming/']}>
+      <SideNav label="Documentation" {...props}>
+        <SideNavSection title="Guides">
+          <SideNavLink end to="/guides/theming/">
+            Theming
+          </SideNavLink>
         </SideNavSection>
       </SideNav>
     </MemoryRouter>,
@@ -163,5 +177,76 @@ describe('SideNav', () => {
 
     expect(close.closest('form')).toHaveAttribute('method', 'dialog');
     expect(close).toHaveAttribute('type', 'submit');
+  });
+
+  it('renders no button without openLabel', () => {
+    renderControlledNav({ open: false });
+
+    expect(screen.queryByRole('button', { name: 'Browse docs' })).toBeNull();
+  });
+
+  it('shows the drawer while open is true and hides it when false', () => {
+    const { container, rerender } = renderControlledNav({ open: true });
+    const dialog = container.querySelector('dialog') as HTMLDialogElement;
+    expect(dialog).toHaveAttribute('open');
+
+    rerender(
+      <MemoryRouter initialEntries={['/guides/theming/']}>
+        <SideNav label="Documentation" open={false}>
+          <SideNavSection title="Guides">
+            <SideNavLink end to="/guides/theming/">
+              Theming
+            </SideNavLink>
+          </SideNavSection>
+        </SideNav>
+      </MemoryRouter>,
+    );
+    expect(dialog).not.toHaveAttribute('open');
+  });
+
+  it('reports a close from the dialog through onOpenChange', () => {
+    const onOpenChange = vi.fn<(open: boolean) => void>();
+    const { container } = renderControlledNav({ onOpenChange, open: true });
+    const dialog = container.querySelector('dialog') as HTMLDialogElement;
+
+    act(() => {
+      dialog.close();
+    });
+
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the drawer closed when controlled and the parent keeps open false', () => {
+    const onOpenChange = vi.fn<(open: boolean) => void>();
+    const { container } = renderControlledNav({
+      onOpenChange,
+      open: false,
+      openLabel: 'Browse docs',
+    });
+    const dialog = container.querySelector('dialog') as HTMLDialogElement;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Browse docs' }));
+
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(dialog).not.toHaveAttribute('open');
+  });
+
+  it('reports opening and closing through onOpenChange when uncontrolled', () => {
+    const onOpenChange = vi.fn<(open: boolean) => void>();
+    const { container } = renderControlledNav({ onOpenChange, openLabel: 'Browse docs' });
+    const dialog = container.querySelector('dialog') as HTMLDialogElement;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Browse docs' }));
+    expect(dialog).toHaveAttribute('open');
+    act(() => {
+      dialog.close();
+    });
+
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+    expect(screen.getByRole('button', { name: 'Browse docs' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
   });
 });

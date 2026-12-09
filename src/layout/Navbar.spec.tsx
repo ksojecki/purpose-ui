@@ -37,6 +37,22 @@ describe('Navbar', () => {
     expect(container.querySelector('header')?.className).toBe('navbar paper-navbar px-4 md:px-6');
   });
 
+  it('renders the start controls before the brand link', () => {
+    renderNavbar({ start: <button type="button">Browse</button> });
+
+    const focusable = [...document.querySelectorAll<HTMLElement>('a, button')].map(
+      (element) => element.textContent,
+    );
+    expect(focusable.slice(0, 2)).toEqual(['Browse', 'Budget']);
+  });
+
+  it('renders no inline navigation landmark without items', () => {
+    const { container } = renderNavbar({ items: [], start: <button type="button">Browse</button> });
+
+    expect(container.querySelector('nav')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Browse' })).toBeInTheDocument();
+  });
+
   it('renders the brand appearance header', () => {
     const { container } = renderNavbar({ appearance: 'brand' });
 

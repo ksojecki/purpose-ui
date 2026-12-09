@@ -18,8 +18,21 @@ export interface SideNavProps {
   closeLabel?: string;
   /** Accessible name of the navigation landmark and heading of the drawer. */
   label: string;
-  /** Text of the button that opens the drawer below the `lg` breakpoint. */
-  openLabel: string;
+  /**
+   * Text of the button that opens the drawer below the `lg` breakpoint. Without it no button is
+   * rendered, so a page opens the drawer through `open` and `onOpenChange`.
+   */
+  openLabel?: string;
+  /**
+   * Whether the drawer is open. Passing it controls the drawer: a button elsewhere on the page can
+   * open it, and `onOpenChange` reports every change. Without it the drawer keeps its own state.
+   */
+  open?: boolean;
+  /**
+   * Called with the new state when the drawer opens or closes, whether it is controlled or not.
+   * Use it to mirror `open` in a parent component.
+   */
+  onOpenChange?: (open: boolean) => void;
 }
 
 export interface SideNavSectionProps {
@@ -56,11 +69,23 @@ const ACTIVE_LINK_CLASS_NAME = `${NAV_MARKER_BACKGROUND} font-medium text-[var(-
 const INLINE_QUERY = '(min-width: 64rem)';
 const IDLE_LINK_CLASS_NAME = 'text-base-content/75 hover:bg-base-content/5 hover:text-base-content';
 
-function useDrawer() {
+function useDrawer(
+  controlledOpen: boolean | undefined,
+  onOpenChange: ((open: boolean) => void) | undefined,
+) {
   const dialog = useRef<HTMLDialogElement | null>(null);
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const isOpen = controlledOpen ?? ownOpen;
   const { key } = useLocation();
   const shownKey = useRef(key);
+
+  function setOpen(next: boolean) {
+    if (controlledOpen === undefined) {
+      setOwnOpen(next);
+    }
+    onOpenChange?.(next);
+  }
+
   useEffect(() => {
     if (shownKey.current !== key) {
       shownKey.current = key;
@@ -68,7 +93,19 @@ function useDrawer() {
     }
   }, [key]);
   useEffect(() => {
-    const query = open ? window.matchMedia?.(INLINE_QUERY) : undefined;
+    const element = dialog.current;
+    if (element === null) {
+      return;
+    }
+    if (isOpen && !element.open) {
+      element.showModal();
+      element.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'center' });
+    } else if (!isOpen && element.open) {
+      element.close();
+    }
+  }, [isOpen]);
+  useEffect(() => {
+    const query = isOpen ? window.matchMedia?.(INLINE_QUERY) : undefined;
     if (query === undefined) {
       return undefined;
     }
@@ -81,20 +118,21 @@ function useDrawer() {
     return () => {
       query.removeEventListener('change', closeWhenInline);
     };
-  }, [open]);
-  const show = () => {
-    const element = dialog.current;
-    element?.showModal();
-    element?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'center' });
-    setOpen(true);
+  }, [isOpen]);
+  return {
+    dialog,
+    isOpen,
+    onClosed: () => setOpen(false),
+    show: () => setOpen(true),
   };
-  return { dialog, onClosed: () => setOpen(false), open, show };
 }
 
 /**
  * Section navigation for docs and settings pages. From the `lg` breakpoint it renders the
- * sections inline for a sidebar; below it, a button opens them in a drawer that closes on
- * Escape, the backdrop, the close button or a navigation. Render it inside a router.
+ * sections inline for a sidebar; below it, a button (`openLabel`) opens them in a drawer that
+ * closes on Escape, the backdrop, the close button or a navigation. Pass `open` and
+ * `onOpenChange` to open the drawer from a button elsewhere, such as a page header. Render it
+ * inside a router.
  *
  * @example
  * ```tsx
@@ -113,27 +151,31 @@ export function SideNav({
   className,
   closeLabel = 'Close',
   label,
+  onOpenChange,
+  open,
   openLabel,
 }: SideNavProps) {
-  const { dialog, onClosed, open, show } = useDrawer();
+  const { dialog, isOpen, onClosed, show } = useDrawer(open, onOpenChange);
   const drawerId = useId();
   const headingId = useId();
 
   return (
     <nav aria-label={label} className={className} data-print="hide">
-      <StyledButton
-        aria-controls={drawerId}
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        className="lg:hidden"
-        onClick={show}
-        look="outline"
-        size="sm"
-        tone="default"
-      >
-        <TbMenu2 aria-hidden="true" />
-        {openLabel}
-      </StyledButton>
+      {openLabel === undefined ? null : (
+        <StyledButton
+          aria-controls={drawerId}
+          aria-expanded={isOpen}
+          aria-haspopup="dialog"
+          className="lg:hidden"
+          onClick={show}
+          look="outline"
+          size="sm"
+          tone="default"
+        >
+          <TbMenu2 aria-hidden="true" />
+          {openLabel}
+        </StyledButton>
+      )}
       <dialog
         aria-labelledby={headingId}
         className="modal modal-start lg:hidden"

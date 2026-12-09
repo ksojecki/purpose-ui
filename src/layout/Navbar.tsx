@@ -24,6 +24,8 @@ export interface NavbarProps {
   brandLabel: string;
   brandLogo?: ReactNode;
   brandTo: string;
+  /** Controls rendered at the left edge, before the brand, such as a button that opens a sidebar. */
+  start?: ReactNode;
   /** Extra megamenu items, such as `variant="nav"` account or language controls, appended after the links. Any child turns the navbar into a megamenu. */
   children?: ReactNode;
   /** Controls rendered at the right of the bar, outside the megamenu and always visible. */
@@ -57,6 +59,7 @@ export function Navbar({
   items = [],
   children,
   menuLabel,
+  start,
   width = 'standard',
 }: NavbarProps) {
   const ungrouped = items.filter((item) => item.group === undefined);
@@ -66,6 +69,7 @@ export function Navbar({
   return (
     <header className={headerClassName(appearance)} data-print="hide">
       <PageContainer className="flex items-center gap-2" width={width}>
+        {start}
         <Link aria-label={brandLabel} className={brandLinkClassName(appearance)} to={brandTo}>
           {brandLogo ?? brandLabel}
         </Link>
@@ -79,11 +83,7 @@ export function Navbar({
             {children}
           </GroupedNav>
         ) : (
-          <nav className={menuLabel === undefined ? 'ml-6' : 'ml-6 hidden md:block'}>
-            <Menu className={inlineMenuClassName(appearance)} horizontal>
-              {renderLinks(ungrouped)}
-            </Menu>
-          </nav>
+          <InlineNav appearance={appearance} items={ungrouped} menuLabel={menuLabel} />
         )}
         <div className="ml-auto flex items-center gap-1">
           {!mega && menuLabel !== undefined ? (
@@ -95,6 +95,26 @@ export function Navbar({
         </div>
       </PageContainer>
     </header>
+  );
+}
+
+interface InlineNavProps {
+  appearance: NavbarAppearance;
+  items: NavbarItem[];
+  menuLabel?: string;
+}
+
+// Without items there is no landmark to render, so the bar keeps no empty `nav`.
+function InlineNav({ appearance, items, menuLabel }: InlineNavProps) {
+  if (items.length === 0) {
+    return null;
+  }
+  return (
+    <nav className={menuLabel === undefined ? 'ml-6' : 'ml-6 hidden md:block'}>
+      <Menu className={inlineMenuClassName(appearance)} horizontal>
+        {renderLinks(items)}
+      </Menu>
+    </nav>
   );
 }
 
