@@ -6,6 +6,7 @@ import { Link } from '@ksojecki/purpose-ui/navigation';
 import { BRAND, PACKAGE_VERSION, REPOSITORY_URL } from '../projectConfig';
 import { GENERATOR_PATH, ThemeMenu } from '../theme/ThemeMenu';
 import { useDocsDrawer } from './DocsDrawerContext';
+import { DocsSearch } from './DocsSearch';
 
 /** Opens the sidebar drawer. Shown only on pages with a sidebar and only below `lg`, where the sidebar is hidden. */
 function SidebarButton() {
@@ -43,6 +44,7 @@ export function DocsHeader() {
       brandTo="/"
       end={
         <>
+          <DocsSearch />
           <ThemeMenu />
           <Link
             aria-label="Source on GitHub"
