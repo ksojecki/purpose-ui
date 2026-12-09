@@ -150,7 +150,7 @@ Each line starts with the components it describes.
 
 ### layout
 
-- `Page`: the page frame, with `Page.Title` and `Page.Content`.
+- `Page`: the page frame, with `Page.Content` and an optional `Page.Title`.
 - `PageContainer`: the width and padding of page content.
 - `PageHeader`: page title, description and actions.
 - `PageActions`: a row of page actions for the `PageHeader` `actions` slot. The first action (or the `PageActions.Item primary`) stays visible; the rest move into a "More" menu when the row is narrow. Warns in development when two actions are solid primary.
