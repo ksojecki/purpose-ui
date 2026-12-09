@@ -10,7 +10,13 @@ components: [FileInput]
 
 <Example name="file-input/basic" />
 
-Drop a file on the zone or choose one with the picker. The selected file shows in the zone with a remove button.
+Drop a file on the zone or choose one with the picker. Pass `requirements` to list accepted formats or size limits inside the zone; `hint` stays below the field for extra guidance. The selected file shows in the zone with a remove button.
+
+## Compact layout
+
+`controlSize="xs"` and `controlSize="sm"` lay out the icon, prompt, requirements and button in one row.
+
+<Example name="file-input/compact" />
 
 ## Multiple files and rejected drops
 
