@@ -1,5 +1,11 @@
 # @ksojecki/purpose-ui
 
+## 0.24.0
+
+### Minor Changes
+
+- b6b1db8: Add an optional `requirements` prop to `FileInput` to show accepted file formats and size limits inside the drop zone (wired into `aria-describedby`), and replace the dashed border with a solid bordered well matching Purpose UI's input depth.
+
 ## 0.23.0
 
 ### Minor Changes
