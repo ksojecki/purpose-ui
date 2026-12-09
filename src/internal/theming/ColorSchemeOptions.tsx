@@ -25,7 +25,7 @@ export interface ColorSchemeOptionsProps {
  * <NavMenuItem label="Settings">
  *   <ColorSchemeOptions
  *     labels={{ light: 'Light', dark: 'Dark', system: 'System' }}
- *     palette="roadsign"
+ *     palette="ocean"
  *     storageKey="my-app-theme"
  *     title="Theme"
  *   />

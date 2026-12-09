@@ -7,12 +7,7 @@ const labels = { light: 'Jasny', dark: 'Ciemny', system: 'Systemowy' };
 
 function renderOptions() {
   return render(
-    <ColorSchemeOptions
-      labels={labels}
-      palette="roadsign"
-      storageKey={STORAGE_KEY}
-      title="Motyw"
-    />,
+    <ColorSchemeOptions labels={labels} palette="ocean" storageKey={STORAGE_KEY} title="Motyw" />,
   );
 }
 
@@ -42,18 +37,18 @@ describe('ColorSchemeOptions', () => {
 
     expect(option('Ciemny').getAttribute('aria-pressed')).toBe('true');
     expect(option('Systemowy').getAttribute('aria-pressed')).toBe('false');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('roadsign-dark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('ocean-dark');
   });
 
   it('applies and stores dark, then light, and clears both for system', () => {
     renderOptions();
 
     fireEvent.click(option('Ciemny'));
-    expect(document.documentElement.getAttribute('data-theme')).toBe('roadsign-dark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('ocean-dark');
     expect(localStorage.getItem(STORAGE_KEY)).toBe('dark');
 
     fireEvent.click(option('Jasny'));
-    expect(document.documentElement.getAttribute('data-theme')).toBe('roadsign');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('ocean');
     expect(localStorage.getItem(STORAGE_KEY)).toBe('light');
     expect(option('Jasny').getAttribute('aria-pressed')).toBe('true');
 
@@ -69,7 +64,7 @@ describe('ColorSchemeOptions', () => {
 
     renderOptions();
     expect(option('Jasny').getAttribute('aria-pressed')).toBe('true');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('roadsign');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('ocean');
   });
 
   it('still applies the choice when storage throws', () => {
@@ -82,7 +77,7 @@ describe('ColorSchemeOptions', () => {
     renderOptions();
 
     fireEvent.click(option('Ciemny'));
-    expect(document.documentElement.getAttribute('data-theme')).toBe('roadsign-dark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('ocean-dark');
     expect(option('Ciemny').getAttribute('aria-pressed')).toBe('true');
   });
 
@@ -94,7 +89,7 @@ describe('ColorSchemeOptions', () => {
     expect(document.activeElement).toBe(dark);
     expect(dark.tagName).toBe('BUTTON');
     fireEvent.click(dark, { detail: 0 });
-    expect(document.documentElement.getAttribute('data-theme')).toBe('roadsign-dark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('ocean-dark');
   });
 });
 

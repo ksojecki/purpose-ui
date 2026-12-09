@@ -394,7 +394,7 @@ Focusable elements SHALL show a 3px outline in `--focus-ring-color` with a 2px o
 
 #### Scenario: Navbar in a brand palette
 
-- **WHEN** a link in the navbar receives focus in `budget`, `traffic` or `roadsign`
+- **WHEN** a link in the navbar receives focus in `ocean`, `forest` or `ember`
 - **THEN** its outline is `--navbar-content` and reaches 3:1 on `--navbar-bg`
 
 ### Requirement: Selected states keep 3:1

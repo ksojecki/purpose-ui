@@ -27,7 +27,7 @@ The `@ksojecki/purpose-ui/theming` entry SHALL turn a generated theme into plain
 
 #### Scenario: Built-in name refused
 
-- **WHEN** the theme name is `generic`, `budget`, `traffic` or `roadsign`
+- **WHEN** the theme name is `generic`, `ocean`, `forest` or `ember`
 - **THEN** applying it throws, so a custom theme cannot replace a shipped palette
 
 ### Requirement: Theme choice persists in browser storage
@@ -134,8 +134,8 @@ An app that loads `theme-init.js` SHALL also apply the stored theme at startup, 
 
 #### Scenario: Choose dark
 
-- **WHEN** the visitor chooses dark with the palette `roadsign`
-- **THEN** `<html>` has `data-theme="roadsign-dark"` and the dark option has `aria-pressed="true"`
+- **WHEN** the visitor chooses dark with the palette `ember`
+- **THEN** `<html>` has `data-theme="ember-dark"` and the dark option has `aria-pressed="true"`
 
 ### Requirement: Colour scheme choice persists under its own key
 

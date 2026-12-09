@@ -219,10 +219,15 @@ describe('component catalogue', () => {
     expect(purposeOnly?.purposes).not.toContain('neutral');
   });
 
-  it('describes RetryButton', () => {
-    expect(catalog.find((entry) => entry.name === 'RetryButton')).toMatchObject({
-      group: 'actions',
-      intents: expect.arrayContaining(['retry']),
-    });
+  it('no longer lists the buttons removed in 0.23', () => {
+    const removed = [
+      'BackButton',
+      'CloseButton',
+      'PrintButton',
+      'RefreshButton',
+      'RetryButton',
+      'ShareButton',
+    ];
+    expect(catalog.filter((entry) => removed.includes(entry.name))).toEqual([]);
   });
 });

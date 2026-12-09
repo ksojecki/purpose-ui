@@ -57,12 +57,12 @@ describe('useStoredTheme', () => {
   });
 
   it('leaves data-theme to the app with setDataTheme false', () => {
-    root.dataset.theme = 'budget';
+    root.dataset.theme = 'ocean';
     const { result } = renderHook(() =>
       useStoredTheme({ storageKey: 'hook', setDataTheme: false }),
     );
     act(() => result.current.setConfig(config));
-    expect(root.dataset.theme).toBe('budget');
+    expect(root.dataset.theme).toBe('ocean');
     expect(document.adoptedStyleSheets).toHaveLength(1);
   });
 

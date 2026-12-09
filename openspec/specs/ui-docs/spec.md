@@ -35,7 +35,7 @@ The page SHALL preview the generated light and dark themes, both at once on wide
 
 #### Scenario: Site theme unaffected
 
-- **WHEN** the reader generates a theme while the site uses `budget-dark`
+- **WHEN** the reader generates a theme while the site uses `ocean-dark`
 - **THEN** only the preview areas use the generated colours
 
 #### Scenario: One scheme on a narrow screen
@@ -333,7 +333,7 @@ Picking a palette other than Custom from the Theme menu, on any page, SHALL end 
 
 #### Scenario: Switch from a guide
 
-- **WHEN** live mode is on and the reader picks Budget from the Theme menu on a guide, then Custom, then returns to the generator
+- **WHEN** live mode is on and the reader picks Ocean from the Theme menu on a guide, then Custom, then returns to the generator
 - **THEN** "Use on this site" is unchecked
 
 #### Scenario: Second tab
@@ -348,7 +348,7 @@ Picking a palette other than Custom from the Theme menu, on any page, SHALL end 
 #### Scenario: Print
 
 - **WHEN** an agent looks up "print" in the table
-- **THEN** the row names `PrintButton` from `@ksojecki/purpose-ui/actions`
+- **THEN** the row names `usePrint` with a `utility` `Button` from `@ksojecki/purpose-ui/actions`
 
 ### Requirement: Intent table stays in step with the exports
 
@@ -356,7 +356,7 @@ A docs test SHALL fail when an `## I want to` row names a component the package 
 
 #### Scenario: Renamed component
 
-- **WHEN** a row names `PrintAction` and the package exports `PrintButton`
+- **WHEN** a row names `PrintAction` and the package exports `usePrint`
 - **THEN** `pnpm docs:test` fails and names the row
 
 ### Requirement: Package ships a component catalogue
@@ -366,7 +366,7 @@ The package SHALL export `@ksojecki/purpose-ui/catalog.json`, listing every expo
 #### Scenario: Consumer reads the catalogue
 
 - **WHEN** a consumer imports `@ksojecki/purpose-ui/catalog.json`
-- **THEN** it finds an entry for `RetryButton` with group `actions` and intent `retry`
+- **THEN** it finds an entry for `Button` with group `actions` and intent `save`
 
 ### Requirement: CLI prints catalogue entries
 
@@ -375,7 +375,7 @@ The package SHALL export `@ksojecki/purpose-ui/catalog.json`, listing every expo
 #### Scenario: Find by intent
 
 - **WHEN** a user runs `purpose-ui-skills catalog --intent back`
-- **THEN** the output lists `BackButton` and `BackLink` and the exit status is 0
+- **THEN** the output lists `BackLink` and the exit status is 0
 
 #### Scenario: No match
 

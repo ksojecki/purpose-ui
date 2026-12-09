@@ -17,7 +17,7 @@ node .agents/skills/component-states-gallery/scripts/states.mjs
 
 By default it visits every page under `/components/` linked from the docs home page and picks up the buttons, links styled as buttons, inputs, selects, textareas, switches, comboboxes and tabs inside example previews. Disabled, loading (`aria-busy`) and error (`aria-invalid`) states come from the examples that already show them; add an example to the component's docs page when a state is missing, since users need it there too.
 
-Flags: `--pages /components/button/,/components/input/`, `--palette budget`, `--scheme dark`, `--out DIR`. Run it at least once in light and once in dark.
+Flags: `--pages /components/button/,/components/input/`, `--palette ocean`, `--scheme dark`, `--out DIR`. Run it at least once in light and once in dark.
 
 Open `review-output/component-states-gallery/index.html`: controls are sorted by size and height, with rest, hover and focus captures in columns. `summary.md` lists the automatic findings and `controls.json` every measurement.
 

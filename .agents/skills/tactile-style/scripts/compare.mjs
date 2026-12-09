@@ -3,7 +3,7 @@
 // optionally before and after injecting a CSS file, and writes a contact sheet to compare them.
 // Usage: node .agents/skills/tactile-style/scripts/compare.mjs --pages /components/switch/
 //   [--base http://localhost:4600/] [--selector "[data-example-preview]"] [--count 1]
-//   [--palettes budget] [--schemes light,dark] [--styles default,tactile]
+//   [--palettes ocean] [--schemes light,dark] [--styles default,tactile]
 //   [--inject mockup.css] [--scale 3] [--out review-output/tactile-style]
 //   [--executable /usr/bin/google-chrome] when Playwright's Chromium is not installed
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -27,7 +27,7 @@ function parseCliArgs() {
       pages: { type: 'string', default: '/theming/' },
       selector: { type: 'string', default: '[data-example-preview]' },
       count: { type: 'string', default: '1' },
-      palettes: { type: 'string', default: 'budget' },
+      palettes: { type: 'string', default: 'ocean' },
       schemes: { type: 'string', default: 'light,dark' },
       styles: { type: 'string', default: 'default,tactile' },
       inject: { type: 'string' },

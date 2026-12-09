@@ -1,4 +1,4 @@
-export const PALETTES = ['generic', 'budget', 'traffic', 'roadsign'] as const;
+export const PALETTES = ['generic', 'ocean', 'forest', 'ember'] as const;
 export const SCHEMES = ['light', 'dark'] as const;
 
 export const STYLES = ['default', 'tactile'] as const;
@@ -29,7 +29,7 @@ export function themeName({ palette, scheme }: ThemeChoice, customName?: string)
   return scheme === 'dark' ? `${name}-dark` : name;
 }
 
-/** The palette and scheme of a `data-theme` value such as `budget-dark`. */
+/** The palette and scheme of a `data-theme` value such as `ocean-dark`. */
 export function currentThemeChoice(theme: string, customName?: string): ThemeChoice {
   if (customName !== undefined) {
     if (theme === `${customName}-dark`) {

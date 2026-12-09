@@ -1,29 +1,31 @@
 ---
 title: Theming
-description: Four palettes, each in light and dark, built on daisyUI themes and shared tokens.
+description: Palettes are unlimited. Each is built on daisyUI themes and shared tokens, and comes in light and dark.
 order: 2
 ---
 
 ## Palettes
 
-| Palette  | Light theme | Dark theme      |
-| -------- | ----------- | --------------- |
-| Generic  | `generic`   | `generic-dark`  |
-| Budget   | `budget`    | `budget-dark`   |
-| Traffic  | `traffic`   | `traffic-dark`  |
-| Roadsign | `roadsign`  | `roadsign-dark` |
+| Palette | Light theme | Dark theme     |
+| ------- | ----------- | -------------- |
+| Generic | `generic`   | `generic-dark` |
+| Ocean   | `ocean`     | `ocean-dark`   |
+| Forest  | `forest`    | `forest-dark`  |
+| Ember   | `ember`     | `ember-dark`   |
+
+The package ships `generic` plus `ocean`, `forest` and `ember` as examples. Keep your own palette in your app's repository: write a JSON config, generate its CSS with `purpose-ui-theme`, and import the output in place of a built-in file. See the [theme generator guide](/theme-generator/). The built-in names are reserved, so a custom theme cannot use `generic`, `ocean`, `forest` or `ember`.
 
 Load one palette entry in your stylesheet:
 
 ```css
 @import 'tailwindcss';
-@import '@ksojecki/purpose-ui/styles/budget.css';
+@import '@ksojecki/purpose-ui/styles/ocean.css';
 ```
 
 With no `data-theme` on `<html>`, the operating system's colour scheme picks light or dark. Set it to force a scheme:
 
 ```html
-<html data-theme="budget-dark"></html>
+<html data-theme="ocean-dark"></html>
 ```
 
 Use the palette and scheme switcher in the header of this site to see every example in each theme.
@@ -185,7 +187,7 @@ Build a theme on the [theme generator](/theme-generator/) page, or write the con
 
 `tint` (0 to 100, default 25) sets how much of the neutral hue the base surfaces and the navbar take: 0 gives grey surfaces, 100 a clearly tinted page.
 
-`navbar` is `plain` (the default), `light` or `strong`. A plain navbar takes the page colours and a hairline below, like the header of this site. A light navbar is pale with dark text; in the dark scheme it sits just above the page background. A strong navbar is dark. The built-in `generic` palette uses a plain navbar; `budget`, `traffic` and `roadsign` use strong ones.
+`navbar` is `plain` (the default), `light` or `strong`. A plain navbar takes the page colours and a hairline below, like the header of this site. A light navbar is pale with dark text; in the dark scheme it sits just above the page background. A strong navbar is dark. The built-in palettes all use a plain navbar.
 
 `navbarColor` picks the hue of a light or strong navbar; a plain navbar ignores it: `neutral` (the default) follows the neutral seed and `tint`. With `primary` or `secondary` a strong navbar takes that colour near its own lightness, darkened only as far as the navbar text needs to meet the contrast target, and a light navbar takes a pale tint of it. Muted seeds are lifted to a visible chroma; a grey seed keeps a grey navbar.
 

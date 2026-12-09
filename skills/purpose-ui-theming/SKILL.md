@@ -20,7 +20,7 @@ To compose the pieces yourself: `@plugin "daisyui" { themes: false; }`, then `@i
 
 ## Palettes and dark mode
 
-- Palettes: `generic`, `budget`, `traffic`, `roadsign`. Each defines `<name>` (light) and `<name>-dark`.
+- Palettes: `generic`, `ocean`, `forest`, `ember` are examples; the library does not limit palettes to these four. Each defines `<name>` (light) and `<name>-dark`.
 - With no `data-theme` on `<html>`, the OS colour scheme decides. `data-theme="<name>"` or `"<name>-dark"` forces one.
 - Check every UI change in light and dark.
 
@@ -53,4 +53,4 @@ For a per-user theme in app settings, use `@ksojecki/purpose-ui/theming` instead
 
 - `useStoredTheme({ storageKey })` returns the stored `config` and `scheme`, applies the CSS and sets `data-theme`. `config` is `null` until the first save, so render `ThemeSettings` with `value={theme.config ?? starter}` (a starter such as `{ version: 1, name: 'app', harmony: { base, scheme } }`), `onChange={theme.setConfig}` and every label from `labels` in the app's language.
 - Add `<script src="/theme-init.js" data-storage-key="<key>" data-apply-theme></script>` (copy of `@ksojecki/purpose-ui/theme-init.js`) to `<head>` to apply the stored theme before first paint; it needs no `'unsafe-inline'`. Still mount the hook so CSS from an older package version is regenerated.
-- Built-in palette names (`generic`, `budget`, `traffic`, `roadsign`) are refused as theme names.
+- Built-in palette names (`generic`, `ocean`, `forest`, `ember`) are refused as theme names.

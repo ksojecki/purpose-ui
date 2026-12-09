@@ -60,7 +60,7 @@ A click on the backdrop SHALL call `onOpenChange(false)`, and a click inside the
 
 ### Requirement: Dialog close controls use one look
 
-`ModalWindow` SHALL render its close control as `CloseButton`, named by `closeLabel` (default "Close").
+`ModalWindow` SHALL render its close control as an `IconButton` with `purpose="dismiss"`, named by `closeLabel` (default "Close").
 
 #### Scenario: Modal close
 

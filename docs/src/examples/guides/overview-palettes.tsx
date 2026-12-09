@@ -2,14 +2,14 @@ import { Paragraph } from '@ksojecki/purpose-ui/typography';
 import { useSyncExternalStore } from 'react';
 import OverviewCard from './overview';
 
-type Palette = 'generic' | 'budget' | 'traffic' | 'roadsign';
+type Palette = 'generic' | 'ocean' | 'forest' | 'ember';
 
 // Phones show two palettes; the other two appear from `md`.
 const PALETTES: { name: Palette; hiddenOnMobile: boolean }[] = [
   { name: 'generic', hiddenOnMobile: false },
-  { name: 'budget', hiddenOnMobile: true },
-  { name: 'traffic', hiddenOnMobile: true },
-  { name: 'roadsign', hiddenOnMobile: false },
+  { name: 'ocean', hiddenOnMobile: false },
+  { name: 'forest', hiddenOnMobile: true },
+  { name: 'ember', hiddenOnMobile: true },
 ];
 
 // Follows the page: dark when the theme on <html> is a dark one.
@@ -35,7 +35,7 @@ export default function OverviewPalettesExample() {
           }
           key={palette.name}
         >
-          <Paragraph className="font-mono text-sm" tone="muted">
+          <Paragraph className="text-sm" tone="muted">
             {palette.name}
           </Paragraph>
           <div data-theme={scheme === 'dark' ? `${palette.name}-dark` : palette.name}>

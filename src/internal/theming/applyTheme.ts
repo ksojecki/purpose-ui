@@ -3,10 +3,10 @@ import { themeStyleText } from './styleText';
 import type { StoredTheme } from './storedTheme';
 
 /** Palettes shipped in `themes/*.css`; a runtime theme cannot take their names. */
-export const BUILT_IN_PALETTES = ['generic', 'budget', 'traffic', 'roadsign'] as const;
+export const BUILT_IN_PALETTES = ['generic', 'ocean', 'forest', 'ember'] as const;
 
 /** Property on `document` that holds the runtime theme sheet; `theme-init.js` uses the same one. */
-export const THEME_SHEET_PROPERTY = '__purposeUiThemeSheet';
+export const THEME_SHEET_PROPERTY = 'purposeUiThemeSheet';
 
 export interface ApplyThemeOptions {
   /** @default globalThis.document */

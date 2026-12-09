@@ -151,20 +151,6 @@ An action with `purpose="toggle"` SHALL render `aria-pressed` from its `pressed`
 - **WHEN** `<IconButton purpose="back" icon={<TbHome />} label="Home" />` renders
 - **THEN** it shows the home icon
 
-### Requirement: PrintButton prints the page
-
-`PrintButton` SHALL render a `type="button"` action with the `utility` purpose, a printer icon and a `label` that defaults to "Print". Activating it SHALL call `window.print()` after `onBeforePrint`, when given, has resolved.
-
-#### Scenario: Print
-
-- **WHEN** the user activates `<PrintButton />`
-- **THEN** `window.print` is called once
-
-#### Scenario: Prepare before printing
-
-- **WHEN** `onBeforePrint` returns a promise that resolves after the data loads
-- **THEN** `window.print` is called after it resolves, and the button shows loading until then
-
 ### Requirement: DownloadButton saves a file
 
 `DownloadButton` SHALL accept either `href` with an optional `filename`, rendered as a link with the `download` attribute, or `getFile` returning a promise of a `Blob` with a required `filename`. With `getFile`, it SHALL show loading while the promise is pending, save the blob under `filename`, and call `onDownloadResult` with `saved` or `failed`.
@@ -187,47 +173,6 @@ An action with `purpose="toggle"` SHALL render `aria-pressed` from its `pressed`
 
 - **WHEN** the user opens the menu and chooses "CSV"
 - **THEN** the CSV entry's `getFile` is called and the file is saved under its `filename`
-
-### Requirement: ShareButton shares or copies a link
-
-`ShareButton` SHALL call `navigator.share` with `url`, `title` and `text` when the browser supports it. Otherwise it SHALL copy `url` to the clipboard and announce `copiedLabel` in a polite status region. A share the user cancels SHALL NOT count as a failure.
-
-#### Scenario: No Web Share API
-
-- **WHEN** `navigator.share` is missing and the user activates the button
-- **THEN** the clipboard receives `url` and the status region reads the copied label
-
-#### Scenario: User cancels the share sheet
-
-- **WHEN** `navigator.share` rejects with an `AbortError`
-- **THEN** `onShareResult` is not called with "failed"
-
-### Requirement: RefreshButton and RetryButton reload data
-
-`RefreshButton` SHALL be a `utility` action with a refresh icon and `RetryButton` a `retry` action with the same icon. Both SHALL show the loading state while `isLoading` is true and be disabled then, and SHALL keep their accessible name.
-
-#### Scenario: Retry while loading
-
-- **WHEN** `<RetryButton isLoading onClick={retry} />` renders
-- **THEN** the button is disabled, shows a spinner and is still named "Retry"
-
-### Requirement: BackButton returns to the previous page
-
-`BackButton` SHALL be a `back` action with a back arrow. Activating it SHALL call `onBack` when given; otherwise it SHALL go back in browser history when there is an entry to return to, and call `onNoHistory` when there is none.
-
-#### Scenario: Opened in a new tab
-
-- **WHEN** the page has no previous history entry and the user activates `BackButton`
-- **THEN** `onNoHistory` is called and history does not change
-
-### Requirement: CloseButton dismisses a panel
-
-`CloseButton` SHALL be an icon-only `dismiss` action with a cross icon, named by `label` (default "Close").
-
-#### Scenario: Default name
-
-- **WHEN** `<CloseButton onClick={close} />` renders
-- **THEN** a button named "Close" is in the document
 
 ### Requirement: ToggleButton switches between two states
 
@@ -275,11 +220,11 @@ Each hook SHALL behave as the matching button does in 0.19: `useGoBack` falls ba
 - **WHEN** `run` from `usePrint` is called with an `onBeforePrint` that returns a promise
 - **THEN** `isPending` is true until it resolves and the page prints after the state it set is rendered
 
-### Requirement: Six intent buttons are deprecated
+### Requirement: Removed intent buttons are not exported
 
-`BackButton`, `CloseButton`, `PrintButton`, `RefreshButton`, `RetryButton` and `ShareButton` SHALL be marked deprecated in their declarations, naming the replacement, and SHALL render and behave as before.
+The package SHALL NOT export `BackButton`, `CloseButton`, `PrintButton`, `RefreshButton`, `RetryButton` or `ShareButton`. Their behaviour is available from `Button`, `IconButton` and the hooks in `useGoBack`, `usePrint` and `useShare`.
 
-#### Scenario: Deprecation is visible to consumers
+#### Scenario: Consumer imports a removed button
 
-- **WHEN** a consumer imports `RetryButton`
-- **THEN** their editor marks it deprecated and names `Button` with `purpose="retry"` and `icon`
+- **WHEN** a consumer imports `RetryButton` from `@ksojecki/purpose-ui/actions`
+- **THEN** the import fails to resolve, and the consumer uses `Button` with `purpose="retry"` and `icon` instead

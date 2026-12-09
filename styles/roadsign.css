@@ -1,9 +1,0 @@
-/* One-line setup: `@import '@ksojecki/purpose-ui/styles/roadsign.css';` after `@import 'tailwindcss';`. */
-@plugin 'daisyui' {
-  themes: false;
-}
-
-@import '../theme.css';
-@import '../themes/roadsign.css';
-
-@source '../dist';

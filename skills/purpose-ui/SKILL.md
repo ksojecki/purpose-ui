@@ -92,13 +92,8 @@ Each line starts with the components it describes.
 - `ExpandToggle`: a chevron button with `aria-expanded` that shows and hides content elsewhere; pass `controls`.
 - `useGoBack`, `usePrint`, `useShare`, `useCopy`, `useDownload`: the intent behaviours as hooks, for a `Button`, a menu item or a dock entry. `useShare`, `useCopy` and `useDownload` return `liveRegion`; render it once.
 - `CopyButton`: copies `value` to the clipboard and announces the result; icon-only unless `iconOnly={false}`. Pass a specific `label` such as "Copy link".
-- `PrintButton`: deprecated, use `usePrint`. Prints the page with `window.print()`; `onBeforePrint` can load content first. A `utility` action.
 - `DownloadButton`: saves a file; `href` for an existing file, or `getFile` returning a `Blob` plus `filename` for one the app builds (shows loading, reports `onDownloadResult`).
 - `ExportMenu`: a menu button with one item per file format (`formats` with `label`, `filename`, `getFile`).
-- `ShareButton`: deprecated, use `useShare`. Opens the share sheet with `url`, or copies the link where the browser has none.
-- `RefreshButton`, `RetryButton`: deprecated, use `Button` with `icon` and `purpose="retry"`. Reload data; `isLoading` disables them and shows a spinner. Retry after a failure with the `retry` purpose, not an error-coloured button.
-- `BackButton`: deprecated, use `useGoBack`. Returns in history; `onBack`, `onNoHistory`. Use `BackLink` when the parent route is known.
-- `CloseButton`: deprecated, use `IconButton` with `purpose="dismiss"`. The icon-only dismiss button for panels, dialogs and alerts.
 - `ToggleButton`: a two-state icon button (`pressed`, `onPressedChange`, optional `pressedIcon`). Name the thing, not the state.
 - `ButtonSizeProvider`: sets the size of every button inside it.
 

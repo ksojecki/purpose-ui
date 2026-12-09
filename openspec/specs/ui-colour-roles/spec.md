@@ -12,7 +12,7 @@ For each of primary, secondary, accent, neutral, info, success, warning and erro
 
 #### Scenario: Built-in palette
 
-- **WHEN** `themes/budget.css` is loaded with `data-theme="budget-dark"`
+- **WHEN** `themes/ocean.css` is loaded with `data-theme="ocean-dark"`
 - **THEN** `--color-accent-soft` and `--color-accent-ink` resolve to colours
 
 #### Scenario: Generated palette
@@ -128,7 +128,7 @@ The navbar SHALL use `--navbar-bg`, which follows neutral's hue unless a generat
 
 #### Scenario: Palette without the tokens
 
-- **WHEN** the `budget` palette is active and `<Section title="Address">` renders
+- **WHEN** the `ocean` palette is active and `<Section title="Address">` renders
 - **THEN** the title has the inherited text colour
 
 #### Scenario: Generated theme with secondary headings

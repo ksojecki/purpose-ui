@@ -52,7 +52,7 @@ Unset, `var(--range-knob)` makes `--range-knob-border` invalid and the property 
    ```sh
    node .agents/skills/tactile-style/scripts/compare.mjs \
      --pages /components/switch/,/components/segmented-control/ \
-     --palettes budget --schemes light,dark --styles default,tactile \
+     --palettes ocean --schemes light,dark --styles default,tactile \
      --inject mockup.css --scale 4
    ```
 

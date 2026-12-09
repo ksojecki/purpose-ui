@@ -48,17 +48,17 @@ describe('generator config', () => {
     );
     expect(result.ok).toBe(false);
     expect(!result.ok && result.errors[0]).toMatch(/^harmony\.scheme: /);
-    expect(readConfigText(JSON.stringify({ ...STARTER_CONFIG, name: 'budget' }))).toEqual({
+    expect(readConfigText(JSON.stringify({ ...STARTER_CONFIG, name: 'ocean' }))).toEqual({
       ok: false,
-      errors: ['name: "budget" is a built-in palette.'],
+      errors: ['name: "ocean" is a built-in palette.'],
     });
   });
 
   it('refuses a built-in name typed into the generator', () => {
-    expect(generated({ ...STARTER_CONFIG, name: 'traffic' })).toEqual({
+    expect(generated({ ...STARTER_CONFIG, name: 'forest' })).toEqual({
       theme: undefined,
       css: undefined,
-      errors: ['name: "traffic" is a built-in palette.'],
+      errors: ['name: "forest" is a built-in palette.'],
     });
   });
 

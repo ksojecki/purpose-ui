@@ -58,7 +58,7 @@ describe('applyTheme', () => {
     expect(THEME_SHEET_PROPERTY in document).toBe(false);
   });
 
-  it.each(['generic', 'budget', 'traffic', 'roadsign'])('refuses the built-in name %s', (name) => {
+  it.each(['generic', 'ocean', 'forest', 'ember'])('refuses the built-in name %s', (name) => {
     expect(() => applyTheme({ ...theme, name })).toThrow('built-in palette');
   });
 });

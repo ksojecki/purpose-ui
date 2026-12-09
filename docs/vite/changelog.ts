@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
@@ -16,6 +17,13 @@ const SECTION_TITLES: Record<Bump, string> = {
 const LIBRARY_BUMP = /^\s*['"]?@ksojecki\/purpose-ui['"]?\s*:\s*(major|minor|patch)\s*$/m;
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/;
 const UNRELEASED = ['## Unreleased', 'Merged into `main` and not released yet.'];
+const PACKAGE_NAME = '@ksojecki/purpose-ui';
+const REPOSITORY_URL = 'https://github.com/ksojecki/purpose-ui';
+const DEFAULT_REPOSITORY_ROOT = resolve(import.meta.dirname, '../..');
+const VERSION_HEADING = /^## (\d+\.\d+\.\d+)$/gm;
+
+/** Release date of a version, as `YYYY-MM-DD`, or `undefined` when it is unknown. */
+export type ReleaseDateLookup = (version: string) => string | undefined;
 
 interface PendingChange {
   bump: Bump;
@@ -29,6 +37,31 @@ export function parseChangeset(source: string): PendingChange | undefined {
   return bump === undefined || summary.trim() === ''
     ? undefined
     : { bump, summary: summary.trim() };
+}
+
+/** Date of the git tag `vX.Y.Z` (the tagged commit's date), or `undefined` when the tag is missing, e.g. in a shallow clone. */
+export function gitReleaseDate(
+  version: string,
+  repositoryRoot: string = DEFAULT_REPOSITORY_ROOT,
+): string | undefined {
+  try {
+    const date = execFileSync('git', ['log', '-1', '--format=%as', `v${version}`], {
+      cwd: repositoryRoot,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return date === '' ? undefined : date;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Date, npm and GitHub links that sit under a released version's heading. */
+export function releaseLinksLine(version: string, releaseDate: string | undefined): string {
+  const npmLink = `[npm](https://www.npmjs.com/package/${PACKAGE_NAME}/v/${version})`;
+  const gitHubLink = `[GitHub](${REPOSITORY_URL}/releases/tag/v${version})`;
+  const links = `${npmLink} · ${gitHubLink}`;
+  return releaseDate === undefined ? links : `Released ${releaseDate} · ${links}`;
 }
 
 function listItem(summary: string) {
@@ -52,20 +85,32 @@ export function unreleasedMarkdown(changesets: string[]): string {
 
 /**
  * The Changesets `CHANGELOG.md` without its package title, commit hashes and title-case section names.
+ * Each version heading keeps its text, so anchors stay the same, and gets a release line under it.
  */
-export function releasedMarkdown(changelog: string): string {
+export function releasedMarkdown(
+  changelog: string,
+  releaseDate: ReleaseDateLookup = gitReleaseDate,
+): string {
   return changelog
     .replace(/^# .*\n+/, '')
     .replaceAll(/^- [0-9a-f]{7,40}: /gm, '- ')
-    .replaceAll(/^### (Major|Minor|Patch) Changes$/gm, (_, bump: string) => `### ${bump} changes`);
+    .replaceAll(/^### (Major|Minor|Patch) Changes$/gm, (_, bump: string) => `### ${bump} changes`)
+    .replaceAll(VERSION_HEADING, (heading, version: string) => {
+      return `${heading}\n\n${releaseLinksLine(version, releaseDate(version))}`;
+    });
 }
 
-export function changelogMarkdown(changelog: string, changesets: string[]): string {
-  return `${unreleasedMarkdown(changesets)}${releasedMarkdown(changelog)}`;
+export function changelogMarkdown(
+  changelog: string,
+  changesets: string[],
+  releaseDate?: ReleaseDateLookup,
+): string {
+  return `${unreleasedMarkdown(changesets)}${releasedMarkdown(changelog, releaseDate)}`;
 }
 
 /** Serves {@link CHANGELOG_ID}: the pending changesets, then the library's released versions. */
 export function changelogSource(repositoryRoot: string): Plugin {
+  const releaseDate: ReleaseDateLookup = (version) => gitReleaseDate(version, repositoryRoot);
   const changelogFile = resolve(repositoryRoot, 'CHANGELOG.md');
   const changesetDir = resolve(repositoryRoot, '.changeset');
   const pageFile = resolve(import.meta.dirname, '../src/generated/changelog.md');
@@ -86,6 +131,7 @@ export function changelogSource(repositoryRoot: string): Plugin {
       return changelogMarkdown(
         readFileSync(changelogFile, 'utf8'),
         changesetFiles.map((file) => readFileSync(file, 'utf8')),
+        releaseDate,
       );
     },
   };

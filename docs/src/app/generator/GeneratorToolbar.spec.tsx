@@ -52,11 +52,11 @@ describe('GeneratorToolbar', () => {
   });
 
   it('switches the site back to its earlier palette when unchecked', () => {
-    applyThemeChoice({ palette: 'budget', scheme: 'light' });
+    applyThemeChoice({ palette: 'ocean', scheme: 'light' });
     render(toolbar(STARTER_CONFIG));
     fireEvent.click(useOnSite());
     fireEvent.click(useOnSite());
-    expect(siteTheme()).toBe('budget');
+    expect(siteTheme()).toBe('ocean');
     expect(useOnSite()).not.toBeChecked();
     expect(localStorage.getItem(CUSTOM_THEME_KEY)).toBeNull();
   });

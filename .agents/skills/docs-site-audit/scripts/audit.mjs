@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Crawls the docs site and checks every page in every palette, scheme and width.
 // Usage: node .agents/skills/docs-site-audit/scripts/audit.mjs [--base URL] [--out DIR]
-//   [--widths 375,1280] [--palettes generic,budget,traffic,roadsign] [--schemes light,dark]
+//   [--widths 375,1280] [--palettes generic,ocean,forest,ember] [--schemes light,dark]
 //   [--pages /,/getting-started/] [--no-screenshots]
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -26,7 +26,7 @@ function parseCliArgs() {
       base: { type: 'string', default: 'http://localhost:4600/' },
       out: { type: 'string', default: 'review-output/docs-site-audit' },
       widths: { type: 'string', default: '375,1280' },
-      palettes: { type: 'string', default: 'generic,budget,traffic,roadsign' },
+      palettes: { type: 'string', default: 'generic,ocean,forest,ember' },
       schemes: { type: 'string', default: 'light,dark' },
       pages: { type: 'string' },
       'no-screenshots': { type: 'boolean', default: false },

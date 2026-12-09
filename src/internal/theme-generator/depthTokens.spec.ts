@@ -32,7 +32,7 @@ describe('depth tokens', () => {
     }),
   );
 
-  it.each(['generic', 'budget', 'traffic', 'roadsign'])(
+  it.each(['generic', 'ocean', 'forest', 'ember'])(
     'generated themes match the %s palette',
     (palette) => {
       const css = readFileSync(`themes/${palette}.css`, 'utf8');

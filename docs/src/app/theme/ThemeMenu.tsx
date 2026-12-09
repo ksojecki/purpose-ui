@@ -25,11 +25,11 @@ import {
 import { stopLive } from './liveTheme';
 
 const PALETTE_LABELS: Record<Palette, string> = {
-  budget: 'Budget',
   custom: 'Custom',
+  ember: 'Ember',
+  forest: 'Forest',
   generic: 'Generic',
-  roadsign: 'Road sign',
-  traffic: 'Traffic',
+  ocean: 'Ocean',
 };
 
 const SCHEME_LABELS: Record<Scheme, string> = { dark: 'Dark', light: 'Light' };

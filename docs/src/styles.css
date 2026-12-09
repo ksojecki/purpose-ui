@@ -6,9 +6,9 @@
 
 @import '@ksojecki/purpose-ui/theme.css';
 @import '@ksojecki/purpose-ui/themes/generic.css';
-@import '@ksojecki/purpose-ui/themes/budget.css';
-@import '@ksojecki/purpose-ui/themes/traffic.css';
-@import '@ksojecki/purpose-ui/themes/roadsign.css';
+@import '@ksojecki/purpose-ui/themes/ocean.css';
+@import '@ksojecki/purpose-ui/themes/forest.css';
+@import '@ksojecki/purpose-ui/themes/ember.css';
 @import './tactile-palettes.css';
 
 @source '../../dist';
