@@ -1517,21 +1517,21 @@ summary:focus-visible,
     --chart-6: #525252;
     --chart-6-content: #ffffff;
 
-    --paper-shadow: none;
-    --elevation-1: none;
-    --elevation-2: none;
-    --elevation-3: none;
+    --paper-shadow: 0 0 #0000;
+    --elevation-1: 0 0 #0000;
+    --elevation-2: 0 0 #0000;
+    --elevation-3: 0 0 #0000;
     --surface-highlight: transparent;
-    --action-shadow: none;
+    --action-shadow: 0 0 #0000;
     --action-gradient: none;
-    --action-hover-shadow: none;
+    --action-hover-shadow: 0 0 #0000;
     --action-border-gradient: none;
     --action-border-color: #737373;
-    --action-pressed-shadow: none;
-    --choice-shadow: none;
-    --recessed-shadow: none;
-    --panel-shadow: none;
-    --navbar-shadow: none;
+    --action-pressed-shadow: 0 0 #0000;
+    --choice-shadow: 0 0 #0000;
+    --recessed-shadow: 0 0 #0000;
+    --panel-shadow: 0 0 #0000;
+    --navbar-shadow: 0 0 #0000;
   }
 
   html {
@@ -1548,7 +1548,6 @@ summary:focus-visible,
   *::before,
   *::after {
     animation: none !important;
-    box-shadow: none !important;
     text-shadow: none !important;
     transition: none !important;
   }
