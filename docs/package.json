@@ -1,6 +1,6 @@
 {
   "name": "@ksojecki/purpose-ui-docs",
-  "version": "0.25.1",
+  "version": "0.26.0",
   "description": "Pre-rendered documentation site for @ksojecki/purpose-ui, built for one base path (see version.json).",
   "license": "MIT",
   "repository": {
