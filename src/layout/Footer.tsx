@@ -1,5 +1,5 @@
-import { Button } from '../actions/Button';
-import { Link } from '../navigation/Link';
+import { Link as RouterLink } from 'react-router';
+import { PageContainer, type PageContainerWidth } from './PageContainer';
 
 export interface FooterLink {
   external?: boolean;
@@ -27,71 +27,124 @@ export interface FooterProps {
   links?: FooterLink[];
   /** @default [] */
   sections?: FooterSection[];
-  /** Optional line above the links. */
+  /** Optional text shown at the start of the footer bar, or in the bottom bar when `sections` is set. */
   text?: string;
+  /**
+   * Content width, matching `Navbar` and `PageContainer`.
+   * @default 'standard'
+   */
+  width?: PageContainerWidth;
 }
 
-/** Page footer with an optional line of text, links or titled link sections, and action buttons.
+const FOOTER_LINK_CLASS =
+  'rounded-xs text-sm text-(--ink-muted) transition-colors hover:text-base-content hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
+
+const FOOTER_ACTION_CLASS = `${FOOTER_LINK_CLASS} cursor-pointer bg-transparent p-0 font-normal`;
+
+const BAR_CLASS =
+  'flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between';
+
+/** Page footer aligned to `PageContainer` with quiet text, links or titled link columns, and action buttons.
  *
  * @intent footer, page footer
  */
-export function Footer({ actions = [], links = [], sections = [], text }: FooterProps) {
+export function Footer({
+  actions = [],
+  links = [],
+  sections = [],
+  text,
+  width = 'standard',
+}: FooterProps) {
   const hasSections = sections.length > 0;
   const visibleLinks = hasSections ? [] : links;
 
   return (
     <footer
+      className="border-t border-(--hairline) bg-base-100 px-4 py-5 text-sm text-(--ink-muted) md:px-6"
       data-print="hide"
-      className="footer footer-center border-t border-(--hairline) bg-base-100 p-4 text-base-content"
     >
-      <div className="flex flex-col items-center gap-2">
-        {text ? <p>{text}</p> : null}
-
-        {hasSections ? (
-          <div className="flex flex-wrap justify-center gap-6 text-sm">
-            {sections.map((section, index) => (
-              <div
-                className="flex flex-col items-center gap-2"
-                key={`${index}-${section.title ?? ''}`}
-              >
-                {section.title !== undefined ? (
-                  <p className="font-medium">{section.title}</p>
-                ) : null}
-                <div className="flex flex-wrap justify-center gap-3">
-                  {section.links.map((link) => (
-                    <FooterLinkItem key={link.to} link={link} />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : null}
-
-        {visibleLinks.length > 0 || actions.length > 0 ? (
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm">
-            {visibleLinks.map((link) => (
-              <FooterLinkItem key={link.to} link={link} />
-            ))}
-            {actions.map((action) => (
-              <Button key={action.label} onClick={action.onClick} purpose="dismiss" size="sm">
-                {action.label}
-              </Button>
-            ))}
-          </div>
-        ) : null}
-      </div>
+      <PageContainer width={width}>
+        {hasSections ? <FooterSections sections={sections} /> : null}
+        <FooterBar actions={actions} bordered={hasSections} links={visibleLinks} text={text} />
+      </PageContainer>
     </footer>
+  );
+}
+
+function FooterSections({ sections }: { sections: FooterSection[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 md:grid-cols-4">
+      {sections.map((section, index) => (
+        <div className="flex flex-col gap-2.5" key={`${index}-${section.title ?? ''}`}>
+          {section.title !== undefined ? (
+            <p className="text-xs font-semibold tracking-wider text-(--ink-muted) uppercase">
+              {section.title}
+            </p>
+          ) : null}
+          <ul className="flex flex-col gap-2" role="list">
+            {section.links.map((link) => (
+              <li key={link.to}>
+                <FooterLinkItem link={link} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+interface FooterBarProps {
+  actions: FooterAction[];
+  bordered: boolean;
+  links: FooterLink[];
+  text?: string;
+}
+
+function FooterBar({ actions, bordered, links, text }: FooterBarProps) {
+  const hasItems = links.length > 0 || actions.length > 0;
+  if (!text && !hasItems) {
+    return null;
+  }
+
+  const className = bordered ? `${BAR_CLASS} mt-6 border-t border-(--hairline) pt-4` : BAR_CLASS;
+
+  return (
+    <div className={className}>
+      {text ? <p>{text}</p> : null}
+      {hasItems ? (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {links.map((link) => (
+            <FooterLinkItem key={link.to} link={link} />
+          ))}
+          {actions.map((action) => (
+            <button
+              className={FOOTER_ACTION_CLASS}
+              key={action.label}
+              onClick={action.onClick}
+              type="button"
+            >
+              {action.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
 function FooterLinkItem({ link }: { link: FooterLink }) {
   if (link.external) {
     return (
-      <Link rel="noreferrer" target="_blank" to={link.to}>
+      <RouterLink className={FOOTER_LINK_CLASS} rel="noreferrer" target="_blank" to={link.to}>
         {link.label}
-      </Link>
+      </RouterLink>
     );
   }
 
-  return <Link to={link.to}>{link.label}</Link>;
+  return (
+    <RouterLink className={FOOTER_LINK_CLASS} to={link.to}>
+      {link.label}
+    </RouterLink>
+  );
 }

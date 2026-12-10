@@ -37,4 +37,10 @@ The links follow the brand with a 32px gap, and `end` controls sit at the right 
 
 ## Footer
 
+`Footer` aligns its content to `PageContainer` (`width`, default `standard`), matching `Navbar` and `PublicLayout`. Without `sections`, `text` sits at the start and `links` and `actions` sit at the end in one quiet row on `sm` and wider screens, stacking left-aligned on narrow screens.
+
 <Example name="public-layout/footer" />
+
+Pass `sections` to render left-aligned link columns above a hairline-separated bottom bar for `text` and `actions`.
+
+<Example name="public-layout/footer-sections" />
