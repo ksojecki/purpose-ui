@@ -1,5 +1,17 @@
 # @ksojecki/purpose-ui
 
+## 0.27.0
+
+### Minor Changes
+
+- a7eb994: Redesign `Footer` as a quiet, `PageContainer`-aligned bar with an optional `width` prop (forwarded from `PublicLayout`), muted links and actions, and left-aligned `sections` columns above a hairline bottom bar.
+
+### Patch Changes
+
+- 0a1c1d0: Drop bottom padding on `Field`'s `fieldset` so buttons in `items-end` rows align with adjacent labelled controls.
+- bf33e86: Rewrite the README intro with screenshots and a short list of reasons to use the library.
+- 8fd0f0b: Hide the native WebKit search cancel button and decoration on `SearchInput`, and ignore `Enter` and `Escape` shortcuts while an IME composition is active.
+
 ## 0.26.0
 
 ### Minor Changes
