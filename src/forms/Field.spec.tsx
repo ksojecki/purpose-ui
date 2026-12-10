@@ -28,4 +28,14 @@ describe('Field', () => {
 
     expect(screen.getByRole('textbox', { name: 'Product code' })).toBeTruthy();
   });
+
+  it('drops bottom padding on the fieldset so adjacent buttons align with the control', () => {
+    const { container } = render(
+      <Field controlId="search" label="Search">
+        <input id="search" />
+      </Field>,
+    );
+
+    expect(container.querySelector('fieldset')?.className).toContain('pb-0');
+  });
 });

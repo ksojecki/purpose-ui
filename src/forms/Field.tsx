@@ -122,7 +122,7 @@ export function Field({ label, hint, error, controlId, id, children, className }
   return (
     <fieldset
       aria-describedby={controlId ? undefined : fieldDescribedBy(baseId, hint, error)}
-      className={joinClassNames('fieldset', className)}
+      className={joinClassNames('fieldset pb-0', className)}
     >
       <legend className="fieldset-legend">
         {controlId ? <label htmlFor={controlId}>{label}</label> : label}
