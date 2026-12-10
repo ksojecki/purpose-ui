@@ -5,7 +5,15 @@ import { MdxBody } from '../mdx/MdxBody';
 
 export function ChangelogView({ page }: { page: ChangelogPage }) {
   return (
-    <DocsArticle header={<DocsPageHeader title={page.title} />} headings={page.headings}>
+    <DocsArticle
+      header={
+        <DocsPageHeader
+          breadcrumbs={[{ label: 'Docs', to: '/' }, { label: page.title }]}
+          title={page.title}
+        />
+      }
+      headings={page.headings}
+    >
       <MdxBody Content={page.Content} />
     </DocsArticle>
   );

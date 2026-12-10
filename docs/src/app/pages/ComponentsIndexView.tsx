@@ -10,6 +10,7 @@ export function ComponentsIndexView({ page }: { page: ComponentsIndexPage }) {
   return (
     <div className="flex flex-col gap-6">
       <DocsPageHeader
+        breadcrumbs={[{ label: 'Components' }, { label: 'All components' }]}
         description="Every component, grouped by its import subpath. Each page has live examples with their code and the full list of props."
         title={page.title}
       />
