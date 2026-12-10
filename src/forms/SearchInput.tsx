@@ -207,7 +207,7 @@ export function SearchInput({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     props.onKeyDown?.(event);
-    if (event.defaultPrevented) {
+    if (event.defaultPrevented || event.nativeEvent.isComposing) {
       return;
     }
     if (event.key === 'Enter') {
@@ -226,7 +226,7 @@ export function SearchInput({
         {...props}
         aria-describedby={fieldDescribedBy(controlId, hint, error, callerDescribedBy)}
         aria-invalid={error ? true : props['aria-invalid']}
-        className="min-w-0 grow"
+        className="min-w-0 grow [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
         id={controlId}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
