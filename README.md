@@ -1,8 +1,35 @@
 # @ksojecki/purpose-ui
 
-React components and daisyUI themes with semantic `purpose` props: buttons, forms, tables, feedback, navigation, overlays and page layout.
+React components and daisyUI themes where you say what a control is for, not what colour it is.
 
-Documentation with live examples and props for each component: [sojecki.pl/ui](https://sojecki.pl/ui/).
+```tsx
+<Button purpose="save">Save</Button>
+<Button purpose="delete">Remove</Button>
+<Alert purpose="success">Saved.</Alert>
+```
+
+The theme decides how "save" and "delete" look. Change the palette, switch to dark mode or flip the style from flat to Tactile, and every screen follows without touching a component.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ksojecki/purpose-ui/main/docs/screenshots/readme/tactile-light.png" alt="Projects screen with navbar, filters and table in a light palette" width="300">
+  &nbsp;
+  <img src="https://raw.githubusercontent.com/ksojecki/purpose-ui/main/docs/screenshots/readme/tactile-dark.png" alt="The same screen in dark mode with the Tactile style" width="300">
+</p>
+
+Documentation with live examples and props for every component: [sojecki.pl/ui](https://sojecki.pl/ui/).
+
+## Why use it
+
+- **Semantic props.** `purpose="save"`, `purpose="warning"`, `purpose="success"`. No hex values or palette classes scattered across the app.
+- **Light and dark out of the box.** Every palette ships both, and the OS setting picks one unless you force it.
+- **Your own palette in a minute.** The [theme generator](https://sojecki.pl/ui/theme-generator/) builds a palette from a base colour, checks WCAG contrast for every pair the components draw, and exports a config for the `purpose-ui-theme` CLI.
+- **Accessible by default.** Components are tested for keyboard and screen reader use, and motion turns off under `prefers-reduced-motion`.
+- **Small bundles.** Group subpaths and side-effect-free icons mean you ship only what you import.
+- **Agent-friendly.** Skills for Claude Code, Codex and Devin ship in the package, so a coding agent picks the right component and `purpose` too.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ksojecki/purpose-ui/main/docs/screenshots/readme/theme-generator.png" alt="Theme generator: colour wheel on the left, live preview of buttons and form controls on the right" width="720">
+</p>
 
 ## Install
 
