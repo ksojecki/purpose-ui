@@ -50,8 +50,7 @@ jobs:
         with:
           commit-message: Version packages
           pr-title: Version packages
-        env:
-          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+          github-token: ${{ steps.app-token.outputs.token }}
 
   gate:
     needs: version
