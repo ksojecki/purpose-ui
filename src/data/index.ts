@@ -1,5 +1,5 @@
 /**
- * Avatars, tables, metrics and legends.
+ * Avatars, tables, metrics, legends and values to copy.
  *
  * @module @ksojecki/purpose-ui/data
  */
@@ -12,3 +12,4 @@ export * from './DescriptionList';
 export * from './Timeline';
 export * from './Amount';
 export * from './Delta';
+export * from './CopyField';

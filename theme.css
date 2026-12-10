@@ -739,6 +739,41 @@ body {
   color: var(--alert-ink);
 }
 
+/*
+ * A bare ghost button (dismiss, no role class) has no colour of its own and would keep base content,
+ * which can disappear on a solid alert's fill. There it takes the alert's content colour, and its
+ * hover tints with that colour too. Role buttons keep their colours.
+ */
+.alert:not(.alert-soft)
+  .btn-ghost:not(
+    .btn-primary,
+    .btn-secondary,
+    .btn-accent,
+    .btn-neutral,
+    .btn-info,
+    .btn-success,
+    .btn-warning,
+    .btn-error
+  ) {
+  --btn-rest-fg: currentColor;
+}
+
+.alert:not(.alert-soft)
+  .btn-ghost:not(
+    .btn-primary,
+    .btn-secondary,
+    .btn-accent,
+    .btn-neutral,
+    .btn-info,
+    .btn-success,
+    .btn-warning,
+    .btn-error,
+    :disabled
+  ):is(:hover, :active) {
+  color: inherit;
+  background-color: color-mix(in oklab, currentColor 15%, transparent);
+}
+
 /* Tables: a small muted header, hairline rows and a hover tint. */
 .table :where(thead th) {
   color: var(--ink-muted);
