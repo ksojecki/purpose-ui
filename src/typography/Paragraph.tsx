@@ -6,13 +6,19 @@ export type ParagraphTone = 'default' | 'muted';
 export interface ParagraphProps {
   children: ReactNode;
   className?: string;
-  /** @default 'default' */
+  /**
+   * `default` uses the text colour of its container; `muted` uses it at 70%, for secondary text.
+   * Both follow the container, so a paragraph stays readable on a solid alert or a coloured hero.
+   *
+   * @default 'default'
+   */
   tone?: ParagraphTone;
 }
 
 const PARAGRAPH_TONE_CLASS_NAMES: Record<ParagraphTone, string> = {
-  default: 'text-base-content',
-  muted: 'text-base-content/70',
+  // No colour of its own: on the page this is base content, set on the body.
+  default: '',
+  muted: 'text-current/70',
 };
 
 /**

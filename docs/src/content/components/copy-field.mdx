@@ -1,0 +1,20 @@
+---
+title: CopyField
+description: A labelled value with a copy button, for tokens, IDs and links.
+group: data
+components: [CopyField]
+---
+
+`CopyField` shows a value the reader needs somewhere else: an access token, a webhook key, a record ID or a share link. The value is monospace and wraps onto more lines, so a long token is never cut off. One click selects all of it, and the button copies it and announces the result like [CopyButton](../copy-button/).
+
+<Example name="copy-field/basic" />
+
+The label names a group that holds the value and the button, so a screen reader announces the button as "Copy" inside "Webhook signing key". `hint` describes the group. The value is not a live region, so it is not read out when the field appears.
+
+## Show a secret once
+
+A token the server shows only once belongs in a dialog the reader closes on purpose, not in an `Alert` on the page. Put the `CopyField` in a [ModalWindow](../modal-window/), add a soft warning `Alert` with `announce={false}` that says it is shown once, and close it with a `confirm` button such as "I’ve copied it".
+
+<Example name="copy-field/token-dialog" />
+
+Pass `label`, `copyLabel`, `copiedLabel`, `failedLabel` and `hint` from your translations.

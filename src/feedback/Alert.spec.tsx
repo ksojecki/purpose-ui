@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import { Alert, type AlertProps } from './Alert';
 
@@ -80,5 +81,20 @@ describe('Alert', () => {
       </Alert>,
     );
     expect(bare.querySelector('[data-alert-icon]')).toBeNull();
+  });
+
+  it('gives bare ghost buttons in a solid alert the content colour, and leaves soft alerts alone', () => {
+    const css = readFileSync('theme.css', 'utf8');
+    const roles = 'primary|secondary|accent|neutral|info|success|warning|error';
+    const bareGhost = `\\.alert:not\\(\\.alert-soft\\)\\s+\\.btn-ghost:not\\(\\s*(\\.btn-(${roles}),\\s*){7}\\.btn-error`;
+
+    expect(css).toMatch(new RegExp(`${bareGhost}\\s*\\)\\s*\\{\\s*--btn-rest-fg: currentColor;`));
+    expect(css).toMatch(
+      new RegExp(
+        `${bareGhost},\\s*:disabled\\s*\\):is\\(:hover, :active\\)\\s*\\{\\s*color: inherit;\\s*background-color: color-mix\\(in oklab, currentColor 15%, transparent\\);`,
+      ),
+    );
+    // No rule reaches buttons inside a soft alert.
+    expect(css).not.toMatch(/(?<!:not\()\.alert-soft[^{,]*\.btn-ghost/);
   });
 });

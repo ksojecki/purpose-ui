@@ -29,6 +29,8 @@ Start here. Find the intent, then read the component's line under Components for
 | export in several formats          | `ExportMenu`                                                                                             |
 | share a link                       | `useShare` with a `utility` `Button` or menu item                                                        |
 | copy a value                       | `CopyButton`, or `useCopy` from a menu item                                                              |
+| show a value to copy (ID, link)    | `CopyField`                                                                                              |
+| show a secret once (API token)     | `CopyField` in a `ModalWindow` with a soft warning `Alert`, never inside an `Alert`                      |
 | switch something on and off        | `ToggleButton`, or `Switch` in a form                                                                    |
 | search as the user types           | `SearchInput`                                                                                            |
 | enter a password                   | `PasswordInput`                                                                                          |
@@ -107,11 +109,13 @@ Each line starts with the components it describes.
 - `Delta`: the change from `previous` to `value` with an arrow, in good or bad ink; `higherIsBetter={false}` for spending, `format="absolute"` for a difference.
 - `Legend`: a key for a chart or map; items with `color` or `swatch`, and optional `value` and `share` bars.
 - `Avatar`: an image or initials for a person.
+- `CopyField`: a labelled read-only value (token, key, ID, link) in monospace that wraps, with a copy button and an optional `hint`. For a secret shown once, put it in a `ModalWindow`.
 - `Timeline`: events in order with connectors (`items` with `title`, `time`, `dateTime`, `description`, `icon`, `purpose`, `status`); `orientation="horizontal"` for a row. Set `status` so state is not only colour.
 
 ### feedback
 
 - `Alert`: a status message with a `StatusPurpose` and a purpose icon. Inline alerts are soft; `emphasis="high"` fills it for a message that must not be missed. `Toast` and the errors of `FormActions` and `ConfirmDeletePanel` are already high.
+  An alert holds a short message and at most one link or action. Keep values, code, inputs and rows of buttons out of it, and match the purpose to the outcome: creating something is `success`, not `warning`.
 - `Badge`: a short status label.
 - `Status`: a small coloured dot for a state; give it a `label` or put the state in text beside it.
 - `Toast`, `ToastRegion`: transient notifications and the region that announces them.

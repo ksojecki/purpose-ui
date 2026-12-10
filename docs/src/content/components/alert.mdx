@@ -31,6 +31,12 @@ The library already picks the emphasis where the context decides it:
 
 <Example name="alert/emphasis" />
 
+## What goes in an alert
+
+An alert holds a short message and at most one link or action, such as Retry. Put values, code and rows of buttons outside it. To hand the reader a token or key, use [CopyField](../copy-field/), in a dialog when it is shown only once.
+
+Text and bare ghost buttons in a high emphasis alert take its content colour, so a [Paragraph](../paragraph/) or a `dismiss` button stays readable on the fill. Buttons with a purpose keep their colours.
+
 ## Icon
 
 Pass `icon` to show another icon, or `icon={false}` for none.
