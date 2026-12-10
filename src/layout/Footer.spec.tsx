@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { vi } from 'vitest';
 import { Footer } from './Footer';
@@ -16,7 +16,9 @@ describe('Footer', () => {
     const onClick = vi.fn<() => void>();
     renderFooter({ actions: [{ label: 'Privacy settings', onClick }] });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Privacy settings' }));
+    const button = screen.getByRole('button', { name: 'Privacy settings' });
+    expect(button.getAttribute('type')).toBe('button');
+    fireEvent.click(button);
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });
@@ -24,16 +26,22 @@ describe('Footer', () => {
   it('shows links and actions together when there are no sections', () => {
     renderFooter({
       actions: [{ label: 'Privacy settings', onClick: vi.fn<() => void>() }],
-      links: [{ label: 'Privacy policy', to: '/privacy' }],
+      links: [
+        { label: 'Privacy policy', to: '/privacy' },
+        { external: true, label: 'Source', to: 'https://github.com/ksojecki/purpose-ui' },
+      ],
     });
 
     expect(screen.getByRole('link', { name: 'Privacy policy' }).getAttribute('href')).toBe(
       '/privacy',
     );
+    const external = screen.getByRole('link', { name: 'Source' });
+    expect(external.getAttribute('target')).toBe('_blank');
+    expect(external.getAttribute('rel')).toBe('noreferrer');
     expect(screen.getByRole('button', { name: 'Privacy settings' })).not.toBeNull();
   });
 
-  it('keeps showing actions when sections replace the plain links', () => {
+  it('renders sections as lists with role="list" and keeps actions when sections replace plain links', () => {
     renderFooter({
       actions: [{ label: 'Privacy settings', onClick: vi.fn<() => void>() }],
       links: [{ label: 'Ignored link', to: '/ignored' }],
@@ -41,7 +49,15 @@ describe('Footer', () => {
     });
 
     expect(screen.queryByRole('link', { name: 'Ignored link' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Section link' })).not.toBeNull();
+    const list = screen.getByRole('list');
+    expect(within(list).getByRole('link', { name: 'Section link' })).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Privacy settings' })).not.toBeNull();
+  });
+
+  it('aligns content inside PageContainer using the width prop', () => {
+    const { container } = renderFooter({ width: 'wide' });
+
+    const containerElement = container.querySelector('footer > div');
+    expect(containerElement?.className).toContain('max-w-6xl');
   });
 });

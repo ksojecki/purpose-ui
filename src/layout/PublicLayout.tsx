@@ -85,6 +85,7 @@ export function PublicLayout({
           links={footerLinks}
           sections={footerSections}
           text={footerText}
+          width={width}
         />
       )}
     </div>

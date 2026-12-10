@@ -26,6 +26,7 @@ export function SiteLayout() {
         <Footer
           links={[{ external: true, label: 'Source on GitHub', to: REPOSITORY_URL }]}
           text={`@ksojecki/purpose-ui ${PACKAGE_VERSION}`}
+          width="wide"
         />
       </div>
     </DocsDrawerProvider>

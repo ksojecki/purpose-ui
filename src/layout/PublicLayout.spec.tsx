@@ -84,4 +84,11 @@ describe('PublicLayout', () => {
     expect(container.firstElementChild?.classList.contains('h-dvh')).toBe(true);
     expect(screen.getByRole('main').classList.contains('flex-1')).toBe(true);
   });
+
+  it('forwards width to the footer container', () => {
+    renderLayout({ footerText: 'Budget', width: 'wide' });
+
+    const footerContainer = screen.getByRole('contentinfo').firstElementChild;
+    expect(footerContainer?.className).toContain('max-w-6xl');
+  });
 });
