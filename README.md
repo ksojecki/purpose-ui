@@ -28,7 +28,7 @@ Documentation with live examples and props for every component: [sojecki.pl/ui](
 - **Agent-friendly.** Skills for Claude Code, Codex and Devin ship in the package, so a coding agent picks the right component and `purpose` too.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ksojecki/purpose-ui/main/docs/screenshots/readme/theme-generator.png" alt="Theme generator: colour wheel on the left, live workspace preview on the right, all 92 contrast pairs meet AA" width="720">
+  <img src="https://raw.githubusercontent.com/ksojecki/purpose-ui/main/docs/screenshots/readme/theme-generator.png" alt="Theme generator: colour wheel on the left, live preview of buttons and form controls on the right" width="720">
 </p>
 
 ## Install
