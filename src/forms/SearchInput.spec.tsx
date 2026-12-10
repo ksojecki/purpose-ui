@@ -74,11 +74,27 @@ describe('SearchInput', () => {
     const input = screen.getByRole('searchbox');
     input.focus();
 
-    fireEvent.keyDown(input, { key: 'Escape' });
+    const notPrevented = fireEvent.keyDown(input, { key: 'Escape' });
 
+    expect(notPrevented).toBe(false);
     expect(input).toHaveValue('');
     expect(input).toHaveFocus();
     expect(onSearch).toHaveBeenLastCalledWith('');
+  });
+
+  it('ignores Enter and Escape during IME composition without preventing default', () => {
+    const onSearch = vi.fn<(text: string) => void>();
+    render(<SearchInput defaultValue="rent" label="Search" onSearch={onSearch} />);
+    const input = screen.getByRole('searchbox');
+
+    const enterNotPrevented = fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    expect(enterNotPrevented).toBe(true);
+    expect(onSearch).not.toHaveBeenCalled();
+
+    const escapeNotPrevented = fireEvent.keyDown(input, { key: 'Escape', isComposing: true });
+    expect(escapeNotPrevented).toBe(true);
+    expect(input).toHaveValue('rent');
+    expect(onSearch).not.toHaveBeenCalled();
   });
 
   it('shows the clear button only with text and clears through it', () => {
