@@ -1,7 +1,10 @@
 name: Dependabot auto-merge
 
+# GitHub's documented recipe: a `pull_request` run started by Dependabot gets a
+# token with the permissions declared here. Auto-merge waits for the required
+# checks, so a failing CI gate still blocks the merge.
 on:
-  pull_request_target:
+  pull_request:
 
 permissions:
   contents: write
@@ -15,12 +18,10 @@ jobs:
     steps:
       - name: Read Dependabot metadata
         id: metadata
-        uses: dependabot/fetch-metadata@v3
+        uses: dependabot/fetch-metadata@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # Never checks out or runs PR code. Auto-merge waits for the required
-      # checks, so a failing CI gate still blocks the merge.
       - name: Enable auto-merge for minor and patch updates
         if: ${{ !contains(steps.metadata.outputs.updated-dependencies-json, '"updateType":"version-update:semver-major"') }}
         run: gh pr merge --auto --rebase "$PR_URL"
