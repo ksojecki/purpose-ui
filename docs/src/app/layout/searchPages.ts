@@ -30,7 +30,11 @@ export function buildSearchIndex(
   propNamesOf: (component: string) => string[],
 ): SearchEntry[] {
   return [
-    ...guides.map((page) => ({ groupLabel: 'Guides', path: page.path, title: page.title })),
+    ...guides.map((page) => ({
+      groupLabel: page.section === 'top' ? 'Docs' : 'Guides',
+      path: page.path,
+      title: page.title,
+    })),
     ...components.map((page) => ({
       groupLabel: GROUP_LABELS.get(page.group) ?? page.group,
       path: page.path,

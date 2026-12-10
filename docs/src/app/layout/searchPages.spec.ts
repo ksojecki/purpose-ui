@@ -124,9 +124,12 @@ describe('withPageText', () => {
 });
 
 describe('buildSearchIndex', () => {
-  it('labels guides as Guides and components with their group title', () => {
+  it('labels top-level pages as Docs, guides as Guides and components with their group title', () => {
     const index = buildSearchIndex(
-      [{ path: '/theming/', title: 'Theming' } as GuidePage],
+      [
+        { path: '/getting-started/', section: 'top', title: 'Get started' } as GuidePage,
+        { path: '/theming/', section: 'guides', title: 'Theming' } as GuidePage,
+      ],
       [
         {
           components: ['Combobox'],
@@ -139,6 +142,7 @@ describe('buildSearchIndex', () => {
     );
 
     expect(index).toEqual([
+      { groupLabel: 'Docs', path: '/getting-started/', title: 'Get started' },
       { groupLabel: 'Guides', path: '/theming/', title: 'Theming' },
       { groupLabel: 'Forms', path: '/components/combobox/', text: '', title: 'Combobox' },
     ]);

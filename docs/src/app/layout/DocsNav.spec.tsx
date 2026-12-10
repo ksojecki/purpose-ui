@@ -21,13 +21,26 @@ function sectionLinks(title: string) {
 }
 
 describe('DocsNav', () => {
-  it('lists the changelog in Guides right after Get started', () => {
+  it('lists Overview, Get started and Changelog in the unheaded top section', () => {
     renderNav();
 
-    const guides = sectionLinks('Guides');
-    const getStarted = guides.indexOf('Get started');
-    expect(getStarted).toBeGreaterThanOrEqual(0);
-    expect(guides[getStarted + 1]).toBe('Changelog');
+    const [topList] = screen.getAllByRole('list');
+    const links = within(topList)
+      .getAllByRole('link')
+      .map((link) => link.textContent);
+    expect(links).toEqual(['Overview', 'Get started', 'Changelog']);
+  });
+
+  it('keeps Guides free of top-level pages and Changelog', () => {
+    renderNav();
+
+    expect(sectionLinks('Guides')).toEqual([
+      'Purposes',
+      'Theming',
+      'Theme generator',
+      'Icons',
+      'Contributing',
+    ]);
   });
 
   it('keeps All components in More and no longer lists the changelog there', () => {

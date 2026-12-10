@@ -29,7 +29,11 @@ describe('DocsPageHeader', () => {
   it('shows the headline as the h1 and drops the rule', () => {
     const { container } = render(
       <MemoryRouter>
-        <DocsPageHeader headline="Say what a control does" title="Overview" />
+        <DocsPageHeader
+          breadcrumbs={[{ label: 'Docs' }, { label: 'Overview' }]}
+          headline="Say what a control does"
+          title="Overview"
+        />
       </MemoryRouter>,
     );
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Say what a control does');
@@ -40,19 +44,22 @@ describe('DocsPageHeader', () => {
   it('keeps the rule under a title without a headline', () => {
     const { container } = render(
       <MemoryRouter>
-        <DocsPageHeader title="Overview" />
+        <DocsPageHeader breadcrumbs={[{ label: 'Docs' }, { label: 'Overview' }]} title="Overview" />
       </MemoryRouter>,
     );
     expect(container.querySelector('.divider')).not.toBeNull();
   });
 
-  it('renders the title alone', () => {
+  it('always renders the breadcrumb trail with the title', () => {
     render(
       <MemoryRouter>
-        <DocsPageHeader title="Theme generator" />
+        <DocsPageHeader
+          breadcrumbs={[{ label: 'Guides' }, { label: 'Theme generator' }]}
+          title="Theme generator"
+        />
       </MemoryRouter>,
     );
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Theme generator');
   });
 
@@ -60,7 +67,7 @@ describe('DocsPageHeader', () => {
     render(
       <MemoryRouter>
         <DocsPageHeader
-          breadcrumbs={[{ label: 'Guide' }, { label: 'Theming' }]}
+          breadcrumbs={[{ label: 'Guides' }, { label: 'Theming' }]}
           sourceUrl="https://example.com/source"
           title="Theming"
         />

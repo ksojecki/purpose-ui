@@ -11,6 +11,8 @@ interface MdxModule<Frontmatter> {
   headings: DocsHeading[];
 }
 
+export type GuideSection = 'top' | 'guides';
+
 interface GuideFrontmatter {
   description: string;
   /** Large heading of the page; the title stays in the navigation and the browser tab. */
@@ -18,6 +20,8 @@ interface GuideFrontmatter {
   /** `wide` drops the contents column so the body uses the full width. */
   layout?: 'wide';
   order: number;
+  /** Sidebar placement; defaults to `guides`. */
+  section?: GuideSection;
   title: string;
 }
 
@@ -47,6 +51,7 @@ export interface GuidePage extends PageBase {
   kind: 'guide';
   layout?: 'wide';
   order: number;
+  section: GuideSection;
 }
 
 export interface ComponentPage extends PageBase {
@@ -101,6 +106,7 @@ export const guides: GuidePage[] = Object.entries(guideModules)
     layout: module.frontmatter.layout,
     order: module.frontmatter.order,
     path: guidePath(idOf(file)),
+    section: module.frontmatter.section ?? 'guides',
     title: module.frontmatter.title,
   }))
   .toSorted((a, b) => a.order - b.order);

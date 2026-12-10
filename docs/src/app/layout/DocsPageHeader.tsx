@@ -8,7 +8,7 @@ interface DocsPageHeaderProps {
   /** Replaces the title as the h1 of the page; the title still names the page in the navigation. */
   headline?: string;
   /** Trail above the title; the last item is the current page. */
-  breadcrumbs?: BreadcrumbItem[];
+  breadcrumbs: BreadcrumbItem[];
   description?: string;
   /** Highlighted import line shown as a code block under the description. */
   importSnippet?: { html: string; source: string };
@@ -31,11 +31,9 @@ export function DocsPageHeader({
   return (
     <header className="flex flex-col gap-8 print:gap-3">
       <div className="flex min-w-0 flex-col gap-4 print:gap-2">
-        {breadcrumbs === undefined ? null : (
-          <ScreenOnly>
-            <Breadcrumbs items={breadcrumbs} />
-          </ScreenOnly>
-        )}
+        <ScreenOnly>
+          <Breadcrumbs items={breadcrumbs} />
+        </ScreenOnly>
         <Heading className="font-semibold" level={1}>
           {headline ?? title}
         </Heading>
