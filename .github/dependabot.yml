@@ -1,0 +1,62 @@
+version: 2
+updates:
+  # One pnpm workspace: the library at the root and the docs site in docs/.
+  - package-ecosystem: npm
+    directories:
+      - '/'
+      - '/docs'
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+    # Wait before taking fresh releases. Security updates ignore the cooldown.
+    cooldown:
+      default-days: 3
+    labels:
+      - dependencies
+    groups:
+      react:
+        patterns:
+          - react
+          - react-dom
+          - '@types/react'
+          - '@types/react-dom'
+      tailwind:
+        patterns:
+          - tailwindcss
+          - '@tailwindcss/*'
+          - daisyui
+      vitest:
+        patterns:
+          - vitest
+          - '@vitest/*'
+      # Minor and patch updates share one PR; a major bump gets its own.
+      misc-minor:
+        patterns:
+          - '*'
+        exclude-patterns:
+          - react
+          - react-dom
+          - '@types/react'
+          - '@types/react-dom'
+          - tailwindcss
+          - '@tailwindcss/*'
+          - daisyui
+          - vitest
+          - '@vitest/*'
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: '/'
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+    labels:
+      - dependencies
+    groups:
+      actions:
+        patterns:
+          - '*'
