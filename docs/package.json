@@ -38,7 +38,7 @@
     "@types/node": "26.6.11",
     "@vitejs/plugin-react": "6.3.1",
     "culori": "4.0.2",
-    "daisyui": "5.8.1",
+    "daisyui": "5.8.3",
     "github-slugger": "2.0.0",
     "jsdom": "31.0.1",
     "mdast-util-to-string": "4.0.0",
