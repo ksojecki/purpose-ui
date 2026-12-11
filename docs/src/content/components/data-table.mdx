@@ -25,6 +25,14 @@ Mark columns `sortable` and pass `sort` and `onSortChange`. A sortable header be
 
 <Example name="data-table/sorting" />
 
+## Tree rows
+
+Pass `getSubRows` to turn rows with nested children into expandable branches. Child rows render under the first visible column with tree guide connectors and `aria-level`, and expanded parent rows take a subtle tint.
+
+Use `defaultExpanded` (`'none'`, `'all'`, or a `Set` of row keys) for uncontrolled expansion, or pair `expanded` with `onExpandedChange` to control it from the parent. Override the expand/collapse button names with `labels`, and pass `hideHeader` when a compact table should keep column headers for screen readers only.
+
+<Example name="data-table/tree" />
+
 ## Column options
 
 ```ts
