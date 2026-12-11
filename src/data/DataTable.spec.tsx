@@ -259,5 +259,66 @@ describe('DataTable', () => {
       const header = screen.getByRole('columnheader', { name: 'Ingredient' });
       expect(header.closest('thead')).toHaveClass('sr-only');
     });
+
+    it('omits focusable sort buttons when hideHeader is enabled', () => {
+      const sortableColumns: Array<DataTableColumn<TreeRow>> = [
+        { key: 'name', header: 'Ingredient', sortable: true },
+        { key: 'amount', header: 'Amount', kind: 'number', sortable: true },
+      ];
+      render(
+        <DataTable
+          aria-label="Ingredients"
+          columns={sortableColumns}
+          hideHeader
+          onSortChange={vi.fn<() => void>()}
+          rows={treeRows}
+        />,
+      );
+
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      expect(screen.getByRole('columnheader', { name: 'Ingredient' })).toBeInTheDocument();
+    });
+
+    it('falls back to positional keys when branch rows have null ids', () => {
+      interface NullableIdRow {
+        id: string | null;
+        name: string;
+        amount: string;
+        children?: NullableIdRow[];
+      }
+      const rowsWithNullIds: NullableIdRow[] = [
+        {
+          id: null,
+          name: 'First branch',
+          amount: '100 g',
+          children: [{ id: null, name: 'First leaf', amount: '100 g' }],
+        },
+        {
+          id: null,
+          name: 'Second branch',
+          amount: '200 g',
+          children: [{ id: null, name: 'Second leaf', amount: '200 g' }],
+        },
+      ];
+      const columns: Array<DataTableColumn<NullableIdRow>> = [
+        { key: 'name', header: 'Ingredient' },
+        { key: 'amount', header: 'Amount', kind: 'number' },
+      ];
+
+      render(
+        <DataTable
+          aria-label="Ingredients"
+          columns={columns}
+          getSubRows={(row) => row.children}
+          rows={rowsWithNullIds}
+        />,
+      );
+
+      const toggles = screen.getAllByRole('button', { name: 'Expand row' });
+      fireEvent.click(toggles[0]);
+
+      expect(screen.getByText('First leaf')).toBeInTheDocument();
+      expect(screen.queryByText('Second leaf')).not.toBeInTheDocument();
+    });
   });
 });

@@ -32,14 +32,16 @@ export function resolveTreeRowKey<T extends object>(
   getRowKey: ((row: T, index: number) => Key) | undefined,
   parentKey: Key | undefined,
 ): Key {
+  const fallbackKey = parentKey === undefined ? index : `${String(parentKey)}.${index}`;
   if (getRowKey) {
-    return getRowKey(row, index);
+    const customKey = getRowKey(row, index);
+    return customKey === undefined || customKey === null ? fallbackKey : customKey;
   }
-  const rowWithId = row as { id?: Key };
-  if (rowWithId.id !== undefined) {
+  const rowWithId = row as { id?: Key | null };
+  if (rowWithId.id !== undefined && rowWithId.id !== null) {
     return rowWithId.id;
   }
-  return parentKey === undefined ? index : `${String(parentKey)}.${index}`;
+  return fallbackKey;
 }
 
 export function collectExpandableKeys<T extends object>(
