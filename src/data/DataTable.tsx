@@ -319,7 +319,7 @@ export function DataTable<T extends object>({
               key={columnId(column, index)}
               column={column}
               id={columnId(column, index)}
-              onSortChange={onSortChange}
+              onSortChange={hideHeader ? undefined : onSortChange}
               sort={sort}
             />
           ))}
