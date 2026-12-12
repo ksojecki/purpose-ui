@@ -1,5 +1,11 @@
 # @ksojecki/purpose-ui
 
+## 0.28.0
+
+### Minor Changes
+
+- 411dfd7: Add expandable tree rows (`getSubRows`, `expanded`, `onExpandedChange`, `defaultExpanded`, `labels`) and `hideHeader` to `DataTable`.
+
 ## 0.27.0
 
 ### Minor Changes
