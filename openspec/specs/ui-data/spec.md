@@ -155,6 +155,26 @@ When `onSortChange` is set, a column with `sortable` SHALL render its header con
 - **WHEN** a column is `sortable` and `onSortChange` is not set
 - **THEN** its header has no button
 
+### Requirement: DataTable expands tree rows
+
+When `getSubRows` is set, `DataTable` SHALL flatten visible nested rows in depth-first order and set `aria-level` on each row starting at `1`. Rows with non-empty sub-rows SHALL render a toggle button with `aria-expanded` in the first visible column, named by `labels.expandRow` and `labels.collapseRow` (defaulting to `"Expand row"` and `"Collapse row"`). Expansion SHALL be uncontrolled via `defaultExpanded` (`"none"`, `"all"`, or a set of row keys) or controlled via `expanded` and `onExpandedChange`.
+
+#### Scenario: Toggle a branch
+
+- **WHEN** `getSubRows` returns child rows for a row and `defaultExpanded` is omitted
+- **THEN** child rows are hidden initially
+- **AND** activating the row's expand button reveals its direct children and sets `aria-expanded="true"`
+
+#### Scenario: Expand all levels
+
+- **WHEN** `defaultExpanded="all"` is passed with multi-level sub-rows
+- **THEN** every nested level renders with `aria-level` matching its depth
+
+#### Scenario: Visually hidden header
+
+- **WHEN** `hideHeader` is `true`
+- **THEN** the `<thead>` has `sr-only` so column headers stay available to screen readers while hidden visually
+
 ### Requirement: DescriptionList pairs terms with descriptions
 
 `DescriptionList` SHALL render a `<dl>` with one `<dt>` and one `<dd>` per entry in `items`, in order, each pair wrapped in a `<div>`. Native props such as `aria-label` and `className` SHALL go to the `<dl>`.
