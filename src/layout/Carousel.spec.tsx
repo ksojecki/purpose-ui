@@ -25,7 +25,10 @@ describe('Carousel', () => {
 
     const region = screen.getByRole('region', { name: 'Featured' });
     expect(region.getAttribute('aria-roledescription')).toBe('carousel');
-    expect(screen.getByRole('list').getAttribute('role')).toBe('list');
+    const list = screen.getByRole('list');
+    expect(list.getAttribute('role')).toBe('list');
+    expect(list.className).toContain('p-1.5');
+    expect(list.className).toContain('-m-1.5');
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 

@@ -27,7 +27,7 @@ function HourChoices({
   return (
     <fieldset
       aria-label={label}
-      className="grid max-h-48 min-w-0 grid-cols-4 gap-1 overflow-y-auto border-0 p-0"
+      className="grid max-h-48 min-w-0 grid-cols-4 gap-1 overflow-y-auto border-0 p-1.5 -m-1.5"
     >
       <legend className="col-span-4 mb-1 text-sm font-medium">{label}</legend>
       {Array.from({ length: maxHour + 1 }, (_, hour) => (
