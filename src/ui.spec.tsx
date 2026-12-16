@@ -273,6 +273,7 @@ describe('@ksojecki/purpose-ui', () => {
 
     expect(container.firstElementChild?.className).toContain('p-1.5');
     expect(container.firstElementChild?.className).toContain('-my-1.5');
+    expect(container.firstElementChild?.className).toContain('scroll-p-1.5');
     expect(screen.getByRole('textbox', { name: 'Amount' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Remove amount filter' })).toBeTruthy();
   });
