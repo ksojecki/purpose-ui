@@ -1,5 +1,11 @@
 # @ksojecki/purpose-ui
 
+## 0.28.1
+
+### Patch Changes
+
+- c95632f: Pad scrolling containers in `FilterRow`, `TimePicker`, `Carousel`, and extra-small `Table` wrappers with matching negative margins so outer focus rings are not clipped.
+
 ## 0.28.0
 
 ### Minor Changes
