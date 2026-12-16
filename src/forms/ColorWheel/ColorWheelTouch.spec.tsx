@@ -129,12 +129,12 @@ describe('handles lighter than the drawn slice', () => {
       button: 0,
       clientX: spot.x * 200,
       clientY: spot.y * 200,
-      pointerId: 3,
+      pointerId: 1,
     });
     fireEvent.pointerMove(wheel, {
       clientX: (0.5 + radius * Math.cos(angle)) * 200,
       clientY: (0.5 + radius * Math.sin(angle)) * 200,
-      pointerId: 3,
+      pointerId: 1,
     });
     const moved = wheelColor(onChange.mock.lastCall?.[1] as string);
     expect(moved.chroma).toBeGreaterThan(wheelColor(vividAccent).chroma - 0.02);
@@ -206,12 +206,12 @@ describe('handles on the rim', () => {
       button: 0,
       clientX: outside.x,
       clientY: outside.y,
-      pointerId: 4,
+      pointerId: 1,
     });
     fireEvent.pointerMove(wheel, {
       clientX: outside.x + 30,
       clientY: outside.y - 30,
-      pointerId: 4,
+      pointerId: 1,
     });
     expect(onChange).toHaveBeenLastCalledWith('brand', expect.stringMatching(/^#[0-9a-f]{6}$/));
   });
@@ -251,12 +251,12 @@ describe('stacked handles', () => {
       button: 0,
       clientX: accent.x * 200,
       clientY: accent.y * 200,
-      pointerId: 2,
+      pointerId: 1,
     });
     fireEvent.pointerMove(wheel, {
       clientX: accent.x * 200 + 15,
       clientY: accent.y * 200,
-      pointerId: 2,
+      pointerId: 1,
     });
     expect(onChange.mock.calls.at(-1)?.[0]).toBe('accent');
   });
