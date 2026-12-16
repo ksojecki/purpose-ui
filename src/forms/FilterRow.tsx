@@ -36,7 +36,7 @@ export function FilterRow({
     <div
       {...rest}
       className={joinClassNames(
-        'flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto',
+        'flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto p-1.5 -m-1.5',
         className,
       )}
     >

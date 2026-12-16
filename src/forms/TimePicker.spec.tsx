@@ -75,4 +75,14 @@ describe('TimePicker', () => {
 
     expect(screen.getByRole('button', { hidden: true, name: '10' })).toBeTruthy();
   });
+
+  it('pads the scrolling hour grid so focus rings are not clipped', () => {
+    renderPicker();
+
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Time, 08:15' }));
+    const hourGroup = screen.getByRole('group', { hidden: true, name: 'Select hour' });
+
+    expect(hourGroup.className).toContain('p-1.5');
+    expect(hourGroup.className).toContain('-m-1.5');
+  });
 });

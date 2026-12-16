@@ -61,7 +61,11 @@ export function Table({
   return (
     <div
       aria-label={label}
-      className={joinClassNames('overflow-x-auto', wrapperClassName)}
+      className={joinClassNames(
+        'overflow-x-auto',
+        tableSize === 'xs' ? 'py-1.5 -my-1.5' : undefined,
+        wrapperClassName,
+      )}
       role={label ? 'region' : undefined}
       tabIndex={label ? 0 : undefined}
     >

@@ -32,6 +32,9 @@ describe('Table', () => {
     expect(screen.getByRole('table', { name: 'Extra small' }).className).toBe(
       'table table-xs w-full',
     );
+    expect(screen.getByRole('table', { name: 'Extra small' }).parentElement?.className).toBe(
+      'overflow-x-auto py-1.5 -my-1.5',
+    );
     expect(screen.getByRole('table', { name: 'Medium' }).className).toBe('table w-full');
     expect(screen.getByRole('table', { name: 'Large' }).className).toBe('table table-lg w-full');
   });

@@ -265,12 +265,14 @@ describe('@ksojecki/purpose-ui', () => {
   });
 
   it('renders the shared removable filter row', () => {
-    render(
+    const { container } = render(
       <FilterRow onRemove={() => undefined} removeLabel="Remove amount filter">
         <input aria-label="Amount" />
       </FilterRow>,
     );
 
+    expect(container.firstElementChild?.className).toContain('p-1.5');
+    expect(container.firstElementChild?.className).toContain('-m-1.5');
     expect(screen.getByRole('textbox', { name: 'Amount' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Remove amount filter' })).toBeTruthy();
   });
