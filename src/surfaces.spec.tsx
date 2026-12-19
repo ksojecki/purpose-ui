@@ -185,8 +185,14 @@ describe('choice caps', () => {
 
 describe('focus ring', () => {
   it('skips programmatic focus targets and keeps every Tab stop', () => {
-    expect(css).toContain("[tabindex]:not([tabindex='-1']):focus-visible {");
+    expect(css).toContain("[tabindex]:not([tabindex='-1'])");
     expect(css).not.toMatch(/^\[tabindex\]:focus-visible/m);
     expect(css).toMatch(/\[tabindex='-1'\]:focus \{\s*outline: none;/);
+  });
+
+  it('keeps the default focus ring layered with :where() so inset utilities and app rules can override it', () => {
+    expect(css).toMatch(
+      /@layer utilities \{\s*:where\([\s\S]*?\[tabindex\]:not\(\[tabindex='-1'\]\)\s*\):focus-visible \{\s*outline: 3px solid var\(--focus-ring-color\);/,
+    );
   });
 });
