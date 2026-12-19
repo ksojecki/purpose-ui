@@ -1278,16 +1278,25 @@ textarea {
     transform var(--motion-base) var(--motion-ease);
 }
 
-button:focus-visible,
-a:focus-visible,
-select:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-summary:focus-visible,
-[tabindex]:not([tabindex='-1']):focus-visible {
-  outline: 3px solid var(--focus-ring-color);
+/*
+ * Keep the default focus ring in `@layer utilities` with `:where(...)` (0,1,0) so it still beats
+ * daisyUI's sublayers (`daisyui.l1*`), while Tailwind `focus-visible:outline-*` utilities (0,2,0)
+ * and unlayered app overrides (such as inset rings on edge-to-edge widgets) win cleanly.
+ */
+@layer utilities {
+  :where(
+    button,
+    a,
+    select,
+    input,
+    textarea,
+    summary,
+    [tabindex]:not([tabindex='-1'])
+  ):focus-visible {
+    outline: 3px solid var(--focus-ring-color);
 
-  outline-offset: 2px;
+    outline-offset: 2px;
+  }
 }
 
 /*
