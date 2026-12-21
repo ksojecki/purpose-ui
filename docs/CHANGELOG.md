@@ -1,5 +1,9 @@
 # @ksojecki/purpose-ui-docs
 
+## 0.28.2
+
+No changes in this release.
+
 ## 0.28.1
 
 No changes in this release.

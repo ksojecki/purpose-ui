@@ -1,5 +1,11 @@
 # @ksojecki/purpose-ui
 
+## 0.28.2
+
+### Patch Changes
+
+- 487845d: Layer the default `:focus-visible` rule in `theme.css` inside `@layer utilities` with `:where(...)` so Tailwind `focus-visible:outline-*` utilities and unlayered app overrides (such as inset focus rings on edge-to-edge widgets) take effect instead of being overridden.
+
 ## 0.28.1
 
 ### Patch Changes
