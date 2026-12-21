@@ -46,7 +46,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Open or update the Version packages PR
         id: changesets
-        uses: changesets/action@v2.1.2
+        uses: changesets/action@v2.2.0
         with:
           commit-message: Version packages
           pr-title: Version packages
