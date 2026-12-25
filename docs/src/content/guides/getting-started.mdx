@@ -19,6 +19,7 @@ pnpm add @ksojecki/purpose-ui react react-dom daisyui tailwindcss
 | `daisyui`            | ^5.6.0  | Yes                                                         |
 | `tailwindcss`        | ^4      | Yes                                                         |
 | `react-router`       | ^8      | Only for the `layout`, `navigation` and `overlays` subpaths |
+| `recharts`           | ^3.11.3 | Only for the `charts` subpath                               |
 
 `react-router` is optional. If you import from `@ksojecki/purpose-ui/layout`, `/navigation` or `/overlays`, install it too, because those subpaths import it and the build fails without it:
 
@@ -26,7 +27,13 @@ pnpm add @ksojecki/purpose-ui react react-dom daisyui tailwindcss
 pnpm add react-router
 ```
 
-An app that imports only `actions`, `data`, `feedback`, `forms`, `icons` and `typography` builds and runs without it.
+An app that imports only `actions`, `charts`, `data`, `feedback`, `forms`, `icons` and `typography` builds and runs without it.
+
+`recharts` is optional too. If you import from `@ksojecki/purpose-ui/charts`, install it, because the build fails without it:
+
+```sh
+pnpm add recharts
+```
 
 Add Tailwind to your build. With Vite, install its plugin:
 
