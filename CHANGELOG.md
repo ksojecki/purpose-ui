@@ -1,5 +1,15 @@
 # @ksojecki/purpose-ui
 
+## 0.29.0
+
+### Minor Changes
+
+- cc900ba: Add `LineChart` in the new `@ksojecki/purpose-ui/charts` subpath: named series as lines or points, a linear or log y axis, keyboard support and a hidden data table. `charts` needs `recharts` ^3.11.3, a new optional peer dependency. `Legend` labels now truncate at 375px instead of scrolling the page sideways.
+
+### Patch Changes
+
+- 487845d: Layer the default `:focus-visible` rule in `theme.css` inside `@layer utilities` with `:where(...)` so Tailwind `focus-visible:outline-*` utilities and unlayered app overrides (such as inset focus rings on edge-to-edge widgets) take effect instead of being overridden.
+
 ## 0.28.1
 
 ### Patch Changes
