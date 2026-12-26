@@ -58,7 +58,7 @@ export function Legend({ items, label, formatShare = defaultFormatShare, classNa
       role="list"
     >
       {items.map((item, index) => (
-        <li key={item.key ?? index}>
+        <li className="min-w-0" key={item.key ?? index}>
           <div className="flex items-center gap-2">
             {item.swatch === undefined ? (
               <span

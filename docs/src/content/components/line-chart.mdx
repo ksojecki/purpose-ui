@@ -1,0 +1,36 @@
+---
+title: LineChart
+description: Named series as lines or points on numeric axes.
+group: charts
+components: [LineChart]
+---
+
+Use `LineChart` to show how values change along a numeric axis, such as months or distance. Each series is a `line` or a set of `points`, and both kinds can share one chart.
+
+`charts` needs the optional peer `recharts`, and the build fails without it:
+
+```sh
+pnpm add recharts
+```
+
+## Lines and points
+
+A chart with two or more series has a legend. Series take the theme's chart colours, plus a dash pattern, a marker shape or both, so you can tell up to twelve series of one kind apart without colour. `xTicks` sets the ticks of the x axis. `xDomain` and `yDomain` fix the range of an axis and clip the data outside it.
+
+<Example name="line-chart/lines-and-points" />
+
+## Log scale
+
+`yScale="log"` uses base 10 with ticks at powers of ten. It leaves out points with y at or below zero.
+
+<Example name="line-chart/log-scale" />
+
+## Nothing to plot
+
+When no series has a point to plot, the chart shows its label and `emptyLabel`, `No data` by default.
+
+<Example name="line-chart/empty" />
+
+## Keyboard and screen readers
+
+The plot takes focus, and the left and right arrow keys move through the x values and announce the values there. A visually hidden table lists the same data. Above 100 rows it keeps 100 evenly spaced ones and says so in its caption.
