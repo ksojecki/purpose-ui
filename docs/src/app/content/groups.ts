@@ -16,6 +16,7 @@ export const GROUPS = [
     description: 'Status messages, badges, progress and loading states.',
   },
   { id: 'data', label: 'Data', description: 'Tables and key figures.' },
+  { id: 'charts', label: 'Charts', description: 'Line charts and scatter plots.' },
   { id: 'layout', label: 'Layout', description: 'Pages, sections, cards and other containers.' },
   { id: 'navigation', label: 'Navigation', description: 'Links, menus and dropdowns.' },
   { id: 'overlays', label: 'Overlays', description: 'Dialogs and consent prompts above the page.' },

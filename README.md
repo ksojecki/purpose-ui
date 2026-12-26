@@ -37,7 +37,7 @@ Documentation with live examples and props for every component: [sojecki.pl/ui](
 pnpm add @ksojecki/purpose-ui react react-dom daisyui tailwindcss
 ```
 
-Peer dependencies: `react` and `react-dom` ^19, `daisyui` ^5.6.0, `tailwindcss` ^4. `react-router` ^8 is an optional peer: install it (`pnpm add react-router`) when you import from `layout`, `navigation` or `overlays`, since those subpaths import it; an app that uses only the other subpaths builds and runs without it. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
+Peer dependencies: `react` and `react-dom` ^19, `daisyui` ^5.6.0, `tailwindcss` ^4. `react-router` ^8 is an optional peer: install it (`pnpm add react-router`) when you import from `layout`, `navigation` or `overlays`, since those subpaths import it; an app that uses only the other subpaths builds and runs without it. `recharts` ^3.11.3 is also an optional peer: install it (`pnpm add recharts`) only when you import from `charts`, or the build fails. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
 
 ## Set up styles
 
@@ -98,6 +98,7 @@ Choose a `purpose` (`ActionPurpose`, `StatusPurpose`, `BadgePurpose`), not a col
 - `navigation`: `Link`, `Menu`, `Dropdown`, `NavMenu`
 - `overlays`: `ModalWindow`, `NativeDialog`, `ConsentBanner`, `ConsentSettings`
 - `data`: `DataTable`, `Table`, `Metric`/`MetricGroup`
+- `charts`: `LineChart`
 - `icons`: the Tabler icon set
 
 Motion utilities (`animate-fade-in`, `animate-slide-up`, `animate-scale-in`, `animate-pop-in`, `animate-toast-out`) come from `theme.css` and switch off under `prefers-reduced-motion`. Overlays, drawers and toasts animate both in and out.

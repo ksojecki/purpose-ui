@@ -52,6 +52,7 @@ Start here. Find the intent, then read the component's line under Components for
 - Lay out with Tailwind utilities in your JSX (flex, grid, gap, responsive variants). Do not add local classes or components that repeat a pattern the library has.
 - Do not size icons inside `Button` or `IconButton`; the button sizes them.
 - `react-router` is an optional peer. Imports from `layout`, `navigation` or `overlays` need it installed. `Link`, `MenuNavLink`, `SideNav`, `Navbar`, `Footer` (when given links), `PublicLayout` and the consent components render `react-router` links or outlets, so mount them inside a router.
+- `recharts` is an optional peer. Imports from `charts` need it installed.
 
 ## Purpose values
 
@@ -111,6 +112,10 @@ Each line starts with the components it describes.
 - `Avatar`: an image or initials for a person.
 - `CopyField`: a labelled read-only value (token, key, ID, link) in monospace that wraps, with a copy button and an optional `hint`. For a secret shown once, put it in a `ModalWindow`.
 - `Timeline`: events in order with connectors (`items` with `title`, `time`, `dateTime`, `description`, `icon`, `purpose`, `status`); `orientation="horizontal"` for a row. Set `status` so state is not only colour.
+
+### charts
+
+- `LineChart`: named series as `line` or `points` on numeric axes, with `label`, optional `xDomain`, `yDomain`, `xTicks`, `yScale="log"` and `emptyLabel`. It has keyboard support and a hidden data table.
 
 ### feedback
 

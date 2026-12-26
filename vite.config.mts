@@ -26,6 +26,7 @@ export default defineConfig(() => ({
       entry: Object.fromEntries(
         [
           'actions',
+          'charts',
           'data',
           'feedback',
           'forms',
@@ -57,6 +58,7 @@ export default defineConfig(() => ({
         /^node:/,
         /^react-icons(\/|$)/,
         /^react-router(\/|$)/,
+        /^recharts(\/|$)/,
       ],
     },
   },

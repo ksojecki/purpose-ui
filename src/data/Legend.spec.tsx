@@ -19,6 +19,15 @@ describe('Legend', () => {
     expect(rows[0]).toHaveTextContent('Groceries1 240 zł42%');
   });
 
+  it('lets a long label truncate inside its row instead of widening the list', () => {
+    render(<Legend items={[{ label: 'A very long series name that cannot fit at 375px' }]} />);
+    const [row] = screen.getAllByRole('listitem');
+
+    expect(row).toHaveClass('min-w-0');
+    expect(row.querySelector('.truncate')).toHaveClass('min-w-0');
+    expect(row.querySelector('.truncate')).toHaveTextContent('A very long series name');
+  });
+
   it('shows the share as text and a decorative bar in the item colour', () => {
     render(<Legend items={items} />);
     const [groceries] = screen.getAllByRole('listitem');
