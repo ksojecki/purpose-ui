@@ -58,6 +58,19 @@ function yTicks(container: HTMLElement) {
   );
 }
 
+/** What a legend entry shows besides its colour. */
+function legendCues() {
+  return within(screen.getByRole('list'))
+    .getAllByRole('listitem')
+    .map((item) => {
+      const dash = item.querySelector('line')?.getAttribute('stroke-dasharray') ?? '';
+      const marker = item.querySelector('[data-marker]');
+      const shape = marker?.getAttribute('data-marker') ?? '';
+
+      return [dash, shape, marker?.getAttribute('data-marker-fill') ?? ''].join('|');
+    });
+}
+
 describe('LineChart', () => {
   it('names the section and the plot, and draws lines and points', () => {
     const { container } = render(
@@ -151,6 +164,36 @@ describe('LineChart', () => {
     expect(
       screen.getByRole('list').querySelectorAll('line')[6]?.getAttribute('stroke-dasharray'),
     ).toBe('2 3');
+  });
+
+  it('tells twelve series of a kind apart without colour', () => {
+    const many = (create: typeof line) =>
+      Array.from({ length: 12 }, (_, index) => create(`S${index}`, [1, index], [2, index]));
+    const { unmount } = render(<LineChart label="Lines" series={many(line)} />);
+    expect(new Set(legendCues()).size).toBe(12);
+    unmount();
+
+    render(<LineChart label="Points" series={many(points)} />);
+    expect(new Set(legendCues()).size).toBe(12);
+  });
+
+  it('marks a few points of the fifth line', () => {
+    const values = Array.from({ length: 50 }, (_, index): [number, number] => [index, index]);
+    const series = Array.from({ length: 5 }, (_, index) => line(`S${index}`, ...values));
+    const { container } = render(<LineChart label="Five" series={series} />);
+
+    expect(markers(container)).toHaveLength(8);
+  });
+
+  it('shows every value at a repeated x in the tooltip', async () => {
+    render(<LineChart label="Repeat" series={[points('A', [1, 10], [1, 11], [1, 12])]} />);
+    const plot = screen.getByRole('application', { name: 'Repeat' });
+
+    act(() => plot.focus());
+
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent('1A : 10A : 11A : 12'),
+    );
   });
 
   it('lists the values in a hidden table', () => {

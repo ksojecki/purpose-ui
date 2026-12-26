@@ -84,12 +84,17 @@ When no series has a plottable point, `LineChart` SHALL show its label and the `
 
 ### Requirement: Series are told apart without colour
 
-Series SHALL take the theme chart colours in order, repeating after six, together with a line dash or marker shape, so that up to twelve series of one kind differ. A chart with two or more series SHALL show a legend that repeats each colour and dash or shape, with names in the normal text colour.
+Series SHALL take the theme chart colours in order, repeating after six, together with a line dash or marker shape, so that up to twelve series of one kind differ without colour. A chart with two or more series SHALL show a legend that repeats each colour, dash and marker, with names in the normal text colour.
 
 #### Scenario: Seven series
 
 - **WHEN** a chart has seven line series
 - **THEN** the seventh has the first series' colour and a different dash pattern
+
+#### Scenario: Fifth series
+
+- **WHEN** a chart has five line series
+- **THEN** the fifth has the first series' dash and also has markers, in the plot and in the legend
 
 #### Scenario: Dark theme
 
@@ -104,6 +109,11 @@ The plot SHALL be focusable, carry the label as its accessible name, move throug
 
 - **WHEN** the plot has focus and the user presses the right arrow
 - **THEN** the tooltip moves to the next x value and its text is announced
+
+#### Scenario: Repeated x
+
+- **WHEN** a series has three points at the same x
+- **THEN** the tooltip at that x shows all three values
 
 #### Scenario: Tooltip order
 

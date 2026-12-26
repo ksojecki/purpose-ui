@@ -30,6 +30,7 @@ export interface LogDecadeAxis {
 export const TABLE_ROW_LIMIT = 100;
 
 const MAX_LOG_TICKS = 7;
+const MAX_WHOLE_TICK_STEPS = 8;
 const LOG_TICK_STEPS = [1, 2, 5, 10, 20, 50, 100];
 
 function isFinitePoint(point: ChartPoint) {
@@ -179,9 +180,9 @@ function createRow(x: number, seriesCount: number): ChartRow {
 }
 
 /**
- * Merges all series into one row array sorted by x. Rows with the same x share a row across series;
- * a second point at the same x within one series starts a new row. Non-finite points are skipped.
- * The input is not changed.
+ * Merges all series into one row array sorted by x. The nth point of a series at an x goes to the nth
+ * row of that x, so there are only as many rows per x as the series with the most points there.
+ * Non-finite points are skipped. The input is not changed.
  */
 export function mergeSeriesRows(series: ChartSeries[]): ChartRow[] {
   const entries = series.flatMap((item, index) =>
@@ -195,39 +196,90 @@ export function mergeSeriesRows(series: ChartSeries[]): ChartRow[] {
   entries.sort((first, second) => first.x - second.x);
 
   const rows: ChartRow[] = [];
+  let firstRowOfX = 0;
 
   for (const entry of entries) {
-    let row = rows.at(-1);
-
-    if (row === undefined || row.x !== entry.x || row[entry.key] !== null) {
-      row = createRow(entry.x, series.length);
-      rows.push(row);
+    if (rows.at(-1)?.x !== entry.x) {
+      firstRowOfX = rows.length;
     }
 
+    let position = firstRowOfX;
+
+    while (position < rows.length && rows[position]?.[entry.key] !== null) {
+      position += 1;
+    }
+
+    const row = rows[position] ?? createRow(entry.x, series.length);
+    rows[position] = row;
     row[entry.key] = entry.y;
   }
 
   return rows;
 }
 
+/** One value of one series at an x. */
+export interface Reading {
+  dataKey: string;
+  name: string;
+  value: number;
+}
+
+/** Every value at an x, in series order, including repeats of one series. */
+export function readingsAt(rows: ChartRow[], series: ChartSeries[], x: number): Reading[] {
+  const rowsAtX = rows.filter((row) => row.x === x);
+
+  return series.flatMap((item, index) => {
+    const dataKey = seriesValueKey(index);
+
+    return rowsAtX.flatMap((row) => {
+      const value = row[dataKey];
+
+      return typeof value === 'number' ? [{ dataKey, name: item.name, value }] : [];
+    });
+  });
+}
+
 /**
- * Picks at most `TABLE_ROW_LIMIT` rows, evenly spaced, always including the first and the last.
- * Returns the input itself when it is short enough.
+ * Whole numbers inside a range, at most nine of them. Each is computed from its position, so a range
+ * too large for `+ step` to change the number still ends.
  */
-export function sampleRows(rows: ChartRow[]): ChartRow[] {
-  if (rows.length <= TABLE_ROW_LIMIT) {
-    return rows;
+export function wholeNumbersWithin([low, high]: [number, number]): number[] {
+  if (!Number.isFinite(low) || !Number.isFinite(high)) {
+    return [];
   }
 
-  const lastIndex = rows.length - 1;
-  const sampled: ChartRow[] = [];
+  const first = Math.ceil(low);
+  const step = Math.max(1, Math.ceil((high - first) / MAX_WHOLE_TICK_STEPS));
+  const ticks = new Set<number>();
 
-  for (let position = 0; position < TABLE_ROW_LIMIT; position += 1) {
-    const index = Math.round((position * lastIndex) / (TABLE_ROW_LIMIT - 1));
-    const row = rows[index];
+  for (let position = 0; position <= MAX_WHOLE_TICK_STEPS; position += 1) {
+    const tick = first + position * step;
 
-    if (row !== undefined) {
-      sampled.push(row);
+    if (tick <= high) {
+      ticks.add(tick);
+    }
+  }
+
+  return [...ticks];
+}
+
+/**
+ * Picks at most `limit` items, evenly spaced, always including the first and the last. Returns the
+ * input itself when it is short enough. `limit` must be at least 2.
+ */
+export function sampleEvenly<Item>(items: Item[], limit: number): Item[] {
+  if (items.length <= limit) {
+    return items;
+  }
+
+  const lastIndex = items.length - 1;
+  const sampled: Item[] = [];
+
+  for (let position = 0; position < limit; position += 1) {
+    const item = items[Math.round((position * lastIndex) / (limit - 1))];
+
+    if (item !== undefined) {
+      sampled.push(item);
     }
   }
 

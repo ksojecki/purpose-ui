@@ -4,8 +4,10 @@ import {
   logDecadeAxis,
   logTickLabel,
   mergeSeriesRows,
-  sampleRows,
+  readingsAt,
+  sampleEvenly,
   seriesValueKey,
+  wholeNumbersWithin,
   TABLE_ROW_LIMIT,
   type ChartRow,
   type ChartSeries,
@@ -174,15 +176,57 @@ describe('mergeSeriesRows', () => {
   });
 });
 
-describe('sampleRows', () => {
+function scatter(name: string, ...values: Array<[number, number]>): ChartSeries {
+  return { name, kind: 'points', points: values.map(([x, y]) => ({ x, y })) };
+}
+
+describe('repeated x values', () => {
+  const first = scatter('A', [1, 10], [1, 11]);
+  const second = scatter('B', [1, 20], [1, 21], [1, 22], [2, 30]);
+
+  it('puts the nth point of every series in the nth row', () => {
+    expect(mergeSeriesRows([first, second])).toEqual([
+      { x: 1, [seriesValueKey(0)]: 10, [seriesValueKey(1)]: 20 },
+      { x: 1, [seriesValueKey(0)]: 11, [seriesValueKey(1)]: 21 },
+      { x: 1, [seriesValueKey(0)]: null, [seriesValueKey(1)]: 22 },
+      { x: 2, [seriesValueKey(0)]: null, [seriesValueKey(1)]: 30 },
+    ]);
+  });
+
+  it('reads every value at an x in series order', () => {
+    const all = [first, second];
+
+    expect(readingsAt(mergeSeriesRows(all), all, 1).map((reading) => reading.value)).toEqual([
+      10, 11, 20, 21, 22,
+    ]);
+  });
+});
+
+describe('wholeNumbersWithin', () => {
+  it('lists the whole numbers inside a range, thinned to at most nine', () => {
+    expect(wholeNumbersWithin([2024.5, 2026.5])).toEqual([2025, 2026]);
+    expect(wholeNumbersWithin([0, 1000]).length).toBeLessThanOrEqual(9);
+  });
+
+  it('ends for numbers so large that adding the step changes nothing', () => {
+    expect(wholeNumbersWithin([1e18, 1e18 + 256]).length).toBeLessThanOrEqual(9);
+  });
+
+  it('gives no ticks for a bound that is not finite', () => {
+    expect(wholeNumbersWithin([0, Number.POSITIVE_INFINITY])).toEqual([]);
+    expect(wholeNumbersWithin([Number.NaN, 1])).toEqual([]);
+  });
+});
+
+describe('sampleEvenly', () => {
   it('returns 100 rows unchanged', () => {
     const rows = rowsOf(100);
 
-    expect(sampleRows(rows)).toBe(rows);
+    expect(sampleEvenly(rows, TABLE_ROW_LIMIT)).toBe(rows);
   });
 
   it('samples 101 rows down to 100, keeping the first and the last', () => {
-    const sampled = sampleRows(rowsOf(101));
+    const sampled = sampleEvenly(rowsOf(101), TABLE_ROW_LIMIT);
 
     expect(sampled).toHaveLength(TABLE_ROW_LIMIT);
     expect(sampled[0]?.x).toBe(0);
@@ -190,7 +234,7 @@ describe('sampleRows', () => {
   });
 
   it('samples 5000 rows down to 100 evenly spaced rows', () => {
-    const sampled = sampleRows(rowsOf(5000));
+    const sampled = sampleEvenly(rowsOf(5000), TABLE_ROW_LIMIT);
 
     expect(sampled).toHaveLength(TABLE_ROW_LIMIT);
     expect(sampled[0]?.x).toBe(0);

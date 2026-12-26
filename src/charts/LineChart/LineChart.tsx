@@ -1,11 +1,13 @@
 import { useId } from 'react';
 import {
   CartesianGrid,
+  DefaultTooltipContent,
   Line,
   LineChart as RechartsLineChart,
   Tooltip,
   XAxis,
   YAxis,
+  type TooltipContentProps,
 } from 'recharts';
 import { Legend } from '../../data/Legend';
 import { chartColour } from '../../internal/chartColour';
@@ -18,13 +20,15 @@ import {
   logDecadeAxis,
   logTickLabel,
   mergeSeriesRows,
+  readingsAt,
   seriesIndexFromValueKey,
   seriesValueKey,
+  wholeNumbersWithin,
   type ChartRow,
   type ChartSeries,
   type YScale,
 } from './chartSeries';
-import { seriesDash, SeriesMarkers, SeriesSwatch } from './seriesMarks';
+import { hasMarkers, seriesDash, SeriesMarkers, SeriesSwatch } from './seriesMarks';
 
 export interface LineChartProps {
   /** Visible title, and the accessible name of the section, the plot and the table. */
@@ -79,19 +83,6 @@ interface PlotProps extends Pick<LineChartProps, 'label' | 'xDomain' | 'yDomain'
   isLog: boolean;
 }
 
-/** Whole numbers inside a range, at most about eight of them. */
-function wholeNumbersWithin([low, high]: [number, number]) {
-  const first = Math.ceil(low);
-  const step = Math.max(1, Math.ceil((high - first) / 8));
-  const ticks: number[] = [];
-
-  for (let tick = first; tick <= high; tick += step) {
-    ticks.push(tick);
-  }
-
-  return ticks;
-}
-
 /** allowDecimals false would stretch a fixed fractional xDomain to the next whole tick, so that case gets explicit whole ticks. */
 function xAxisTicksFor(
   xDomain: [number, number] | undefined,
@@ -107,6 +98,18 @@ function xAxisTicksFor(
   }
 
   return undefined;
+}
+
+/** Recharts hands the tooltip one row, but points with a repeated x sit in several. */
+function tooltipContent(rows: ChartRow[], series: ChartSeries[]) {
+  return function renderTooltip(props: TooltipContentProps) {
+    const readings = readingsAt(rows, series, Number(props.label)).map((reading) => ({
+      ...reading,
+      graphicalItemId: reading.dataKey,
+    }));
+
+    return <DefaultTooltipContent {...props} payload={readings} />;
+  };
 }
 
 function Plot({ label, series, rows, isLog, xDomain, yDomain, xTicks }: PlotProps) {
@@ -153,6 +156,7 @@ function Plot({ label, series, rows, isLog, xDomain, yDomain, xTicks }: PlotProp
         width="auto"
       />
       <Tooltip
+        content={tooltipContent(rows, series)}
         contentStyle={TOOLTIP_BOX}
         isAnimationActive={false}
         itemSorter={(item) => seriesIndexFromValueKey(item.dataKey)}
@@ -174,7 +178,7 @@ function Plot({ label, series, rows, isLog, xDomain, yDomain, xTicks }: PlotProp
         />
       ))}
       {series.map((item, index) =>
-        item.kind === 'points' || item.points.length === 1 ? (
+        hasMarkers(item, index) ? (
           <SeriesMarkers
             index={index}
             key={seriesValueKey(index)}

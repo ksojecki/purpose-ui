@@ -1,4 +1,10 @@
-import { sampleRows, seriesValueKey, type ChartRow, type ChartSeries } from './chartSeries';
+import {
+  sampleEvenly,
+  seriesValueKey,
+  TABLE_ROW_LIMIT,
+  type ChartRow,
+  type ChartSeries,
+} from './chartSeries';
 
 interface ChartDataTableProps {
   label: string;
@@ -8,7 +14,7 @@ interface ChartDataTableProps {
 
 /** Text alternative of the plot, hidden visually. */
 export function ChartDataTable({ label, series, rows }: ChartDataTableProps) {
-  const shown = sampleRows(rows);
+  const shown = sampleEvenly(rows, TABLE_ROW_LIMIT);
   const caption = shown.length < rows.length ? `${label} (${shown.length}/${rows.length})` : label;
 
   // A table ignores the 1px size of `sr-only` and would scroll the page, so the wrapper is hidden.
