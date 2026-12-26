@@ -16,6 +16,7 @@ import { Heading } from '../../typography/Heading';
 import { Paragraph } from '../../typography/Paragraph';
 import { ChartDataTable } from './ChartDataTable';
 import {
+  condenseReadings,
   keepPlottablePoints,
   logDecadeAxis,
   logTickLabel,
@@ -103,10 +104,12 @@ function xAxisTicksFor(
 /** Recharts hands the tooltip one row, but points with a repeated x sit in several. */
 function tooltipContent(rows: ChartRow[], series: ChartSeries[]) {
   return function renderTooltip(props: TooltipContentProps) {
-    const readings = readingsAt(rows, series, Number(props.label)).map((reading) => ({
-      ...reading,
-      graphicalItemId: reading.dataKey,
-    }));
+    const readings = condenseReadings(readingsAt(rows, series, Number(props.label))).map(
+      (reading) => ({
+        ...reading,
+        graphicalItemId: reading.dataKey,
+      }),
+    );
 
     return <DefaultTooltipContent {...props} payload={readings} />;
   };

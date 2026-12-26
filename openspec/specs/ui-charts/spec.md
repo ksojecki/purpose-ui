@@ -1,10 +1,10 @@
-# Spec Delta
+# ui-charts Specification
 
 ## Purpose
 
 Defines the chart components exported from `@ksojecki/purpose-ui/charts`: what they draw and how they behave for keyboard, screen reader and theme.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: LineChart draws named series on numeric axes
 
@@ -114,6 +114,11 @@ The plot SHALL be focusable, carry the label as its accessible name, move throug
 
 - **WHEN** a series has three points at the same x
 - **THEN** the tooltip at that x shows all three values
+
+#### Scenario: Many values at one x
+
+- **WHEN** there are more than twelve values at one x
+- **THEN** a series with several of them shows its lowest and highest value and their count
 
 #### Scenario: Tooltip order
 

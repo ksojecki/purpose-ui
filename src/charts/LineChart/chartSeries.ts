@@ -196,18 +196,18 @@ export function mergeSeriesRows(series: ChartSeries[]): ChartRow[] {
   entries.sort((first, second) => first.x - second.x);
 
   const rows: ChartRow[] = [];
+  /** Next free row of each series within the current x, so that no row is searched twice. */
+  const nextRow = new Map<string, number>();
   let firstRowOfX = 0;
 
   for (const entry of entries) {
     if (rows.at(-1)?.x !== entry.x) {
       firstRowOfX = rows.length;
+      nextRow.clear();
     }
 
-    let position = firstRowOfX;
-
-    while (position < rows.length && rows[position]?.[entry.key] !== null) {
-      position += 1;
-    }
+    const position = nextRow.get(entry.key) ?? firstRowOfX;
+    nextRow.set(entry.key, position + 1);
 
     const row = rows[position] ?? createRow(entry.x, series.length);
     rows[position] = row;
@@ -222,6 +222,48 @@ export interface Reading {
   dataKey: string;
   name: string;
   value: number;
+}
+
+/** A reading as the tooltip lists it: one value, or the range of a series' repeated values. */
+export interface TooltipReading {
+  dataKey: string;
+  name: string;
+  value: number | string;
+}
+
+/** Most values the tooltip lists one by one; twelve series with one value each still fit. */
+export const TOOLTIP_VALUE_LIMIT = 12;
+
+/**
+ * Keeps the tooltip on screen: above `TOOLTIP_VALUE_LIMIT` readings, a series with several of them
+ * gets one line with its lowest and highest value and their count.
+ */
+export function condenseReadings(readings: Reading[]): TooltipReading[] {
+  if (readings.length <= TOOLTIP_VALUE_LIMIT) {
+    return readings;
+  }
+
+  const bySeries = new Map<string, Reading[]>();
+
+  for (const reading of readings) {
+    const group = bySeries.get(reading.dataKey) ?? [];
+    group.push(reading);
+    bySeries.set(reading.dataKey, group);
+  }
+
+  return [...bySeries.values()].flatMap<TooltipReading>((group) => {
+    const [first] = group;
+
+    if (first === undefined || group.length === 1) {
+      return group;
+    }
+
+    const values = group.map((reading) => reading.value);
+    const lowest = values.reduce((low, value) => Math.min(low, value));
+    const highest = values.reduce((high, value) => Math.max(high, value));
+
+    return [{ ...first, value: `${lowest} – ${highest} (×${group.length})` }];
+  });
 }
 
 /** Every value at an x, in series order, including repeats of one series. */

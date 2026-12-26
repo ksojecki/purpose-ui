@@ -196,6 +196,15 @@ describe('LineChart', () => {
     );
   });
 
+  it('shows a range in the tooltip for many values at one x', async () => {
+    const values = Array.from({ length: 30 }, (_, index): [number, number] => [1, index]);
+    render(<LineChart label="Many" series={[points('A', ...values)]} />);
+
+    act(() => screen.getByRole('application', { name: 'Many' }).focus());
+
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('1A : 0 – 29 (×30)'));
+  });
+
   it('lists the values in a hidden table', () => {
     render(<LineChart label="Data" series={[line('A', [3, 30], [1, 10]), points('B', [2, 20])]} />);
     const table = screen.getByRole('table', { name: 'Data' });

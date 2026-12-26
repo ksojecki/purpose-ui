@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  condenseReadings,
   keepPlottablePoints,
   logDecadeAxis,
   logTickLabel,
@@ -198,6 +199,27 @@ describe('repeated x values', () => {
 
     expect(readingsAt(mergeSeriesRows(all), all, 1).map((reading) => reading.value)).toEqual([
       10, 11, 20, 21, 22,
+    ]);
+  });
+});
+
+function readingOf(dataKey: string, value: number) {
+  return { dataKey, name: dataKey, value };
+}
+
+describe('condenseReadings', () => {
+  it('lists up to twelve readings one by one', () => {
+    const readings = Array.from({ length: 12 }, (_, index) => readingOf('series0', index));
+
+    expect(condenseReadings(readings)).toBe(readings);
+  });
+
+  it('gives a series with repeated values one line above twelve readings', () => {
+    const repeated = Array.from({ length: 30 }, (_, index) => readingOf('series0', 30 - index));
+
+    expect(condenseReadings([...repeated, readingOf('series1', 7)])).toEqual([
+      { dataKey: 'series0', name: 'series0', value: '1 – 30 (×30)' },
+      readingOf('series1', 7),
     ]);
   });
 });
