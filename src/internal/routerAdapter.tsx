@@ -56,12 +56,20 @@ function toHref(to: To): string {
 
 // The matching rules of React Router's NavLink, including how it treats a trailing slash.
 function isActiveHref(href: string, currentHref: string, end: boolean): boolean {
-  // The server has no URL, and `new URL` throws on a target it cannot parse.
-  if (currentHref === '' || !URL.canParse(href, currentHref)) {
+  // The server has no URL.
+  if (currentHref === '') {
     return false;
   }
 
-  const target = new URL(href, currentHref);
+  let target: URL;
+
+  // Safari 16 has no `URL.canParse`.
+  try {
+    target = new URL(href, currentHref);
+  } catch {
+    return false;
+  }
+
   const current = new URL(currentHref);
 
   if (target.origin !== current.origin) {
