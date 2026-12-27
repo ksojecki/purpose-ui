@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { ReactRouterProvider } from '../react-router/ReactRouterProvider';
 import { ToastRegion } from '../feedback/Toast';
 import { SideNav } from '../navigation/SideNav';
 import { PrintOnly } from './PrintOnly';
@@ -28,12 +29,14 @@ describe('print markers', () => {
 
   it('marks the toast region and the side navigation to be hidden when printing', () => {
     render(
-      <MemoryRouter>
-        <ToastRegion>Saved</ToastRegion>
-        <SideNav closeLabel="Close" label="Guides" openLabel="Open guides">
-          <a href="/x">X</a>
-        </SideNav>
-      </MemoryRouter>,
+      <ReactRouterProvider>
+        <MemoryRouter>
+          <ToastRegion>Saved</ToastRegion>
+          <SideNav closeLabel="Close" label="Guides" openLabel="Open guides">
+            <a href="/x">X</a>
+          </SideNav>
+        </MemoryRouter>
+      </ReactRouterProvider>,
     );
 
     expect(screen.getByText('Saved').getAttribute('data-print')).toBe('hide');

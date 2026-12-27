@@ -6,9 +6,9 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import type { To } from 'react-router';
 import type { ButtonSize } from '../actions/Button';
 import { joinClassNames } from '../internal/classNames';
+import type { To } from '../internal/routerAdapter';
 
 export type MenuSize = ButtonSize;
 

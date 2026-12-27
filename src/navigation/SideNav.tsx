@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { NavLink, useLocation, type To } from 'react-router';
 import { IconButton } from '../actions/IconButton';
 import { TbMenu2, TbX } from '../icons';
 import { StyledButton } from '../internal/StyledButton';
 import { HEADING_INK_TEXT, NAV_MARKER_BACKGROUND } from '../internal/layoutInk';
+import { useRouterAdapter, type To } from '../internal/routerAdapter';
 
 export interface SideNavProps {
   /** `SideNavSection` elements. */
@@ -58,7 +58,7 @@ export interface SideNavLinkProps {
    * @default false
    */
   end?: boolean;
-  /** Route the link opens, as for a `react-router` `NavLink`. */
+  /** Route the link opens, as for a `react-router` `NavLink`, or a URL without a router. */
   to: To;
 }
 
@@ -76,8 +76,6 @@ function useDrawer(
   const dialog = useRef<HTMLDialogElement | null>(null);
   const [ownOpen, setOwnOpen] = useState(false);
   const isOpen = controlledOpen ?? ownOpen;
-  const { key } = useLocation();
-  const shownKey = useRef(key);
 
   function setOpen(next: boolean) {
     if (controlledOpen === undefined) {
@@ -86,12 +84,6 @@ function useDrawer(
     onOpenChange?.(next);
   }
 
-  useEffect(() => {
-    if (shownKey.current !== key) {
-      shownKey.current = key;
-      dialog.current?.close();
-    }
-  }, [key]);
   useEffect(() => {
     const element = dialog.current;
     if (element === null) {
@@ -131,8 +123,7 @@ function useDrawer(
  * Section navigation for docs and settings pages. From the `lg` breakpoint it renders the
  * sections inline for a sidebar; below it, a button (`openLabel`) opens them in a drawer that
  * closes on Escape, the backdrop, the close button or a navigation. Pass `open` and
- * `onOpenChange` to open the drawer from a button elsewhere, such as a page header. Render it
- * inside a router.
+ * `onOpenChange` to open the drawer from a button elsewhere, such as a page header.
  *
  * @example
  * ```tsx
@@ -156,11 +147,13 @@ export function SideNav({
   openLabel,
 }: SideNavProps) {
   const { dialog, isOpen, onClosed, show } = useDrawer(open, onOpenChange);
+  const { LocationWatcher } = useRouterAdapter();
   const drawerId = useId();
   const headingId = useId();
 
   return (
     <nav aria-label={label} className={className} data-print="hide">
+      <LocationWatcher onChange={() => dialog.current?.close()} />
       {openLabel === undefined ? null : (
         <StyledButton
           aria-controls={drawerId}
@@ -273,8 +266,8 @@ export function SideNavGroup({ children, title }: SideNavGroupProps) {
 }
 
 /**
- * Router link in a `SideNavSection` or `SideNavGroup`. While its route matches it gets
- * `aria-current="page"`, a short marker in the left gutter (primary, or the theme's
+ * Link in a `SideNavSection` or `SideNavGroup`. While its route, or the URL without a router,
+ * matches it gets `aria-current="page"`, a short marker in the left gutter (primary, or the theme's
  * `--nav-marker`) and primary text.
  *
  * @example
@@ -285,6 +278,8 @@ export function SideNavGroup({ children, title }: SideNavGroupProps) {
  * @intent side nav link
  */
 export function SideNavLink({ children, end = false, to }: SideNavLinkProps) {
+  const { NavLink } = useRouterAdapter();
+
   return (
     <li>
       <NavLink

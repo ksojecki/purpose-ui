@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { ReactRouterProvider } from '../react-router/ReactRouterProvider';
 import { ACTION_PURPOSES, type ActionPurpose } from '../internal/purpose';
 import { Link } from '../navigation/Link';
 import { Button } from './Button';
@@ -18,13 +19,15 @@ const purposes = Object.keys(ACTION_PURPOSES) as ActionPurpose[];
 describe('action purpose mapping', () => {
   it.each(purposes)('renders %s the same on Button, IconButton and Link asButton', (purpose) => {
     render(
-      <MemoryRouter>
-        <Button purpose={purpose}>Button</Button>
-        <IconButton icon={<TbPlus />} label="Icon" purpose={purpose} />
-        <Link asButton purpose={purpose} to="/somewhere">
-          Link
-        </Link>
-      </MemoryRouter>,
+      <ReactRouterProvider>
+        <MemoryRouter>
+          <Button purpose={purpose}>Button</Button>
+          <IconButton icon={<TbPlus />} label="Icon" purpose={purpose} />
+          <Link asButton purpose={purpose} to="/somewhere">
+            Link
+          </Link>
+        </MemoryRouter>
+      </ReactRouterProvider>,
     );
 
     const expected = styleClasses(screen.getByRole('button', { name: 'Button' }));

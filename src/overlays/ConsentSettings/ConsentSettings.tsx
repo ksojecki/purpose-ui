@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { To } from 'react-router';
+import type { To } from '../../internal/routerAdapter';
 import { Button } from '../../actions/Button';
 import { IconButton } from '../../actions/IconButton';
 import { Switch } from '../../forms/Switch';

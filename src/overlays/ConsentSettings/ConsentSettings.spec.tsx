@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { ReactRouterProvider } from '../../react-router/ReactRouterProvider';
 import { afterEach, vi } from 'vitest';
 import { ConsentSettings, type ConsentSettingsProps } from './ConsentSettings';
 
@@ -40,9 +41,11 @@ const props = (overrides: Partial<ConsentSettingsProps> = {}): ConsentSettingsPr
 const renderSettings = (overrides: Partial<ConsentSettingsProps> = {}) => {
   const settings = props(overrides);
   const view = render(
-    <MemoryRouter>
-      <ConsentSettings {...settings} />
-    </MemoryRouter>,
+    <ReactRouterProvider>
+      <MemoryRouter>
+        <ConsentSettings {...settings} />
+      </MemoryRouter>
+    </ReactRouterProvider>,
   );
   return { ...view, settings };
 };
@@ -86,13 +89,24 @@ describe('ConsentSettings', () => {
     expect(dialog.hasAttribute('open')).toBe(false);
 
     rerender(
-      <MemoryRouter>
-        <ConsentSettings {...settings} open />
-      </MemoryRouter>,
+      <ReactRouterProvider>
+        <MemoryRouter>
+          <ConsentSettings {...settings} open />
+        </MemoryRouter>
+      </ReactRouterProvider>,
     );
     expect(dialog.hasAttribute('open')).toBe(true);
 
     act(() => dialog.close());
     expect(settings.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders the policy link without a router', () => {
+    render(<ConsentSettings {...props()} />);
+
+    expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    );
   });
 });

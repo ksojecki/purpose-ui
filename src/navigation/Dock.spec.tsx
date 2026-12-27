@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { ReactRouterProvider } from '../react-router/ReactRouterProvider';
 import { Dock, type DockItem } from './Dock';
 
 const ITEMS: DockItem[] = [
@@ -10,9 +11,11 @@ const ITEMS: DockItem[] = [
 
 function renderDock(route: string, className?: string) {
   return render(
-    <MemoryRouter initialEntries={[route]}>
-      <Dock className={className} items={ITEMS} label="Main" />
-    </MemoryRouter>,
+    <ReactRouterProvider>
+      <MemoryRouter initialEntries={[route]}>
+        <Dock className={className} items={ITEMS} label="Main" />
+      </MemoryRouter>
+    </ReactRouterProvider>,
   );
 }
 
@@ -59,5 +62,15 @@ describe('Dock', () => {
   it('adds a custom class name to the landmark', () => {
     renderDock('/', 'z-20');
     expect(screen.getByRole('navigation')).toHaveClass('dock', 'z-20');
+  });
+
+  it('marks the item that matches the URL without a router', () => {
+    window.history.replaceState(null, '', '/map');
+    render(<Dock items={ITEMS} label="Main" />);
+
+    expect(screen.getByRole('link', { name: 'Map' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Map' })).toHaveClass('dock-active');
+    expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
+    window.history.replaceState(null, '', '/');
   });
 });

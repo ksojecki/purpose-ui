@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Link as RouterLink, type To } from 'react-router';
 import { joinClassNames } from '../internal/classNames';
+import { useRouterAdapter, type RouterAdapter, type To } from '../internal/routerAdapter';
 
 export interface BreadcrumbItem {
   label: ReactNode;
@@ -21,18 +21,22 @@ export interface BreadcrumbsProps {
   className?: string;
 }
 
-function renderBreadcrumbContent(item: BreadcrumbItem, isCurrent: boolean) {
+function renderBreadcrumbContent(
+  item: BreadcrumbItem,
+  isCurrent: boolean,
+  Link: RouterAdapter['Link'],
+) {
   if (isCurrent) {
     return <span aria-current="page">{item.label}</span>;
   }
   if (item.to === undefined) {
     return <span>{item.label}</span>;
   }
-  return <RouterLink to={item.to}>{item.label}</RouterLink>;
+  return <Link to={item.to}>{item.label}</Link>;
 }
 
 /**
- * Trail of links from the top level to the current page. Renders router links, so mount it inside a router.
+ * Trail of links from the top level to the current page. Under `ReactRouterProvider` it renders router links.
  *
  * @example
  * ```tsx
@@ -48,13 +52,14 @@ function renderBreadcrumbContent(item: BreadcrumbItem, isCurrent: boolean) {
  * @intent breadcrumbs, path, where am I
  */
 export function Breadcrumbs({ items, label = 'Breadcrumb', className }: BreadcrumbsProps) {
+  const { Link } = useRouterAdapter();
   const lastIndex = items.length - 1;
   return (
     <nav aria-label={label} className={joinClassNames('breadcrumbs text-sm', className)}>
       <ol role="list">
         {items.map((item, index) => (
           // Trails can repeat a label, so the position is the stable key.
-          <li key={index}>{renderBreadcrumbContent(item, index === lastIndex)}</li>
+          <li key={index}>{renderBreadcrumbContent(item, index === lastIndex, Link)}</li>
         ))}
       </ol>
     </nav>

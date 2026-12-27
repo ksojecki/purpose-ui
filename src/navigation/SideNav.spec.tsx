@@ -1,5 +1,8 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { MemoryRouter, useNavigate } from 'react-router';
+import { ReactRouterProvider } from '../react-router/ReactRouterProvider';
 import { SideNav, SideNavGroup, SideNavLink, SideNavSection, type SideNavProps } from './SideNav';
 
 function showModal(this: HTMLDialogElement) {
@@ -25,47 +28,59 @@ function NavigateProbe() {
 
 function renderNav(path = '/guides/theming/') {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <NavigateProbe />
-      <SideNav label="Documentation" openLabel="Browse docs">
-        <SideNavSection title="Guides">
-          <SideNavLink end to="/guides/start/">
-            Get started
-          </SideNavLink>
-          <SideNavLink end to="/guides/theming/">
-            Theming
-          </SideNavLink>
-        </SideNavSection>
-        <SideNavSection title="Forms">
-          <SideNavGroup title="Text entry">
-            <SideNavLink to="/components/input/">Input</SideNavLink>
-          </SideNavGroup>
-        </SideNavSection>
-        <SideNavSection>
-          <SideNavLink to="/changelog/">Changelog</SideNavLink>
-        </SideNavSection>
-      </SideNav>
-    </MemoryRouter>,
+    <ReactRouterProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <NavigateProbe />
+        <SideNav label="Documentation" openLabel="Browse docs">
+          <SideNavSection title="Guides">
+            <SideNavLink end to="/guides/start/">
+              Get started
+            </SideNavLink>
+            <SideNavLink end to="/guides/theming/">
+              Theming
+            </SideNavLink>
+          </SideNavSection>
+          <SideNavSection title="Forms">
+            <SideNavGroup title="Text entry">
+              <SideNavLink to="/components/input/">Input</SideNavLink>
+            </SideNavGroup>
+          </SideNavSection>
+          <SideNavSection>
+            <SideNavLink to="/changelog/">Changelog</SideNavLink>
+          </SideNavSection>
+        </SideNav>
+      </MemoryRouter>
+    </ReactRouterProvider>,
   );
 }
 
 function renderControlledNav(props: Partial<SideNavProps> = {}) {
   return render(
-    <MemoryRouter initialEntries={['/guides/theming/']}>
-      <SideNav label="Documentation" {...props}>
-        <SideNavSection title="Guides">
-          <SideNavLink end to="/guides/theming/">
-            Theming
-          </SideNavLink>
-        </SideNavSection>
-      </SideNav>
-    </MemoryRouter>,
+    <ReactRouterProvider>
+      <MemoryRouter initialEntries={['/guides/theming/']}>
+        <SideNav label="Documentation" {...props}>
+          <SideNavSection title="Guides">
+            <SideNavLink end to="/guides/theming/">
+              Theming
+            </SideNavLink>
+          </SideNavSection>
+        </SideNav>
+      </MemoryRouter>
+    </ReactRouterProvider>,
   );
 }
 
 function desktopList(container: HTMLElement) {
   return container.querySelector('nav > div.lg\\:block') as HTMLElement;
 }
+
+const hashNav = (props: Partial<SideNavProps> = {}) => (
+  <SideNav label="Documentation" openLabel="Browse docs" {...props}>
+    <SideNavSection title="Guides">
+      <SideNavLink to="#theming">Theming</SideNavLink>
+    </SideNavSection>
+  </SideNav>
+);
 
 describe('SideNav', () => {
   afterEach(() => {
@@ -191,15 +206,17 @@ describe('SideNav', () => {
     expect(dialog).toHaveAttribute('open');
 
     rerender(
-      <MemoryRouter initialEntries={['/guides/theming/']}>
-        <SideNav label="Documentation" open={false}>
-          <SideNavSection title="Guides">
-            <SideNavLink end to="/guides/theming/">
-              Theming
-            </SideNavLink>
-          </SideNavSection>
-        </SideNav>
-      </MemoryRouter>,
+      <ReactRouterProvider>
+        <MemoryRouter initialEntries={['/guides/theming/']}>
+          <SideNav label="Documentation" open={false}>
+            <SideNavSection title="Guides">
+              <SideNavLink end to="/guides/theming/">
+                Theming
+              </SideNavLink>
+            </SideNavSection>
+          </SideNav>
+        </MemoryRouter>
+      </ReactRouterProvider>,
     );
     expect(dialog).not.toHaveAttribute('open');
   });
@@ -248,5 +265,37 @@ describe('SideNav', () => {
       'aria-expanded',
       'false',
     );
+  });
+
+  describe('without a router', () => {
+    afterEach(() => {
+      window.history.replaceState(null, '', '/');
+    });
+
+    it('closes the drawer after a link to another hash', async () => {
+      const { container } = render(hashNav());
+      const button = screen.getByRole('button', { name: 'Browse docs' });
+      const dialog = container.querySelector('dialog') as HTMLDialogElement;
+      fireEvent.click(button);
+
+      fireEvent.click(within(dialog).getByRole('link', { hidden: true, name: 'Theming' }));
+
+      await waitFor(() => expect(dialog).not.toHaveAttribute('open'));
+      expect(button).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('keeps a drawer that starts open through hydration', async () => {
+      const onOpenChange = vi.fn<(open: boolean) => void>();
+      const element = hashNav({ onOpenChange, open: true });
+      const container = document.body.appendChild(document.createElement('div'));
+      container.innerHTML = renderToString(element);
+
+      const root = await act(async () => hydrateRoot(container, element));
+
+      expect(container.querySelector('dialog')).toHaveAttribute('open');
+      expect(onOpenChange).not.toHaveBeenCalled();
+      act(() => root.unmount());
+      container.remove();
+    });
   });
 });

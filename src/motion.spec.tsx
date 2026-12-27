@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { ReactRouterProvider } from './react-router/ReactRouterProvider';
 import { vi } from 'vitest';
 import { COMBOBOX_PANEL_CLASS_NAME } from './forms/Combobox/ComboboxList';
 import { ConfirmDeletePanel } from './feedback/ConfirmDeletePanel';
@@ -93,27 +94,29 @@ describe('entering content', () => {
 
   it('slides the consent banner up and fades the delete confirmation in', () => {
     render(
-      <MemoryRouter>
-        <ConsentBanner
-          acceptLabel="Accept"
-          body="Choose what we may measure."
-          onAccept={vi.fn<() => void>()}
-          onReject={vi.fn<() => void>()}
-          onSettings={vi.fn<() => void>()}
-          policyLink={{ label: 'Privacy policy', to: '/privacy' }}
-          rejectLabel="Reject"
-          settingsLabel="Settings"
-          title="We use cookies"
-        />
-        <ConfirmDeletePanel
-          cancelLabel="Keep"
-          confirmLabel="Delete"
-          onCancel={vi.fn<() => void>()}
-          onConfirm={vi.fn<() => void>()}
-        >
-          Delete this budget?
-        </ConfirmDeletePanel>
-      </MemoryRouter>,
+      <ReactRouterProvider>
+        <MemoryRouter>
+          <ConsentBanner
+            acceptLabel="Accept"
+            body="Choose what we may measure."
+            onAccept={vi.fn<() => void>()}
+            onReject={vi.fn<() => void>()}
+            onSettings={vi.fn<() => void>()}
+            policyLink={{ label: 'Privacy policy', to: '/privacy' }}
+            rejectLabel="Reject"
+            settingsLabel="Settings"
+            title="We use cookies"
+          />
+          <ConfirmDeletePanel
+            cancelLabel="Keep"
+            confirmLabel="Delete"
+            onCancel={vi.fn<() => void>()}
+            onConfirm={vi.fn<() => void>()}
+          >
+            Delete this budget?
+          </ConfirmDeletePanel>
+        </MemoryRouter>
+      </ReactRouterProvider>,
     );
 
     expect(screen.getByText('We use cookies').closest('.animate-slide-up')).not.toBeNull();

@@ -25,14 +25,14 @@ The library builds one entry per export group, and Vite puts modules shared by s
 
 `src/internal/routerAdapter.tsx` holds the package's `To` type, the `RouterAdapter` type, its context and `useRouterAdapter()`:
 
-| Member           | With `ReactRouterProvider` | Default                                                          |
-| ---------------- | -------------------------- | ---------------------------------------------------------------- |
-| `Link`           | React Router `Link`        | `<a href>`                                                       |
-| `NavLink`        | React Router `NavLink`     | `<a href>` with `aria-current` and the `isActive` class callback |
-| `Outlet`         | React Router `Outlet`      | renders nothing                                                  |
-| `useLocationKey` | `useLocation().key`        | `window.location.href`                                           |
+| Member            | With `ReactRouterProvider`                        | Default                                                          |
+| ----------------- | ------------------------------------------------- | ---------------------------------------------------------------- |
+| `Link`            | React Router `Link`                               | `<a href>`                                                       |
+| `NavLink`         | React Router `NavLink`                            | `<a href>` with `aria-current` and the `isActive` class callback |
+| `Outlet`          | React Router `Outlet`                             | renders nothing                                                  |
+| `LocationWatcher` | calls `onChange` when `useLocation().key` changes | calls `onChange` when `window.location.href` changes             |
 
-`src/react-router/index.ts` exports only `ReactRouterProvider`, which passes a module-level constant adapter to the context. The constant keeps component types and hook order stable between renders. The provider calls no router hook itself, so it can sit above or below the router.
+`src/react-router/index.ts` exports only `ReactRouterProvider`, which passes a module-level constant adapter to the context. The constant keeps component types stable between renders. The location is a component because the hooks lint rejects a hook read from context. The provider calls no router hook itself, so it can sit above or below the router.
 
 Alternatives considered:
 
@@ -47,9 +47,9 @@ An app without a router needs no setup. The cost falls on React Router apps, whi
 
 ### Location without a router
 
-The default `NavLink` and `useLocationKey` read `window.location.href` with `useSyncExternalStore`, subscribed to `popstate` and `hashchange`. The server snapshot is an empty string, which means "unknown": no link is active, and `SideNav` does not treat the change from empty to the real URL as a navigation. That keeps a drawer that starts open from closing at hydration.
+The default `NavLink` and `LocationWatcher` read `window.location.href` with `useSyncExternalStore`, subscribed to `popstate` and `hashchange`. The server snapshot is an empty string, which means "unknown": no link is active, and `LocationWatcher` does not report the change from empty to the real URL. That keeps a drawer that starts open from closing at hydration.
 
-Matching follows React Router's `NavLink`: case-insensitive, trailing slash ignored, whole path segments, and `/` matches only the root. The target resolves with `new URL(href, location.href)`, and another origin never matches.
+Matching follows React Router's `NavLink`: case-insensitive, whole path segments, the same trailing-slash handling, and `/` matches only the root. The target resolves with `new URL(href, location.href)`, and another origin never matches.
 
 ### `page` on PublicLayout
 

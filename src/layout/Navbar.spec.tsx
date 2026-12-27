@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { ReactRouterProvider } from '../react-router/ReactRouterProvider';
 import { Navbar, type NavbarProps } from './Navbar';
 
 const items = [
@@ -24,9 +25,11 @@ function getBurgerPanel(container: HTMLElement): HTMLElement {
 
 function renderNavbar(props: Partial<NavbarProps> = {}, initialEntry = '/') {
   return render(
-    <MemoryRouter initialEntries={[initialEntry]}>
-      <Navbar brandLabel="Budget" brandTo="/" items={items} {...props} />
-    </MemoryRouter>,
+    <ReactRouterProvider>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <Navbar brandLabel="Budget" brandTo="/" items={items} {...props} />
+      </MemoryRouter>
+    </ReactRouterProvider>,
   );
 }
 
@@ -212,5 +215,18 @@ describe('Navbar', () => {
       const megaMenu = container.querySelector('.megamenu') as HTMLElement;
       expect(within(megaMenu).getByRole('button', { hidden: true, name: 'Language' })).toBeTruthy();
     });
+  });
+
+  it('renders plain anchors and marks the current item without a router', () => {
+    window.history.replaceState(null, '', '/categories');
+    const { container } = render(<Navbar brandLabel="Budget" brandTo="/" items={items} />);
+    const inlineNav = within(container.querySelector('nav') as HTMLElement);
+
+    expect(screen.getByRole('link', { name: 'Budget' })).toHaveAttribute('href', '/');
+    expect(inlineNav.getByRole('link', { name: 'Categories' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    window.history.replaceState(null, '', '/');
   });
 });

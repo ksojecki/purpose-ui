@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { To } from 'react-router';
+import type { To } from '../../internal/routerAdapter';
 import { Button } from '../../actions/Button';
 import { StyledButton } from '../../internal/StyledButton';
 import { Link } from '../../navigation/Link';

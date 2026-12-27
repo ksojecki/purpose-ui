@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Outlet } from 'react-router';
+import { useRouterAdapter } from '../internal/routerAdapter';
 import { SkipLink } from '../navigation/SkipLink';
 import { Footer, type FooterAction, type FooterLink, type FooterSection } from './Footer';
 import { Navbar, type NavbarItem } from './Navbar';
@@ -11,8 +11,13 @@ export interface PublicLayoutProps {
   brandTo: string;
   /** Controls rendered at the right of the navbar, always visible (for example a `LanguageSwitcher`). */
   end?: ReactNode;
-  /** Extra megamenu items, such as a language switcher. The routed page is rendered through the router outlet, not through children. */
+  /** Extra megamenu items, such as a language switcher. The page itself comes from `page` or the router outlet, not from children. */
   children?: ReactNode;
+  /**
+   * Content of the main region. Without it the main region shows the matched child route under
+   * `ReactRouterProvider`, and stays empty without the provider.
+   */
+  page?: ReactNode;
   /**
    * Hides the footer and fits the page to the viewport, for full-screen views such as a map.
    * @default false
@@ -33,7 +38,7 @@ export interface PublicLayoutProps {
   width?: PageContainerWidth;
 }
 
-/** Application shell for projects without authentication: navbar, routed content, footer.
+/** Application shell for projects without authentication: navbar, page or routed content, footer.
  *
  * @intent public layout, landing page layout
  */
@@ -52,8 +57,12 @@ export function PublicLayout({
   mainClassName = 'px-4 py-6',
   menuLabel,
   navbarWidth,
+  page,
   width = 'standard',
 }: PublicLayoutProps) {
+  const { Outlet } = useRouterAdapter();
+  const content = page === undefined ? <Outlet /> : page;
+
   return (
     <div className={`flex flex-col bg-base-100 ${fullScreen ? 'h-dvh' : 'min-h-screen'}`}>
       <SkipLink />
@@ -70,13 +79,11 @@ export function PublicLayout({
       </Navbar>
       {fullScreen ? (
         <main className="min-h-0 flex-1 focus:outline-none" id="main" tabIndex={-1}>
-          <Outlet />
+          {content}
         </main>
       ) : (
         <main className={`flex-1 focus:outline-none ${mainClassName}`} id="main" tabIndex={-1}>
-          <PageContainer width={width}>
-            <Outlet />
-          </PageContainer>
+          <PageContainer width={width}>{content}</PageContainer>
         </main>
       )}
       {fullScreen ? null : (

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
 import { TbMenu2 } from '../icons';
+import { useRouterAdapter } from '../internal/routerAdapter';
 import { Dropdown } from '../navigation/Dropdown';
 import { Menu, MenuButton, MenuItem } from '../navigation/Menu';
 import { MenuNavLink } from '../navigation/MenuNavLink';
@@ -62,6 +62,7 @@ export function Navbar({
   start,
   width = 'standard',
 }: NavbarProps) {
+  const { Link } = useRouterAdapter();
   const ungrouped = items.filter((item) => item.group === undefined);
   const groups = groupItems(items);
   const mega = groups.size > 0 || children !== undefined;

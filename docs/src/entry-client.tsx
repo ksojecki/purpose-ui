@@ -1,3 +1,4 @@
+import { ReactRouterProvider } from '@ksojecki/purpose-ui/react-router';
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
@@ -11,9 +12,11 @@ export function startClient() {
   }
   const app = (
     <StrictMode>
-      <BrowserRouter basename={basename}>
-        <AppRoutes />
-      </BrowserRouter>
+      <ReactRouterProvider>
+        <BrowserRouter basename={basename}>
+          <AppRoutes />
+        </BrowserRouter>
+      </ReactRouterProvider>
     </StrictMode>
   );
   if (rootElement.hasChildNodes()) {

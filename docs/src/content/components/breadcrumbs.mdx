@@ -5,7 +5,7 @@ group: navigation
 components: [Breadcrumbs]
 ---
 
-Pass the path as `items`, from the top level to the current page. Items with `to` render as router links, so mount `Breadcrumbs` inside a router. The last item is the current page: it renders as text with `aria-current="page"`, even when it has `to`. Put the trail above the page heading, for example in `PageFrame`'s `breadcrumbs` slot.
+Pass the path as `items`, from the top level to the current page. Items with `to` render as anchors that load the target page. Under [ReactRouterProvider](../react-router-provider/) they are React Router links, so mount `Breadcrumbs` inside a router. The last item is the current page: it renders as text with `aria-current="page"`, even when it has `to`. Put the trail above the page heading, for example in `PageFrame`'s `breadcrumbs` slot.
 
 ## Usage
 

@@ -1,12 +1,15 @@
 import { act, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { ReactRouterProvider } from '../react-router/ReactRouterProvider';
 import { Breadcrumbs, type BreadcrumbsProps } from './Breadcrumbs';
 
 const renderTrail = (props: BreadcrumbsProps) =>
   render(
-    <MemoryRouter>
-      <Breadcrumbs {...props} />
-    </MemoryRouter>,
+    <ReactRouterProvider>
+      <MemoryRouter>
+        <Breadcrumbs {...props} />
+      </MemoryRouter>
+    </ReactRouterProvider>,
   );
 
 describe('Breadcrumbs', () => {
@@ -60,5 +63,12 @@ describe('Breadcrumbs', () => {
     expect(focusable.map((element) => element.textContent)).toEqual(['Home', 'Categories']);
     act(() => focusable[1].focus());
     expect(screen.getByRole('link', { name: 'Categories' })).toHaveFocus();
+  });
+
+  it('renders plain anchors without a router', () => {
+    render(<Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Food' }]} />);
+
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    expect(screen.getByText('Food')).toHaveAttribute('aria-current', 'page');
   });
 });

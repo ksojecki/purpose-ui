@@ -1,12 +1,18 @@
 import { readFileSync } from 'node:fs';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
+import { ReactRouterProvider } from '../react-router/ReactRouterProvider';
 import { Button, ButtonSizeProvider } from '../actions/Button';
 import { Link, type LinkProps } from './Link';
 import { TbPlus } from '../icons';
 
-const renderLink = (element: ReactNode) => render(<MemoryRouter>{element}</MemoryRouter>);
+const renderLink = (element: ReactNode) =>
+  render(
+    <ReactRouterProvider>
+      <MemoryRouter>{element}</MemoryRouter>
+    </ReactRouterProvider>,
+  );
 
 describe('Link', () => {
   it('renders a plain link with the primary link ink', () => {
@@ -147,5 +153,28 @@ describe('Link', () => {
     const link = screen.getByRole('link', { name: 'Edit recipe' });
     expect(link).toHaveClass('btn', 'btn-neutral', 'btn-soft', 'btn-square');
     expect(link.querySelector('svg')).not.toBeNull();
+  });
+
+  it('renders a plain anchor without a router', () => {
+    render(<Link to="/invoices">Invoices</Link>);
+
+    expect(screen.getByRole('link', { name: 'Invoices' })).toHaveAttribute('href', '/invoices');
+  });
+
+  it('joins a path object and leaves the click to the browser without a router', () => {
+    render(<Link to={{ pathname: '/invoices', search: 'year=2026', hash: 'total' }}>Total</Link>);
+    const link = screen.getByRole('link', { name: 'Total' });
+    const prevented: boolean[] = [];
+    const stopNavigation = (event: Event) => {
+      prevented.push(event.defaultPrevented);
+      event.preventDefault();
+    };
+
+    document.addEventListener('click', stopNavigation);
+    fireEvent.click(link);
+    document.removeEventListener('click', stopNavigation);
+
+    expect(link).toHaveAttribute('href', '/invoices?year=2026#total');
+    expect(prevented).toEqual([false]);
   });
 });

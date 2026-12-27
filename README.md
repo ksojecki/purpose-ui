@@ -37,7 +37,7 @@ Documentation with live examples and props for every component: [sojecki.pl/ui](
 pnpm add @ksojecki/purpose-ui react react-dom daisyui tailwindcss
 ```
 
-Peer dependencies: `react` and `react-dom` ^19, `daisyui` ^5.6.0, `tailwindcss` ^4. `react-router` ^8 is an optional peer: install it (`pnpm add react-router`) when you import from `layout`, `navigation` or `overlays`, since those subpaths import it; an app that uses only the other subpaths builds and runs without it. `recharts` ^3.11.3 is also an optional peer: install it (`pnpm add recharts`) only when you import from `charts`, or the build fails. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
+Peer dependencies: `react` and `react-dom` ^19, `daisyui` ^5.6.0, `tailwindcss` ^4. `react-router` ^8 is an optional peer: install it (`pnpm add react-router`) only if your app uses React Router, and import `ReactRouterProvider` from `@ksojecki/purpose-ui/react-router`. Every other subpath builds and runs without it. `recharts` ^3.11.3 is also an optional peer: install it (`pnpm add recharts`) only when you import from `charts`, or the build fails. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
 
 ## Set up styles
 
@@ -82,7 +82,20 @@ export default function App() {
 
 Choose a `purpose` (`ActionPurpose`, `StatusPurpose`, `BadgePurpose`), not a colour. `tone` and `variant` are escape hatches. Keep colours in theme tokens; do not use hex values or palette classes.
 
-`Link`, `MenuNavLink`, `Navbar`, `Footer` (when given links), `PublicLayout` and the consent components render `react-router` links or outlets, so mount them inside a router.
+Links are plain anchors by default. In an app on React Router, wrap the tree in `ReactRouterProvider`, or every link loads a new page and `PublicLayout` renders no child route. The build and the type check do not report the missing provider.
+
+```tsx
+import { ReactRouterProvider } from '@ksojecki/purpose-ui/react-router';
+import { BrowserRouter } from 'react-router';
+
+<ReactRouterProvider>
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>
+</ReactRouterProvider>;
+```
+
+Under the provider, components that take `to` must render inside a router.
 
 ## Icons
 

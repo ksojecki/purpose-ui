@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { NavLink, type To } from 'react-router';
+import { useRouterAdapter, type To } from '../internal/routerAdapter';
 
 export interface DockItem {
   /** Icon shown above the label. It is hidden from assistive technology. */
   icon: ReactNode;
   /** Text of the link. */
   label: string;
-  /** Route the item opens, as for a `react-router` `NavLink`. */
+  /** Route the item opens, as for a `react-router` `NavLink`, or a URL without a router. */
   to: To;
   /**
    * Match the route only when it is exactly `to`.
@@ -31,9 +31,8 @@ const ACTIVE_ITEM_CLASS_NAME = 'dock-active text-primary';
 
 /**
  * Bottom navigation bar for the main sections of an app on small screens. Each item is a
- * router link with an icon and a text label; the item whose route matches gets
- * `aria-current="page"`. The bar is fixed to the bottom of its container. Render it inside
- * a router.
+ * link with an icon and a text label; the item whose route, or the URL without a router,
+ * matches gets `aria-current="page"`. The bar is fixed to the bottom of its container.
  *
  * @example
  * ```tsx
@@ -49,6 +48,7 @@ const ACTIVE_ITEM_CLASS_NAME = 'dock-active text-primary';
  * @intent dock, bottom navigation
  */
 export function Dock({ className, items, label }: DockProps) {
+  const { NavLink } = useRouterAdapter();
   const navClassName = className === undefined ? 'dock' : `dock ${className}`;
 
   return (

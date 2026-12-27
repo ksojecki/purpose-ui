@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { ReactRouterProvider } from './react-router/ReactRouterProvider';
 import { vi } from 'vitest';
 import { FloatingActionButton } from './actions/FloatingActionButton';
 import { COMBOBOX_PANEL_CLASS_NAME } from './forms/Combobox/ComboboxList';
@@ -57,27 +58,29 @@ describe('floating surfaces', () => {
 
   it('are applied to popovers, menus, sheets, drawers and banners', () => {
     render(
-      <MemoryRouter>
-        <Popover trigger="?" triggerLabel="Help">
-          Popover body
-        </Popover>
-        <Dropdown trigger="Menu">Dropdown body</Dropdown>
-        <BottomSheet title="Filters">Sheet body</BottomSheet>
-        <Drawer onOpenChange={vi.fn<(open: boolean) => void>()} open title="Panel">
-          Drawer body
-        </Drawer>
-        <ConsentBanner
-          acceptLabel="Accept"
-          body="Choose what we may measure."
-          onAccept={vi.fn<() => void>()}
-          onReject={vi.fn<() => void>()}
-          onSettings={vi.fn<() => void>()}
-          policyLink={{ label: 'Privacy policy', to: '/privacy' }}
-          rejectLabel="Reject"
-          settingsLabel="Settings"
-          title="We use cookies"
-        />
-      </MemoryRouter>,
+      <ReactRouterProvider>
+        <MemoryRouter>
+          <Popover trigger="?" triggerLabel="Help">
+            Popover body
+          </Popover>
+          <Dropdown trigger="Menu">Dropdown body</Dropdown>
+          <BottomSheet title="Filters">Sheet body</BottomSheet>
+          <Drawer onOpenChange={vi.fn<(open: boolean) => void>()} open title="Panel">
+            Drawer body
+          </Drawer>
+          <ConsentBanner
+            acceptLabel="Accept"
+            body="Choose what we may measure."
+            onAccept={vi.fn<() => void>()}
+            onReject={vi.fn<() => void>()}
+            onSettings={vi.fn<() => void>()}
+            policyLink={{ label: 'Privacy policy', to: '/privacy' }}
+            rejectLabel="Reject"
+            settingsLabel="Settings"
+            title="We use cookies"
+          />
+        </MemoryRouter>
+      </ReactRouterProvider>,
     );
 
     for (const text of ['Popover body', 'Dropdown body', 'Sheet body', 'Drawer body']) {
@@ -134,9 +137,11 @@ describe('tracks and keys', () => {
 describe('footer', () => {
   it('draws a hairline top edge in place of an inner shadow', () => {
     const { container } = render(
-      <MemoryRouter>
-        <Footer text="Footer text" />
-      </MemoryRouter>,
+      <ReactRouterProvider>
+        <MemoryRouter>
+          <Footer text="Footer text" />
+        </MemoryRouter>
+      </ReactRouterProvider>,
     );
 
     const footer = container.querySelector('footer');
