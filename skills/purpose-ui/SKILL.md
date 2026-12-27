@@ -51,7 +51,7 @@ Start here. Find the intent, then read the component's line under Components for
 - Pick a semantic `purpose`, never a colour, and use `emphasis` (`high`, `normal`, `low`) to change how loud an action is. Actions and `Alert` take no `tone` or `variant`; `Dropdown` and `Popover` set their trigger with `triggerPurpose`.
 - Lay out with Tailwind utilities in your JSX (flex, grid, gap, responsive variants). Do not add local classes or components that repeat a pattern the library has.
 - Do not size icons inside `Button` or `IconButton`; the button sizes them.
-- `react-router` is an optional peer. Imports from `layout`, `navigation` or `overlays` need it installed. `Link`, `MenuNavLink`, `SideNav`, `Navbar`, `Footer` (when given links), `PublicLayout` and the consent components render `react-router` links or outlets, so mount them inside a router.
+- `react-router` is an optional peer; only `@ksojecki/purpose-ui/react-router` imports it. Links are plain anchors by default. In an app on React Router, wrap the tree in `ReactRouterProvider`, or every link loads a new page and `PublicLayout` renders no child route; no build or type error reports this. Under the provider, components that take `to` must render inside a router. Without React Router, pass `PublicLayout` its content as `page`.
 - `recharts` is an optional peer. Imports from `charts` need it installed.
 
 ## Purpose values
@@ -171,12 +171,12 @@ Each line starts with the components it describes.
 
 ### navigation
 
-- `Link`: a router link with an optional `purpose`; with `asButton` and `square`, omits `children` to use the purpose's default icon.
+- `Link`: a link to a page of the app with an optional `purpose`; with `asButton` and `square`, omits `children` to use the purpose's default icon.
 - `BackLink`: a link to the parent page styled as a `back` button; `to` is required.
 - `ExternalLink`: a link to another site; opens a new tab and says so in its accessible name. Needs no router.
 - `PeriodNavigator`: previous and next buttons around a period `label` that is announced when it changes. The app computes the label.
 - `SkipLink`: a link that shows on focus and jumps to `#main`. `PublicLayout` renders one.
-- `Breadcrumbs`: a trail of router links ending in the current page.
+- `Breadcrumbs`: a trail of links ending in the current page.
 - `Tabs`: tabs that switch between panels on one page (`items` with `id`, `label`, `content`; controlled `value`). Use `SegmentedControl` to change a value in place.
 - `Menu`, `MenuItem`, `MenuButton`, `MenuTitle`, `MenuNavLink`: vertical menus.
 - `SideNav`, `SideNavSection`, `SideNavGroup`, `SideNavLink`: sidebar navigation for docs or settings pages, with an optional labelled second level; below `lg` it is a button that opens a drawer. `open` and `onOpenChange` control the drawer from a button elsewhere.
@@ -194,6 +194,10 @@ Each line starts with the components it describes.
 - `Drawer`: side panel for navigation or filters, controlled with `open` and `onOpenChange` (`side`: `start`, `end`).
 - `ConsentBanner`, `ConsentSettings`: cookie consent.
 - `Popover`: help text or a short form in a panel that opens from a button; use `Dropdown` for a menu.
+
+### react-router
+
+- `ReactRouterProvider`: wrap an app on React Router in it so links, active states, the `SideNav` drawer and the `PublicLayout` outlet use the router.
 
 ### theming
 

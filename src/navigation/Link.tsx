@@ -1,11 +1,11 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
-import { Link as RouterLink, type To } from 'react-router';
 import {
   buttonClassName,
   useButtonSize,
   type ButtonEmphasis,
   type ButtonSize,
 } from '../actions/Button';
+import { useRouterAdapter, type To } from '../internal/routerAdapter';
 import type { ActionPurpose } from '../internal/purpose';
 import { purposeIcon } from '../internal/purposeIcons';
 import { joinClassNames } from '../internal/classNames';
@@ -60,6 +60,7 @@ export const Link = ({
   square = false,
   ...props
 }: LinkProps) => {
+  const { Link: AdapterLink } = useRouterAdapter();
   const resolvedSize = useButtonSize(size);
   const resolvedClassName = asButton
     ? buttonClassName({
@@ -75,8 +76,8 @@ export const Link = ({
   const content = children ?? (asButton && square ? purposeIcon(purpose) : null);
 
   return (
-    <RouterLink className={resolvedClassName} to={to} {...props}>
+    <AdapterLink className={resolvedClassName} to={to} {...props}>
       {content}
-    </RouterLink>
+    </AdapterLink>
   );
 };

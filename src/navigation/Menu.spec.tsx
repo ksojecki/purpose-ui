@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { ReactRouterProvider } from '../react-router/ReactRouterProvider';
 import { Link } from './Link';
 import { Menu, MenuButton, MenuItem, MenuTitle } from './Menu';
 import { MenuNavLink } from './MenuNavLink';
@@ -78,20 +79,27 @@ describe('Menu', () => {
   it('renders disabled native and router links without navigable destinations', () => {
     const activate = vi.fn<() => void>();
     render(
-      <MemoryRouter>
-        <Menu>
-          <MenuItem disabled>
-            <a aria-label="Native collection" href="/collection" onClick={activate} title="Details">
-              Native
-            </a>
-          </MenuItem>
-          <MenuItem disabled>
-            <Link aria-labelledby="router-label" onClick={activate} to="/collection">
-              <span id="router-label">Router collection</span>
-            </Link>
-          </MenuItem>
-        </Menu>
-      </MemoryRouter>,
+      <ReactRouterProvider>
+        <MemoryRouter>
+          <Menu>
+            <MenuItem disabled>
+              <a
+                aria-label="Native collection"
+                href="/collection"
+                onClick={activate}
+                title="Details"
+              >
+                Native
+              </a>
+            </MenuItem>
+            <MenuItem disabled>
+              <Link aria-labelledby="router-label" onClick={activate} to="/collection">
+                <span id="router-label">Router collection</span>
+              </Link>
+            </MenuItem>
+          </Menu>
+        </MemoryRouter>
+      </ReactRouterProvider>,
     );
 
     const native = screen.getByRole('link', { name: 'Native collection' });
@@ -111,14 +119,16 @@ describe('Menu', () => {
 
   it('marks only the NavLink whose route matches', () => {
     render(
-      <MemoryRouter initialEntries={['/library/collection']}>
-        <Menu>
-          <MenuNavLink end to="/library">
-            Library
-          </MenuNavLink>
-          <MenuNavLink to="/library/collection">Collection</MenuNavLink>
-        </Menu>
-      </MemoryRouter>,
+      <ReactRouterProvider>
+        <MemoryRouter initialEntries={['/library/collection']}>
+          <Menu>
+            <MenuNavLink end to="/library">
+              Library
+            </MenuNavLink>
+            <MenuNavLink to="/library/collection">Collection</MenuNavLink>
+          </Menu>
+        </MemoryRouter>
+      </ReactRouterProvider>,
     );
 
     expect(screen.getByRole('link', { name: 'Collection' }).classList.contains('menu-active')).toBe(
@@ -142,5 +152,26 @@ describe('Menu', () => {
     expect(button.getAttribute('aria-current')).toBe('date');
     expect(button.classList).toContain('menu-active');
     expect(button.classList).not.toContain('btn');
+  });
+
+  it('marks the MenuNavLink that matches the URL without a router', () => {
+    window.history.replaceState(null, '', '/settings/billing');
+    render(
+      <Menu>
+        <MenuNavLink to="/settings">Settings</MenuNavLink>
+        <MenuNavLink end to="/settings">
+          Overview
+        </MenuNavLink>
+        <MenuItem disabled>
+          <Link to="/settings">Disabled</Link>
+        </MenuItem>
+      </Menu>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveClass('menu-active');
+    expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Disabled' })).not.toHaveAttribute('href');
+    window.history.replaceState(null, '', '/');
   });
 });

@@ -13,21 +13,19 @@ Install the package and its peer dependencies:
 pnpm add @ksojecki/purpose-ui react react-dom daisyui tailwindcss
 ```
 
-| Peer dependency      | Version | Required                                                    |
-| -------------------- | ------- | ----------------------------------------------------------- |
-| `react`, `react-dom` | ^19     | Yes                                                         |
-| `daisyui`            | ^5.6.0  | Yes                                                         |
-| `tailwindcss`        | ^4      | Yes                                                         |
-| `react-router`       | ^8      | Only for the `layout`, `navigation` and `overlays` subpaths |
-| `recharts`           | ^3.11.3 | Only for the `charts` subpath                               |
+| Peer dependency      | Version | Required                            |
+| -------------------- | ------- | ----------------------------------- |
+| `react`, `react-dom` | ^19     | Yes                                 |
+| `daisyui`            | ^5.6.0  | Yes                                 |
+| `tailwindcss`        | ^4      | Yes                                 |
+| `react-router`       | ^8      | Only for the `react-router` subpath |
+| `recharts`           | ^3.11.3 | Only for the `charts` subpath       |
 
-`react-router` is optional. If you import from `@ksojecki/purpose-ui/layout`, `/navigation` or `/overlays`, install it too, because those subpaths import it and the build fails without it:
+`react-router` is optional. Every component builds and renders without it, and links are then plain anchors. If your app uses React Router, install it and [wrap the app in `ReactRouterProvider`](#react-router):
 
 ```sh
 pnpm add react-router
 ```
-
-An app that imports only `actions`, `charts`, `data`, `feedback`, `forms`, `icons` and `typography` builds and runs without it.
 
 `recharts` is optional too. If you import from `@ksojecki/purpose-ui/charts`, install it, because the build fails without it:
 
@@ -86,7 +84,22 @@ export default function App() {
 }
 ```
 
-`Link`, `MenuNavLink`, `Navbar`, `Footer` (when given links), `PublicLayout` and the consent components render React Router links or outlets, so mount them inside a router.
+## React Router
+
+In an app on React Router, wrap the tree in `ReactRouterProvider`:
+
+```tsx
+import { ReactRouterProvider } from '@ksojecki/purpose-ui/react-router';
+import { BrowserRouter } from 'react-router';
+
+<ReactRouterProvider>
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>
+</ReactRouterProvider>;
+```
+
+Without it every link loads a new page and `PublicLayout` renders no child route. The build and the type check do not report the missing provider. Under the provider, components that take `to` must render inside a router. See [ReactRouterProvider](../components/react-router-provider/).
 
 ## Find a component by intent
 

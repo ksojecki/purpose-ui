@@ -1,3 +1,4 @@
+import { ReactRouterProvider } from '@ksojecki/purpose-ui/react-router';
 import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router';
@@ -14,9 +15,11 @@ export const paths = docsPages.map((page) => page.path);
 export function render(path: string): string {
   return renderToString(
     <StrictMode>
-      <StaticRouter basename={basename} location={`${basename === '/' ? '' : basename}${path}`}>
-        <AppRoutes />
-      </StaticRouter>
+      <ReactRouterProvider>
+        <StaticRouter basename={basename} location={`${basename === '/' ? '' : basename}${path}`}>
+          <AppRoutes />
+        </StaticRouter>
+      </ReactRouterProvider>
     </StrictMode>,
   );
 }

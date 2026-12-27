@@ -34,6 +34,7 @@ export default defineConfig(() => ({
           'layout',
           'navigation',
           'overlays',
+          'react-router',
           'typography',
           'theme-generator',
           'theming',

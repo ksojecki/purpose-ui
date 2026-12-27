@@ -1,3 +1,4 @@
+import { ReactRouterProvider } from '@ksojecki/purpose-ui/react-router';
 import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { Example } from './Example';
@@ -5,9 +6,11 @@ import { Example } from './Example';
 describe('Example link handling', () => {
   it('keeps the page when a preview link is clicked', () => {
     render(
-      <MemoryRouter>
-        <Example name="back-link/basic" />
-      </MemoryRouter>,
+      <ReactRouterProvider>
+        <MemoryRouter>
+          <Example name="back-link/basic" />
+        </MemoryRouter>
+      </ReactRouterProvider>,
     );
     const link = screen.getAllByRole('link')[0];
     const click = createEvent.click(link);

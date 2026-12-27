@@ -1,12 +1,21 @@
 ---
 title: Link
-description: A router link, optionally styled as a button.
+description: A link to a page of the app, optionally styled as a button.
 group: navigation
 components: [Link]
 ---
 
-`Link` uses React Router's `Link`, so it needs a router; every example on this site has one. `asButton` gives it the button look with the same `purpose`, `emphasis` and `size` props as [Button](../button/). With `asButton` and `square`, omitting `children` renders the purpose's default icon; pass `aria-label` to name the link. A text link always uses the primary role's `ink` colour, a darker or lighter primary that meets the contrast target on the page background, whatever `purpose` it gets.
+`Link` renders a plain anchor that loads the target page. Under [ReactRouterProvider](../react-router-provider/) it is a React Router link and needs a router; this site uses the provider. `asButton` gives it the button look with the same `purpose`, `emphasis` and `size` props as [Button](../button/). With `asButton` and `square`, omitting `children` renders the purpose's default icon; pass `aria-label` to name the link. A text link always uses the primary role's `ink` colour, a darker or lighter primary that meets the contrast target on the page background, whatever `purpose` it gets.
 
 ## Usage
 
 <Example name="link/basic" />
+
+## Without React Router
+
+Without the provider, every component that takes `to` uses it as the anchor's `href`. A path object becomes its `pathname`, `search` and `hash` joined in that order.
+
+- Relative paths resolve against the page URL, not against a route.
+- There is no `basename`. Put the prefix in `to`.
+- Active links compare `to` with the browser's URL and update on `popstate` and `hashchange`. `history.pushState` fires neither, so an app with its own routing sees a stale active link until the next render or history event.
+- Server-rendered markup marks no link as current until the page hydrates.

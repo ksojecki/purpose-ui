@@ -1,4 +1,4 @@
-import { Link as RouterLink } from 'react-router';
+import { useRouterAdapter } from '../internal/routerAdapter';
 import { PageContainer, type PageContainerWidth } from './PageContainer';
 
 export interface FooterLink {
@@ -134,17 +134,19 @@ function FooterBar({ actions, bordered, links, text }: FooterBarProps) {
 }
 
 function FooterLinkItem({ link }: { link: FooterLink }) {
+  const { Link } = useRouterAdapter();
+
   if (link.external) {
     return (
-      <RouterLink className={FOOTER_LINK_CLASS} rel="noreferrer" target="_blank" to={link.to}>
+      <Link className={FOOTER_LINK_CLASS} rel="noreferrer" target="_blank" to={link.to}>
         {link.label}
-      </RouterLink>
+      </Link>
     );
   }
 
   return (
-    <RouterLink className={FOOTER_LINK_CLASS} to={link.to}>
+    <Link className={FOOTER_LINK_CLASS} to={link.to}>
       {link.label}
-    </RouterLink>
+    </Link>
   );
 }

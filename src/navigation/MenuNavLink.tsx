@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { NavLink, type To } from 'react-router';
+import { useRouterAdapter, type To } from '../internal/routerAdapter';
 
 export interface MenuNavLinkProps {
   children: ReactNode;
@@ -13,7 +13,7 @@ export interface MenuNavLinkProps {
 }
 
 /**
- * Router link in a menu item that gets `menu-active` while its route matches.
+ * Link in a menu item that gets `menu-active` while its route, or the URL without a router, matches.
  *
  * @example
  * ```tsx
@@ -28,6 +28,8 @@ export interface MenuNavLinkProps {
  * @intent menu link, navigation menu item
  */
 export function MenuNavLink({ children, end = false, to }: MenuNavLinkProps) {
+  const { NavLink } = useRouterAdapter();
+
   return (
     <li>
       <NavLink className={({ isActive }) => (isActive ? 'menu-active' : '')} end={end} to={to}>

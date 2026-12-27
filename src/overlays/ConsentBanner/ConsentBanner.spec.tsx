@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { ReactRouterProvider } from '../../react-router/ReactRouterProvider';
 import { vi } from 'vitest';
 import { ConsentBanner, type ConsentBannerProps } from './ConsentBanner';
 
@@ -18,9 +19,11 @@ const props = (): ConsentBannerProps => ({
 const renderBanner = (overrides: Partial<ConsentBannerProps> = {}) => {
   const banner = { ...props(), ...overrides };
   render(
-    <MemoryRouter>
-      <ConsentBanner {...banner} />
-    </MemoryRouter>,
+    <ReactRouterProvider>
+      <MemoryRouter>
+        <ConsentBanner {...banner} />
+      </MemoryRouter>
+    </ReactRouterProvider>,
   );
   return banner;
 };
@@ -57,5 +60,14 @@ describe('ConsentBanner', () => {
     expect(reject.getAttribute('aria-pressed')).toBeNull();
     expect(accept.getAttribute('aria-pressed')).toBeNull();
     expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  it('renders the policy link without a router', () => {
+    render(<ConsentBanner {...props()} />);
+
+    expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    );
   });
 });

@@ -1,13 +1,16 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { ReactRouterProvider } from '../react-router/ReactRouterProvider';
 import { vi } from 'vitest';
 import { Footer } from './Footer';
 
 function renderFooter(props: Partial<Parameters<typeof Footer>[0]> = {}) {
   return render(
-    <MemoryRouter>
-      <Footer text="Footer text" {...props} />
-    </MemoryRouter>,
+    <ReactRouterProvider>
+      <MemoryRouter>
+        <Footer text="Footer text" {...props} />
+      </MemoryRouter>
+    </ReactRouterProvider>,
   );
 }
 
@@ -59,5 +62,24 @@ describe('Footer', () => {
 
     const containerElement = container.querySelector('footer > div');
     expect(containerElement?.className).toContain('max-w-6xl');
+  });
+
+  it('renders plain anchors and keeps target and rel on external links without a router', () => {
+    render(
+      <Footer
+        links={[
+          { label: 'Privacy policy', to: '/privacy' },
+          { external: true, label: 'Source', to: 'https://github.com/ksojecki/purpose-ui' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    );
+    const external = screen.getByRole('link', { name: 'Source' });
+    expect(external).toHaveAttribute('target', '_blank');
+    expect(external).toHaveAttribute('rel', 'noreferrer');
   });
 });

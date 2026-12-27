@@ -1,31 +1,34 @@
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
+import { ReactRouterProvider } from '../react-router/ReactRouterProvider';
 import { PublicLayout, type PublicLayoutProps } from './PublicLayout';
 
 function renderLayout(props: Partial<PublicLayoutProps> = {}) {
   return render(
-    <MemoryRouter initialEntries={['/guides']}>
-      <Routes>
-        <Route
-          element={
-            <PublicLayout
-              brandLabel="purpose-ui"
-              brandTo="/"
-              footerLinks={[
-                { label: 'Source', to: 'https://github.com/ksojecki/purpose-ui', external: true },
-              ]}
-              items={[
-                { label: 'Home', to: '/' },
-                { label: 'Guides', to: '/guides' },
-              ]}
-              {...props}
-            />
-          }
-        >
-          <Route element={<h1>Guides page</h1>} path="guides" />
-        </Route>
-      </Routes>
-    </MemoryRouter>,
+    <ReactRouterProvider>
+      <MemoryRouter initialEntries={['/guides']}>
+        <Routes>
+          <Route
+            element={
+              <PublicLayout
+                brandLabel="purpose-ui"
+                brandTo="/"
+                footerLinks={[
+                  { label: 'Source', to: 'https://github.com/ksojecki/purpose-ui', external: true },
+                ]}
+                items={[
+                  { label: 'Home', to: '/' },
+                  { label: 'Guides', to: '/guides' },
+                ]}
+                {...props}
+              />
+            }
+          >
+            <Route element={<h1>Guides page</h1>} path="guides" />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </ReactRouterProvider>,
   );
 }
 
@@ -90,5 +93,37 @@ describe('PublicLayout', () => {
 
     const footerContainer = screen.getByRole('contentinfo').firstElementChild;
     expect(footerContainer?.className).toContain('max-w-6xl');
+  });
+
+  it('shows page in the main region without a router', () => {
+    render(
+      <PublicLayout
+        brandLabel="purpose-ui"
+        brandTo="/"
+        footerLinks={[{ label: 'Privacy', to: '/privacy' }]}
+        items={[{ label: 'Guides', to: '/guides' }]}
+        page={<h1>Accounts</h1>}
+      />,
+    );
+
+    expect(
+      within(screen.getByRole('main')).getByRole('heading', { name: 'Accounts' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Guides' })).toHaveAttribute('href', '/guides');
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
+  });
+
+  it('fills the viewport with page and hides the footer when fullScreen is set', () => {
+    render(<PublicLayout brandLabel="purpose-ui" brandTo="/" fullScreen page={<h1>Map</h1>} />);
+
+    expect(screen.getByRole('main')).toHaveClass('flex-1');
+    expect(screen.getByRole('main')).toHaveTextContent('Map');
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+  });
+
+  it('leaves the main region empty without page or a router', () => {
+    render(<PublicLayout brandLabel="purpose-ui" brandTo="/" />);
+
+    expect(screen.getByRole('main')).toHaveTextContent('');
   });
 });

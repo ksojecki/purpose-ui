@@ -21,6 +21,11 @@ export const GROUPS = [
   { id: 'navigation', label: 'Navigation', description: 'Links, menus and dropdowns.' },
   { id: 'overlays', label: 'Overlays', description: 'Dialogs and consent prompts above the page.' },
   {
+    id: 'react-router',
+    label: 'React Router',
+    description: 'The provider that connects links and the page outlet to React Router.',
+  },
+  {
     id: 'theming',
     label: 'Theming',
     description: 'Runtime themes a user picks and keeps in the browser.',

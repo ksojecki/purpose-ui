@@ -5,7 +5,9 @@ group: navigation
 components: [Menu, MenuItem, MenuButton, MenuTitle, MenuNavLink]
 ---
 
-Wrap each link or button in a `MenuItem`. `MenuNavLink` is a router link that marks itself active while its route matches. The active item has a `primary-soft` background and `primary-ink` text.
+Wrap each link or button in a `MenuItem`. `MenuNavLink` is a link that marks itself active while its path matches. The active item has a `primary-soft` background and `primary-ink` text.
+
+Without [ReactRouterProvider](../react-router-provider/) `MenuNavLink` is a plain anchor that loads the target page, and it follows the browser's URL. It can go stale after `history.pushState`. See [Link](../link/#without-react-router).
 
 In [Tactile](../../theming/#theme-styles) the active item also looks recessed, like the current navbar link.
 

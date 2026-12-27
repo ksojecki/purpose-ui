@@ -5,7 +5,7 @@ group: navigation
 components: [SideNav, SideNavSection, SideNavGroup, SideNavLink]
 ---
 
-Put `SideNavLink` router links in titled `SideNavSection` blocks inside one `SideNav`. A link whose route matches gets `aria-current="page"`, `primary-ink` text and a short marker in the left gutter, with no background. The marker is primary and section titles use the text colour, unless the theme sets `--nav-marker` and `--heading-ink` (see `headingColor` in [Theming](/theming/)). This site's sidebar is a `SideNav`.
+Put `SideNavLink` links in titled `SideNavSection` blocks inside one `SideNav`. A link whose path matches gets `aria-current="page"`, `primary-ink` text and a short marker in the left gutter, with no background. The marker is primary and section titles use the text colour, unless the theme sets `--nav-marker` and `--heading-ink` (see `headingColor` in [Theming](/theming/)). This site's sidebar is a `SideNav`.
 
 A long section can add a second level: wrap links in `SideNavGroup` to put a small label above them. Use it when a section passes about a dozen links; shorter sections read better flat.
 
@@ -14,6 +14,8 @@ From the `lg` breakpoint the sections render inline, so place `SideNav` in a sid
 Leave out `openLabel` to hide that button and open the drawer from somewhere else, such as a header. Pass `open` and `onOpenChange` to control the drawer: `onOpenChange` receives the new state on every open and close, and the drawer follows `open`.
 
 Use `SideNav` for many pages in a few groups, such as docs or settings. For a short list of actions or links in a box, use [Menu](../menu/); for the site's top navigation, use [NavMenu](../nav-menu/).
+
+Without [ReactRouterProvider](../react-router-provider/) the links are plain anchors that load the target page. The current link follows the browser's URL and can go stale after `history.pushState`. The drawer closes when `popstate` or `hashchange` reports a new URL, so following a link to the hash already in the URL leaves it open. See [Link](../link/#without-react-router).
 
 ## Usage
 

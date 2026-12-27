@@ -1,5 +1,6 @@
 // Packs the built library, installs the tarball into an empty project and runs both bins from
 // node_modules/.bin, so a missing `dist` file or a wrong `bin` path fails before publishing.
+// Also fails when installed `dist` code or types outside `dist/react-router/` import `react-router`.
 // Run after `pnpm build`.
 import { execFileSync } from 'node:child_process';
 import {
@@ -12,7 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 
 const repoRoot = resolve(import.meta.dirname, '..');
 
@@ -85,6 +86,26 @@ function checkCatalogJson(consumer) {
   );
 }
 
+// Matches `from`, side-effect, dynamic and `import(...)` type imports. The package's own
+// `@ksojecki/purpose-ui/react-router` does not match: the quote must come right before the name.
+const ROUTER_IMPORT = /(?:\bfrom|\bimport|\bimport\s*\()\s*['"]react-router(?:\/[^'"]*)?['"]/;
+
+// Scans every file, so an import in a shared chunk is caught wherever it is used from.
+function checkRouterImports(consumer) {
+  const dist = join(consumer, 'node_modules', '@ksojecki', 'purpose-ui', 'dist');
+  const offenders = readdirSync(dist, { recursive: true }).filter(
+    (file) =>
+      !file.startsWith(`react-router${sep}`) &&
+      (file.endsWith('.js') || file.endsWith('.d.ts')) &&
+      ROUTER_IMPORT.test(readFileSync(join(dist, file), 'utf8')),
+  );
+  if (offenders.length > 0) {
+    throw new Error(
+      `react-router imported outside dist/react-router/: ${offenders.toSorted().join(', ')}`,
+    );
+  }
+}
+
 function main() {
   const workdir = mkdtempSync(join(tmpdir(), 'purpose-ui-bins-'));
   try {
@@ -92,6 +113,7 @@ function main() {
     checkThemeBin(consumer);
     checkSkillsBin(consumer);
     checkCatalogJson(consumer);
+    checkRouterImports(consumer);
     process.stdout.write('packed bins smoke test passed\n');
   } finally {
     rmSync(workdir, { force: true, recursive: true });
