@@ -330,7 +330,7 @@ export function TimePicker({
       triggerLabel={state.parsedValue ? `${label}, ${state.triggerText}` : label}
       triggerSize="sm"
     >
-      <div className="flex flex-col gap-3 p-1">
+      <div className="flex max-h-[min(70dvh,32rem)] flex-col gap-3 overflow-y-auto p-1">
         <TimeGrid
           label={selectHourLabel}
           onSelect={handleSelectHour}
