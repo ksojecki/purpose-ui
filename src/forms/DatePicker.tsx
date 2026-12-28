@@ -1,43 +1,49 @@
-import { useEffect, useState, type DetailedHTMLProps, type HTMLAttributes } from 'react';
+import { useState } from 'react';
+import { TbCalendar } from 'react-icons/tb';
 import { Dropdown } from '../navigation/Dropdown';
-
-type CallyElement<T = object> = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & T;
-
-interface CalendarDateElement extends HTMLElement {
-  value: string;
-}
-
-declare module 'react' {
-  namespace JSX {
-    interface IntrinsicElements {
-      'calendar-date': CallyElement<{
-        class?: string;
-        locale?: string;
-        min?: string;
-        max?: string;
-        onchange?: (event: Event & { target: CalendarDateElement }) => void;
-        value?: string;
-      }>;
-      'calendar-month': CallyElement;
-    }
-  }
-}
+import { formatIsoMonth, parseIsoDate } from '../internal/isoDate';
+import { Calendar } from './Calendar';
 
 function formatDate(value: string, locale: string) {
-  const [year, month, day] = value.split('-').map(Number);
-  if (!year || !month || !day) {
+  const parts = parseIsoDate(value);
+  if (!parts) {
     return '—';
   }
-  return new Date(year, month - 1, day).toLocaleDateString(locale);
+  return new Date(parts.year, parts.month - 1, parts.day).toLocaleDateString(locale);
 }
 
-interface DatePickerProps {
+function initialMonthFor(value: string, min?: string, max?: string): string {
+  const selected = parseIsoDate(value);
+  if (selected) {
+    return formatIsoMonth(selected.year, selected.month);
+  }
+  const lower = min ? parseIsoDate(min) : undefined;
+  if (lower) {
+    return formatIsoMonth(lower.year, lower.month);
+  }
+  const today = new Date();
+  const todayMonth = formatIsoMonth(today.getFullYear(), today.getMonth() + 1);
+  const upper = max ? parseIsoDate(max) : undefined;
+  if (upper) {
+    const upperMonth = formatIsoMonth(upper.year, upper.month);
+    if (todayMonth > upperMonth) {
+      return upperMonth;
+    }
+  }
+  return todayMonth;
+}
+
+export interface DatePickerProps {
   id: string;
+  /** Earliest selectable date as `YYYY-MM-DD`. */
   min?: string;
+  /** Latest selectable date as `YYYY-MM-DD`. */
   max?: string;
   disabled?: boolean;
   /** BCP 47 tag for the trigger text and the calendar. */
   locale: string;
+  /** First day of the week, 0 for Sunday through 6 for Saturday. Defaults to the locale's first day of the week. */
+  weekStartsOn?: number;
   previousLabel: string;
   nextLabel: string;
   onChange: (value: string) => void;
@@ -45,7 +51,7 @@ interface DatePickerProps {
 }
 
 /**
- * Date field that opens a calendar in a dropdown. `value`, `min` and `max` are ISO dates (`YYYY-MM-DD`); the trigger shows `value` formatted for `locale`.
+ * Date field that opens a `Calendar` in a native popover. `value`, `min` and `max` are ISO dates (`YYYY-MM-DD`); the trigger shows `value` formatted for `locale`.
  *
  * @example
  * ```tsx
@@ -69,63 +75,50 @@ export function DatePicker({
   value,
   disabled,
   locale,
+  weekStartsOn,
   previousLabel,
   nextLabel,
 }: DatePickerProps) {
   const [open, setOpen] = useState(false);
-  // cally touches `document` on import, so load it on the client only to keep SSR working.
-  useEffect(() => {
-    void import('cally');
-  }, []);
-  // Closing while disabled keeps the calendar from reopening when the control is enabled again.
-  const [wasDisabled, setWasDisabled] = useState(disabled);
-  if (disabled !== wasDisabled) {
-    setWasDisabled(disabled);
-    if (disabled) {
-      setOpen(false);
+  const [shownMonth, setShownMonth] = useState(() => initialMonthFor(value, min, max));
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (nextOpen) {
+      setShownMonth(initialMonthFor(value, min, max));
     }
-  }
+  };
 
   return (
     <Dropdown
       disabled={disabled}
-      onOpenChange={setOpen}
-      open={open}
-      trigger={formatDate(value, locale)}
-      triggerClassName="w-full justify-start"
+      onOpenChange={handleOpenChange}
+      open={disabled ? false : open}
+      trigger={
+        <span className="flex w-full items-center justify-between gap-2">
+          <span className="tabular-nums">{formatDate(value, locale)}</span>
+          <TbCalendar aria-hidden="true" className="size-4 shrink-0 opacity-60" />
+        </span>
+      }
+      triggerClassName="w-full justify-between"
       triggerId={id}
       triggerSize="sm"
     >
-      <calendar-date
-        class="cally"
+      <Calendar
         locale={locale}
-        ref={(element) => {
-          if (min) {
-            element?.setAttribute('min', min);
-          }
-          if (max) {
-            element?.setAttribute('max', max);
-          }
-        }}
-        onchange={(event) => {
-          onChange(event.target.value);
+        max={max}
+        min={min}
+        month={shownMonth}
+        nextLabel={nextLabel}
+        onMonthChange={setShownMonth}
+        onValueChange={(nextValue) => {
+          onChange(nextValue);
           setOpen(false);
         }}
+        previousLabel={previousLabel}
         value={value}
-      >
-        <svg
-          aria-label={previousLabel}
-          className="size-4 fill-current"
-          slot="previous"
-          viewBox="0 0 24 24"
-        >
-          <path d="M15.75 19.5 8.25 12l7.5-7.5" />
-        </svg>
-        <svg aria-label={nextLabel} className="size-4 fill-current" slot="next" viewBox="0 0 24 24">
-          <path d="m8.25 4.5 7.5 7.5-7.5 7.5" />
-        </svg>
-        <calendar-month />
-      </calendar-date>
+        weekStartsOn={weekStartsOn}
+      />
     </Dropdown>
   );
 }

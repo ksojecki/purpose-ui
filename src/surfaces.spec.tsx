@@ -113,7 +113,7 @@ describe('selected and current states', () => {
       /\.menu li > :is\(\.menu-active, \[aria-current\]:not\(\[aria-current='false'\]\)\) \{\s*box-shadow: var\(--recessed-shadow, revert-layer\);/,
     );
     expect(css).toMatch(
-      /\.cally ::part\(selected\):hover \{[^}]*box-shadow: var\(--choice-shadow, revert-layer\);/,
+      /\.purpose-picker-selected:hover \{[^}]*box-shadow: var\(--choice-shadow, revert-layer\);/,
     );
   });
 });

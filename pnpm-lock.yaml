@@ -166,9 +166,6 @@ importers:
 
   .:
     dependencies:
-      cally:
-        specifier: 0.10.1
-        version: 0.10.1
       culori:
         specifier: 4.0.2
         version: 4.0.2
@@ -1751,9 +1748,6 @@ packages:
     resolution: {integrity: sha512-LElXdjswlqjWrPpJFg1Fx4wpkOCxj1TDHlSV4PlaRxHGWko024xICaa97ZkMfs6DRKlCguiAI+rbXv5GWwXIkg==}
     hasBin: true
 
-  atomico@1.79.2:
-    resolution: {integrity: sha512-mshhLRMeIltNYbnQnqgnrvJ/uDa8XDfTQcjw3ymOygQqwHIQ4Sp0LcNYMCbACkV3DtV+eDXb9szwU4qMUuGwYQ==}
-
   bail@2.0.2:
     resolution: {integrity: sha512-0xO6mYd7JB2YesxDKplafRpsiOzPt9V02ddPCLbY1xYGPOX24NTyN50qnUxgCPcSoYMhKpAuBTjQoRZCAkUDRw==}
 
@@ -1776,9 +1770,6 @@ packages:
   cac@7.1.1:
     resolution: {integrity: sha512-8zc+h51HxpodKsA7L4PpBNd+9qlrfuUcyUDE5a793BJfN4NZgwk7v9NmrY3ptZ+Sk0+ToigxSzkb47AsEgyizw==}
     engines: {node: '>=20.19.0'}
-
-  cally@0.10.1:
-    resolution: {integrity: sha512-zBz8ygOnVpkkuaGq0RKa4/j8ZAkrePonivLhuXmm7Qu9bbK2+MXJCGeZX7rlUDWPnd+5GDyoudwjE5uQz/meaA==}
 
   caniuse-lite@1.0.30001828:
     resolution: {integrity: sha512-7MWeT+3DlrpuDybTWHl4Zb1Z80Z1fLLnOXuBjDXebzDVcqnEWUlV8JcbASg8B8BhcW8QT2UiR1KAtzYFIZHZYA==}
@@ -4079,8 +4070,6 @@ snapshots:
 
   astring@1.9.0: {}
 
-  atomico@1.79.2: {}
-
   bail@2.0.2: {}
 
   baseline-browser-mapping@2.11.39: {}
@@ -4102,10 +4091,6 @@ snapshots:
       update-browserslist-db: 1.4.0(browserslist@4.29.6)
 
   cac@7.1.1: {}
-
-  cally@0.10.1:
-    dependencies:
-      atomico: 1.79.2
 
   caniuse-lite@1.0.30001828: {}
 

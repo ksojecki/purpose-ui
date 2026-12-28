@@ -19,7 +19,7 @@ describe('navigation colours in theme.css', () => {
 describe('date picker colours in theme.css', () => {
   it('paints the selected day with the accent fill and content', () => {
     expect(css).toMatch(
-      /\.cally ::part\(selected\),\s*\.cally ::part\(selected\):hover \{\s*color: var\(--color-accent-content\);\s*background: var\(--color-accent\);/,
+      /\.purpose-picker-selected,\s*\.purpose-picker-selected:hover \{\s*color: var\(--color-accent-content\);\s*background: var\(--color-accent\);/,
     );
   });
 });

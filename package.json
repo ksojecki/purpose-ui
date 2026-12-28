@@ -134,7 +134,6 @@
     "docs:typecheck": "pnpm --filter @ksojecki/purpose-ui-docs typecheck"
   },
   "dependencies": {
-    "cally": "0.10.1",
     "culori": "4.0.2",
     "react-icons": "^5.7.0"
   },

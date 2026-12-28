@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { TbChevronLeft, TbChevronRight } from 'react-icons/tb';
 import {
   addMonths,
   daysInMonth,
@@ -9,15 +10,18 @@ import {
   type DateParts,
 } from '../internal/isoDate';
 import {
-  DAYS_PER_WEEK,
   FALLBACK_MONTH,
   buildWeeks,
   clampToRange,
+  dayLabelFormat,
   firstEnabledDay,
   isOutsideRange,
+  localTodayIso,
   targetForKey,
   utcDate,
   weekOffset,
+  weekStartForLocale,
+  weekdayHeaders,
 } from '../internal/calendarGrid';
 
 export interface CalendarProps {
@@ -40,9 +44,7 @@ export interface CalendarProps {
    */
   locale?: string;
   /**
-   * First day of the week, 0 for Sunday through 6 for Saturday.
-   *
-   * @default 1
+   * First day of the week, 0 for Sunday through 6 for Saturday. Defaults to the locale's first day of the week, falling back to Monday.
    */
   weekStartsOn?: number;
   /**
@@ -91,7 +93,7 @@ function MonthHeader({
         onClick={() => onStep(-1)}
         type="button"
       >
-        <span aria-hidden="true">‹</span>
+        <TbChevronLeft aria-hidden="true" className="size-4" />
       </button>
       <h2 aria-live="polite" className="text-sm font-semibold" id={headingId}>
         {title}
@@ -102,27 +104,10 @@ function MonthHeader({
         onClick={() => onStep(1)}
         type="button"
       >
-        <span aria-hidden="true">›</span>
+        <TbChevronRight aria-hidden="true" className="size-4" />
       </button>
     </div>
   );
-}
-
-interface WeekdayHeader {
-  weekday: number;
-  long: string;
-  short: string;
-}
-
-function weekdayHeaders(locale: string, weekStartsOn: number): WeekdayHeader[] {
-  const longFormat = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
-  const shortFormat = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
-  return Array.from({ length: DAYS_PER_WEEK }, (_, offset) => {
-    const weekday = (weekStartsOn + offset) % DAYS_PER_WEEK;
-    // 2023-01-01 was a Sunday.
-    const sample = new Date(Date.UTC(2023, 0, 1 + weekday));
-    return { weekday, long: longFormat.format(sample), short: shortFormat.format(sample) };
-  });
 }
 
 interface DayNavigationOptions {
@@ -198,6 +183,7 @@ interface DayCellProps {
   date: DateParts;
   label: string;
   selected: boolean;
+  isToday: boolean;
   disabled: boolean;
   tabbable: boolean;
   onSelect: (iso: string) => void;
@@ -205,10 +191,21 @@ interface DayCellProps {
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>, day: DateParts) => void;
 }
 
+function dayCellClassName(selected: boolean, isToday: boolean): string {
+  if (selected) {
+    return 'btn btn-sm btn-square purpose-picker-selected size-9 tabular-nums';
+  }
+  if (isToday) {
+    return 'btn btn-sm btn-square btn-ghost size-9 font-semibold tabular-nums text-(--color-primary-ink,var(--color-primary))';
+  }
+  return 'btn btn-sm btn-square btn-ghost size-9 tabular-nums';
+}
+
 function DayCell({
   date,
   label,
   selected,
+  isToday,
   disabled,
   tabbable,
   onSelect,
@@ -216,15 +213,12 @@ function DayCell({
   onKeyDown,
 }: DayCellProps) {
   const iso = formatIsoDate(date);
-  const className = selected
-    ? 'btn btn-sm btn-square btn-primary size-9'
-    : 'btn btn-sm btn-square btn-ghost size-9';
-
   return (
     <td aria-selected={selected} className="p-0 text-center">
       <button
+        aria-current={isToday ? 'date' : undefined}
         aria-label={label}
-        className={className}
+        className={dayCellClassName(selected, isToday)}
         data-date={iso}
         disabled={disabled}
         onClick={() => onSelect(iso)}
@@ -237,15 +231,6 @@ function DayCell({
       </button>
     </td>
   );
-}
-
-/** Day labels use the Gregorian calendar whatever the locale, because the grid and its values are Gregorian. */
-function dayLabelFormat(locale: string) {
-  return new Intl.DateTimeFormat(locale, {
-    calendar: 'gregory',
-    dateStyle: 'full',
-    timeZone: 'UTC',
-  });
 }
 
 interface TabStopOptions {
@@ -292,11 +277,13 @@ export function Calendar({
   min,
   max,
   locale = 'en',
-  weekStartsOn = 1,
+  weekStartsOn,
   previousLabel = 'Previous month',
   nextLabel = 'Next month',
 }: CalendarProps) {
   const headingId = useId();
+  const [todayIso] = useState(localTodayIso);
+  const resolvedWeekStart = weekStartsOn ?? weekStartForLocale(locale);
 
   const shown = parseIsoMonth(month) ?? FALLBACK_MONTH;
   const shownMonth = formatIsoMonth(shown.year, shown.month);
@@ -307,19 +294,18 @@ export function Calendar({
     shownMonth,
     minDate,
     maxDate,
-    weekStartsOn,
+    weekStartsOn: resolvedWeekStart,
     onMonthChange,
   });
   const totalDays = daysInMonth(shown.year, shown.month);
   const { tabStop, setFocusedDay } = useTabStop({ shown, shownMonth, totalDays, value, min, max });
+  const dayFormat = dayLabelFormat(locale);
+  const weeks = buildWeeks(weekOffset(firstDay, resolvedWeekStart), totalDays);
 
   const handleStep = (amount: number) => {
     const moved = addMonths(firstDay, amount);
     onMonthChange(formatIsoMonth(moved.year, moved.month));
   };
-
-  const dayFormat = dayLabelFormat(locale);
-  const weeks = buildWeeks(weekOffset(firstDay, weekStartsOn), totalDays);
 
   return (
     <div className="inline-flex flex-col gap-2">
@@ -333,7 +319,7 @@ export function Calendar({
       />
       <table aria-labelledby={headingId} className="border-collapse" ref={gridRef} role="grid">
         <thead>
-          <WeekdayRow locale={locale} weekStartsOn={weekStartsOn} />
+          <WeekdayRow locale={locale} weekStartsOn={resolvedWeekStart} />
         </thead>
         <tbody>
           {weeks.map((week, weekIndex) => (
@@ -348,6 +334,7 @@ export function Calendar({
                   <DayCell
                     date={date}
                     disabled={isOutsideRange(iso, min, max)}
+                    isToday={iso === todayIso}
                     key={iso}
                     label={dayFormat.format(utcDate(date))}
                     onFocusDay={setFocusedDay}

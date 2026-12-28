@@ -814,11 +814,12 @@ body {
   --menu-active-fg: var(--color-primary-ink, var(--color-primary));
 }
 
-/* The selected calendar day is accent; today stays primary. Like a knob on a track, it is raised in Tactile. */
-.cally ::part(selected),
-.cally ::part(selected):hover {
+/* The selected calendar day or time cell is accent; today stays primary. Like a knob on a track, it is raised in Tactile. */
+.purpose-picker-selected,
+.purpose-picker-selected:hover {
   color: var(--color-accent-content);
   background: var(--color-accent);
+  border-color: var(--color-accent);
   box-shadow: var(--choice-shadow, revert-layer);
 }
 

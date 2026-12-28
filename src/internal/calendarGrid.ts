@@ -3,6 +3,60 @@ import { addDays, addMonths, formatIsoDate, weekdayOf, type DateParts } from './
 export const DAYS_PER_WEEK = 7;
 export const FALLBACK_MONTH = { year: 1970, month: 1 };
 
+interface LocaleWithWeekInfo extends Intl.Locale {
+  getWeekInfo?: () => { firstDay: number };
+  weekInfo?: { firstDay: number };
+}
+
+/** First day of the week for a BCP 47 locale (0 for Sunday through 6 for Saturday), falling back to Monday. */
+export function weekStartForLocale(locale: string): number {
+  try {
+    const info = new Intl.Locale(locale) as LocaleWithWeekInfo;
+    const firstDay = info.getWeekInfo?.().firstDay ?? info.weekInfo?.firstDay;
+    if (typeof firstDay === 'number' && firstDay >= 1 && firstDay <= 7) {
+      return firstDay % DAYS_PER_WEEK;
+    }
+  } catch {
+    // Fall back to Monday for invalid locale tags.
+  }
+  return 1;
+}
+
+export interface WeekdayHeader {
+  weekday: number;
+  long: string;
+  short: string;
+}
+
+export function weekdayHeaders(locale: string, weekStartsOn: number): WeekdayHeader[] {
+  const longFormat = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
+  const shortFormat = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
+  return Array.from({ length: DAYS_PER_WEEK }, (_, offset) => {
+    const weekday = (weekStartsOn + offset) % DAYS_PER_WEEK;
+    // 2023-01-01 was a Sunday.
+    const sample = new Date(Date.UTC(2023, 0, 1 + weekday));
+    return { weekday, long: longFormat.format(sample), short: shortFormat.format(sample) };
+  });
+}
+
+/** Day labels use the Gregorian calendar whatever the locale, because the grid and its values are Gregorian. */
+export function dayLabelFormat(locale: string) {
+  return new Intl.DateTimeFormat(locale, {
+    calendar: 'gregory',
+    dateStyle: 'full',
+    timeZone: 'UTC',
+  });
+}
+
+export function localTodayIso(): string {
+  const now = new Date();
+  return formatIsoDate({
+    year: now.getFullYear(),
+    month: now.getMonth() + 1,
+    day: now.getDate(),
+  });
+}
+
 export function clampToRange(date: DateParts, min?: DateParts, max?: DateParts): DateParts {
   const iso = formatIsoDate(date);
   if (min && iso < formatIsoDate(min)) {
