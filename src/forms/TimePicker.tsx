@@ -151,7 +151,10 @@ function TimeColumn({ label, options, selectedValue, open, onSelect }: TimeColum
       <legend className="mb-1.5 w-full text-center text-xs font-medium text-base-content/70">
         {label}
       </legend>
-      <div className="flex max-h-56 flex-col gap-0.5 overflow-y-auto px-0.5 py-0.5" ref={listRef}>
+      <div
+        className="relative flex max-h-56 flex-col gap-0.5 overflow-y-auto px-0.5 py-0.5"
+        ref={listRef}
+      >
         {options.map((option, index) => {
           const selected = option.value === selectedValue;
           const className = selected
