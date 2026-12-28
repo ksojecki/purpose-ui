@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import { render } from '../../renderWithIcons';
 import { describe, expect, it } from 'vitest';
 import { ContrastReport, ContrastStatus } from './ContrastDialog';
 import { generated, STARTER_CONFIG } from './generatorConfig';

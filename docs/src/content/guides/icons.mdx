@@ -1,21 +1,69 @@
 ---
 title: Icons
-description: The whole Tabler icon set, imported by name.
+description: Use the Tabler icons, replace some of them or bring your own set.
 order: 5
 ---
 
-`@ksojecki/purpose-ui/icons` re-exports the [Tabler icon set](https://react-icons.github.io/react-icons/icons/tb/) from `react-icons/tb`, plus the `IconType` type.
+Components take the icons they draw from [IconProvider](../components/icon-provider/). Put it at the root of the app, above error boundaries. A component that draws a built-in icon throws without it, and the type check does not report the missing provider.
+
+## Tabler set
+
+Install `react-icons`, which `@ksojecki/purpose-ui/tabler-icons` imports:
+
+```sh
+pnpm add react-icons
+```
+
+```tsx
+import { IconProvider } from '@ksojecki/purpose-ui/icons';
+import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
+
+<IconProvider icons={tablerIcons}>
+  <App />
+</IconProvider>;
+```
+
+## Replace one icon
+
+Spread `tablerIcons` and override the names you want to change. Declare the set outside render, so the icons are not remounted.
 
 <Example name="guides/icons" />
 
-## Import by name
+## Your own set
 
-The package is marked side-effect free, so your bundler keeps only the icons you import. Do not use `import * as icons`, which pulls in all of them.
+A set has a component for every name, so a missing one fails the type check. The app then needs no `react-icons`.
 
 ```tsx
-import { TbPlus, type IconType } from '@ksojecki/purpose-ui/icons';
+import { IconProvider, type IconSet } from '@ksojecki/purpose-ui/icons';
+
+const icons: IconSet = {
+  alertCircle: AlertCircleIcon,
+  alertTriangle: AlertTriangleIcon,
+  // one component for each name below
+};
+
+<IconProvider icons={icons}>
+  <App />
+</IconProvider>;
 ```
 
-## Accessibility
+What each component must do:
 
-Icons next to text are decorative, so add `aria-hidden="true"`. An icon on its own needs a name, so use [IconButton](../components/icon-button/), which requires a `label`.
+- Apply `className`, `width`, `height` and `aria-hidden` to its SVG. The library sets the size and hides the icon from screen readers.
+- Draw arrows for left-to-right text. The library mirrors the purpose arrows in right-to-left text.
+
+Draw the icons on a square 24-unit grid. Other shapes can look heavier or off-centre in small controls.
+
+## Names
+
+A name describes a shape, so one icon can serve several components.
+
+`alertCircle`, `alertTriangle`, `arrowDown`, `arrowDownRight`, `arrowLeft`, `arrowRight`, `arrowUp`, `arrowUpRight`, `check`, `checkCircle`, `chevronDown`, `chevronLeft`, `chevronRight`, `close`, `copy`, `dashedCircle`, `dots`, `download`, `exportFile`, `externalLink`, `eye`, `eyeOff`, `file`, `infoCircle`, `menu`, `minus`, `pencil`, `plus`, `refresh`, `save`, `search`, `sort`, `trash`, `upload`, `user`.
+
+The stars of `Rating` are part of the control, so the set does not include them.
+
+## Icons in your own code
+
+For `icon` props and your own markup, import from `react-icons/tb` or any other icon library. Import by name; `import * as icons` pulls in all of them.
+
+An icon next to text is decorative, so add `aria-hidden="true"`. An icon on its own needs a name, so use [IconButton](../components/icon-button/), which requires a `label`.

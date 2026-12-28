@@ -9,7 +9,6 @@ const root = resolve(import.meta.dirname, '..');
 // The root installs TypeScript 7, which has no compiler API. The docs workspace pins the 6.x API,
 // the same one that builds the docs props tables.
 const ts = createRequire(resolve(root, 'docs/package.json'))('typescript');
-const SKIPPED_GROUPS = new Set(['icons']);
 
 function isReactProp(prop) {
   return (prop.declarations ?? []).every((declaration) =>
@@ -75,7 +74,10 @@ function requiredNames(props) {
 
 /** Required props of each branch of a props union, or of the single props type, with each branch's `purpose` values. */
 function branchesOf(checker, type, declaration) {
-  const branches = type === undefined ? [] : type.isUnion() ? type.types : [type];
+  if (type === undefined) {
+    return [];
+  }
+  const branches = type.isUnion() ? type.types : [type];
   return branches.map((branch) => {
     const props = branch.getProperties().filter((prop) => !isReactProp(prop));
     return { required: requiredNames(props), purposes: purposesOf(checker, props, declaration) };
@@ -131,14 +133,14 @@ function groupEntries(program, entry) {
   const group = relative(resolve(root, 'dist'), dirname(entry));
   const source = program.getSourceFile(entry);
   const moduleSymbol = source === undefined ? undefined : checker.getSymbolAtLocation(source);
-  if (SKIPPED_GROUPS.has(group) || moduleSymbol === undefined) {
+  if (moduleSymbol === undefined) {
     return [];
   }
   return checker
     .getExportsOfModule(moduleSymbol)
     .filter((symbol) => /^[A-Z]/.test(symbol.getName()))
     .map((symbol) => entryFor(checker, symbol, group))
-    .filter((entry) => entry !== undefined);
+    .filter((component) => component !== undefined);
 }
 
 function buildCatalog() {

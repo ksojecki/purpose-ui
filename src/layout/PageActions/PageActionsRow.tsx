@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { TbDots } from 'react-icons/tb';
+import { Icon } from '../../internal/Icon';
 import { Dropdown } from '../../navigation/Dropdown';
 import { joinClassNames } from '../../internal/classNames';
 
@@ -73,7 +73,7 @@ function MoreMenu({ entries, label, nodeRef }: MoreMenuProps) {
       <Dropdown
         align="end"
         contentClassName="flex flex-col gap-2"
-        trigger={<TbDots aria-hidden="true" />}
+        trigger={<Icon name="dots" />}
         triggerLabel={label}
         triggerSquare
       >

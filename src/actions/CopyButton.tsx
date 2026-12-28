@@ -1,4 +1,4 @@
-import { TbCheck, TbCopy, TbX } from 'react-icons/tb';
+import { Icon } from '../internal/Icon';
 import { IntentButton, type IntentActionProps } from '../internal/IntentButton';
 import type { ActionPurpose } from '../internal/purpose';
 import { useCopy, type UseCopyOptions } from './useCopy';
@@ -25,8 +25,8 @@ export interface CopyButtonProps
 
 // The result icon replaces the copy icon, so it mounts fresh and pops in when the result appears.
 const RESULT_ICONS = {
-  copied: <TbCheck className="animate-scale-in" />,
-  failed: <TbX className="animate-scale-in" />,
+  copied: <Icon className="animate-scale-in" name="check" />,
+  failed: <Icon className="animate-scale-in" name="close" />,
 };
 
 /**
@@ -57,7 +57,7 @@ export function CopyButton({
     <span className="relative inline-flex">
       <IntentButton
         {...props}
-        icon={copy.result ? RESULT_ICONS[copy.result] : <TbCopy />}
+        icon={copy.result ? RESULT_ICONS[copy.result] : <Icon name="copy" />}
         iconOnly={iconOnly}
         label={label}
         onClick={() => void copy.run(value)}

@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { describe, expect, it } from 'vitest';
 import { PasswordInput } from './PasswordInput';
 

@@ -1,4 +1,5 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { render } from '../../internal/renderWithIcons';
 import { MemoryRouter } from 'react-router';
 import { ReactRouterProvider } from '../../react-router/ReactRouterProvider';
 import { afterEach, vi } from 'vitest';

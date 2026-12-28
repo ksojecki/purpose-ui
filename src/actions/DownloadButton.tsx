@@ -1,5 +1,5 @@
 import { buttonClassName, useButtonSize, type ButtonProps } from './Button';
-import { TbDownload } from 'react-icons/tb';
+import { Icon } from '../internal/Icon';
 import { IntentButton } from '../internal/IntentButton';
 import { useDownload, type DownloadResult } from './useDownload';
 
@@ -80,7 +80,7 @@ function DownloadLink({
       href={href}
       title={iconOnly ? label : undefined}
     >
-      <TbDownload />
+      <Icon name="download" />
       {iconOnly ? null : label}
     </a>
   );
@@ -105,7 +105,7 @@ function GeneratedDownload({
     <span className="relative inline-flex">
       <IntentButton
         {...props}
-        icon={<TbDownload />}
+        icon={<Icon name="download" />}
         isLoading={download.isPending}
         label={label}
         onClick={() => void download.run({ filename, getFile })}

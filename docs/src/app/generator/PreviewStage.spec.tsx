@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { render } from '../../renderWithIcons';
 import { MemoryRouter } from 'react-router';
 import { generated, STARTER_CONFIG } from './generatorConfig';
 import { PreviewStage, type PreviewOptions, type ThemeStyle } from './PreviewStage';

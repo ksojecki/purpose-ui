@@ -1,5 +1,5 @@
 import { Button, usePrint } from '@ksojecki/purpose-ui/actions';
-import { TbPrinter } from '@ksojecki/purpose-ui/icons';
+import { TbPrinter } from 'react-icons/tb';
 import { PrintOnly } from '@ksojecki/purpose-ui/layout';
 
 export default function PrintOnlyBasic() {

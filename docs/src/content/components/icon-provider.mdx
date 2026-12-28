@@ -1,0 +1,25 @@
+---
+title: IconProvider
+description: Gives the components their icons.
+group: icons
+components: [IconProvider]
+---
+
+Components take the icons they draw, such as the close button and the sort arrows, from `IconProvider`. Put it at the root of the app, above error boundaries. A component that draws a built-in icon throws without it, and the type check does not report the missing provider. A nested provider changes the set for its part of the app. Icons you pass through props such as `icon` render unchanged.
+
+Pass `tablerIcons`, a copy of it with some icons replaced, or a set of your own. Declare the set outside render. [Icons](../../icons/) lists the names and what a set must do.
+
+## Usage
+
+```tsx
+import { IconProvider } from '@ksojecki/purpose-ui/icons';
+import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
+
+export default function Root() {
+  return (
+    <IconProvider icons={tablerIcons}>
+      <App />
+    </IconProvider>
+  );
+}
+```

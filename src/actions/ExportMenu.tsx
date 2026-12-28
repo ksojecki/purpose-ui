@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent } from 'react';
 import { Dropdown } from '../navigation/Dropdown';
 import { Menu, MenuButton, MenuItem } from '../navigation/Menu';
-import { TbFileExport } from 'react-icons/tb';
+import { Icon } from '../internal/Icon';
 import type { ButtonProps } from './Button';
 import { useDownload, type DownloadResult, type GeneratedFile } from './useDownload';
 
@@ -115,7 +115,7 @@ export function ExportMenu({
         onOpenChange={focusFirstFormat}
         trigger={
           <>
-            <TbFileExport />
+            <Icon name="exportFile" />
             {iconOnly ? null : label}
           </>
         }

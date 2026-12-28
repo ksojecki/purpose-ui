@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { render } from '../../internal/renderWithIcons';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { Button } from '../../actions/Button';
 import { PageActions } from './PageActions';

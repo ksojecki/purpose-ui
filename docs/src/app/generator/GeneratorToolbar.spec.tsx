@@ -1,6 +1,7 @@
 import type { ThemeConfigInput } from '@ksojecki/purpose-ui/theme-generator';
 import { clearStoredTheme, storeTheme } from '@ksojecki/purpose-ui/theming';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { render } from '../../renderWithIcons';
 import { MemoryRouter } from 'react-router';
 import { applyThemeChoice, CUSTOM_THEME_KEY } from '../theme/themeChoice';
 import { GeneratorToolbar } from './GeneratorToolbar';

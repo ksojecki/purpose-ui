@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { describe, expect, it } from 'vitest';
 import { StepList, type StepListItem } from './StepList';
 

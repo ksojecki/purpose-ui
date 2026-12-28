@@ -1,6 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import type { StatusPurpose } from '../internal/purpose';
 import { joinClassNames } from '../internal/classNames';
+import { Icon } from '../internal/Icon';
 import { STATUS_PURPOSE_ICONS } from '../internal/purposeIcons';
 
 /** How loud an alert is: `high` is a solid fill, `normal` a soft tint. */
@@ -70,10 +71,9 @@ function AlertIcon({
       </span>
     );
   }
-  const Icon = STATUS_PURPOSE_ICONS[purpose];
   return (
     <span aria-hidden="true" className="flex shrink-0" data-alert-icon="">
-      <Icon className="size-5" />
+      <Icon className="size-5" name={STATUS_PURPOSE_ICONS[purpose]} />
     </span>
   );
 }

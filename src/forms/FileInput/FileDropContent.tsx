@@ -2,7 +2,7 @@ import { IconButton } from '../../actions/IconButton';
 import type { ButtonSize } from '../../actions/Button';
 import { styledButtonClassName } from '../../internal/buttonStyle';
 import type { ControlSize } from '../Field';
-import { TbFile, TbUpload, TbX } from 'react-icons/tb';
+import { Icon } from '../../internal/Icon';
 import { joinClassNames } from '../../internal/classNames';
 import { formatFileSize } from './fileSize';
 
@@ -21,13 +21,13 @@ const ACTION_SIZES: Record<ControlSize, ButtonSize> = { xs: 'xs', sm: 'xs', md: 
 function UploadGlyph({ controlSize, dragging }: { controlSize: ControlSize; dragging: boolean }) {
   if (COMPACT[controlSize]) {
     return (
-      <TbUpload
-        aria-hidden="true"
+      <Icon
         className={joinClassNames(
           'shrink-0 transition-colors',
           controlSize === 'xs' ? 'size-4' : 'size-5',
           dragging ? 'text-primary' : 'text-(--ink-muted)',
         )}
+        name="upload"
       />
     );
   }
@@ -42,7 +42,7 @@ function UploadGlyph({ controlSize, dragging }: { controlSize: ControlSize; drag
           : 'border-(--hairline) bg-base-100 text-(--ink-muted)',
       )}
     >
-      <TbUpload className="size-5" />
+      <Icon className="size-5" name="upload" />
     </span>
   );
 }
@@ -109,7 +109,7 @@ export function SelectedFiles({
       <ul className="min-w-0 flex-1 space-y-1" role="list">
         {files.map((file, index) => (
           <li className="flex min-w-0 items-center gap-2 text-sm" key={`${file.name}-${index}`}>
-            <TbFile aria-hidden="true" className="size-4 shrink-0 text-(--ink-muted)" />
+            <Icon className="size-4 shrink-0 text-(--ink-muted)" name="file" />
             <span className="min-w-0 truncate" title={file.name}>
               {file.name}
             </span>
@@ -122,7 +122,7 @@ export function SelectedFiles({
       <IconButton
         className="pointer-events-auto shrink-0"
         disabled={disabled}
-        icon={<TbX aria-hidden="true" />}
+        icon={<Icon name="close" />}
         label={removeLabel}
         onClick={onRemove}
         size={COMPACT[controlSize] ? 'xs' : 'sm'}

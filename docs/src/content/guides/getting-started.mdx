@@ -10,7 +10,7 @@ section: top
 Install the package and its peer dependencies:
 
 ```sh
-pnpm add @ksojecki/purpose-ui react react-dom daisyui tailwindcss
+pnpm add @ksojecki/purpose-ui react react-dom daisyui tailwindcss react-icons
 ```
 
 | Peer dependency      | Version | Required                            |
@@ -18,8 +18,11 @@ pnpm add @ksojecki/purpose-ui react react-dom daisyui tailwindcss
 | `react`, `react-dom` | ^19     | Yes                                 |
 | `daisyui`            | ^5.6.0  | Yes                                 |
 | `tailwindcss`        | ^4      | Yes                                 |
+| `react-icons`        | ^5.7.0  | Only for the `tabler-icons` subpath |
 | `react-router`       | ^8      | Only for the `react-router` subpath |
 | `recharts`           | ^3.11.3 | Only for the `charts` subpath       |
+
+`react-icons` is optional. The install command includes it for `tablerIcons`, the Tabler set the examples use. Leave it out if you pass [your own icon set](../icons/).
 
 `react-router` is optional. Every component builds and renders without it, and links are then plain anchors. If your app uses React Router, install it and [wrap the app in `ReactRouterProvider`](#react-router):
 
@@ -71,18 +74,22 @@ Import from a group subpath, never from the package root. For example, in `src/A
 ```tsx
 import { Button } from '@ksojecki/purpose-ui/actions';
 import { Alert } from '@ksojecki/purpose-ui/feedback';
+import { IconProvider } from '@ksojecki/purpose-ui/icons';
+import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
 
 export default function App() {
   return (
-    <>
+    <IconProvider icons={tablerIcons}>
       <Alert purpose="success">Saved.</Alert>
       <Button purpose="save" type="submit">
         Save
       </Button>
-    </>
+    </IconProvider>
   );
 }
 ```
+
+Put `IconProvider` at the root of the app, above error boundaries. A component that draws a built-in icon, such as this `Alert`, throws without it, and the type check does not report the missing provider. See [Icons](../icons/) to replace icons.
 
 ## React Router
 

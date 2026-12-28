@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { Alert, type AlertProps } from './Alert';
 
 describe('Alert', () => {

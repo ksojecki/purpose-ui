@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { Delta } from './Delta';
 
 describe('Delta', () => {

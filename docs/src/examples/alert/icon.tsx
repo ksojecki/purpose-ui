@@ -1,4 +1,4 @@
-import { TbCloudOff } from '@ksojecki/purpose-ui/icons';
+import { TbCloudOff } from 'react-icons/tb';
 import { Alert } from '@ksojecki/purpose-ui/feedback';
 
 export default function AlertIcon() {

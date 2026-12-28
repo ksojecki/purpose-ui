@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react';
 import { Button, type ButtonEmphasis } from './Button';
 import { IconButton, type IconButtonSize } from './IconButton';
-import { TbChevronDown } from 'react-icons/tb';
+import { Icon } from '../internal/Icon';
 import type { ActionPurpose } from '../internal/purpose';
 import { joinClassNames } from '../internal/classNames';
 
@@ -38,12 +38,12 @@ export interface ExpandToggleProps extends Omit<
 }
 
 const Chevron = ({ expanded }: { expanded: boolean }) => (
-  <TbChevronDown
-    aria-hidden="true"
+  <Icon
     className={joinClassNames(
       'transition-transform motion-reduce:transition-none',
       expanded ? 'rotate-180' : undefined,
     )}
+    name="chevronDown"
   />
 );
 

@@ -15,15 +15,19 @@ const PROBES = [
   {
     exportName: 'Button',
     entry: 'actions',
-    checks: [absent('culori'), under('react-icons', ICON_LIMIT_BYTES)],
+    checks: [absent('culori'), absent('react-icons')],
   },
   {
     exportName: 'DatePicker',
     entry: 'forms',
-    checks: [absent('culori'), under('react-icons', ICON_LIMIT_BYTES)],
+    checks: [absent('culori'), absent('react-icons')],
   },
   { exportName: 'ColorWheel', entry: 'forms', checks: [present('culori')] },
-  { exportName: 'Button', entry: 'actions', checks: [present('react-icons')] },
+  {
+    exportName: 'tablerIcons',
+    entry: 'tabler-icons',
+    checks: [present('react-icons'), under('react-icons', ICON_LIMIT_BYTES)],
+  },
 ];
 
 function absent(library) {
@@ -73,6 +77,10 @@ function sumRenderedBytesByLibrary(buildResult) {
       }
     }
   }
+  // An empty bundle would pass every `absent` check.
+  totals.package = moduleEntries
+    .filter(([moduleId]) => moduleId.startsWith(resolve(repoRoot, 'dist')))
+    .reduce((sum, [, moduleInfo]) => sum + moduleInfo.renderedLength, 0);
   return totals;
 }
 
@@ -108,6 +116,9 @@ function describeCheck(check) {
 }
 
 function findCheckFailure(probe, totals) {
+  if (totals.package === 0) {
+    return `${probe.exportName} from ${probe.entry} bundles none of the package`;
+  }
   for (const check of probe.checks) {
     const bytes = totals[check.library];
     const failed =

@@ -3,7 +3,7 @@ import type { To } from '../../internal/routerAdapter';
 import { Button } from '../../actions/Button';
 import { IconButton } from '../../actions/IconButton';
 import { Switch } from '../../forms/Switch';
-import { TbX } from 'react-icons/tb';
+import { Icon } from '../../internal/Icon';
 import { Link } from '../../navigation/Link';
 import { StyledButton } from '../../internal/StyledButton';
 import { Paragraph } from '../../typography/Paragraph';
@@ -99,7 +99,7 @@ export function ConsentSettings({
       <div className="flex flex-wrap justify-end gap-2">
         <IconButton
           className="absolute right-4 top-4 rounded-full"
-          icon={<TbX className="h-4 w-4" />}
+          icon={<Icon className="h-4 w-4" name="close" />}
           label={closeLabel}
           onClick={onClose}
           size="sm"

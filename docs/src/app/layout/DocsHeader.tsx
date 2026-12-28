@@ -1,6 +1,6 @@
 import { IconButton } from '@ksojecki/purpose-ui/actions';
 import { Badge } from '@ksojecki/purpose-ui/feedback';
-import { TbBrandGithub, TbMenu2 } from '@ksojecki/purpose-ui/icons';
+import { TbBrandGithub, TbMenu2 } from 'react-icons/tb';
 import { Navbar } from '@ksojecki/purpose-ui/layout';
 import { Link } from '@ksojecki/purpose-ui/navigation';
 import { BRAND, PACKAGE_VERSION, REPOSITORY_URL } from '../projectConfig';

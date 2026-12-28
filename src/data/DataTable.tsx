@@ -1,5 +1,5 @@
 import type { Key, ReactNode } from 'react';
-import { TbArrowDown, TbArrowUp, TbArrowsSort } from 'react-icons/tb';
+import { Icon } from '../internal/Icon';
 import { joinClassNames } from '../internal/classNames';
 import {
   TreeCell,
@@ -106,7 +106,7 @@ const nextSort = (id: string, sort?: DataTableSort): DataTableSort => ({
   direction: sort?.column === id && sort.direction === 'ascending' ? 'descending' : 'ascending',
 });
 
-const SORT_ICONS = { ascending: TbArrowUp, descending: TbArrowDown };
+const SORT_ICONS = { ascending: 'arrowUp', descending: 'arrowDown' } as const;
 
 interface HeaderCellProps<T> {
   column: DataTableColumn<T>;
@@ -118,7 +118,7 @@ interface HeaderCellProps<T> {
 function HeaderCell<T>({ column, id, sort, onSortChange }: HeaderCellProps<T>) {
   const direction = sort?.column === id ? sort.direction : undefined;
   const content = headerContent(column);
-  const SortIcon = direction ? SORT_ICONS[direction] : TbArrowsSort;
+  const sortIcon = direction ? SORT_ICONS[direction] : 'sort';
   return (
     <th
       aria-sort={direction}
@@ -134,7 +134,7 @@ function HeaderCell<T>({ column, id, sort, onSortChange }: HeaderCellProps<T>) {
           type="button"
         >
           {content}
-          <SortIcon aria-hidden className={direction ? undefined : 'opacity-50'} />
+          <Icon className={direction ? undefined : 'opacity-50'} name={sortIcon} />
         </button>
       ) : (
         content

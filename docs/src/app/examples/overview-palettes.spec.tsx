@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { render } from '../../renderWithIcons';
 import { describe, expect, it } from 'vitest';
 import OverviewPalettesExample from '../../examples/guides/overview-palettes';
 

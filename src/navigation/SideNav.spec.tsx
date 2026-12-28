@@ -1,4 +1,7 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
+import { IconProvider } from '../icons';
+import { tablerIcons } from '../tabler-icons';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter, useNavigate } from 'react-router';
@@ -286,7 +289,9 @@ describe('SideNav', () => {
 
     it('keeps a drawer that starts open through hydration', async () => {
       const onOpenChange = vi.fn<(open: boolean) => void>();
-      const element = hashNav({ onOpenChange, open: true });
+      const element = (
+        <IconProvider icons={tablerIcons}>{hashNav({ onOpenChange, open: true })}</IconProvider>
+      );
       const container = document.body.appendChild(document.createElement('div'));
       container.innerHTML = renderToString(element);
 

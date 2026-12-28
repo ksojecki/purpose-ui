@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { ButtonGroup } from '../actions/ButtonGroup';
 import { IconButton, type IconButtonSize } from '../actions/IconButton';
 import { joinClassNames } from '../internal/classNames';
-import { TbChevronLeft, TbChevronRight } from 'react-icons/tb';
+import { Icon } from '../internal/Icon';
 
 export interface PaginationProps {
   /** Current page, starting at 1. */
@@ -106,7 +106,7 @@ export function Pagination({
         <ButtonGroup>
           <IconButton
             disabled={page <= 1}
-            icon={<TbChevronLeft />}
+            icon={<Icon name="chevronLeft" />}
             label={previousLabel}
             onClick={() => go(page - 1)}
             size={size}
@@ -115,7 +115,7 @@ export function Pagination({
           />
           <IconButton
             disabled={page >= pageCount}
-            icon={<TbChevronRight />}
+            icon={<Icon name="chevronRight" />}
             label={nextLabel}
             onClick={() => go(page + 1)}
             size={size}

@@ -1,4 +1,5 @@
 import { useEffect, useState, type DetailedHTMLProps, type HTMLAttributes } from 'react';
+import { Icon } from '../internal/Icon';
 import { Dropdown } from '../navigation/Dropdown';
 
 type CallyElement<T = object> = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLElement> & T;
@@ -113,17 +114,15 @@ export function DatePicker({
         }}
         value={value}
       >
-        <svg
-          aria-label={previousLabel}
-          className="size-4 fill-current"
-          slot="previous"
-          viewBox="0 0 24 24"
-        >
-          <path d="M15.75 19.5 8.25 12l7.5-7.5" />
-        </svg>
-        <svg aria-label={nextLabel} className="size-4 fill-current" slot="next" viewBox="0 0 24 24">
-          <path d="m8.25 4.5 7.5 7.5-7.5 7.5" />
-        </svg>
+        {/* The slotted text names cally's button; the icon itself is hidden from screen readers. */}
+        <span className="flex" slot="previous">
+          <Icon className="size-4" name="chevronLeft" />
+          <span className="sr-only">{previousLabel}</span>
+        </span>
+        <span className="flex" slot="next">
+          <Icon className="size-4" name="chevronRight" />
+          <span className="sr-only">{nextLabel}</span>
+        </span>
         <calendar-month />
       </calendar-date>
     </Dropdown>

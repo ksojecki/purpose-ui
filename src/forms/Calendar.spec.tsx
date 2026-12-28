@@ -1,6 +1,9 @@
 import { useState } from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 
+import { IconProvider } from '../icons';
+import { render } from '../internal/renderWithIcons';
+import { tablerIcons } from '../tabler-icons';
 import { Calendar } from './Calendar';
 
 interface HarnessProps {
@@ -285,5 +288,26 @@ describe('Calendar', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
     expect(onMonthChange).toHaveBeenLastCalledWith('2026-03');
+  });
+
+  it('draws the month arrows from the icon set and keeps the button names', () => {
+    render(
+      <IconProvider
+        icons={{
+          ...tablerIcons,
+          chevronLeft: (props) => <svg {...props} data-testid="custom-left" />,
+          chevronRight: (props) => <svg {...props} data-testid="custom-right" />,
+        }}
+      >
+        <Harness />
+      </IconProvider>,
+    );
+
+    const previous = screen.getByRole('button', { name: 'Previous month' });
+    const next = screen.getByRole('button', { name: 'Next month' });
+    expect(previous.contains(screen.getByTestId('custom-left'))).toBe(true);
+    expect(next.contains(screen.getByTestId('custom-right'))).toBe(true);
+    expect(screen.getByTestId('custom-left').classList.contains('rtl:-scale-x-100')).toBe(true);
+    expect(screen.getByTestId('custom-right').classList.contains('rtl:-scale-x-100')).toBe(true);
   });
 });

@@ -17,6 +17,11 @@ export const GROUPS = [
   },
   { id: 'data', label: 'Data', description: 'Tables and key figures.' },
   { id: 'charts', label: 'Charts', description: 'Line charts and scatter plots.' },
+  {
+    id: 'icons',
+    label: 'Icons',
+    description: 'The provider that gives components their icons.',
+  },
   { id: 'layout', label: 'Layout', description: 'Pages, sections, cards and other containers.' },
   { id: 'navigation', label: 'Navigation', description: 'Links, menus and dropdowns.' },
   { id: 'overlays', label: 'Overlays', description: 'Dialogs and consent prompts above the page.' },
@@ -24,6 +29,11 @@ export const GROUPS = [
     id: 'react-router',
     label: 'React Router',
     description: 'The provider that connects links and the page outlet to React Router.',
+  },
+  {
+    id: 'tabler-icons',
+    label: 'Tabler icons',
+    description: 'The Tabler set for the icon provider.',
   },
   {
     id: 'theming',

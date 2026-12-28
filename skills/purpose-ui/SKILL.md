@@ -51,6 +51,7 @@ Start here. Find the intent, then read the component's line under Components for
 - Pick a semantic `purpose`, never a colour, and use `emphasis` (`high`, `normal`, `low`) to change how loud an action is. Actions and `Alert` take no `tone` or `variant`; `Dropdown` and `Popover` set their trigger with `triggerPurpose`.
 - Lay out with Tailwind utilities in your JSX (flex, grid, gap, responsive variants). Do not add local classes or components that repeat a pattern the library has.
 - Do not size icons inside `Button` or `IconButton`; the button sizes them.
+- Wrap the app root in `IconProvider` from `@ksojecki/purpose-ui/icons`, above error boundaries. A component that draws a built-in icon throws without it, and the type check does not report the missing provider. See `icons` below.
 - `react-router` is an optional peer; only `@ksojecki/purpose-ui/react-router` imports it. Links are plain anchors by default. In an app on React Router, wrap the tree in `ReactRouterProvider`, or every link loads a new page and `PublicLayout` renders no child route; no build or type error reports this. Under the provider, components that take `to` must render inside a router. Without React Router, pass `PublicLayout` its content as `page`.
 - `recharts` is an optional peer. Imports from `charts` need it installed.
 
@@ -152,6 +153,10 @@ Each line starts with the components it describes.
 - `FilterBar`, `FilterRow`: filters above a list or table.
 - `FormActions`: the submit and optional cancel row of a form.
 
+### icons
+
+- `IconProvider`: gives components their icons (`icons`, a complete `IconSet`). Declare the set outside render.
+
 ### layout
 
 - `Page`: the page frame, with `Page.Content` and an optional `Page.Title`.
@@ -213,7 +218,8 @@ Each line starts with the components it describes.
 
 ### Other subpaths
 
-- `icons`: the Tabler icon set from `react-icons/tb` (`TbPlus`, `TbTrash`, ...) and `IconType`. Import icons by name, never `import * as`.
+- `tabler-icons`: `tablerIcons`, the set the components are designed with. Install `react-icons` to use it. Replace single icons with `{ ...tablerIcons, trash: TbTrashFilled }`. For your own `icon` props, import from `react-icons/tb` by name, never `import * as`.
+- An own set: it needs no `react-icons`. Type it as `IconSet` (exported by `icons` with `IconName` and `IconComponent`), so a missing name fails the type check. Each component takes `className`, `width`, `height` and `aria-hidden` and applies them to its SVG; the library sets the size. Draw arrows for left-to-right text (the library mirrors the purpose arrows) on a square 24-unit grid.
 - `theme-generator`: the theme config schema and `themeCss` for building palettes in code; see `purpose-ui-theming`.
 - `theming`: `useStoredTheme`, `applyTheme` and stored themes for palettes users pick at runtime; see `purpose-ui-theming`.
 

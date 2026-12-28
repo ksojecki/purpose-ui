@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { TbUser } from 'react-icons/tb';
+import { Icon } from '../internal/Icon';
 import { joinClassNames } from '../internal/classNames';
 import { chartSlotForText } from '../internal/chartColour';
 import { initials } from '../internal/initials';
@@ -68,7 +68,7 @@ function AvatarContent({ name, src }: Pick<AvatarProps, 'name' | 'src'>) {
             color: `var(--chart-${slot}-content, var(--color-neutral-content))`,
           }}
         >
-          {letters || <TbUser className="size-3/5" />}
+          {letters || <Icon className="size-3/5" name="user" />}
         </span>
       ) : null}
     </>
