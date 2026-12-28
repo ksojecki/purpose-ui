@@ -106,13 +106,15 @@ describe('Dropdown', () => {
     expect(screen.getByRole('button', { name: 'Open' }).getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('positions the panel from the start or end edge of the trigger', () => {
+  it('positions the panel from the start or end edge of the trigger with flip fallbacks', () => {
     const { unmount } = renderDropdown({ align: 'end' });
     expect(['bottom span-left', 'span-left bottom']).toContain(getPanel().style.positionArea);
+    expect(getPanel().style.positionTryFallbacks).toContain('flip-block');
     unmount();
 
     renderDropdown();
     expect(['bottom span-right', 'span-right bottom']).toContain(getPanel().style.positionArea);
+    expect(getPanel().style.positionTryFallbacks).toContain('flip-block');
   });
 
   it('disables the trigger and adds the extra class to it', () => {

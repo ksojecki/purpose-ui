@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type ToggleEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type ToggleEvent,
+} from 'react';
 import { Button, type ButtonSize } from '../actions/Button';
 import type { ActionPurpose } from '../internal/purpose';
 import { joinClassNames } from '../internal/classNames';
@@ -54,6 +62,14 @@ const PANEL_POSITION_AREA: Record<DropdownAlign, string> = {
   start: 'bottom span-right',
   end: 'bottom span-left',
 };
+
+function panelAnchorStyle(anchorName: string, align: DropdownAlign): CSSProperties {
+  return {
+    positionAnchor: anchorName,
+    positionArea: PANEL_POSITION_AREA[align],
+    positionTryFallbacks: 'flip-block, flip-inline, flip-block flip-inline',
+  };
+}
 
 // Native popover, not daisyUI's focus-based dropdown: Escape, light dismiss and focus return come from the platform.
 /**
@@ -139,7 +155,7 @@ export function Dropdown({
       </Button>
       <div
         className={joinClassNames(
-          'paper-overlay z-10 mt-2 rounded-box border border-(--hairline) bg-base-100 p-2 text-base-content',
+          'paper-overlay z-10 my-2 rounded-box border border-(--hairline) bg-base-100 p-2 text-base-content',
           POPOVER_FADE,
           contentClassName,
         )}
@@ -147,7 +163,7 @@ export function Dropdown({
         onToggle={handleToggle}
         popover="auto"
         ref={panelRef}
-        style={{ positionAnchor: anchorName, positionArea: PANEL_POSITION_AREA[align] }}
+        style={panelAnchorStyle(anchorName, align)}
       >
         {children}
       </div>
