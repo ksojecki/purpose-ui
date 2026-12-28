@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { ButtonGroup } from '../actions/ButtonGroup';
 import { IconButton, type IconButtonSize } from '../actions/IconButton';
 import { joinClassNames } from '../internal/classNames';
-import { TbChevronLeft, TbChevronRight } from '../icons';
+import { TbChevronLeft, TbChevronRight } from 'react-icons/tb';
 
 export interface PaginationProps {
   /** Current page, starting at 1. */

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { IconButton } from '../actions/IconButton';
-import { TbMenu2, TbX } from '../icons';
+import { TbMenu2, TbX } from 'react-icons/tb';
 import { StyledButton } from '../internal/StyledButton';
 import { HEADING_INK_TEXT, NAV_MARKER_BACKGROUND } from '../internal/layoutInk';
 import { useRouterAdapter, type To } from '../internal/routerAdapter';

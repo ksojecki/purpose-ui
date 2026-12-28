@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent } from 'react';
 import { Dropdown } from '../navigation/Dropdown';
 import { Menu, MenuButton, MenuItem } from '../navigation/Menu';
-import { TbFileExport } from '../icons';
+import { TbFileExport } from 'react-icons/tb';
 import type { ButtonProps } from './Button';
 import { useDownload, type DownloadResult, type GeneratedFile } from './useDownload';
 

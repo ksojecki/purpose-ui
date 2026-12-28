@@ -1,5 +1,5 @@
 import type { Key, ReactNode } from 'react';
-import { TbArrowDown, TbArrowUp, TbArrowsSort } from '../icons';
+import { TbArrowDown, TbArrowUp, TbArrowsSort } from 'react-icons/tb';
 import { joinClassNames } from '../internal/classNames';
 import {
   TreeCell,

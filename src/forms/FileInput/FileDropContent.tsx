@@ -2,7 +2,7 @@ import { IconButton } from '../../actions/IconButton';
 import type { ButtonSize } from '../../actions/Button';
 import { styledButtonClassName } from '../../internal/buttonStyle';
 import type { ControlSize } from '../Field';
-import { TbFile, TbUpload, TbX } from '../../icons';
+import { TbFile, TbUpload, TbX } from 'react-icons/tb';
 import { joinClassNames } from '../../internal/classNames';
 import { formatFileSize } from './fileSize';
 

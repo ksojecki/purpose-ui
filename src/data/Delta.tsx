@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react';
-import { TbArrowDownRight, TbArrowUpRight, TbMinus } from '../icons';
+import { TbArrowDownRight, TbArrowUpRight, TbMinus } from 'react-icons/tb';
 import { joinClassNames } from '../internal/classNames';
 
 export type DeltaFormat = 'percent' | 'absolute';

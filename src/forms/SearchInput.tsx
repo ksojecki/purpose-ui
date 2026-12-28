@@ -10,7 +10,7 @@ import {
   type Ref,
 } from 'react';
 import { IconButton } from '../actions/IconButton';
-import { TbSearch, TbX } from '../icons';
+import { TbSearch, TbX } from 'react-icons/tb';
 import { joinClassNames } from '../internal/classNames';
 import { Field, FieldMessages, fieldDescribedBy, type ControlSize } from './Field';
 import type { InputProps } from './Input';

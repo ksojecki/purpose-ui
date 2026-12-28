@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { ToggleButton } from '../actions/ToggleButton';
-import { TbEye, TbEyeOff } from '../icons';
+import { TbEye, TbEyeOff } from 'react-icons/tb';
 import { joinClassNames } from '../internal/classNames';
 import { Field, FieldMessages, fieldDescribedBy, type ControlSize } from './Field';
 import type { InputProps } from './Input';

@@ -1,4 +1,4 @@
-import { TbCheck, TbCopy, TbX } from '../icons';
+import { TbCheck, TbCopy, TbX } from 'react-icons/tb';
 import { IntentButton, type IntentActionProps } from '../internal/IntentButton';
 import type { ActionPurpose } from '../internal/purpose';
 import { useCopy, type UseCopyOptions } from './useCopy';

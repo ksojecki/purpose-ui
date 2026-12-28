@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Alert } from './Alert';
 import { IconButton } from '../actions/IconButton';
-import { TbX } from '../icons';
+import { TbX } from 'react-icons/tb';
 import type { StatusPurpose } from '../internal/purpose';
 import { joinClassNames } from '../internal/classNames';
 

@@ -1,5 +1,5 @@
 import { useState, type Key, type ReactNode } from 'react';
-import { TbChevronRight } from '../../icons';
+import { TbChevronRight } from 'react-icons/tb';
 import { joinClassNames } from '../../internal/classNames';
 
 export interface DataTableLabels {

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { IconButton } from '../actions';
 import { joinClassNames } from '../internal/classNames';
-import { TbX } from '../icons';
+import { TbX } from 'react-icons/tb';
 import { Alert } from './Alert';
 
 export interface ConfirmDeletePanelProps {
