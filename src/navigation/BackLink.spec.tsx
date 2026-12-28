@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { MemoryRouter } from 'react-router';
 import { ReactRouterProvider } from '../react-router/ReactRouterProvider';
 import { BackLink } from './BackLink';

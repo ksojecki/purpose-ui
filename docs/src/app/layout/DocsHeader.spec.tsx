@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import { render } from '../../renderWithIcons';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { DocsShell } from './DocsShell';
 import { SiteLayout } from './SiteLayout';

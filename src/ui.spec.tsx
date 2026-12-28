@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { render } from './internal/renderWithIcons';
 import { Alert } from './feedback/Alert';
 import { Button } from './actions/Button';
 import { ACTION_PURPOSES, type ActionPurpose } from './internal/purpose';
@@ -7,7 +8,7 @@ import { FilterBar } from './forms/FilterBar';
 import { FilterRow } from './forms/FilterRow';
 import { Heading } from './typography/Heading/Heading';
 import { IconButton } from './actions/IconButton';
-import { TbPlus } from './icons';
+import { TbPlus } from 'react-icons/tb';
 import { PageHeader } from './layout/PageHeader';
 import { Paragraph } from './typography/Paragraph';
 import { Section } from './layout/Section';

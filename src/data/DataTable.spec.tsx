@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { DataTable, type DataTableColumn, type DataTableSort } from './DataTable';
 
 interface Row {

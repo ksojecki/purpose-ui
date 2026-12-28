@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { MemoryRouter } from 'react-router';
 import { ReactRouterProvider } from '../react-router/ReactRouterProvider';
 import { Navbar, type NavbarProps } from './Navbar';

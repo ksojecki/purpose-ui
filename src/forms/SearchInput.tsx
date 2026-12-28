@@ -10,7 +10,7 @@ import {
   type Ref,
 } from 'react';
 import { IconButton } from '../actions/IconButton';
-import { TbSearch, TbX } from 'react-icons/tb';
+import { Icon } from '../internal/Icon';
 import { joinClassNames } from '../internal/classNames';
 import { Field, FieldMessages, fieldDescribedBy, type ControlSize } from './Field';
 import type { InputProps } from './Input';
@@ -221,7 +221,7 @@ export function SearchInput({
 
   const frame = (
     <div className={frameClassNames(controlSize, fullWidth, error, className)}>
-      <TbSearch aria-hidden="true" className="shrink-0 text-base-content/70" />
+      <Icon className="shrink-0 text-base-content/70" name="search" />
       <input
         {...props}
         aria-describedby={fieldDescribedBy(controlId, hint, error, callerDescribedBy)}
@@ -235,7 +235,13 @@ export function SearchInput({
         value={text}
       />
       {text !== '' ? (
-        <IconButton icon={<TbX />} label={clearLabel} onClick={clear} size="xs" type="button" />
+        <IconButton
+          icon={<Icon name="close" />}
+          label={clearLabel}
+          onClick={clear}
+          size="xs"
+          type="button"
+        />
       ) : null}
     </div>
   );

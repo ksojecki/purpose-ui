@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { Menu, MenuButton, MenuItem } from '../navigation/Menu';
 import { Button } from './Button';
 import { useCopy } from './useCopy';

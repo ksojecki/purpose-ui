@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { CopyField } from './CopyField';
 
 const TOKEN = 'pat_EXAMPLE0000aaaaBBBBccccDDDDeeee';

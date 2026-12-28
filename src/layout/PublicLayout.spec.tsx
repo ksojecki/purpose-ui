@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { ReactRouterProvider } from '../react-router/ReactRouterProvider';
 import { PublicLayout, type PublicLayoutProps } from './PublicLayout';

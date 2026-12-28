@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import { render } from '../../internal/renderWithIcons';
 import { FileInput } from './FileInput';
 
 const csv = new File(['a,b'], 'ledger.csv', { type: 'text/csv' });

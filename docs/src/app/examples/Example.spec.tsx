@@ -1,5 +1,6 @@
 import { ReactRouterProvider } from '@ksojecki/purpose-ui/react-router';
-import { createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { createEvent, fireEvent, screen } from '@testing-library/react';
+import { render } from '../../renderWithIcons';
 import { MemoryRouter } from 'react-router';
 import { Example } from './Example';
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { IconButton } from '../actions';
 import { joinClassNames } from '../internal/classNames';
-import { TbX } from 'react-icons/tb';
+import { Icon } from '../internal/Icon';
 import { Alert } from './Alert';
 
 export interface ConfirmDeletePanelProps {
@@ -67,7 +67,7 @@ export const ConfirmDeletePanel = ({
     <div className="flex justify-end gap-2">
       <IconButton
         disabled={saving}
-        icon={<TbX />}
+        icon={<Icon name="close" />}
         label={cancelLabel}
         onClick={onCancel}
         size="sm"

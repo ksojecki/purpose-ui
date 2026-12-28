@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { render } from './internal/renderWithIcons';
 import { MemoryRouter } from 'react-router';
 import { ReactRouterProvider } from './react-router/ReactRouterProvider';
 import { vi } from 'vitest';
 import { FloatingActionButton } from './actions/FloatingActionButton';
 import { COMBOBOX_PANEL_CLASS_NAME } from './forms/Combobox/ComboboxList';
-import { TbPlus } from './icons';
+import { TbPlus } from 'react-icons/tb';
 import { BottomSheet } from './layout/BottomSheet';
 import { Disclosure } from './layout/Disclosure';
 import { Footer } from './layout/Footer';

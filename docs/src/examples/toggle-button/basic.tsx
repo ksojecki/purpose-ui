@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ToggleButton } from '@ksojecki/purpose-ui/actions';
-import { TbEye, TbEyeOff } from '@ksojecki/purpose-ui/icons';
+import { TbEye, TbEyeOff } from 'react-icons/tb';
 
 export default function ToggleButtonBasic() {
   const [ignored, setIgnored] = useState(false);

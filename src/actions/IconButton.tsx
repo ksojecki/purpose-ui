@@ -41,6 +41,8 @@ export type IconButtonProps = IconButtonWithDefaultIconProps | IconButtonWithIco
  *
  * @example
  * ```tsx
+ * import { TbSearch } from 'react-icons/tb';
+ *
  * <IconButton icon={<TbSearch />} label="Search" onClick={openSearch} />
  * <IconButton label="Retry" purpose="retry" onClick={reload} />
  * ```

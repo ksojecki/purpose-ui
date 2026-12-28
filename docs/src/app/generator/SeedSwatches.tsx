@@ -1,6 +1,6 @@
 import { Button, IconButton } from '@ksojecki/purpose-ui/actions';
 import { ColorInput } from '@ksojecki/purpose-ui/forms';
-import { TbLink, TbLinkOff } from '@ksojecki/purpose-ui/icons';
+import { TbLink, TbLinkOff } from 'react-icons/tb';
 import { Popover } from '@ksojecki/purpose-ui/overlays';
 import type { ThemeConfigInput } from '@ksojecki/purpose-ui/theme-generator';
 import {

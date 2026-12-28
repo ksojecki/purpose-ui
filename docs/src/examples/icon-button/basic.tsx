@@ -1,5 +1,5 @@
 import { IconButton } from '@ksojecki/purpose-ui/actions';
-import { TbPlus, TbSearch, TbTrash } from '@ksojecki/purpose-ui/icons';
+import { TbPlus, TbSearch, TbTrash } from 'react-icons/tb';
 
 export default function IconButtonBasic() {
   return (

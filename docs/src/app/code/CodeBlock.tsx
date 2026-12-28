@@ -1,6 +1,6 @@
 import { IconButton } from '@ksojecki/purpose-ui/actions';
 import { Toast, ToastRegion } from '@ksojecki/purpose-ui/feedback';
-import { TbCopy } from '@ksojecki/purpose-ui/icons';
+import { TbCopy } from 'react-icons/tb';
 import { useEffect, useState } from 'react';
 
 type CopyState = 'idle' | 'copied' | 'failed';

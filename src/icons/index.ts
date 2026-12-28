@@ -1,4 +1,7 @@
-// Whole Tabler set. `react-icons` stays external and the package is side-effect free for JS,
-// so a consumer's bundler keeps only the icons it imports.
-export * from 'react-icons/tb';
-export type { IconType } from 'react-icons';
+/**
+ * The provider that gives components their icons, and the types of an icon set.
+ *
+ * @module @ksojecki/purpose-ui/icons
+ */
+export * from './IconProvider';
+export type { IconComponent, IconName, IconSet } from '../internal/Icon';

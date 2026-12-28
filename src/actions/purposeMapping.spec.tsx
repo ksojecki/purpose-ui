@@ -5,7 +5,7 @@ import { ACTION_PURPOSES, type ActionPurpose } from '../internal/purpose';
 import { Link } from '../navigation/Link';
 import { Button } from './Button';
 import { IconButton } from './IconButton';
-import { TbPlus } from '../icons';
+import { TbPlus } from 'react-icons/tb';
 
 const TONE_AND_VARIANT_CLASS =
   /^btn-(default|primary|secondary|accent|ghost|neutral|info|success|warning|error|soft|outline)$/;

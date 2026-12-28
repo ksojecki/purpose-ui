@@ -1,4 +1,4 @@
-import { TbHome, TbMap, TbSettings } from '@ksojecki/purpose-ui/icons';
+import { TbHome, TbMap, TbSettings } from 'react-icons/tb';
 import { Dock } from '@ksojecki/purpose-ui/navigation';
 
 export default function DockBasic() {

@@ -1,7 +1,7 @@
 import { Button } from '@ksojecki/purpose-ui/actions';
 import { Table } from '@ksojecki/purpose-ui/data';
 import { Alert, Badge } from '@ksojecki/purpose-ui/feedback';
-import { TbAlertTriangle } from '@ksojecki/purpose-ui/icons';
+import { TbAlertTriangle } from 'react-icons/tb';
 import { ModalWindow, type ModalWindowApi } from '@ksojecki/purpose-ui/overlays';
 import type { ContrastPair } from '@ksojecki/purpose-ui/theme-generator';
 import { Paragraph } from '@ksojecki/purpose-ui/typography';

@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { IconButton, type IconButtonProps } from './IconButton';
-import { TbHome } from '../icons';
+import { TbHome } from 'react-icons/tb';
 
 describe('IconButton default icons', () => {
   it('shows the refresh icon for retry without an icon prop', () => {

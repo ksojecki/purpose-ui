@@ -1,5 +1,5 @@
 import { useState, type Key, type ReactNode } from 'react';
-import { TbChevronRight } from 'react-icons/tb';
+import { Icon } from '../../internal/Icon';
 import { joinClassNames } from '../../internal/classNames';
 
 export interface DataTableLabels {
@@ -178,12 +178,12 @@ function renderToggleSlot<T extends object>({
         onClick={() => onToggle(item.key)}
         type="button"
       >
-        <TbChevronRight
-          aria-hidden="true"
+        <Icon
           className={joinClassNames(
             'size-4 transition-transform motion-reduce:transition-none',
             item.isExpanded ? 'rotate-90' : undefined,
           )}
+          name="chevronRight"
         />
       </button>
     );

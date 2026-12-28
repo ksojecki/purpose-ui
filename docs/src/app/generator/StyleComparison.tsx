@@ -10,7 +10,7 @@ import {
   Select,
   Switch,
 } from '@ksojecki/purpose-ui/forms';
-import { TbPlus, TbSettings } from '@ksojecki/purpose-ui/icons';
+import { TbPlus, TbSettings } from 'react-icons/tb';
 import { Card, Navbar, PageHeader, ScreenOnly, Section } from '@ksojecki/purpose-ui/layout';
 import { Dropdown, Menu, MenuButton, MenuItem } from '@ksojecki/purpose-ui/navigation';
 import { ModalWindow, type ModalWindowApi } from '@ksojecki/purpose-ui/overlays';

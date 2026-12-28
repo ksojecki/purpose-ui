@@ -24,7 +24,7 @@ Documentation with live examples and props for every component: [sojecki.pl/ui](
 - **Light and dark out of the box.** Every palette ships both, and the OS setting picks one unless you force it.
 - **Your own palette in a minute.** The [theme generator](https://sojecki.pl/ui/theme-generator/) builds a palette from a base colour, checks WCAG contrast for every pair the components draw, and exports a config for the `purpose-ui-theme` CLI.
 - **Accessible by default.** Components are tested for keyboard and screen reader use, and motion turns off under `prefers-reduced-motion`.
-- **Small bundles.** Group subpaths and side-effect-free icons mean you ship only what you import.
+- **Small bundles.** Group subpaths and side-effect-free modules mean you ship only what you import.
 - **Agent-friendly.** Skills for Claude Code, Codex and Devin ship in the package, so a coding agent picks the right component and `purpose` too.
 
 <p align="center">
@@ -34,10 +34,10 @@ Documentation with live examples and props for every component: [sojecki.pl/ui](
 ## Install
 
 ```sh
-pnpm add @ksojecki/purpose-ui react react-dom daisyui tailwindcss
+pnpm add @ksojecki/purpose-ui react react-dom daisyui tailwindcss react-icons
 ```
 
-Peer dependencies: `react` and `react-dom` ^19, `daisyui` ^5.6.0, `tailwindcss` ^4. `react-router` ^8 is an optional peer: install it (`pnpm add react-router`) only if your app uses React Router, and import `ReactRouterProvider` from `@ksojecki/purpose-ui/react-router`. Every other subpath builds and runs without it. `recharts` ^3.11.3 is also an optional peer: install it (`pnpm add recharts`) only when you import from `charts`, or the build fails. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
+Peer dependencies: `react` and `react-dom` ^19, `daisyui` ^5.6.0, `tailwindcss` ^4. `react-icons` ^5.7.0 is an optional peer that only `@ksojecki/purpose-ui/tabler-icons` imports: install it for `tablerIcons`, and leave it out if you pass [your own icon set](#icons). `react-router` ^8 is an optional peer: install it (`pnpm add react-router`) only if your app uses React Router, and import `ReactRouterProvider` from `@ksojecki/purpose-ui/react-router`. Every other subpath builds and runs without it. `recharts` ^3.11.3 is also an optional peer: install it (`pnpm add recharts`) only when you import from `charts`, or the build fails. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
 
 ## Set up styles
 
@@ -67,18 +67,22 @@ Import from a group subpath, never from the package root. For example, in `src/A
 ```tsx
 import { Button } from '@ksojecki/purpose-ui/actions';
 import { Alert } from '@ksojecki/purpose-ui/feedback';
+import { IconProvider } from '@ksojecki/purpose-ui/icons';
+import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
 
 export default function App() {
   return (
-    <>
+    <IconProvider icons={tablerIcons}>
       <Alert purpose="success">Saved.</Alert>
       <Button purpose="save" type="submit">
         Save
       </Button>
-    </>
+    </IconProvider>
   );
 }
 ```
+
+Put `IconProvider` at the root of the app, above error boundaries. A component that draws a built-in icon throws without it, and the type check does not report the missing provider.
 
 Choose a `purpose` (`ActionPurpose`, `StatusPurpose`, `BadgePurpose`), not a colour. `tone` and `variant` are escape hatches. Keep colours in theme tokens; do not use hex values or palette classes.
 
@@ -99,7 +103,21 @@ Under the provider, components that take `to` must render inside a router.
 
 ## Icons
 
-`@ksojecki/purpose-ui/icons` re-exports the whole [Tabler icon set](https://react-icons.github.io/react-icons/icons/tb/) from `react-icons/tb` (`TbPlus`, `TbTrash`, `TbBrandGoogle`, and the rest) plus the `IconType` type. `react-icons` is external and the package marks its JavaScript as side-effect free, so a bundler keeps only the icons you import. Import by name; do not use `import * as icons`, which pulls in all of them.
+Components take the icons they draw from `IconProvider`. `tablerIcons` is the Tabler set; it needs `react-icons`. Pass it as is, replace some icons with a spread, or pass a set of your own:
+
+```tsx
+import { IconProvider } from '@ksojecki/purpose-ui/icons';
+import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
+import { TbTrashFilled } from 'react-icons/tb';
+
+const icons = { ...tablerIcons, trash: TbTrashFilled };
+
+<IconProvider icons={icons}>
+  <App />
+</IconProvider>;
+```
+
+The [Icons guide](https://sojecki.pl/ui/icons/) lists the 35 names and what a set of your own must do.
 
 ## Components
 
@@ -112,7 +130,8 @@ Under the provider, components that take `to` must render inside a router.
 - `overlays`: `ModalWindow`, `NativeDialog`, `ConsentBanner`, `ConsentSettings`
 - `data`: `DataTable`, `Table`, `Metric`/`MetricGroup`
 - `charts`: `LineChart`
-- `icons`: the Tabler icon set
+- `icons`: `IconProvider` and the types of an icon set
+- `tabler-icons`: `tablerIcons`
 
 Motion utilities (`animate-fade-in`, `animate-slide-up`, `animate-scale-in`, `animate-pop-in`, `animate-toast-out`) come from `theme.css` and switch off under `prefers-reduced-motion`. Overlays, drawers and toasts animate both in and out.
 

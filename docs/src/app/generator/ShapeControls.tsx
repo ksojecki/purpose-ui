@@ -1,6 +1,6 @@
 import { IconButton } from '@ksojecki/purpose-ui/actions';
 import { SegmentedControl } from '@ksojecki/purpose-ui/forms';
-import { TbSquare, TbSquareRounded, TbCircle } from '@ksojecki/purpose-ui/icons';
+import { TbSquare, TbSquareRounded, TbCircle } from 'react-icons/tb';
 import type { ThemeConfigInput } from '@ksojecki/purpose-ui/theme-generator';
 import type { ReactNode } from 'react';
 

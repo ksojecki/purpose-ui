@@ -1,5 +1,5 @@
 import { Button, useGoBack, usePrint } from '@ksojecki/purpose-ui/actions';
-import { TbPrinter } from '@ksojecki/purpose-ui/icons';
+import { TbPrinter } from 'react-icons/tb';
 
 export default function ActionHooksButtons() {
   const goBack = useGoBack({ onNoHistory: () => window.alert('Nothing to go back to') });

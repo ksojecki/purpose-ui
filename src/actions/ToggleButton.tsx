@@ -19,6 +19,8 @@ export interface ToggleButtonProps extends Omit<IntentActionProps, 'iconOnly' | 
  *
  * @example
  * ```tsx
+ * import { TbEye, TbEyeOff } from 'react-icons/tb';
+ *
  * <ToggleButton
  *   icon={<TbEye />}
  *   label="Show amounts"

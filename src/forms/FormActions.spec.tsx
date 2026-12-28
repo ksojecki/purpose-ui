@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { vi } from 'vitest';
 import { FormActions } from './FormActions';
 

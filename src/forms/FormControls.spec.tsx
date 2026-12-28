@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { Checkbox } from './Checkbox';
 import { Field } from './Field';
 import { FileInput } from './FileInput';

@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
-import { TbExternalLink } from 'react-icons/tb';
+import { Icon } from '../internal/Icon';
 import { joinClassNames } from '../internal/classNames';
 
 export interface ExternalLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'target'> {
@@ -38,10 +38,7 @@ export function ExternalLink({
       target="_blank"
     >
       {children}{' '}
-      <TbExternalLink
-        aria-hidden="true"
-        className="inline-block align-text-bottom rtl:-scale-x-100"
-      />
+      <Icon className="inline-block align-text-bottom rtl:-scale-x-100" name="externalLink" />
       <span className="sr-only">{newTabLabel}</span>
     </a>
   );

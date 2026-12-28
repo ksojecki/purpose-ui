@@ -225,7 +225,7 @@ function entryDocs(
   const subpath = relative(resolve(root, 'dist'), dirname(entry));
   const source = program.getSourceFile(entry);
   const moduleSymbol = source === undefined ? undefined : checker.getSymbolAtLocation(source);
-  if (subpath === 'icons' || moduleSymbol === undefined) {
+  if (moduleSymbol === undefined) {
     return [];
   }
   return checker

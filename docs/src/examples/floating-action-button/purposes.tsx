@@ -1,5 +1,5 @@
 import { FloatingActionButton } from '@ksojecki/purpose-ui/actions';
-import { TbPencil, TbPlus } from '@ksojecki/purpose-ui/icons';
+import { TbPencil, TbPlus } from 'react-icons/tb';
 
 export default function FloatingActionButtonPurposes() {
   return (

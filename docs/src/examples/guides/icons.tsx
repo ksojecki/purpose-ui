@@ -1,27 +1,17 @@
-import { Button } from '@ksojecki/purpose-ui/actions';
-import {
-  TbCalendar,
-  TbDownload,
-  TbPlus,
-  TbSearch,
-  TbSettings,
-  TbTrash,
-} from '@ksojecki/purpose-ui/icons';
+import { IconButton } from '@ksojecki/purpose-ui/actions';
+import { IconProvider } from '@ksojecki/purpose-ui/icons';
+import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
+import { TbTrashFilled } from 'react-icons/tb';
+
+const icons = { ...tablerIcons, trash: TbTrashFilled };
 
 export default function IconsExample() {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap gap-4 text-2xl">
-        <TbPlus aria-hidden="true" />
-        <TbTrash aria-hidden="true" />
-        <TbSearch aria-hidden="true" />
-        <TbCalendar aria-hidden="true" />
-        <TbSettings aria-hidden="true" />
+    <IconProvider icons={icons}>
+      <div className="flex gap-2">
+        <IconButton label="Delete" purpose="delete" />
+        <IconButton label="Edit" purpose="edit" />
       </div>
-      <Button purpose="neutral">
-        <TbDownload aria-hidden="true" />
-        Export
-      </Button>
-    </div>
+    </IconProvider>
   );
 }
