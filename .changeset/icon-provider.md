@@ -17,6 +17,8 @@ import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
 </IconProvider>;
 ```
 
+The month arrows of `Calendar` and `DatePicker` now come from the set too. With `tablerIcons` they are chevrons like those of `Pagination`; `DatePicker` showed filled triangles before.
+
 A component that draws a built-in icon throws without the provider. The type check does not report the missing provider.
 
 The new `@ksojecki/purpose-ui/tabler-icons` subpath exports `tablerIcons`, the icons the components drew before. `react-icons` is now an optional peer that only this subpath imports.

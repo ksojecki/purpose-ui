@@ -8,12 +8,17 @@ Defines how an app supplies the icons that components draw, so that it can use t
 
 ### Requirement: Components draw icons from the app's set
 
-Every icon a component draws by itself SHALL come from the `icons` set of the nearest `IconProvider`. Icons an app passes through props such as `icon` SHALL render unchanged.
+Every icon a component draws by itself SHALL come from the `icons` set of the nearest `IconProvider`. Icons an app passes through props such as `icon` SHALL render unchanged. Shapes that are part of a control, such as the `Rating` stars, are not icons in this sense.
 
 #### Scenario: Own set
 
 - **WHEN** an app passes a set whose `search` icon is its own component and renders `SearchInput`
 - **THEN** the field shows the app's search icon
+
+#### Scenario: Calendar month arrows
+
+- **WHEN** an app renders `Calendar` or `DatePicker` with a set whose `chevronLeft` and `chevronRight` are its own components
+- **THEN** the month buttons show the app's chevrons and keep their names
 
 #### Scenario: Icon passed as a prop
 
@@ -55,7 +60,7 @@ The `tabler-icons` subpath SHALL export `tablerIcons`, a complete set with the i
 #### Scenario: Same look as before
 
 - **WHEN** an app passes `tablerIcons`
-- **THEN** every component shows the same icons as in the previous release
+- **THEN** every component shows the same icons as in the previous release, except the month arrows of `Calendar` and `DatePicker`, which become the chevrons `Pagination` uses
 
 #### Scenario: One icon replaced
 
