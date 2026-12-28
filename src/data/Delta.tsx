@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef } from 'react';
-import { TbArrowDownRight, TbArrowUpRight, TbMinus } from '../icons';
+import { Icon } from '../internal/Icon';
 import { joinClassNames } from '../internal/classNames';
 
 export type DeltaFormat = 'percent' | 'absolute';
@@ -92,12 +92,12 @@ function formatChange(
 
 function DirectionIcon({ direction }: { direction: Direction }) {
   if (direction === 'up') {
-    return <TbArrowUpRight aria-hidden="true" />;
+    return <Icon name="arrowUpRight" />;
   }
   if (direction === 'down') {
-    return <TbArrowDownRight aria-hidden="true" />;
+    return <Icon name="arrowDownRight" />;
   }
-  return <TbMinus aria-hidden="true" />;
+  return <Icon name="minus" />;
 }
 
 /**

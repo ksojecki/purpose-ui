@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Alert } from './Alert';
 import { IconButton } from '../actions/IconButton';
-import { TbX } from '../icons';
+import { Icon } from '../internal/Icon';
 import type { StatusPurpose } from '../internal/purpose';
 import { joinClassNames } from '../internal/classNames';
 
@@ -91,7 +91,7 @@ export const Toast = ({ children, dismissLabel, onDismiss, purpose = 'info' }: T
   >
     <span>{children}</span>
     {onDismiss && dismissLabel !== undefined ? (
-      <IconButton icon={<TbX />} label={dismissLabel} onClick={onDismiss} size="xs" />
+      <IconButton icon={<Icon name="close" />} label={dismissLabel} onClick={onDismiss} size="xs" />
     ) : null}
   </Alert>
 );

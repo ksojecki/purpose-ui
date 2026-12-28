@@ -1,5 +1,5 @@
 import { Button } from '@ksojecki/purpose-ui/actions';
-import { TbFileExport } from '@ksojecki/purpose-ui/icons';
+import { TbFileExport } from 'react-icons/tb';
 
 export default function ButtonIcon() {
   return (

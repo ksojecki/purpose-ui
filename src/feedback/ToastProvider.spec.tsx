@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { useEffect } from 'react';
 import { ToastProvider, useToast, type ToastApi, type ToastProviderProps } from './ToastProvider';
 

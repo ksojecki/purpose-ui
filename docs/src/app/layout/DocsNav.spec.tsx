@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import { render } from '../../renderWithIcons';
 import { MemoryRouter } from 'react-router';
 import { DocsDrawerProvider } from './DocsDrawerContext';
 import { DocsNav } from './DocsNav';

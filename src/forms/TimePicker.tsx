@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { TbClock } from 'react-icons/tb';
+import { Icon } from '../internal/Icon';
 import { Dropdown } from '../navigation/Dropdown';
 import {
   clampMinuteForHour,
@@ -245,7 +245,7 @@ export function TimePicker({
       trigger={
         <span className="flex w-full items-center justify-between gap-2">
           <span className="tabular-nums">{state.triggerText}</span>
-          <TbClock aria-hidden="true" className="size-4 shrink-0 opacity-60" />
+          <Icon className="size-4 shrink-0 opacity-60" name="chevronDown" />
         </span>
       }
       triggerClassName="w-full justify-between"

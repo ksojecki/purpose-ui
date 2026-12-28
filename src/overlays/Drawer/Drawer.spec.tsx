@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { render } from '../../internal/renderWithIcons';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Drawer } from './Drawer';
 

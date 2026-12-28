@@ -1,6 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { IconButton } from '../actions/IconButton';
-import { TbX } from '../icons';
+import { Icon } from '../internal/Icon';
 import { joinClassNames } from '../internal/classNames';
 
 export interface FilterRowProps extends ComponentPropsWithoutRef<'div'> {
@@ -44,7 +44,7 @@ export function FilterRow({
       {onRemove ? (
         <IconButton
           className="shrink-0"
-          icon={<TbX aria-hidden="true" />}
+          icon={<Icon name="close" />}
           label={removeLabel}
           onClick={onRemove}
           size="sm"

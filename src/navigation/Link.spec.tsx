@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
 import { ReactRouterProvider } from '../react-router/ReactRouterProvider';
 import { Button, ButtonSizeProvider } from '../actions/Button';
 import { Link, type LinkProps } from './Link';
-import { TbPlus } from '../icons';
+import { TbPlus } from 'react-icons/tb';
 
 const renderLink = (element: ReactNode) =>
   render(

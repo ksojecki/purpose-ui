@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render } from '../../renderWithIcons';
 import { MemoryRouter } from 'react-router';
 import { findPage } from '../content/manifest';
 import { MdxBody } from './MdxBody';

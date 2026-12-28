@@ -1,5 +1,6 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { useState } from 'react';
+import { render } from '../internal/renderWithIcons';
 import { TimePicker, type TimePickerProps } from './TimePicker';
 
 function ControlledPicker() {

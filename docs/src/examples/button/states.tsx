@@ -1,5 +1,5 @@
 import { Button } from '@ksojecki/purpose-ui/actions';
-import { TbPlus } from '@ksojecki/purpose-ui/icons';
+import { TbPlus } from 'react-icons/tb';
 
 export default function ButtonStates() {
   return (

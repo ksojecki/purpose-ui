@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { TbChevronLeft, TbChevronRight } from 'react-icons/tb';
 import {
   addMonths,
   daysInMonth,
@@ -23,6 +22,7 @@ import {
   weekStartForLocale,
   weekdayHeaders,
 } from '../internal/calendarGrid';
+import { Icon } from '../internal/Icon';
 
 export interface CalendarProps {
   /** Selected day as `YYYY-MM-DD`. Use an empty string for no selection. */
@@ -93,7 +93,7 @@ function MonthHeader({
         onClick={() => onStep(-1)}
         type="button"
       >
-        <TbChevronLeft aria-hidden="true" className="size-4" />
+        <Icon className="rtl:-scale-x-100" name="chevronLeft" />
       </button>
       <h2 aria-live="polite" className="text-sm font-semibold" id={headingId}>
         {title}
@@ -104,7 +104,7 @@ function MonthHeader({
         onClick={() => onStep(1)}
         type="button"
       >
-        <TbChevronRight aria-hidden="true" className="size-4" />
+        <Icon className="rtl:-scale-x-100" name="chevronRight" />
       </button>
     </div>
   );

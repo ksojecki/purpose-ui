@@ -1,7 +1,7 @@
 import { Children, useRef, useState, type ReactNode } from 'react';
 import { IconButton } from '../actions/IconButton';
 import { joinClassNames } from '../internal/classNames';
-import { TbChevronLeft, TbChevronRight } from '../icons';
+import { Icon } from '../internal/Icon';
 
 export interface CarouselProps {
   /** The items, one per slide. Each child is wrapped in a list item. */
@@ -96,7 +96,7 @@ export function Carousel({
     >
       <IconButton
         disabled={currentIndex <= 0}
-        icon={<TbChevronLeft />}
+        icon={<Icon name="chevronLeft" />}
         label={previousLabel}
         onClick={() => scrollToItem(currentIndex - 1)}
         purpose="neutral"
@@ -117,7 +117,7 @@ export function Carousel({
       </ul>
       <IconButton
         disabled={currentIndex >= lastIndex}
-        icon={<TbChevronRight />}
+        icon={<Icon name="chevronRight" />}
         label={nextLabel}
         onClick={() => scrollToItem(currentIndex + 1)}
         purpose="neutral"

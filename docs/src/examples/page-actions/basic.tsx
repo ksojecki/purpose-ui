@@ -1,6 +1,6 @@
 import { Button, usePrint } from '@ksojecki/purpose-ui/actions';
 import { PageActions, PageHeader } from '@ksojecki/purpose-ui/layout';
-import { TbPrinter } from '@ksojecki/purpose-ui/icons';
+import { TbPrinter } from 'react-icons/tb';
 
 export default function PageActionsBasic() {
   const print = usePrint();

@@ -1,6 +1,6 @@
 import { IconButton } from '@ksojecki/purpose-ui/actions';
 import { Combobox, type ComboboxOption } from '@ksojecki/purpose-ui/forms';
-import { TbSearch, TbX } from '@ksojecki/purpose-ui/icons';
+import { TbSearch, TbX } from 'react-icons/tb';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { componentPages, guides } from '../content/manifest';

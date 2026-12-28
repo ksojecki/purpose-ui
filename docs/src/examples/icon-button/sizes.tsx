@@ -1,5 +1,5 @@
 import { IconButton } from '@ksojecki/purpose-ui/actions';
-import { TbSearch } from '@ksojecki/purpose-ui/icons';
+import { TbSearch } from 'react-icons/tb';
 
 export default function IconButtonSizes() {
   return (

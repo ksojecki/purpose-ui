@@ -1,4 +1,4 @@
-import { TbPalette } from '@ksojecki/purpose-ui/icons';
+import { TbPalette } from 'react-icons/tb';
 import {
   Dropdown,
   Link,

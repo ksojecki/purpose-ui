@@ -169,9 +169,6 @@ importers:
       culori:
         specifier: 4.0.2
         version: 4.0.2
-      react-icons:
-        specifier: ^5.7.0
-        version: 5.7.0(react@19.3.1)
     devDependencies:
       '@changesets/cli':
         specifier: 3.2.0
@@ -236,6 +233,9 @@ importers:
       react-hook-form:
         specifier: 7.94.0
         version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
+      react-icons:
+        specifier: 5.7.0
+        version: 5.7.0(react@19.3.1)
       react-router:
         specifier: 8.5.5
         version: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

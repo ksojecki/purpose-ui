@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { IconButton } from '../actions/IconButton';
-import { TbMenu2, TbX } from '../icons';
+import { Icon } from '../internal/Icon';
 import { StyledButton } from '../internal/StyledButton';
 import { HEADING_INK_TEXT, NAV_MARKER_BACKGROUND } from '../internal/layoutInk';
 import { useRouterAdapter, type To } from '../internal/routerAdapter';
@@ -165,7 +165,7 @@ export function SideNav({
           size="sm"
           tone="default"
         >
-          <TbMenu2 aria-hidden="true" />
+          <Icon name="menu" />
           {openLabel}
         </StyledButton>
       )}
@@ -182,7 +182,7 @@ export function SideNav({
               {label}
             </p>
             <form method="dialog">
-              <IconButton icon={<TbX />} label={closeLabel} size="sm" type="submit" />
+              <IconButton icon={<Icon name="close" />} label={closeLabel} size="sm" type="submit" />
             </form>
           </div>
           <nav aria-labelledby={headingId} className="overflow-y-auto px-4 pb-6">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TbCalendar } from 'react-icons/tb';
+import { Icon } from '../internal/Icon';
 import { Dropdown } from '../navigation/Dropdown';
 import { formatIsoMonth, parseIsoDate } from '../internal/isoDate';
 import { Calendar } from './Calendar';
@@ -97,7 +97,7 @@ export function DatePicker({
       trigger={
         <span className="flex w-full items-center justify-between gap-2">
           <span className="tabular-nums">{formatDate(value, locale)}</span>
-          <TbCalendar aria-hidden="true" className="size-4 shrink-0 opacity-60" />
+          <Icon className="size-4 shrink-0 opacity-60" name="chevronDown" />
         </span>
       }
       triggerClassName="w-full justify-between"

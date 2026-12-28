@@ -1,4 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
+import { IconProvider } from '../icons';
+import { render } from '../internal/renderWithIcons';
+import { tablerIcons } from '../tabler-icons';
 import { DatePicker, type DatePickerProps } from './DatePicker';
 
 function renderPicker(overrides: Partial<DatePickerProps> = {}) {
@@ -29,7 +32,6 @@ describe('DatePicker', () => {
 
     expect(screen.getByRole('button', { hidden: true, name: '—' })).toBeTruthy();
   });
-
   it('selects a day from the calendar grid and reports an ISO date', () => {
     const onChange = renderPicker({ value: '2030-02-03' });
 
@@ -83,5 +85,31 @@ describe('DatePicker', () => {
 
     const headers = screen.getAllByRole('columnheader', { hidden: true });
     expect(headers[0]?.textContent).toBe('Sun');
+  });
+
+  it('draws the month arrows from the icon set and keeps button labels', () => {
+    render(
+      <IconProvider
+        icons={{
+          ...tablerIcons,
+          chevronLeft: (props) => <svg {...props} data-testid="custom-left" />,
+          chevronRight: (props) => <svg {...props} data-testid="custom-right" />,
+        }}
+      >
+        <DatePicker
+          id="date"
+          locale="en-GB"
+          nextLabel="Next month"
+          onChange={vi.fn<(value: string) => void>()}
+          previousLabel="Previous month"
+          value=""
+        />
+      </IconProvider>,
+    );
+
+    const previous = screen.getByTestId('custom-left').closest('button');
+    const next = screen.getByTestId('custom-right').closest('button');
+    expect(previous?.getAttribute('aria-label')).toBe('Previous month');
+    expect(next?.getAttribute('aria-label')).toBe('Next month');
   });
 });

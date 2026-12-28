@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { TbMenu2 } from '../icons';
+import { Icon } from '../internal/Icon';
 import { useRouterAdapter } from '../internal/routerAdapter';
 import { Dropdown } from '../navigation/Dropdown';
 import { Menu, MenuButton, MenuItem } from '../navigation/Menu';
@@ -191,7 +191,7 @@ function NavbarBurger({ appearance, children, label }: NavbarBurgerProps) {
         align="end"
         closeOnSelect
         contentClassName="w-52"
-        trigger={<TbMenu2 aria-hidden="true" className="size-5" />}
+        trigger={<Icon className="size-5" name="menu" />}
         triggerClassName={appearance === 'brand' ? 'text-primary-content' : undefined}
         triggerLabel={label}
         triggerSquare

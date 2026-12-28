@@ -1,4 +1,6 @@
+import { IconProvider } from '@ksojecki/purpose-ui/icons';
 import { ReactRouterProvider } from '@ksojecki/purpose-ui/react-router';
+import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
 import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router';
@@ -15,11 +17,13 @@ export const paths = docsPages.map((page) => page.path);
 export function render(path: string): string {
   return renderToString(
     <StrictMode>
-      <ReactRouterProvider>
-        <StaticRouter basename={basename} location={`${basename === '/' ? '' : basename}${path}`}>
-          <AppRoutes />
-        </StaticRouter>
-      </ReactRouterProvider>
+      <IconProvider icons={tablerIcons}>
+        <ReactRouterProvider>
+          <StaticRouter basename={basename} location={`${basename === '/' ? '' : basename}${path}`}>
+            <AppRoutes />
+          </StaticRouter>
+        </ReactRouterProvider>
+      </IconProvider>
     </StrictMode>,
   );
 }

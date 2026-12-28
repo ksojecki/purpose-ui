@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { ToggleButton } from '../actions/ToggleButton';
-import { TbEye, TbEyeOff } from '../icons';
+import { Icon } from '../internal/Icon';
 import { joinClassNames } from '../internal/classNames';
 import { Field, FieldMessages, fieldDescribedBy, type ControlSize } from './Field';
 import type { InputProps } from './Input';
@@ -107,11 +107,11 @@ export function PasswordInput({
         type={visible ? 'text' : 'password'}
       />
       <ToggleButton
-        icon={<TbEye />}
+        icon={<Icon name="eye" />}
         label={showLabel}
         onPressedChange={toggle}
         pressed={visible}
-        pressedIcon={<TbEyeOff />}
+        pressedIcon={<Icon name="eyeOff" />}
         size="xs"
         type="button"
       />

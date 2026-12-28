@@ -36,6 +36,8 @@ const ACTIVE_ITEM_CLASS_NAME = 'dock-active text-primary';
  *
  * @example
  * ```tsx
+ * import { TbHome, TbMap } from 'react-icons/tb';
+ *
  * <Dock
  *   items={[
  *     { icon: <TbHome />, label: 'Home', to: '/', end: true },

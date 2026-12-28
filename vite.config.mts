@@ -35,6 +35,7 @@ export default defineConfig(() => ({
           'navigation',
           'overlays',
           'react-router',
+          'tabler-icons',
           'typography',
           'theme-generator',
           'theming',
@@ -49,6 +50,12 @@ export default defineConfig(() => ({
       formats: ['es' as const],
     },
     rolldownOptions: {
+      output: {
+        // One output file per source module, so a consumer's bundler drops the modules it does not
+        // import. Without it, shared chunks pull in all of react-icons and culori.
+        preserveModules: true,
+        preserveModulesRoot: 'src',
+      },
       // External packages that should not be bundled into your library.
       external: [
         'react',

@@ -1,6 +1,6 @@
 import { IconButton } from '@ksojecki/purpose-ui/actions';
 import { Tooltip } from '@ksojecki/purpose-ui/feedback';
-import { TbInfoCircle } from '@ksojecki/purpose-ui/icons';
+import { TbInfoCircle } from 'react-icons/tb';
 
 export default function TooltipBasic() {
   return (

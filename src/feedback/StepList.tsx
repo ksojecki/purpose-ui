@@ -1,5 +1,5 @@
 import type { Key, ReactNode } from 'react';
-import { TbCircleCheck, TbCircleDashed, TbAlertCircle } from 'react-icons/tb';
+import { Icon } from '../internal/Icon';
 import { joinClassNames } from '../internal/classNames';
 import { Spinner } from './Spinner';
 
@@ -54,23 +54,15 @@ function StatusIcon({ status }: { status: StepStatus }) {
       );
     case 'done':
       return (
-        <TbCircleCheck
-          aria-hidden="true"
-          className={joinClassNames(ICON_CLASS_NAME, 'text-success')}
-        />
+        <Icon className={joinClassNames(ICON_CLASS_NAME, 'text-success')} name="checkCircle" />
       );
     case 'failed':
-      return (
-        <TbAlertCircle
-          aria-hidden="true"
-          className={joinClassNames(ICON_CLASS_NAME, 'text-error')}
-        />
-      );
+      return <Icon className={joinClassNames(ICON_CLASS_NAME, 'text-error')} name="alertCircle" />;
     default:
       return (
-        <TbCircleDashed
-          aria-hidden="true"
+        <Icon
           className={joinClassNames(ICON_CLASS_NAME, 'text-base-content/40')}
+          name="dashedCircle"
         />
       );
   }

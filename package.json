@@ -1,6 +1,6 @@
 {
   "name": "@ksojecki/purpose-ui",
-  "version": "0.30.0",
+  "version": "0.30.1",
   "description": "React UI components and daisyUI themes with semantic purpose props.",
   "keywords": [
     "components",
@@ -107,6 +107,11 @@
       "import": "./dist/theme-generator/index.js",
       "default": "./dist/theme-generator/index.js"
     },
+    "./tabler-icons": {
+      "types": "./dist/tabler-icons/index.d.ts",
+      "import": "./dist/tabler-icons/index.js",
+      "default": "./dist/tabler-icons/index.js"
+    },
     "./theming": {
       "types": "./dist/theming/index.d.ts",
       "import": "./dist/theming/index.js",
@@ -119,6 +124,7 @@
   "scripts": {
     "build": "vite build && tsc -p tsconfig.lib.json && node scripts/buildCatalog.mjs",
     "test:bins": "node scripts/packedBinsSmoke.mjs",
+    "test:tree-shaking": "node scripts/treeShaking.mjs",
     "test:geometry": "node scripts/controlGeometry.mjs",
     "changeset": "changeset",
     "format": "oxfmt --write",
@@ -134,8 +140,7 @@
     "docs:typecheck": "pnpm --filter @ksojecki/purpose-ui-docs typecheck"
   },
   "dependencies": {
-    "culori": "4.0.2",
-    "react-icons": "^5.7.0"
+    "culori": "4.0.2"
   },
   "devDependencies": {
     "@changesets/cli": "3.2.0",
@@ -159,6 +164,7 @@
     "react-docgen": "8.0.5",
     "react-dom": "19.3.1",
     "react-hook-form": "7.94.0",
+    "react-icons": "5.7.0",
     "react-router": "8.5.5",
     "recharts": "3.11.3",
     "tailwindcss": "4.3.5",
@@ -171,11 +177,15 @@
     "daisyui": "^5.6.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-icons": "^5.7.0",
     "react-router": "^8.4.0",
     "recharts": "^3.11.3",
     "tailwindcss": "^4.0.0"
   },
   "peerDependenciesMeta": {
+    "react-icons": {
+      "optional": true
+    },
     "react-router": {
       "optional": true
     },

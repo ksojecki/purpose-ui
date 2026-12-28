@@ -41,6 +41,8 @@ const PLACEMENT_CLASSES: Record<FloatingActionButtonPlacement, string> = {
  *
  * @example
  * ```tsx
+ * import { TbPlus } from 'react-icons/tb';
+ *
  * <FloatingActionButton icon={<TbPlus />} label="New message" onClick={compose} />
  * ```
  *

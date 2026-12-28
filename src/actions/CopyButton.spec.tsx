@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { CopyButton, type CopyResult } from './CopyButton';
 
 function mockClipboard(writeText: ((text: string) => Promise<void>) | undefined) {

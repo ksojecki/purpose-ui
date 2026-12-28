@@ -1,4 +1,5 @@
-import { act, createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { act, createEvent, fireEvent, screen } from '@testing-library/react';
+import { render } from '../../internal/renderWithIcons';
 import type { ChangeEvent } from 'react';
 import { FileInput } from './FileInput';
 

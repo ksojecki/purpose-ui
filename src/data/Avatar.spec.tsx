@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { render } from '../internal/renderWithIcons';
 import { Avatar, type AvatarSize } from './Avatar';
 
 const name = 'Kamil Sojecki';
