@@ -1,15 +1,14 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { TbClock } from 'react-icons/tb';
 import { Dropdown } from '../navigation/Dropdown';
+import {
+  clampMinuteForHour,
+  deriveTimeState,
+  formatTime,
+  type TimeCellOption,
+} from '../internal/timeOptions';
 
-const HOURS_PER_DAY = 24;
-const MINUTES_PER_HOUR = 60;
-const GRID_COLUMNS = 6;
-
-interface TimeParts {
-  hour: number;
-  minute: number;
-}
+const PAGE_STEP = 5;
 
 export interface TimePickerProps {
   id: string;
@@ -42,70 +41,11 @@ export interface TimePickerProps {
   onChange: (value: string) => void;
 }
 
-function parseTime(value: string): TimeParts | undefined {
-  const match = /^(\d{2}):(\d{2})$/.exec(value);
-  if (!match) {
-    return undefined;
-  }
-  const hour = Number(match[1]);
-  const minute = Number(match[2]);
-  if (hour < 0 || hour >= HOURS_PER_DAY || minute < 0 || minute >= MINUTES_PER_HOUR) {
-    return undefined;
-  }
-  return { hour, minute };
-}
-
-function formatTime(hour: number, minute: number): string {
-  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-}
-
-function toTotalMinutes(hour: number, minute: number): number {
-  return hour * MINUTES_PER_HOUR + minute;
-}
-
-function buildMinuteOptions(step: number): number[] {
-  const safeStep = Number.isInteger(step) && step >= 1 && step <= MINUTES_PER_HOUR ? step : 5;
-  return Array.from(
-    { length: Math.ceil(MINUTES_PER_HOUR / safeStep) },
-    (_, index) => index * safeStep,
-  );
-}
-
-function isWithinRange(hour: number, minute: number, minTotal: number, maxTotal: number): boolean {
-  const total = toTotalMinutes(hour, minute);
-  return total >= minTotal && total <= maxTotal;
-}
-
-function clampMinuteForHour(
-  hour: number,
-  preferredMinute: number,
-  minuteOptions: number[],
-  minTotal: number,
-  maxTotal: number,
-): number {
-  const allowed = minuteOptions.filter((minute) => isWithinRange(hour, minute, minTotal, maxTotal));
-  if (allowed.length === 0) {
-    return Math.min(MINUTES_PER_HOUR - 1, Math.max(0, minTotal - hour * MINUTES_PER_HOUR));
-  }
-  if (allowed.includes(preferredMinute)) {
-    return preferredMinute;
-  }
-  return allowed.reduce((closest, candidate) =>
-    Math.abs(candidate - preferredMinute) < Math.abs(closest - preferredMinute)
-      ? candidate
-      : closest,
-  );
-}
-
-interface TimeCellOption {
-  value: number;
-  disabled: boolean;
-}
-
-interface TimeGridProps {
+interface TimeColumnProps {
   label: string;
   options: TimeCellOption[];
   selectedValue: number | undefined;
+  open: boolean;
   onSelect: (value: number) => void;
 }
 
@@ -118,6 +58,39 @@ function nextEnabledIndex(options: TimeCellOption[], startIndex: number, step: n
     candidate += step;
   }
   return -1;
+}
+
+function stepEnabledIndex(options: TimeCellOption[], startIndex: number, delta: number): number {
+  const target = Math.min(options.length - 1, Math.max(0, startIndex + delta));
+  if (!options[target]?.disabled) {
+    return target;
+  }
+  const direction = delta > 0 ? 1 : -1;
+  const beyond = nextEnabledIndex(options, target, direction);
+  return beyond >= 0 ? beyond : nextEnabledIndex(options, target, -direction);
+}
+
+function resolveColumnKeyTarget(
+  key: string,
+  options: TimeCellOption[],
+  index: number,
+): number | null {
+  switch (key) {
+    case 'ArrowDown':
+      return nextEnabledIndex(options, index, 1);
+    case 'ArrowUp':
+      return nextEnabledIndex(options, index, -1);
+    case 'PageDown':
+      return stepEnabledIndex(options, index, PAGE_STEP);
+    case 'PageUp':
+      return stepEnabledIndex(options, index, -PAGE_STEP);
+    case 'Home':
+      return options.findIndex((option) => !option.disabled);
+    case 'End':
+      return nextEnabledIndex(options, options.length, -1);
+    default:
+      return null;
+  }
 }
 
 function resolveTabStop(
@@ -138,61 +111,52 @@ function resolveTabStop(
   return options.find((option) => !option.disabled)?.value;
 }
 
-function TimeGrid({ label, options, selectedValue, onSelect }: TimeGridProps) {
-  const gridRef = useRef<HTMLDivElement>(null);
+function TimeColumn({ label, options, selectedValue, open, onSelect }: TimeColumnProps) {
+  const listRef = useRef<HTMLDivElement>(null);
   const [focusedValue, setFocusedValue] = useState<number | undefined>(undefined);
   const tabStop = resolveTabStop(options, focusedValue, selectedValue);
 
-  const focusOption = (targetIndex: number) => {
+  useEffect(() => {
+    if (!open || selectedValue === undefined) {
+      return;
+    }
+    const list = listRef.current;
+    const button = list?.querySelector<HTMLButtonElement>(`[data-time-value="${selectedValue}"]`);
+    if (!list || !button) {
+      return;
+    }
+    list.scrollTop = Math.max(
+      0,
+      button.offsetTop - list.clientHeight / 2 + button.offsetHeight / 2,
+    );
+  }, [open, selectedValue]);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const targetIndex = resolveColumnKeyTarget(event.key, options, index);
+    if (targetIndex === null) {
+      return;
+    }
+    event.preventDefault();
     const targetOption = options[targetIndex];
     if (!targetOption) {
       return;
     }
-    const button = gridRef.current?.querySelector<HTMLButtonElement>(
-      `[data-time-value="${targetOption.value}"]`,
-    );
-    button?.focus();
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    let targetIndex = -1;
-    switch (event.key) {
-      case 'ArrowRight':
-        targetIndex = nextEnabledIndex(options, index, 1);
-        break;
-      case 'ArrowLeft':
-        targetIndex = nextEnabledIndex(options, index, -1);
-        break;
-      case 'ArrowDown':
-        targetIndex = nextEnabledIndex(options, index, GRID_COLUMNS);
-        break;
-      case 'ArrowUp':
-        targetIndex = nextEnabledIndex(options, index, -GRID_COLUMNS);
-        break;
-      case 'Home':
-        targetIndex = options.findIndex((option) => !option.disabled);
-        break;
-      case 'End':
-        targetIndex = nextEnabledIndex(options, options.length, -1);
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    if (targetIndex >= 0) {
-      focusOption(targetIndex);
-    }
+    listRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-time-value="${targetOption.value}"]`)
+      ?.focus();
   };
 
   return (
     <fieldset aria-label={label} className="m-0 border-0 p-0">
-      <legend className="mb-1.5 text-xs font-medium text-base-content/70">{label}</legend>
-      <div className="grid grid-cols-6 gap-1" ref={gridRef}>
+      <legend className="mb-1.5 w-full text-center text-xs font-medium text-base-content/70">
+        {label}
+      </legend>
+      <div className="flex max-h-56 flex-col gap-0.5 overflow-y-auto px-0.5 py-0.5" ref={listRef}>
         {options.map((option, index) => {
           const selected = option.value === selectedValue;
           const className = selected
-            ? 'btn btn-sm btn-square purpose-picker-selected size-9 tabular-nums'
-            : 'btn btn-sm btn-square btn-ghost size-9 tabular-nums';
+            ? 'btn btn-sm w-14 justify-center purpose-picker-selected tabular-nums'
+            : 'btn btn-sm w-14 justify-center btn-ghost tabular-nums';
           return (
             <button
               aria-pressed={selected}
@@ -215,51 +179,8 @@ function TimeGrid({ label, options, selectedValue, onSelect }: TimeGridProps) {
   );
 }
 
-function deriveTimeState(
-  value: string,
-  min: string,
-  max: string,
-  minuteStep: number,
-  pickedHour: number | null,
-) {
-  const parsedValue = parseTime(value);
-  const parsedMin = parseTime(min) ?? { hour: 0, minute: 0 };
-  const parsedMax = parseTime(max) ?? { hour: 23, minute: 59 };
-  const minTotal = toTotalMinutes(parsedMin.hour, parsedMin.minute);
-  const maxTotal = toTotalMinutes(parsedMax.hour, parsedMax.minute);
-  const minuteOptions = buildMinuteOptions(minuteStep);
-
-  const hourChoices: TimeCellOption[] = Array.from({ length: HOURS_PER_DAY }, (_, hour) => ({
-    value: hour,
-    disabled: !minuteOptions.some((minute) => isWithinRange(hour, minute, minTotal, maxTotal)),
-  }));
-
-  const firstEnabledHour = hourChoices.find((choice) => !choice.disabled)?.value ?? 0;
-  const selectedHour = pickedHour ?? parsedValue?.hour;
-  const activeHour = selectedHour ?? firstEnabledHour;
-
-  const minuteChoices: TimeCellOption[] = minuteOptions.map((minute) => ({
-    value: minute,
-    disabled: !isWithinRange(activeHour, minute, minTotal, maxTotal),
-  }));
-
-  const triggerText = parsedValue ? formatTime(parsedValue.hour, parsedValue.minute) : '—';
-
-  return {
-    parsedValue,
-    minTotal,
-    maxTotal,
-    minuteOptions,
-    hourChoices,
-    minuteChoices,
-    selectedHour,
-    activeHour,
-    triggerText,
-  };
-}
-
 /**
- * Time field that opens a 24-hour and minute grid in a native popover. `value`, `min` and `max` use `HH:MM`; `min` defaults to `00:00` and `max` defaults to `23:59`.
+ * Time field that opens side-by-side scrollable hour and minute columns in a native popover. `value`, `min` and `max` use `HH:MM`; `min` defaults to `00:00` and `max` defaults to `23:59`.
  *
  * @example
  * ```tsx
@@ -332,17 +253,19 @@ export function TimePicker({
       triggerLabel={state.parsedValue ? `${label}, ${state.triggerText}` : label}
       triggerSize="sm"
     >
-      <div className="flex max-h-[min(70dvh,32rem)] flex-col gap-3 overflow-y-auto p-1">
-        <TimeGrid
+      <div className="flex gap-2 p-0.5">
+        <TimeColumn
           label={selectHourLabel}
           onSelect={handleSelectHour}
+          open={open}
           options={state.hourChoices}
           selectedValue={state.selectedHour}
         />
-        <div aria-hidden="true" className="border-t border-(--hairline)" />
-        <TimeGrid
+        <div aria-hidden="true" className="border-l border-(--hairline)" />
+        <TimeColumn
           label={selectMinuteLabel}
           onSelect={handleSelectMinute}
+          open={open}
           options={state.minuteChoices}
           selectedValue={state.parsedValue?.minute}
         />

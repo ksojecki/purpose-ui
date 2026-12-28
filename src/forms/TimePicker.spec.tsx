@@ -90,7 +90,7 @@ describe('TimePicker', () => {
     expect(minuteButton('15').hasAttribute('disabled')).toBe(false);
   });
 
-  it('supports arrow, Home and End keyboard navigation with roving tabindex', () => {
+  it('supports arrow, PageUp/PageDown, Home and End keyboard navigation with roving tabindex', () => {
     renderPicker({ value: '08:15' });
     const panel = screen
       .getByRole('group', { hidden: true, name: 'Select hour' })
@@ -103,16 +103,19 @@ describe('TimePicker', () => {
     expect(hourButton('09').getAttribute('tabindex')).toBe('-1');
 
     act(() => start.focus());
-    fireEvent.keyDown(start, { key: 'ArrowRight' });
+    fireEvent.keyDown(start, { key: 'ArrowDown' });
     expect(document.activeElement).toBe(hourButton('09'));
 
-    fireEvent.keyDown(hourButton('09'), { key: 'ArrowDown' });
-    expect(document.activeElement).toBe(hourButton('15'));
+    fireEvent.keyDown(hourButton('09'), { key: 'PageDown' });
+    expect(document.activeElement).toBe(hourButton('14'));
 
-    fireEvent.keyDown(hourButton('15'), { key: 'ArrowUp' });
-    expect(document.activeElement).toBe(hourButton('09'));
+    fireEvent.keyDown(hourButton('14'), { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(hourButton('13'));
 
-    fireEvent.keyDown(hourButton('09'), { key: 'Home' });
+    fireEvent.keyDown(hourButton('13'), { key: 'PageUp' });
+    expect(document.activeElement).toBe(hourButton('08'));
+
+    fireEvent.keyDown(hourButton('08'), { key: 'Home' });
     expect(document.activeElement).toBe(hourButton('00'));
 
     fireEvent.keyDown(hourButton('00'), { key: 'End' });
