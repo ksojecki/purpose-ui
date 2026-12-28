@@ -68,6 +68,16 @@ describe('DatePicker', () => {
     ).toBe(true);
   });
 
+  it('treats empty min and max strings as unset', () => {
+    renderPicker({ max: '', min: '', value: '2030-02-15' });
+
+    expect(
+      screen
+        .getByRole('button', { hidden: true, name: /, 15 February 2030$/ })
+        .hasAttribute('disabled'),
+    ).toBe(false);
+  });
+
   it('uses the locale first day of the week by default', () => {
     renderPicker({ locale: 'en-US', value: '2030-02-03' });
 

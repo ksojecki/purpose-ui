@@ -119,12 +119,12 @@ export function buildWeeks(
   );
 }
 
-/** True when an ISO date falls before `min` or after `max`. ISO strings compare in date order. */
+/** True when an ISO date falls before `min` or after `max`. Empty limits are ignored. */
 export function isOutsideRange(iso: string, min?: string, max?: string): boolean {
-  if (min !== undefined && iso < min) {
+  if (min !== undefined && min !== '' && iso < min) {
     return true;
   }
-  return max !== undefined && iso > max;
+  return max !== undefined && max !== '' && iso > max;
 }
 
 /** First day of the month, as `YYYY-MM-DD`, that lies inside `min` and `max`. Undefined when the whole month is outside them. */
