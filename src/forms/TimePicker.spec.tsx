@@ -126,6 +126,14 @@ describe('TimePicker', () => {
     expect(onChange).toHaveBeenLastCalledWith('09:05');
   });
 
+  it('supports minuteStep up to 60 minutes', () => {
+    renderPicker({ minuteStep: 60, value: '08:00' });
+    const group = screen.getByRole('group', { hidden: true, name: 'Select minute' });
+
+    expect(within(group).getAllByRole('button', { hidden: true })).toHaveLength(1);
+    expect(minuteButton('00')).toBeTruthy();
+  });
+
   it('shows a dash when value is empty', () => {
     renderPicker({ value: '' });
 

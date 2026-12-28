@@ -64,7 +64,7 @@ function toTotalMinutes(hour: number, minute: number): number {
 }
 
 function buildMinuteOptions(step: number): number[] {
-  const safeStep = Number.isInteger(step) && step >= 1 && step <= 30 ? step : 5;
+  const safeStep = Number.isInteger(step) && step >= 1 && step <= MINUTES_PER_HOUR ? step : 5;
   return Array.from(
     { length: Math.ceil(MINUTES_PER_HOUR / safeStep) },
     (_, index) => index * safeStep,
