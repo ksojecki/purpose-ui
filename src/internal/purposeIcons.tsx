@@ -14,7 +14,7 @@ import {
   TbRefresh,
   TbTrash,
   TbX,
-} from '../icons';
+} from 'react-icons/tb';
 import type { ActionPurpose, StatusPurpose } from './purpose';
 
 interface PurposeIcon {

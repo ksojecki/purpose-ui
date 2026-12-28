@@ -1,6 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { IconButton } from '../actions/IconButton';
-import { TbX } from '../icons';
+import { TbX } from 'react-icons/tb';
 import { joinClassNames } from '../internal/classNames';
 
 export interface FilterRowProps extends ComponentPropsWithoutRef<'div'> {

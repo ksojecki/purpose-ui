@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
-import { TbExternalLink } from '../icons';
+import { TbExternalLink } from 'react-icons/tb';
 import { joinClassNames } from '../internal/classNames';
 
 export interface ExternalLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'target'> {

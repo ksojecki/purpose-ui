@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { TbMenu2 } from '../icons';
+import { TbMenu2 } from 'react-icons/tb';
 import { useRouterAdapter } from '../internal/routerAdapter';
 import { Dropdown } from '../navigation/Dropdown';
 import { Menu, MenuButton, MenuItem } from '../navigation/Menu';

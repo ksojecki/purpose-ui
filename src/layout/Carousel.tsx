@@ -1,7 +1,7 @@
 import { Children, useRef, useState, type ReactNode } from 'react';
 import { IconButton } from '../actions/IconButton';
 import { joinClassNames } from '../internal/classNames';
-import { TbChevronLeft, TbChevronRight } from '../icons';
+import { TbChevronLeft, TbChevronRight } from 'react-icons/tb';
 
 export interface CarouselProps {
   /** The items, one per slide. Each child is wrapped in a list item. */

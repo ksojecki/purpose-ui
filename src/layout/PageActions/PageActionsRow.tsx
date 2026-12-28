@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { TbDots } from '../../icons';
+import { TbDots } from 'react-icons/tb';
 import { Dropdown } from '../../navigation/Dropdown';
 import { joinClassNames } from '../../internal/classNames';
 

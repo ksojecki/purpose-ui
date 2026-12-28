@@ -1,5 +1,5 @@
 import { buttonClassName, useButtonSize, type ButtonProps } from './Button';
-import { TbDownload } from '../icons';
+import { TbDownload } from 'react-icons/tb';
 import { IntentButton } from '../internal/IntentButton';
 import { useDownload, type DownloadResult } from './useDownload';
 

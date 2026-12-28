@@ -3,7 +3,7 @@ import type { To } from '../../internal/routerAdapter';
 import { Button } from '../../actions/Button';
 import { IconButton } from '../../actions/IconButton';
 import { Switch } from '../../forms/Switch';
-import { TbX } from '../../icons';
+import { TbX } from 'react-icons/tb';
 import { Link } from '../../navigation/Link';
 import { StyledButton } from '../../internal/StyledButton';
 import { Paragraph } from '../../typography/Paragraph';

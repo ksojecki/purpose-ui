@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react';
 import { Button, type ButtonEmphasis } from './Button';
 import { IconButton, type IconButtonSize } from './IconButton';
-import { TbChevronDown } from '../icons';
+import { TbChevronDown } from 'react-icons/tb';
 import type { ActionPurpose } from '../internal/purpose';
 import { joinClassNames } from '../internal/classNames';
 
