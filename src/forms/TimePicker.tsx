@@ -83,16 +83,18 @@ function clampMinuteForHour(
   minTotal: number,
   maxTotal: number,
 ): number {
-  if (isWithinRange(hour, preferredMinute, minTotal, maxTotal)) {
-    return preferredMinute;
-  }
   const allowed = minuteOptions.filter((minute) => isWithinRange(hour, minute, minTotal, maxTotal));
   if (allowed.length === 0) {
     return Math.min(MINUTES_PER_HOUR - 1, Math.max(0, minTotal - hour * MINUTES_PER_HOUR));
   }
-  return toTotalMinutes(hour, preferredMinute) < minTotal
-    ? (allowed[0] ?? 0)
-    : (allowed[allowed.length - 1] ?? 0);
+  if (allowed.includes(preferredMinute)) {
+    return preferredMinute;
+  }
+  return allowed.reduce((closest, candidate) =>
+    Math.abs(candidate - preferredMinute) < Math.abs(closest - preferredMinute)
+      ? candidate
+      : closest,
+  );
 }
 
 interface TimeCellOption {

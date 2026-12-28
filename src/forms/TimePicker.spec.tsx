@@ -119,6 +119,13 @@ describe('TimePicker', () => {
     expect(document.activeElement).toBe(hourButton('23'));
   });
 
+  it('snaps unlisted minutes to the nearest grid option when changing hours', () => {
+    const onChange = renderPicker({ minuteStep: 5, value: '08:03' });
+
+    fireEvent.click(hourButton('09'));
+    expect(onChange).toHaveBeenLastCalledWith('09:05');
+  });
+
   it('shows a dash when value is empty', () => {
     renderPicker({ value: '' });
 
