@@ -5,9 +5,11 @@ export default function TimePickerBasic() {
   const [time, setTime] = useState('08:30');
 
   return (
-    <div className="max-w-xs">
+    <div className="flex max-w-xs flex-col gap-2">
+      <label className="text-sm font-semibold" htmlFor="docs-time">
+        Departure
+      </label>
       <TimePicker
-        changeHourLabel="Change hour"
         id="docs-time"
         label="Departure"
         onChange={setTime}

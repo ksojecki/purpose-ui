@@ -61,7 +61,6 @@ export default defineConfig(() => ({
         'react',
         'react-dom',
         'react/jsx-runtime',
-        'cally',
         'culori',
         /^node:/,
         /^react-icons(\/|$)/,

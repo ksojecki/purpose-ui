@@ -6,7 +6,7 @@ subgroup: Pickers
 components: [TimePicker]
 ---
 
-The picker first asks for the hour, then the minute. All visible labels are props, so the app can translate them.
+`TimePicker` opens a native popover with two side-by-side scrollable columns for hours and minutes, centering the selected values when opened. Selecting an hour updates the time and keeps the popover open; selecting a minute commits and closes it. `min` and `max` disable out-of-range values, and `minuteStep` sets the interval between minute choices (default 5). Up/Down arrows, PageUp/PageDown, Home and End move focus within each column. All visible labels are props, so the app can translate them.
 
 ## Usage
 

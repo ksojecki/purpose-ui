@@ -25,7 +25,7 @@ export * from './FilterGroup';
 export * from './FilterBar';
 export * from './FilterRow';
 export * from './FormActions';
-export { DatePicker } from './DatePicker';
+export * from './DatePicker';
 export * from './TimePicker';
 export * from './SwatchPicker';
 export * from './Calendar';
