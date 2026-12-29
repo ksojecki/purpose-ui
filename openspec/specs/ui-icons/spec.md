@@ -32,16 +32,16 @@ Every icon a component draws by itself SHALL come from the `icons` set of the ne
 
 ### Requirement: A missing provider is an error
 
-A component that has to draw an icon from the set SHALL throw when no `IconProvider` is above it. The message SHALL name `IconProvider` and the `tabler-icons` subpath. A component that draws no such icon SHALL render without a provider.
+A component that has to draw an icon from the set SHALL throw when neither `PurposeUIProvider` nor `IconProvider` is above it. The message SHALL name `PurposeUIProvider` and the `tabler-icons` subpath. A component that draws no such icon SHALL render without a provider.
 
 #### Scenario: Built-in icon without a provider
 
-- **WHEN** an app renders `SearchInput` without an `IconProvider`
-- **THEN** rendering throws an error that names `IconProvider` and `@ksojecki/purpose-ui/tabler-icons`
+- **WHEN** an app renders `SearchInput` without a provider
+- **THEN** rendering throws an error that names `PurposeUIProvider` and `@ksojecki/purpose-ui/tabler-icons`
 
 #### Scenario: No built-in icon
 
-- **WHEN** an app renders `<Button>Save</Button>` without an `IconProvider`
+- **WHEN** an app renders `<Button>Save</Button>` without a provider
 - **THEN** the button renders
 
 ### Requirement: An icon set is complete
