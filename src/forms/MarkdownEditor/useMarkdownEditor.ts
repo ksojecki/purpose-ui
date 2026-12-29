@@ -99,6 +99,7 @@ export function useMarkdownEditor({
     const shortcutAction = isEditingBlocked ? null : resolveShortcutAction(event);
     if (shortcutAction !== null) {
       event.preventDefault();
+      event.stopPropagation();
       runFormatAction(shortcutAction);
     }
   };
