@@ -788,6 +788,20 @@ body {
   background-color: color-mix(in oklab, var(--color-base-content) 3%, transparent);
 }
 
+.table.table-pin-rows :where(thead th) {
+  background-color: var(--color-base-100);
+  box-shadow: inset 0 -1px 0 var(--hairline);
+}
+
+.table :where(tbody tr.data-table-spacer) {
+  border-color: transparent;
+  background-color: transparent;
+}
+
+.table :where(tbody tr.data-table-spacer):hover {
+  background-color: transparent;
+}
+
 /* Dialogs: larger corners, the overlay highlight and a deep, soft shadow. */
 .modal-box {
   border-radius: 1rem;

@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef } from 'react';
-import { joinClassNames } from '../internal/classNames';
+import { TableShell } from './tableShell';
 
 export type TableSize = 'xs' | 'sm' | 'md' | 'lg';
 
@@ -17,14 +17,6 @@ export interface TableProps extends ComponentPropsWithRef<'table'> {
   /** Accessible name for the scrolling wrapper. Without it the wrapper is not a focusable region. */
   label?: string;
 }
-
-// Literal class names so Tailwind's scanner picks them up.
-const TABLE_SIZE_CLASS_NAMES: Record<TableSize, string> = {
-  xs: 'table-xs',
-  sm: 'table-sm',
-  md: '',
-  lg: 'table-lg',
-};
 
 /**
  * Shared data table. The wrapper scrolls horizontally on narrow screens.
@@ -49,38 +41,6 @@ const TABLE_SIZE_CLASS_NAMES: Record<TableSize, string> = {
  *
  * @intent table, tabular data
  */
-export function Table({
-  tableSize = 'sm',
-  zebra = false,
-  wrapperClassName,
-  className,
-  children,
-  label,
-  ...props
-}: TableProps) {
-  return (
-    <div
-      aria-label={label}
-      className={joinClassNames(
-        'overflow-x-auto',
-        tableSize === 'xs' ? 'py-1.5 -my-1.5' : undefined,
-        wrapperClassName,
-      )}
-      role={label ? 'region' : undefined}
-      tabIndex={label ? 0 : undefined}
-    >
-      <table
-        {...props}
-        className={joinClassNames(
-          'table',
-          TABLE_SIZE_CLASS_NAMES[tableSize],
-          zebra ? 'table-zebra' : undefined,
-          'w-full',
-          className,
-        )}
-      >
-        {children}
-      </table>
-    </div>
-  );
+export function Table({ tableSize = 'sm', zebra = false, ...props }: TableProps) {
+  return <TableShell {...props} tableSize={tableSize} zebra={zebra} />;
 }

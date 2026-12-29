@@ -103,7 +103,7 @@ Each line starts with the components it describes.
 
 ### data
 
-- `DataTable`: tables from objects (`rows`, optional `columns` with `kind: 'number'`, `format`, `render`; `sortable` columns with controlled `sort`/`onSortChange`, rows ordered by the caller; `getSubRows` for expandable tree rows with `defaultExpanded` or controlled `expanded`/`onExpandedChange`, `labels`, and `hideHeader`). Prefer it over writing `thead`/`tr`/`td`.
+- `DataTable`: tables from objects (`rows`, optional `columns` with `kind: 'number'`, `format`, `render`, `compare`, `sortValue`, `reorderable: false`; multi-row inference with `Intl` formatting via `locale` or ancestor `lang`; `getHeader` and `labels` for translations; `sortable` columns with controlled `sort`/`onSortChange` or client-side `sortMode="client"`/`defaultSort`; `scroll="vertical"` with `maxHeight`, sticky headers and row virtualisation; `columnOrder`/`onColumnOrderChange` for drag and keyboard reordering; `getSubRows` for expandable tree rows with `defaultExpanded` or controlled `expanded`/`onExpandedChange`, and `hideHeader`). Prefer it over writing `thead`/`tr`/`td`.
 - `DescriptionList`: term and description pairs in a `<dl>` (`items` with `term`, `description`); `layout="stacked"` always stacks. Use it for the details of one record.
 - `Table`: a styled table when you need to write the rows yourself.
 - `Metric`, `MetricGroup`: a labelled value (with an optional `delta`) and a row of them. `tone` colours the value with the role ink.
