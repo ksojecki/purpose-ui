@@ -823,6 +823,17 @@ body {
   box-shadow: var(--choice-shadow, revert-layer);
 }
 
+/* Soft top and bottom fade for scrollable picker columns so edge digits blend in and out. */
+.purpose-picker-scroll {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 1.75rem,
+    #000 calc(100% - 1.75rem),
+    transparent
+  );
+}
+
 /*
  * The current or active menu row is a pressed pill: recessed in Tactile, like the current navbar
  * link. Position markers (Tabs underline, SideNav gutter marker) stay flat.

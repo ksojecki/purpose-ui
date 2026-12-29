@@ -152,7 +152,7 @@ function TimeColumn({ label, options, selectedValue, open, onSelect }: TimeColum
         {label}
       </legend>
       <div
-        className="relative flex max-h-56 flex-col gap-0.5 overflow-y-auto px-0.5 py-0.5"
+        className="purpose-picker-scroll relative flex max-h-56 flex-col gap-0.5 overflow-y-auto px-0.5 py-2"
         ref={listRef}
       >
         {options.map((option, index) => {
