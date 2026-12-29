@@ -3,6 +3,10 @@
  * Load it as a blocking file, not inline, so it works under a strict CSP:
  *   <script src="/theme-init.js" data-storage-key="app-theme" data-apply-theme></script>
  * Without `data-apply-theme` it installs the CSS and leaves `data-theme` to the app.
+ *
+ * With `data-palette` it applies the light or dark choice of `PurposeUIProvider` and
+ * `ColorSchemeOptions` instead. Use the same palette and storage key as there:
+ *   <script src="/theme-init.js" data-storage-key="my-app-theme" data-palette="ocean"></script>
  */
 (function () {
   const builtInNames = ['generic', 'ocean', 'forest', 'ember'];
@@ -42,9 +46,33 @@
     }
   }
 
+  function readColorScheme(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function applyColorScheme(palette, scheme) {
+    const root = document.documentElement;
+    if (scheme === 'dark') {
+      root.setAttribute('data-theme', palette + '-dark');
+    } else if (scheme === 'light') {
+      root.setAttribute('data-theme', palette);
+    } else {
+      root.removeAttribute('data-theme');
+    }
+  }
+
   const script = document.currentScript;
   const key = script && script.dataset.storageKey;
   if (!key) {
+    return;
+  }
+
+  if (script.dataset.palette) {
+    applyColorScheme(script.dataset.palette, readColorScheme(key));
     return;
   }
 

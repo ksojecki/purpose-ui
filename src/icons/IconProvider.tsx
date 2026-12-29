@@ -9,17 +9,16 @@ export interface IconProviderProps {
 }
 
 /**
- * Gives the components their icons. Components that draw an icon of their own throw without it,
- * so place it at the root, above error boundaries. Pass `tablerIcons`, a copy of it with some
- * icons replaced, or a set of your own.
+ * Changes the icons for one part of an app. Set the app's own icons with `icons` on
+ * `PurposeUIProvider`; an app that needs only icons can use this provider at the root instead.
+ * Components that draw an icon of their own throw without either.
  *
  * @example
  * ```tsx
- * import { IconProvider } from '@ksojecki/purpose-ui/icons';
- * import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
+ * const editorIcons = { ...tablerIcons, trash: TbTrashFilled };
  *
- * <IconProvider icons={tablerIcons}>
- *   <App />
+ * <IconProvider icons={editorIcons}>
+ *   <Editor />
  * </IconProvider>
  * ```
  *

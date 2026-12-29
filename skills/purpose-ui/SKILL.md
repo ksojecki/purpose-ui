@@ -51,8 +51,8 @@ Start here. Find the intent, then read the component's line under Components for
 - Pick a semantic `purpose`, never a colour, and use `emphasis` (`high`, `normal`, `low`) to change how loud an action is. Actions and `Alert` take no `tone` or `variant`; `Dropdown` and `Popover` set their trigger with `triggerPurpose`.
 - Lay out with Tailwind utilities in your JSX (flex, grid, gap, responsive variants). Do not add local classes or components that repeat a pattern the library has.
 - Do not size icons inside `Button` or `IconButton`; the button sizes them.
-- Wrap the app root in `IconProvider` from `@ksojecki/purpose-ui/icons`, above error boundaries. A component that draws a built-in icon throws without it, and the type check does not report the missing provider. See `icons` below.
-- `react-router` is an optional peer; only `@ksojecki/purpose-ui/react-router` imports it. Links are plain anchors by default. In an app on React Router, wrap the tree in `ReactRouterProvider`, or every link loads a new page and `PublicLayout` renders no child route; no build or type error reports this. Under the provider, components that take `to` must render inside a router. Without React Router, pass `PublicLayout` its content as `page`.
+- Wrap the app root in `PurposeUIProvider` from `@ksojecki/purpose-ui/provider`, above error boundaries. A component that draws a built-in icon throws without it, and the type check does not report the missing provider. See `provider` below.
+- `react-router` is an optional peer; only `@ksojecki/purpose-ui/react-router` imports it. Links are plain anchors by default. In an app on React Router, pass `router={reactRouter}` to `PurposeUIProvider`, or every link loads a new page and `PublicLayout` renders no child route; no build or type error reports this. With it, components that take `to` must render inside a router. Without React Router, pass `PublicLayout` its content as `page`.
 - `recharts` is an optional peer. Imports from `charts` need it installed.
 
 ## Purpose values
@@ -155,7 +155,7 @@ Each line starts with the components it describes.
 
 ### icons
 
-- `IconProvider`: gives components their icons (`icons`, a complete `IconSet`). Declare the set outside render.
+- `IconProvider`: changes the icons of one part of an app (`icons`, a complete `IconSet`). Set the app's icons on `PurposeUIProvider`.
 
 ### layout
 
@@ -200,14 +200,18 @@ Each line starts with the components it describes.
 - `ConsentBanner`, `ConsentSettings`: cookie consent.
 - `Popover`: help text or a short form in a panel that opens from a button; use `Dropdown` for a menu.
 
+### provider
+
+- `PurposeUIProvider`: the app's root setup. `icons` is required (a complete `IconSet`, declared outside render). Pass `router={reactRouter}` on React Router, and `colorScheme={{ palette, storageKey }}` to keep a visitor's light, dark or system choice; `useColorScheme` reads and sets it for a control of your own.
+
 ### react-router
 
-- `ReactRouterProvider`: wrap an app on React Router in it so links, active states, the `SideNav` drawer and the `PublicLayout` outlet use the router.
+- `ReactRouterProvider`: for a part of an app that runs on React Router, so links, active states, the `SideNav` drawer and the `PublicLayout` outlet use the router.
 
 ### theming
 
 - `ThemeSettings`: controlled form for a user's own theme (base colour, harmony, radius, contrast); pair it with `useStoredTheme`, see `purpose-ui-theming`.
-- `ColorSchemeOptions`: light, dark and system choice as a `NavMenuColumn`, stored under the app's key and applied to `<html data-theme>`.
+- `ColorSchemeOptions`: light, dark and system choice as a `NavMenuColumn`, applied to `<html data-theme>`. It uses the `colorScheme` of `PurposeUIProvider`, or its own `palette` and `storageKey` (both or neither).
 
 ### typography
 

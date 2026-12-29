@@ -55,7 +55,7 @@ describe('IconProvider', () => {
   it('throws an error that says how to add a set', () => {
     expect(() =>
       render(<SearchInput label="Find" onSearch={vi.fn<(text: string) => void>()} />),
-    ).toThrow(/IconProvider.*@ksojecki\/purpose-ui\/tabler-icons/);
+    ).toThrow(/PurposeUIProvider.*@ksojecki\/purpose-ui\/tabler-icons/);
   });
 
   it('is not needed by a component without a built-in icon', () => {

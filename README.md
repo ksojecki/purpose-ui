@@ -37,7 +37,7 @@ Documentation with live examples and props for every component: [sojecki.pl/ui](
 pnpm add @ksojecki/purpose-ui react react-dom daisyui tailwindcss react-icons
 ```
 
-Peer dependencies: `react` and `react-dom` ^19, `daisyui` ^5.6.0, `tailwindcss` ^4. `react-icons` ^5.7.0 is an optional peer that only `@ksojecki/purpose-ui/tabler-icons` imports: install it for `tablerIcons`, and leave it out if you pass [your own icon set](#icons). `react-router` ^8 is an optional peer: install it (`pnpm add react-router`) only if your app uses React Router, and import `ReactRouterProvider` from `@ksojecki/purpose-ui/react-router`. Every other subpath builds and runs without it. `recharts` ^3.11.3 is also an optional peer: install it (`pnpm add recharts`) only when you import from `charts`, or the build fails. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
+Peer dependencies: `react` and `react-dom` ^19, `daisyui` ^5.6.0, `tailwindcss` ^4. `react-icons` ^5.7.0 is an optional peer that only `@ksojecki/purpose-ui/tabler-icons` imports: install it for `tablerIcons`, and leave it out if you pass [your own icon set](#icons). `react-router` ^8 is an optional peer: install it (`pnpm add react-router`) only if your app uses React Router, and import `reactRouter` from `@ksojecki/purpose-ui/react-router`. Every other subpath builds and runs without it. `recharts` ^3.11.3 is also an optional peer: install it (`pnpm add recharts`) only when you import from `charts`, or the build fails. The package is ESM only. `FormField` takes the result of react-hook-form's `register()` but does not depend on that package.
 
 ## Set up styles
 
@@ -67,54 +67,56 @@ Import from a group subpath, never from the package root. For example, in `src/A
 ```tsx
 import { Button } from '@ksojecki/purpose-ui/actions';
 import { Alert } from '@ksojecki/purpose-ui/feedback';
-import { IconProvider } from '@ksojecki/purpose-ui/icons';
+import { PurposeUIProvider } from '@ksojecki/purpose-ui/provider';
 import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
 
 export default function App() {
   return (
-    <IconProvider icons={tablerIcons}>
+    <PurposeUIProvider icons={tablerIcons}>
       <Alert purpose="success">Saved.</Alert>
       <Button purpose="save" type="submit">
         Save
       </Button>
-    </IconProvider>
+    </PurposeUIProvider>
   );
 }
 ```
 
-Put `IconProvider` at the root of the app, above error boundaries. A component that draws a built-in icon throws without it, and the type check does not report the missing provider.
+Put `PurposeUIProvider` at the root of the app, above error boundaries. A component that draws a built-in icon throws without it, and the type check does not report the missing provider.
 
 Choose a `purpose` (`ActionPurpose`, `StatusPurpose`, `BadgePurpose`), not a colour. `tone` and `variant` are escape hatches. Keep colours in theme tokens; do not use hex values or palette classes.
 
-Links are plain anchors by default. In an app on React Router, wrap the tree in `ReactRouterProvider`, or every link loads a new page and `PublicLayout` renders no child route. The build and the type check do not report the missing provider.
+Links are plain anchors by default. In an app on React Router, pass `reactRouter` as `router`, or every link loads a new page and `PublicLayout` renders no child route. The build and the type check do not report the missing prop.
 
 ```tsx
-import { ReactRouterProvider } from '@ksojecki/purpose-ui/react-router';
+import { PurposeUIProvider } from '@ksojecki/purpose-ui/provider';
+import { reactRouter } from '@ksojecki/purpose-ui/react-router';
+import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
 import { BrowserRouter } from 'react-router';
 
-<ReactRouterProvider>
+<PurposeUIProvider icons={tablerIcons} router={reactRouter}>
   <BrowserRouter>
     <App />
   </BrowserRouter>
-</ReactRouterProvider>;
+</PurposeUIProvider>;
 ```
 
 Under the provider, components that take `to` must render inside a router.
 
 ## Icons
 
-Components take the icons they draw from `IconProvider`. `tablerIcons` is the Tabler set; it needs `react-icons`. Pass it as is, replace some icons with a spread, or pass a set of your own:
+Components take the icons they draw from the `icons` of `PurposeUIProvider`. `tablerIcons` is the Tabler set; it needs `react-icons`. Pass it as is, replace some icons with a spread, or pass a set of your own:
 
 ```tsx
-import { IconProvider } from '@ksojecki/purpose-ui/icons';
+import { PurposeUIProvider } from '@ksojecki/purpose-ui/provider';
 import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
 import { TbTrashFilled } from 'react-icons/tb';
 
 const icons = { ...tablerIcons, trash: TbTrashFilled };
 
-<IconProvider icons={icons}>
+<PurposeUIProvider icons={icons}>
   <App />
-</IconProvider>;
+</PurposeUIProvider>;
 ```
 
 The [Icons guide](https://sojecki.pl/ui/icons/) lists the 35 names and what a set of your own must do.
@@ -130,6 +132,7 @@ The [Icons guide](https://sojecki.pl/ui/icons/) lists the 35 names and what a se
 - `overlays`: `ModalWindow`, `NativeDialog`, `ConsentBanner`, `ConsentSettings`
 - `data`: `DataTable`, `Table`, `Metric`/`MetricGroup`
 - `charts`: `LineChart`
+- `provider`: `PurposeUIProvider`, the app's icons, router and colour scheme settings
 - `icons`: `IconProvider` and the types of an icon set
 - `tabler-icons`: `tablerIcons`
 

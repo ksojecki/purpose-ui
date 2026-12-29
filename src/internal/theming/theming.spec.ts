@@ -160,4 +160,28 @@ describe('theme-init.js', () => {
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
     expect(sheets()).toHaveLength(0);
   });
+
+  it.each([
+    ['light', 'ocean'],
+    ['dark', 'ocean-dark'],
+    [null, null],
+    ['sepia', null],
+  ])('with data-palette applies the stored choice %s as %s', (choice, expected) => {
+    document.documentElement.setAttribute('data-theme', 'generic');
+    if (choice !== null) {
+      localStorage.setItem('init', choice);
+    }
+    runInit({ storageKey: 'init', palette: 'ocean' });
+    expect(document.documentElement.getAttribute('data-theme')).toBe(expected);
+    expect(sheets()).toHaveLength(0);
+  });
+
+  it('with data-palette treats blocked storage as system', () => {
+    document.documentElement.setAttribute('data-theme', 'ocean');
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    runInit({ storageKey: 'init', palette: 'ocean' });
+    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+  });
 });

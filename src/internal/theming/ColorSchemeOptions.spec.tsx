@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { PurposeUIProvider } from '../../provider';
+import { tablerIcons } from '../../tabler-icons';
 import { ColorSchemeOptions } from './ColorSchemeOptions';
 import { applyColorScheme, readStoredColorScheme, storeColorScheme } from './colorSchemePreference';
 
@@ -90,6 +92,47 @@ describe('ColorSchemeOptions', () => {
     expect(dark.tagName).toBe('BUTTON');
     fireEvent.click(dark, { detail: 0 });
     expect(document.documentElement.getAttribute('data-theme')).toBe('ocean-dark');
+  });
+});
+
+describe('ColorSchemeOptions with provider settings', () => {
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
+  });
+
+  it('uses the palette and storage key of the provider', () => {
+    render(
+      <PurposeUIProvider
+        colorScheme={{ palette: 'ember', storageKey: STORAGE_KEY }}
+        icons={tablerIcons}
+      >
+        <ColorSchemeOptions labels={labels} title="Motyw" />
+      </PurposeUIProvider>,
+    );
+
+    fireEvent.click(option('Ciemny'));
+
+    expect(option('Ciemny').getAttribute('aria-pressed')).toBe('true');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('ember-dark');
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('dark');
+  });
+
+  it('throws without any settings', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    expect(() => render(<ColorSchemeOptions labels={labels} title="Motyw" />)).toThrow(
+      /ColorSchemeOptions.*colorScheme.*PurposeUIProvider/,
+    );
+  });
+
+  it('takes palette and storageKey only together', () => {
+    // @ts-expect-error `storageKey` is missing.
+    const onlyPalette = <ColorSchemeOptions labels={labels} palette="ocean" title="Motyw" />;
+    // @ts-expect-error `palette` is missing.
+    const onlyKey = <ColorSchemeOptions labels={labels} storageKey="key" title="Motyw" />;
+
+    expect([onlyPalette, onlyKey]).toHaveLength(2);
   });
 });
 

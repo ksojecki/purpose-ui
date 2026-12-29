@@ -54,7 +54,7 @@ The server snapshot is `system`, because the server cannot read storage. An effe
 
 ### `ColorSchemeOptions` takes both props or neither
 
-The props type is a union: `palette` and `storageKey` together, or neither. With the props it works on its own, as today. Without them it uses the provider's store, and throws when there is none.
+The props type is a union: `palette` and `storageKey` together, or neither. With the props it works on its own, through the same store, so it now also follows a choice made in another tab. Without them it uses the provider's store, and throws when there is none.
 
 An app that sets `colorScheme` on the provider and also passes the props gets two owners of `data-theme`. The docs tell apps to drop the props when they add `colorScheme`.
 

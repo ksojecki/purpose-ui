@@ -5,7 +5,7 @@ group: react-router
 components: [ReactRouterProvider]
 ---
 
-An app on React Router wraps its tree in `ReactRouterProvider`. Under it, links navigate without a page load, `to` resolves against the route and the router's `basename`, active states follow the router, the [SideNav](../side-nav/) drawer closes on a route change and [PublicLayout](../public-layout/) renders the matched child route. The provider works above or below the router, and components that take `to` must still render inside a router.
+An app on React Router passes `router={reactRouter}` to [PurposeUIProvider](../purpose-ui-provider/), which does the same as this provider. Use `ReactRouterProvider` when only a part of the app runs on React Router. Under it, links navigate without a page load, `to` resolves against the route and the router's `basename`, active states follow the router, the [SideNav](../side-nav/) drawer closes on a route change and [PublicLayout](../public-layout/) renders the matched child route. The provider works above or below the router, and components that take `to` must still render inside a router.
 
 Install `react-router` ^8 to use this subpath. An app without React Router needs neither the package nor the provider.
 
@@ -17,7 +17,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 
 const router = createBrowserRouter([{ path: '/', element: <App /> }]);
 
-export default function Root() {
+export function RoutedPart() {
   return (
     <ReactRouterProvider>
       <RouterProvider router={router} />
@@ -28,4 +28,4 @@ export default function Root() {
 
 ## Without the provider
 
-Links are plain anchors that load the target page. If a React Router app leaves the provider out, the build and the type check still pass, but every link reloads the page and `PublicLayout` renders no child route. [Link](../link/) lists what else differs.
+Links are plain anchors that load the target page. If a React Router app leaves out both this provider and `router`, the build and the type check still pass, but every link reloads the page and `PublicLayout` renders no child route. [Link](../link/) lists what else differs.

@@ -244,6 +244,8 @@ if (stored) {
 }
 ```
 
+An app that uses `useStoredTheme` leaves `colorScheme` off [PurposeUIProvider](../components/purpose-ui-provider/), because both set `data-theme`.
+
 ### Before first paint
 
 Copy `@ksojecki/purpose-ui/theme-init.js` into your public files and load it as a blocking script with your storage key. It installs the stored CSS and, with `data-apply-theme`, sets `data-theme`. It is a file, not inline code, and uses a constructed stylesheet, so it runs under `script-src 'self'; style-src 'self'`.
@@ -253,3 +255,9 @@ Copy `@ksojecki/purpose-ui/theme-init.js` into your public files and load it as 
 ```
 
 The script cannot regenerate CSS stored by an older package version, so also mount `useStoredTheme` (or call `readStoredTheme` then `applyTheme`) at startup; it replaces stale CSS on that load.
+
+For a light, dark or system choice without custom themes, give the script `data-palette` instead of `data-apply-theme`. Use the palette and storage key from the `colorScheme` of `PurposeUIProvider`:
+
+```html
+<script src="/theme-init.js" data-storage-key="my-app-theme" data-palette="ocean"></script>
+```

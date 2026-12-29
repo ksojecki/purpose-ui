@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { ThemeConfigInput } from '../theme-generator/config';
 import { applyTheme, removeTheme } from './applyTheme';
+import type { ColorScheme } from './colorScheme';
 import {
   clearStoredTheme,
   parseStoredTheme,
@@ -8,7 +9,6 @@ import {
   storedThemeSnapshot,
   subscribeStoredTheme,
   themeName,
-  type ColorScheme,
   type StoredTheme,
 } from './storedTheme';
 

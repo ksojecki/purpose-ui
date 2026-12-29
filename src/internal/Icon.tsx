@@ -57,7 +57,7 @@ export function Icon({ name, className }: { name: IconName; className?: string }
 
   if (icons === null) {
     throw new Error(
-      `No icon set for "${name}". Wrap the app in IconProvider from @ksojecki/purpose-ui/icons, ` +
+      `No icon set for "${name}". Wrap the app in PurposeUIProvider from @ksojecki/purpose-ui/provider, ` +
         'for example with tablerIcons from @ksojecki/purpose-ui/tabler-icons.',
     );
   }

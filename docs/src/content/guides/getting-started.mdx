@@ -24,7 +24,7 @@ pnpm add @ksojecki/purpose-ui react react-dom daisyui tailwindcss react-icons
 
 `react-icons` is optional. The install command includes it for `tablerIcons`, the Tabler set the examples use. Leave it out if you pass [your own icon set](../icons/).
 
-`react-router` is optional. Every component builds and renders without it, and links are then plain anchors. If your app uses React Router, install it and [wrap the app in `ReactRouterProvider`](#react-router):
+`react-router` is optional. Every component builds and renders without it, and links are then plain anchors. If your app uses React Router, install it and [pass `reactRouter` to the provider](#react-router):
 
 ```sh
 pnpm add react-router
@@ -74,39 +74,41 @@ Import from a group subpath, never from the package root. For example, in `src/A
 ```tsx
 import { Button } from '@ksojecki/purpose-ui/actions';
 import { Alert } from '@ksojecki/purpose-ui/feedback';
-import { IconProvider } from '@ksojecki/purpose-ui/icons';
+import { PurposeUIProvider } from '@ksojecki/purpose-ui/provider';
 import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
 
 export default function App() {
   return (
-    <IconProvider icons={tablerIcons}>
+    <PurposeUIProvider icons={tablerIcons}>
       <Alert purpose="success">Saved.</Alert>
       <Button purpose="save" type="submit">
         Save
       </Button>
-    </IconProvider>
+    </PurposeUIProvider>
   );
 }
 ```
 
-Put `IconProvider` at the root of the app, above error boundaries. A component that draws a built-in icon, such as this `Alert`, throws without it, and the type check does not report the missing provider. See [Icons](../icons/) to replace icons.
+Put `PurposeUIProvider` at the root of the app, above error boundaries. A component that draws a built-in icon, such as this `Alert`, throws without it, and the type check does not report the missing provider. See [Icons](../icons/) to replace icons, and [PurposeUIProvider](../components/purpose-ui-provider/) to keep a visitor's light or dark choice.
 
 ## React Router
 
-In an app on React Router, wrap the tree in `ReactRouterProvider`:
+In an app on React Router, pass `reactRouter` to the provider:
 
 ```tsx
-import { ReactRouterProvider } from '@ksojecki/purpose-ui/react-router';
+import { PurposeUIProvider } from '@ksojecki/purpose-ui/provider';
+import { reactRouter } from '@ksojecki/purpose-ui/react-router';
+import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
 import { BrowserRouter } from 'react-router';
 
-<ReactRouterProvider>
+<PurposeUIProvider icons={tablerIcons} router={reactRouter}>
   <BrowserRouter>
     <App />
   </BrowserRouter>
-</ReactRouterProvider>;
+</PurposeUIProvider>;
 ```
 
-Without it every link loads a new page and `PublicLayout` renders no child route. The build and the type check do not report the missing provider. Under the provider, components that take `to` must render inside a router. See [ReactRouterProvider](../components/react-router-provider/).
+Without it every link loads a new page and `PublicLayout` renders no child route. The build and the type check do not report the missing prop. With `reactRouter`, components that take `to` must render inside a router.
 
 ## Find a component by intent
 

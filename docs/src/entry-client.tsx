@@ -1,5 +1,5 @@
-import { IconProvider } from '@ksojecki/purpose-ui/icons';
-import { ReactRouterProvider } from '@ksojecki/purpose-ui/react-router';
+import { PurposeUIProvider } from '@ksojecki/purpose-ui/provider';
+import { reactRouter } from '@ksojecki/purpose-ui/react-router';
 import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
@@ -14,13 +14,11 @@ export function startClient() {
   }
   const app = (
     <StrictMode>
-      <IconProvider icons={tablerIcons}>
-        <ReactRouterProvider>
-          <BrowserRouter basename={basename}>
-            <AppRoutes />
-          </BrowserRouter>
-        </ReactRouterProvider>
-      </IconProvider>
+      <PurposeUIProvider icons={tablerIcons} router={reactRouter}>
+        <BrowserRouter basename={basename}>
+          <AppRoutes />
+        </BrowserRouter>
+      </PurposeUIProvider>
     </StrictMode>
   );
   if (rootElement.hasChildNodes()) {
