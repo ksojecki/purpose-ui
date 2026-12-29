@@ -1,5 +1,56 @@
 # @ksojecki/purpose-ui
 
+## 0.31.0
+
+### Minor Changes
+
+- 27e0342: **BREAKING:** when you upgrade:
+
+  1. Wrap the app root, above error boundaries, in `PurposeUIProvider`.
+  2. Install `react-icons` (`pnpm add react-icons`) to use `tablerIcons`, or pass a set of your own.
+  3. Change icon imports from `@ksojecki/purpose-ui/icons` to `react-icons/tb`, and `IconType` to `react-icons`. These imports need `react-icons` installed.
+
+  ```tsx
+  import { PurposeUIProvider } from '@ksojecki/purpose-ui/provider';
+  import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
+
+  <PurposeUIProvider icons={tablerIcons}>
+    <App />
+  </PurposeUIProvider>;
+  ```
+
+  The month arrows of `Calendar` and `DatePicker` now come from the set too. With `tablerIcons` they are chevrons like those of `Pagination`; `DatePicker` showed filled triangles before.
+
+  A component that draws a built-in icon throws without the provider. The type check does not report the missing provider.
+
+  `IconProvider` from `@ksojecki/purpose-ui/icons` sets the icons too, for a whole app or a part of it.
+
+  The new `@ksojecki/purpose-ui/tabler-icons` subpath exports `tablerIcons`, the icons the components drew before. `react-icons` is now an optional peer that only this subpath imports.
+
+- 9246848: New `PurposeUIProvider` in `@ksojecki/purpose-ui/provider` sets up an app's icons, router and colour scheme in one place. Only `icons` is required:
+
+  ```tsx
+  import { PurposeUIProvider } from '@ksojecki/purpose-ui/provider';
+  import { reactRouter } from '@ksojecki/purpose-ui/react-router';
+  import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
+
+  <PurposeUIProvider
+    colorScheme={{ palette: 'ocean', storageKey: 'my-app-theme' }}
+    icons={tablerIcons}
+    router={reactRouter}
+  >
+    <App />
+  </PurposeUIProvider>;
+  ```
+
+  - `colorScheme` applies the visitor's stored light, dark or system choice on every page. `useColorScheme` reads and sets it.
+  - `ColorSchemeOptions` uses the provider's `colorScheme` when you leave out `palette` and `storageKey`. With both props it works as before, and now also follows a choice made in another tab. `ColorSchemeOptionsProps` is now a type instead of an interface.
+  - `theme-init.js` accepts `data-palette` and then applies a stored light or dark choice before first paint.
+
+  `IconProvider` and `ReactRouterProvider` stay, for changing one setting in part of an app.
+
+- 5673b07: Drop the `cally` dependency by backing `DatePicker` with `Calendar` in a native popover, deriving the default first day of the week from `Intl.Locale`, and painting selected calendar days and time cells with `.purpose-picker-selected` (accent fill and Tactile raised shadow). Redesign `TimePicker` with side-by-side scrollable hour and minute columns, `min`, `minuteStep`, and roving-tabindex keyboard navigation. Add viewport-edge flip fallbacks to `Dropdown`.
+
 ## 0.30.1
 
 ### Patch Changes
