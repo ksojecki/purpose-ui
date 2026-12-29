@@ -1,0 +1,70 @@
+---
+title: PurposeUIProvider
+description: Sets up an app's icons, router and colour scheme in one place.
+group: provider
+components: [PurposeUIProvider]
+---
+
+Put `PurposeUIProvider` at the root of the app, above error boundaries. A component that draws a built-in icon throws without a provider, and the type check does not report the missing one.
+
+## Usage
+
+```tsx
+import { PurposeUIProvider } from '@ksojecki/purpose-ui/provider';
+import { reactRouter } from '@ksojecki/purpose-ui/react-router';
+import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
+import { BrowserRouter } from 'react-router';
+
+const colorScheme = { palette: 'ocean', storageKey: 'my-app-theme' };
+
+export default function Root() {
+  return (
+    <PurposeUIProvider colorScheme={colorScheme} icons={tablerIcons} router={reactRouter}>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </PurposeUIProvider>
+  );
+}
+```
+
+Only `icons` is required. Declare the set outside render. [Icons](../../icons/) lists the names and shows how to replace some of them.
+
+## React Router
+
+Pass `reactRouter` in an app on React Router. Links then navigate without a page load and [PublicLayout](../public-layout/) renders the matched child route. Without `router`, links are plain anchors. The type check does not report a missing `router`.
+
+## Colour scheme
+
+`colorScheme` keeps a visitor's light, dark or system choice under `storageKey` and applies it to `<html data-theme>`: `ocean` for light, `ocean-dark` for dark. System removes the attribute, so `prefers-color-scheme` decides. The provider follows changes from other tabs. Set `colorScheme` once, at the root.
+
+React applies the choice after the page renders. Copy `@ksojecki/purpose-ui/theme-init.js` into your public files and load it in `<head>`, or a stored dark choice flashes light first. Use the same palette and storage key:
+
+```html
+<script src="/theme-init.js" data-storage-key="my-app-theme" data-palette="ocean"></script>
+```
+
+For the control, use [ColorSchemeOptions](../color-scheme-options/) in a settings menu, or build your own with `useColorScheme`:
+
+```tsx
+import { Switch } from '@ksojecki/purpose-ui/forms';
+import { useColorScheme } from '@ksojecki/purpose-ui/provider';
+
+export function DarkModeSwitch() {
+  const { scheme, setScheme } = useColorScheme();
+
+  return (
+    <Switch
+      checked={scheme === 'dark'}
+      label="Dark mode"
+      onChange={(event) => setScheme(event.target.checked ? 'dark' : 'system')}
+    />
+  );
+}
+```
+
+`useColorScheme` throws when no provider above has `colorScheme`. Leave `colorScheme` out if your app sets `data-theme` itself or uses [`useStoredTheme`](../../theming/#runtime-themes).
+
+## One part of an app
+
+[IconProvider](../icon-provider/) and [ReactRouterProvider](../react-router-provider/) change one setting for the part they wrap. The other settings still come from `PurposeUIProvider`.

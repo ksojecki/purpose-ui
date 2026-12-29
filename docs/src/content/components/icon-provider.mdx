@@ -1,11 +1,11 @@
 ---
 title: IconProvider
-description: Gives the components their icons.
+description: Changes the icons for one part of an app.
 group: icons
 components: [IconProvider]
 ---
 
-Components take the icons they draw, such as the close button and the sort arrows, from `IconProvider`. Put it at the root of the app, above error boundaries. A component that draws a built-in icon throws without it, and the type check does not report the missing provider. A nested provider changes the set for its part of the app. Icons you pass through props such as `icon` render unchanged.
+Components take the icons they draw, such as the close button and the sort arrows, from the nearest provider. Set the app's icons on [PurposeUIProvider](../purpose-ui-provider/) at the root, and use `IconProvider` below it to change them for one part. An app that needs only icons can also use `IconProvider` at the root. Icons you pass through props such as `icon` render unchanged.
 
 Pass `tablerIcons`, a copy of it with some icons replaced, or a set of your own. Declare the set outside render. [Icons](../../icons/) lists the names and what a set must do.
 
@@ -14,11 +14,14 @@ Pass `tablerIcons`, a copy of it with some icons replaced, or a set of your own.
 ```tsx
 import { IconProvider } from '@ksojecki/purpose-ui/icons';
 import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
+import { TbTrashFilled } from 'react-icons/tb';
 
-export default function Root() {
+const editorIcons = { ...tablerIcons, trash: TbTrashFilled };
+
+export function EditorPane() {
   return (
-    <IconProvider icons={tablerIcons}>
-      <App />
+    <IconProvider icons={editorIcons}>
+      <Editor />
     </IconProvider>
   );
 }

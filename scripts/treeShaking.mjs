@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 const repoRoot = resolve(import.meta.dirname, '..');
 const VIRTUAL_ENTRY_ID = 'virtual:tree-shaking-probe';
 const RESOLVED_ENTRY_ID = `\0${VIRTUAL_ENTRY_ID}`;
-const TRACKED_LIBRARIES = ['culori', 'cally', 'react-icons'];
+const TRACKED_LIBRARIES = ['culori', 'cally', 'react-icons', 'react-router'];
 const ICON_LIMIT_BYTES = 50_000;
 
 const PROBES = [
@@ -21,6 +21,11 @@ const PROBES = [
     exportName: 'DatePicker',
     entry: 'forms',
     checks: [absent('culori'), absent('react-icons')],
+  },
+  {
+    exportName: 'PurposeUIProvider',
+    entry: 'provider',
+    checks: [absent('culori'), absent('react-icons'), absent('react-router')],
   },
   { exportName: 'ColorWheel', entry: 'forms', checks: [present('culori')] },
   {

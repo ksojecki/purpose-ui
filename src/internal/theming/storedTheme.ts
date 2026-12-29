@@ -5,13 +5,9 @@ import {
 } from '../theme-generator/config';
 import { generateTheme } from '../theme-generator/derive';
 import { BUILT_IN_PALETTES } from './applyTheme';
+import { COLOR_SCHEMES, type ColorScheme } from './colorScheme';
 import { PACKAGE_VERSION } from './packageVersion';
 import { themeStyleText } from './styleText';
-
-export const COLOR_SCHEMES = ['light', 'dark', 'system'] as const;
-
-/** `system` follows `prefers-color-scheme`. */
-export type ColorScheme = (typeof COLOR_SCHEMES)[number];
 
 /** The entry `storeTheme` writes, as JSON, under the app's storage key. */
 export interface StoredTheme {

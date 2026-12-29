@@ -1,34 +1,40 @@
-import { useEffect, useState } from 'react';
+import { useContext } from 'react';
 import { MenuButton, MenuItem } from '../../navigation/Menu';
 import { NavMenuColumn } from '../../navigation/NavMenu';
-import { COLOR_SCHEMES, type ColorScheme } from './storedTheme';
-import { applyColorScheme, readStoredColorScheme, storeColorScheme } from './colorSchemePreference';
+import { COLOR_SCHEMES, type ColorScheme } from './colorScheme';
+import {
+  ColorSchemeContext,
+  requireColorScheme,
+  useColorSchemeSettings,
+  type ColorSchemeSettings,
+} from './colorSchemeSettings';
 
-export interface ColorSchemeOptionsProps {
-  /** Palette name; its dark theme is `<palette>-dark`. */
-  palette: string;
-  /** localStorage key that keeps an explicit light or dark choice. */
-  storageKey: string;
+interface ColorSchemeOptionsBaseProps {
   /** Column title, such as "Theme". */
   title: string;
   /** Text of each option. */
   labels: Record<ColorScheme, string>;
 }
 
+interface ProviderColorSchemeSettings {
+  palette?: undefined;
+  storageKey?: undefined;
+}
+
+/** `palette` and `storageKey` go together; without them the settings come from `PurposeUIProvider`. */
+export type ColorSchemeOptionsProps = ColorSchemeOptionsBaseProps &
+  (ColorSchemeSettings | ProviderColorSchemeSettings);
+
 /**
- * Light, dark and system choice as a titled `NavMenuColumn`, for a parent `NavMenuItem`. The choice is stored under `storageKey` and applied to `<html data-theme>`.
+ * Light, dark and system choice as a titled `NavMenuColumn`, for a parent `NavMenuItem`. The choice is stored and applied to `<html data-theme>`
+ * with the `colorScheme` settings of `PurposeUIProvider`, or with `palette` and `storageKey` when you pass both.
  *
  * @intent dark mode toggle, light or dark theme choice, colour scheme menu
  *
  * @example
  * ```tsx
  * <NavMenuItem label="Settings">
- *   <ColorSchemeOptions
- *     labels={{ light: 'Light', dark: 'Dark', system: 'System' }}
- *     palette="ocean"
- *     storageKey="my-app-theme"
- *     title="Theme"
- *   />
+ *   <ColorSchemeOptions labels={{ light: 'Light', dark: 'Dark', system: 'System' }} title="Theme" />
  * </NavMenuItem>
  * ```
  */
@@ -38,16 +44,10 @@ export function ColorSchemeOptions({
   storageKey,
   title,
 }: ColorSchemeOptionsProps) {
-  const [scheme, setScheme] = useState<ColorScheme>(() => readStoredColorScheme(storageKey));
-
-  useEffect(() => {
-    applyColorScheme(palette, scheme);
-  }, [palette, scheme]);
-
-  function choose(value: ColorScheme) {
-    storeColorScheme(storageKey, value);
-    setScheme(value);
-  }
+  const ownSettings = palette === undefined ? undefined : { palette, storageKey };
+  const ownState = useColorSchemeSettings(ownSettings);
+  const providerState = useContext(ColorSchemeContext);
+  const { scheme, setScheme } = requireColorScheme(ownState ?? providerState, 'ColorSchemeOptions');
 
   return (
     <NavMenuColumn title={title}>
@@ -56,7 +56,7 @@ export function ColorSchemeOptions({
           <MenuButton
             aria-pressed={value === scheme}
             onClick={() => {
-              choose(value);
+              setScheme(value);
             }}
           >
             {labels[value]}

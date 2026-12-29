@@ -7,7 +7,7 @@ components: [ColorSchemeOptions]
 
 ## Usage
 
-`ColorSchemeOptions` renders a titled column for a parent `NavMenuItem`. Choosing light or dark sets `data-theme` on `<html>` to the palette or its `-dark` theme and stores the choice under `storageKey`. Choosing system removes both, so `prefers-color-scheme` decides. Every label is a prop, so the app owns its wording.
+`ColorSchemeOptions` renders a titled column for a parent `NavMenuItem`. Choosing light or dark sets `data-theme` on `<html>` to the palette or its `-dark` theme and stores the choice. The palette and storage key come from the `colorScheme` of [PurposeUIProvider](../purpose-ui-provider/). Choosing system removes both, so `prefers-color-scheme` decides. Every label is a prop, so the app owns its wording.
 
 It is not run here, since it would restyle this site.
 
@@ -21,8 +21,6 @@ export function SettingsMenu() {
       <NavMenuItem label="Settings">
         <ColorSchemeOptions
           labels={{ light: 'Light', dark: 'Dark', system: 'System' }}
-          palette="ocean"
-          storageKey="my-app-theme"
           title="Theme"
         />
       </NavMenuItem>
@@ -31,11 +29,17 @@ export function SettingsMenu() {
 }
 ```
 
+Without `colorScheme` on the provider, pass `palette` and `storageKey` to the component, always both. Do not set them in both places. The component then applies the choice only while it is mounted; the provider applies it on every page.
+
 ## Before first paint
 
-The component applies the stored choice after the app renders. To avoid a flash of the wrong scheme, read the same key in a small inline script in `<head>` and set `data-theme` there.
+React applies the stored choice after the app renders. To avoid a flash of the wrong scheme, copy `@ksojecki/purpose-ui/theme-init.js` into your public files and load it in `<head>` with the same palette and storage key:
 
-`readStoredColorScheme`, `storeColorScheme` and `applyColorScheme` from `@ksojecki/purpose-ui/theming` read, write and apply the same value outside the component. The choice uses its own key and does not touch a theme stored by `useStoredTheme`.
+```html
+<script src="/theme-init.js" data-storage-key="my-app-theme" data-palette="ocean"></script>
+```
+
+`readStoredColorScheme`, `storeColorScheme` and `applyColorScheme` from `@ksojecki/purpose-ui/theming` read, write and apply the same value outside React. `storeColorScheme` also updates the controls on the page. The choice uses its own key and does not touch a theme stored by `useStoredTheme`.
 
 ## Accessibility
 

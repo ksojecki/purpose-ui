@@ -4,7 +4,7 @@ description: Use the Tabler icons, replace some of them or bring your own set.
 order: 5
 ---
 
-Components take the icons they draw from [IconProvider](../components/icon-provider/). Put it at the root of the app, above error boundaries. A component that draws a built-in icon throws without it, and the type check does not report the missing provider.
+Components take the icons they draw from the `icons` of [PurposeUIProvider](../components/purpose-ui-provider/). Put it at the root of the app, above error boundaries. A component that draws a built-in icon throws without it, and the type check does not report the missing provider. To change the icons of one part of an app, wrap that part in [IconProvider](../components/icon-provider/).
 
 ## Tabler set
 
@@ -15,12 +15,12 @@ pnpm add react-icons
 ```
 
 ```tsx
-import { IconProvider } from '@ksojecki/purpose-ui/icons';
+import { PurposeUIProvider } from '@ksojecki/purpose-ui/provider';
 import { tablerIcons } from '@ksojecki/purpose-ui/tabler-icons';
 
-<IconProvider icons={tablerIcons}>
+<PurposeUIProvider icons={tablerIcons}>
   <App />
-</IconProvider>;
+</PurposeUIProvider>;
 ```
 
 ## Replace one icon
@@ -34,7 +34,8 @@ Spread `tablerIcons` and override the names you want to change. Declare the set 
 A set has a component for every name, so a missing one fails the type check. The app then needs no `react-icons`.
 
 ```tsx
-import { IconProvider, type IconSet } from '@ksojecki/purpose-ui/icons';
+import type { IconSet } from '@ksojecki/purpose-ui/icons';
+import { PurposeUIProvider } from '@ksojecki/purpose-ui/provider';
 
 const icons: IconSet = {
   alertCircle: AlertCircleIcon,
@@ -42,9 +43,9 @@ const icons: IconSet = {
   // one component for each name below
 };
 
-<IconProvider icons={icons}>
+<PurposeUIProvider icons={icons}>
   <App />
-</IconProvider>;
+</PurposeUIProvider>;
 ```
 
 What each component must do:

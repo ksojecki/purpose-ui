@@ -11,13 +11,12 @@ export {
   removeTheme,
   type ApplyThemeOptions,
 } from '../internal/theming/applyTheme';
+export { COLOR_SCHEMES, type ColorScheme } from '../internal/theming/colorScheme';
 export {
-  COLOR_SCHEMES,
   clearStoredTheme,
   readStoredTheme,
   storeTheme,
   themeName,
-  type ColorScheme,
   type StoredTheme,
 } from '../internal/theming/storedTheme';
 export {
