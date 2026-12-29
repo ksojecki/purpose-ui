@@ -12,6 +12,7 @@ export * from './PasswordInput';
 export * from './Combobox';
 export * from './Select';
 export * from './Textarea';
+export * from './MarkdownEditor';
 export * from './Checkbox';
 export * from './Radio';
 export * from './Range';

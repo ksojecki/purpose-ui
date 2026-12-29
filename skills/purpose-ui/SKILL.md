@@ -140,6 +140,7 @@ Each line starts with the components it describes.
 - `FormField`: `Field` plus a control that takes the result of react-hook-form's `register()`.
 - `Combobox`: a text input that suggests options while the user types.
 - `Input`, `Select`, `Textarea`, `Checkbox`, `Radio`, `RadioGroup`, `Switch`, `Range`, `ColorInput`, `FileInput`: form controls.
+- `MarkdownEditor`: a Markdown text area with a roving-tabindex formatting toolbar, `Ctrl`/`Cmd` + `B`/`I`/`K` shortcuts, Write / Preview / Split modes, sanitised preview inside `Prose` (or custom `renderPreview`), and translatable `labels`.
 - `ColorWheel`: related colours on an OKLCH hue circle; handles are `main`, `linked` (joined by a line) or `free`; `maxChroma` defaults to `'auto'` (rim fitted to the colours), `size="fluid"` fills the width up to 352 px; pair with a `ColorInput` per colour.
 - `SwatchPicker`: one colour from a fixed palette, as native radios; options take `label`, `color` (any CSS background), `description` and `marked`.
 - `NumberInput`: a number field with a `number | null` value and an optional `unit` suffix such as g or zł.
@@ -218,6 +219,7 @@ Each line starts with the components it describes.
 - `Heading`: headings; use it instead of `<h1>`-`<h4>`.
 - `Paragraph`: body text.
 - `Prose`: long-form rich text.
+- `Markdown`: renders plain CommonMark + GFM Markdown safely inside `Prose` without raw HTML injection or unsafe links.
 - `Kbd`: one keyboard key in a shortcut hint (`<Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>`); `size` from `xs` to `lg`.
 
 ### Other subpaths
