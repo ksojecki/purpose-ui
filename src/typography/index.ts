@@ -6,4 +6,5 @@
 export * from './Heading';
 export * from './Paragraph';
 export * from './Prose';
+export * from './Markdown';
 export * from './Kbd';

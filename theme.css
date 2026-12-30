@@ -239,6 +239,21 @@ body {
   box-shadow: var(--recessed-shadow, var(--shadow-xs));
 }
 
+.purpose-markdown-editor {
+  background-color: var(--color-base-100);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-field);
+  box-shadow: var(--shadow-xs);
+}
+
+.purpose-markdown-editor:not([data-disabled='true']) {
+  box-shadow: var(--recessed-shadow, var(--shadow-xs));
+}
+
+.purpose-markdown-editor[data-invalid='true'] {
+  border-color: var(--color-error);
+}
+
 .purpose-file-zone[data-dragging='true'] {
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-primary) 20%, transparent);
 }
@@ -1330,6 +1345,16 @@ textarea {
 }
 
 :is(.input, .select, .textarea) :is(input, select, textarea):focus-visible {
+  outline: none;
+}
+
+.purpose-markdown-editor:has(textarea:focus-visible) {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: 2px;
+  border-color: var(--color-primary-ink, var(--color-primary));
+}
+
+.purpose-markdown-editor textarea:focus-visible {
   outline: none;
 }
 

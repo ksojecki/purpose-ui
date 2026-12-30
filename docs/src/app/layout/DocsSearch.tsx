@@ -34,6 +34,9 @@ function isEditableTarget(target: EventTarget | null) {
 
 /** `/` focuses the field unless the user is typing; Ctrl or Cmd with K always does. Keys pressed in an open dialog never do, since the field is behind it. */
 function isSearchShortcut(event: KeyboardEvent) {
+  if (event.defaultPrevented) {
+    return false;
+  }
   if (event.target instanceof Element && event.target.closest('dialog[open]') !== null) {
     return false;
   }
