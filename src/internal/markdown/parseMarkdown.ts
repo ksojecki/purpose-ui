@@ -200,7 +200,7 @@ function consumeListStep(
   if (trimmed.length === 0 || indent < baseIndent) {
     return null;
   }
-  if (indent > baseIndent) {
+  if (indent >= baseIndent + 2) {
     return attachNestedList(lines, cursor, items);
   }
   const item = parseListItem(trimmed, ordered);

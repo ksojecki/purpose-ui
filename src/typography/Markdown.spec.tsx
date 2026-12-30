@@ -108,7 +108,7 @@ describe('Markdown', () => {
   });
 
   it('renders nested unordered and ordered lists inside their parent items', () => {
-    const source = ['- Parent', '  - Child bullet', '  1. Child ordered', '- Sibling'].join('\n');
+    const source = ['- Parent', '  - Child bullet', '  1. Child ordered', ' - Sibling'].join('\n');
     const { container } = render(<Markdown>{source}</Markdown>);
 
     const topList = container.querySelector('ul');
