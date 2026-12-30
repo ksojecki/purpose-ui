@@ -290,6 +290,35 @@ describe('Calendar', () => {
     expect(onMonthChange).toHaveBeenLastCalledWith('2026-03');
   });
 
+  it('disables month navigation past the min and max month boundaries', () => {
+    const onMonthChange = vi.fn<(month: string) => void>();
+    render(
+      <Harness
+        initialMonth="2026-03"
+        max="2026-04-15"
+        min="2026-03-10"
+        onMonthChange={onMonthChange}
+      />,
+    );
+
+    const previous = screen.getByRole('button', { name: 'Previous month' });
+    const next = screen.getByRole('button', { name: 'Next month' });
+
+    expect(previous.hasAttribute('disabled')).toBe(true);
+    expect(next.hasAttribute('disabled')).toBe(false);
+
+    fireEvent.click(previous);
+    expect(onMonthChange).not.toHaveBeenCalled();
+
+    fireEvent.click(next);
+    expect(onMonthChange).toHaveBeenLastCalledWith('2026-04');
+    expect(previous.hasAttribute('disabled')).toBe(false);
+    expect(next.hasAttribute('disabled')).toBe(true);
+
+    fireEvent.click(next);
+    expect(onMonthChange).toHaveBeenCalledTimes(1);
+  });
+
   it('draws the month arrows from the icon set and keeps the button names', () => {
     render(
       <IconProvider

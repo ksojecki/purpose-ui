@@ -44,14 +44,36 @@ function minuteButton(name: string) {
 }
 
 describe('TimePicker', () => {
-  it('shows both hour and minute grids and reports HH:MM', () => {
+  it('keeps hour selection as a draft until a minute is picked and reports HH:MM', () => {
     const onChange = renderPicker();
 
     fireEvent.click(hourButton('09'));
-    expect(onChange).toHaveBeenLastCalledWith('09:15');
+    expect(onChange).not.toHaveBeenCalled();
+    expect(hourButton('09').getAttribute('aria-pressed')).toBe('true');
 
     fireEvent.click(minuteButton('30'));
+    expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenLastCalledWith('09:30');
+  });
+
+  it('discards an unfinished draft hour when the popover closes', () => {
+    const onChange = renderPicker({ value: '08:15' });
+    const panel = screen
+      .getByRole('group', { hidden: true, name: 'Select hour' })
+      .closest<HTMLElement>('[popover]');
+    if (!panel) {
+      throw new Error('Popover panel not found');
+    }
+
+    fireEvent(panel, Object.assign(new Event('toggle'), { newState: 'open' }));
+    fireEvent.click(hourButton('09'));
+    expect(hourButton('09').getAttribute('aria-pressed')).toBe('true');
+    expect(onChange).not.toHaveBeenCalled();
+
+    fireEvent(panel, Object.assign(new Event('toggle'), { newState: 'closed' }));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(hourButton('08').getAttribute('aria-pressed')).toBe('true');
+    expect(hourButton('09').getAttribute('aria-pressed')).toBe('false');
   });
 
   it('includes the selected time in the accessible name after changing it', () => {
@@ -73,7 +95,7 @@ describe('TimePicker', () => {
     expect(minuteButton('00').getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('disables hours and minutes outside min and max and clamps minutes on hour change', () => {
+  it('disables hours and minutes outside min and max for the drafted hour', () => {
     const onChange = renderPicker({ max: '22:30', min: '06:15', value: '08:45' });
 
     expect(hourButton('05').hasAttribute('disabled')).toBe(true);
@@ -82,13 +104,17 @@ describe('TimePicker', () => {
     expect(hourButton('23').hasAttribute('disabled')).toBe(true);
 
     fireEvent.click(hourButton('22'));
-    expect(onChange).toHaveBeenLastCalledWith('22:30');
+    expect(onChange).not.toHaveBeenCalled();
     expect(minuteButton('30').hasAttribute('disabled')).toBe(false);
     expect(minuteButton('35').hasAttribute('disabled')).toBe(true);
 
     fireEvent.click(hourButton('06'));
+    expect(onChange).not.toHaveBeenCalled();
     expect(minuteButton('10').hasAttribute('disabled')).toBe(true);
     expect(minuteButton('15').hasAttribute('disabled')).toBe(false);
+
+    fireEvent.click(minuteButton('15'));
+    expect(onChange).toHaveBeenCalledWith('06:15');
   });
 
   it('supports arrow, PageUp/PageDown, Home and End keyboard navigation with roving tabindex', () => {
@@ -121,13 +147,6 @@ describe('TimePicker', () => {
 
     fireEvent.keyDown(hourButton('00'), { key: 'End' });
     expect(document.activeElement).toBe(hourButton('23'));
-  });
-
-  it('snaps unlisted minutes to the nearest grid option when changing hours', () => {
-    const onChange = renderPicker({ minuteStep: 5, value: '08:03' });
-
-    fireEvent.click(hourButton('09'));
-    expect(onChange).toHaveBeenLastCalledWith('09:05');
   });
 
   it('supports minuteStep up to 60 minutes', () => {
