@@ -1,26 +1,20 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { formatIsoDate, formatIsoMonth, type DateParts } from '../internal/isoDate';
 import {
-  addMonths,
-  daysInMonth,
-  formatIsoDate,
-  formatIsoMonth,
-  parseIsoDate,
-  parseIsoMonth,
-  type DateParts,
-} from '../internal/isoDate';
-import {
-  FALLBACK_MONTH,
-  buildWeeks,
   clampToRange,
+  dayCellClassName,
   dayLabelFormat,
+  deriveCalendarMonth,
   firstEnabledDay,
   isOutsideRange,
   localTodayIso,
+  monthTitle,
+  stepMonthInRange,
   targetForKey,
   utcDate,
-  weekOffset,
   weekStartForLocale,
   weekdayHeaders,
+  type DerivedCalendarMonth,
 } from '../internal/calendarGrid';
 import { Icon } from '../internal/Icon';
 
@@ -67,7 +61,10 @@ interface MonthHeaderProps {
   firstDay: DateParts;
   previousLabel: string;
   nextLabel: string;
+  previousDisabled: boolean;
+  nextDisabled: boolean;
   onStep: (amount: number) => void;
+  onFocusFallback: () => void;
 }
 
 function MonthHeader({
@@ -76,32 +73,61 @@ function MonthHeader({
   firstDay,
   previousLabel,
   nextLabel,
+  previousDisabled,
+  nextDisabled,
   onStep,
+  onFocusFallback,
 }: MonthHeaderProps) {
-  const title = new Intl.DateTimeFormat(locale, {
-    calendar: 'gregory',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(utcDate(firstDay));
+  const previousRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const activatedButton = useRef<'previous' | 'next' | null>(null);
+
+  useEffect(() => {
+    const active = activatedButton.current;
+    if (active === null) {
+      return;
+    }
+    activatedButton.current = null;
+    const disabledNow = active === 'previous' ? previousDisabled : nextDisabled;
+    if (!disabledNow) {
+      return;
+    }
+    const siblingDisabled = active === 'previous' ? nextDisabled : previousDisabled;
+    const sibling = active === 'previous' ? nextRef.current : previousRef.current;
+    if (!siblingDisabled && sibling) {
+      sibling.focus();
+    } else {
+      onFocusFallback();
+    }
+  });
+
+  const stepFrom = (direction: 'previous' | 'next') => {
+    const button = direction === 'previous' ? previousRef.current : nextRef.current;
+    activatedButton.current = document.activeElement === button ? direction : null;
+    onStep(direction === 'previous' ? -1 : 1);
+  };
 
   return (
     <div className="flex items-center justify-between gap-2">
       <button
         aria-label={previousLabel}
         className="btn btn-ghost btn-sm btn-square"
-        onClick={() => onStep(-1)}
+        disabled={previousDisabled}
+        onClick={() => stepFrom('previous')}
+        ref={previousRef}
         type="button"
       >
         <Icon className="rtl:-scale-x-100" name="chevronLeft" />
       </button>
       <h2 aria-live="polite" className="text-sm font-semibold" id={headingId}>
-        {title}
+        {monthTitle(locale, firstDay)}
       </h2>
       <button
         aria-label={nextLabel}
         className="btn btn-ghost btn-sm btn-square"
-        onClick={() => onStep(1)}
+        disabled={nextDisabled}
+        onClick={() => stepFrom('next')}
+        ref={nextRef}
         type="button"
       >
         <Icon className="rtl:-scale-x-100" name="chevronRight" />
@@ -110,22 +136,13 @@ function MonthHeader({
   );
 }
 
-interface DayNavigationOptions {
-  shownMonth: string;
-  minDate?: DateParts;
-  maxDate?: DateParts;
-  weekStartsOn: number;
-  onMonthChange: (month: string) => void;
-}
-
 /** Moves focus between days. A target in another month is focused once that month has rendered. */
-function useDayNavigation({
-  shownMonth,
-  minDate,
-  maxDate,
-  weekStartsOn,
-  onMonthChange,
-}: DayNavigationOptions) {
+function useDayNavigation(
+  calendar: Pick<DerivedCalendarMonth, 'shownMonth' | 'minDate' | 'maxDate'>,
+  weekStartsOn: number,
+  onMonthChange: (month: string) => void,
+) {
+  const { shownMonth, minDate, maxDate } = calendar;
   const gridRef = useRef<HTMLTableElement>(null);
   const pendingFocus = useRef<string | undefined>(undefined);
 
@@ -191,16 +208,6 @@ interface DayCellProps {
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>, day: DateParts) => void;
 }
 
-function dayCellClassName(selected: boolean, isToday: boolean): string {
-  if (selected) {
-    return 'btn btn-sm btn-square purpose-picker-selected size-9 tabular-nums';
-  }
-  if (isToday) {
-    return 'btn btn-sm btn-square btn-ghost size-9 font-semibold tabular-nums text-(--color-primary-ink,var(--color-primary))';
-  }
-  return 'btn btn-sm btn-square btn-ghost size-9 tabular-nums';
-}
-
 function DayCell({
   date,
   label,
@@ -233,17 +240,14 @@ function DayCell({
   );
 }
 
-interface TabStopOptions {
-  shown: { year: number; month: number };
-  shownMonth: string;
-  totalDays: number;
-  value: string;
-  min?: string;
-  max?: string;
-}
-
 /** The one day in the tab order: the day that last had focus, else the selected day, else the first enabled day. */
-function useTabStop({ shown, shownMonth, totalDays, value, min, max }: TabStopOptions) {
+function useTabStop(
+  calendar: Pick<DerivedCalendarMonth, 'shown' | 'shownMonth' | 'totalDays'>,
+  value: string,
+  min?: string,
+  max?: string,
+) {
+  const { shown, shownMonth, totalDays } = calendar;
   const [focusedDay, setFocusedDay] = useState('');
   const isEnabledInMonth = (iso: string) =>
     iso.startsWith(shownMonth) && !isOutsideRange(iso, min, max);
@@ -285,36 +289,32 @@ export function Calendar({
   const [todayIso] = useState(localTodayIso);
   const resolvedWeekStart = weekStartsOn ?? weekStartForLocale(locale);
 
-  const shown = parseIsoMonth(month) ?? FALLBACK_MONTH;
-  const shownMonth = formatIsoMonth(shown.year, shown.month);
-  const firstDay: DateParts = { year: shown.year, month: shown.month, day: 1 };
-  const minDate = min ? parseIsoDate(min) : undefined;
-  const maxDate = max ? parseIsoDate(max) : undefined;
-  const { gridRef, handleKeyDown } = useDayNavigation({
-    shownMonth,
-    minDate,
-    maxDate,
-    weekStartsOn: resolvedWeekStart,
-    onMonthChange,
-  });
-  const totalDays = daysInMonth(shown.year, shown.month);
-  const { tabStop, setFocusedDay } = useTabStop({ shown, shownMonth, totalDays, value, min, max });
+  const calendar = deriveCalendarMonth(month, resolvedWeekStart, min, max);
+  const { gridRef, handleKeyDown } = useDayNavigation(calendar, resolvedWeekStart, onMonthChange);
+  const { tabStop, setFocusedDay } = useTabStop(calendar, value, min, max);
   const dayFormat = dayLabelFormat(locale);
-  const weeks = buildWeeks(weekOffset(firstDay, resolvedWeekStart), totalDays);
-
   const handleStep = (amount: number) => {
-    const moved = addMonths(firstDay, amount);
-    onMonthChange(formatIsoMonth(moved.year, moved.month));
+    const nextMonth = stepMonthInRange(calendar, amount);
+    if (nextMonth !== undefined) {
+      onMonthChange(nextMonth);
+    }
+  };
+
+  const focusGrid = () => {
+    gridRef.current?.querySelector<HTMLButtonElement>('button[tabindex="0"]')?.focus();
   };
 
   return (
     <div className="inline-flex flex-col gap-2">
       <MonthHeader
-        firstDay={firstDay}
+        firstDay={calendar.firstDay}
         headingId={headingId}
         locale={locale}
+        nextDisabled={calendar.nextDisabled}
         nextLabel={nextLabel}
+        onFocusFallback={focusGrid}
         onStep={handleStep}
+        previousDisabled={calendar.previousDisabled}
         previousLabel={previousLabel}
       />
       <table aria-labelledby={headingId} className="border-collapse" ref={gridRef} role="grid">
@@ -322,13 +322,17 @@ export function Calendar({
           <WeekdayRow locale={locale} weekStartsOn={resolvedWeekStart} />
         </thead>
         <tbody>
-          {weeks.map((week, weekIndex) => (
+          {calendar.weeks.map((week, weekIndex) => (
             <tr key={weekIndex}>
               {week.map((dayNumber, dayIndex) => {
                 if (dayNumber === undefined) {
                   return <td aria-hidden="true" key={dayIndex} />;
                 }
-                const date: DateParts = { year: shown.year, month: shown.month, day: dayNumber };
+                const date: DateParts = {
+                  year: calendar.shown.year,
+                  month: calendar.shown.month,
+                  day: dayNumber,
+                };
                 const iso = formatIsoDate(date);
                 return (
                   <DayCell

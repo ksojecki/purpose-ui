@@ -50,25 +50,18 @@ export function isWithinRange(
   return total >= minTotal && total <= maxTotal;
 }
 
-export function clampMinuteForHour(
-  hour: number,
-  preferredMinute: number,
-  minuteOptions: number[],
+function resolveSelectedMinute(
+  parsedValue: TimeParts | undefined,
+  activeHour: number,
   minTotal: number,
   maxTotal: number,
-): number {
-  const allowed = minuteOptions.filter((minute) => isWithinRange(hour, minute, minTotal, maxTotal));
-  if (allowed.length === 0) {
-    return Math.min(MINUTES_PER_HOUR - 1, Math.max(0, minTotal - hour * MINUTES_PER_HOUR));
+): number | undefined {
+  if (!parsedValue) {
+    return undefined;
   }
-  if (allowed.includes(preferredMinute)) {
-    return preferredMinute;
-  }
-  return allowed.reduce((closest, candidate) =>
-    Math.abs(candidate - preferredMinute) < Math.abs(closest - preferredMinute)
-      ? candidate
-      : closest,
-  );
+  return isWithinRange(activeHour, parsedValue.minute, minTotal, maxTotal)
+    ? parsedValue.minute
+    : undefined;
 }
 
 export function deriveTimeState(
@@ -99,6 +92,8 @@ export function deriveTimeState(
     disabled: !isWithinRange(activeHour, minute, minTotal, maxTotal),
   }));
 
+  const selectedMinute = resolveSelectedMinute(parsedValue, activeHour, minTotal, maxTotal);
+
   const triggerText = parsedValue ? formatTime(parsedValue.hour, parsedValue.minute) : '—';
 
   return {
@@ -109,6 +104,7 @@ export function deriveTimeState(
     hourChoices,
     minuteChoices,
     selectedHour,
+    selectedMinute,
     activeHour,
     triggerText,
   };

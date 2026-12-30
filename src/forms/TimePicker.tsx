@@ -1,12 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../internal/Icon';
 import { Dropdown } from '../navigation/Dropdown';
-import {
-  clampMinuteForHour,
-  deriveTimeState,
-  formatTime,
-  type TimeCellOption,
-} from '../internal/timeOptions';
+import { deriveTimeState, formatTime, type TimeCellOption } from '../internal/timeOptions';
 
 const PAGE_STEP = 5;
 
@@ -224,14 +219,6 @@ export function TimePicker({
 
   const handleSelectHour = (hour: number) => {
     setPickedHour(hour);
-    const nextMinute = clampMinuteForHour(
-      hour,
-      state.parsedValue?.minute ?? 0,
-      state.minuteOptions,
-      state.minTotal,
-      state.maxTotal,
-    );
-    onChange(formatTime(hour, nextMinute));
   };
 
   const handleSelectMinute = (minute: number) => {
@@ -270,7 +257,7 @@ export function TimePicker({
           onSelect={handleSelectMinute}
           open={open}
           options={state.minuteChoices}
-          selectedValue={state.parsedValue?.minute}
+          selectedValue={state.selectedMinute}
         />
       </div>
     </Dropdown>

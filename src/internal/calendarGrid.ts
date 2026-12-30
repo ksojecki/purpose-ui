@@ -1,4 +1,14 @@
-import { addDays, addMonths, formatIsoDate, weekdayOf, type DateParts } from './isoDate';
+import {
+  addDays,
+  addMonths,
+  daysInMonth,
+  formatIsoDate,
+  formatIsoMonth,
+  parseIsoDate,
+  parseIsoMonth,
+  weekdayOf,
+  type DateParts,
+} from './isoDate';
 
 export const DAYS_PER_WEEK = 7;
 export const FALLBACK_MONTH = { year: 1970, month: 1 };
@@ -46,6 +56,68 @@ export function dayLabelFormat(locale: string) {
     dateStyle: 'full',
     timeZone: 'UTC',
   });
+}
+
+export function monthTitle(locale: string, firstDay: DateParts): string {
+  return new Intl.DateTimeFormat(locale, {
+    calendar: 'gregory',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(utcDate(firstDay));
+}
+
+export function monthNavigationBounds(
+  shownMonth: string,
+  minDate?: DateParts,
+  maxDate?: DateParts,
+): { previousDisabled: boolean; nextDisabled: boolean } {
+  return {
+    previousDisabled:
+      minDate !== undefined && shownMonth <= formatIsoMonth(minDate.year, minDate.month),
+    nextDisabled:
+      maxDate !== undefined && shownMonth >= formatIsoMonth(maxDate.year, maxDate.month),
+  };
+}
+
+export function deriveCalendarMonth(
+  month: string,
+  weekStartsOn: number,
+  min?: string,
+  max?: string,
+) {
+  const shown = parseIsoMonth(month) ?? FALLBACK_MONTH;
+  const shownMonth = formatIsoMonth(shown.year, shown.month);
+  const firstDay: DateParts = { year: shown.year, month: shown.month, day: 1 };
+  const minDate = min ? parseIsoDate(min) : undefined;
+  const maxDate = max ? parseIsoDate(max) : undefined;
+  const totalDays = daysInMonth(shown.year, shown.month);
+  const weeks = buildWeeks(weekOffset(firstDay, weekStartsOn), totalDays);
+  const { previousDisabled, nextDisabled } = monthNavigationBounds(shownMonth, minDate, maxDate);
+  return {
+    shown,
+    shownMonth,
+    firstDay,
+    minDate,
+    maxDate,
+    totalDays,
+    weeks,
+    previousDisabled,
+    nextDisabled,
+  };
+}
+
+export type DerivedCalendarMonth = ReturnType<typeof deriveCalendarMonth>;
+
+export function stepMonthInRange(
+  calendar: Pick<DerivedCalendarMonth, 'firstDay' | 'previousDisabled' | 'nextDisabled'>,
+  amount: number,
+): string | undefined {
+  if ((amount < 0 && calendar.previousDisabled) || (amount > 0 && calendar.nextDisabled)) {
+    return undefined;
+  }
+  const moved = addMonths(calendar.firstDay, amount);
+  return formatIsoMonth(moved.year, moved.month);
 }
 
 export function localTodayIso(): string {
@@ -125,6 +197,16 @@ export function isOutsideRange(iso: string, min?: string, max?: string): boolean
     return true;
   }
   return max !== undefined && max !== '' && iso > max;
+}
+
+export function dayCellClassName(selected: boolean, isToday: boolean): string {
+  if (selected) {
+    return 'btn btn-sm btn-square purpose-picker-selected size-9 tabular-nums';
+  }
+  if (isToday) {
+    return 'btn btn-sm btn-square btn-ghost size-9 font-semibold tabular-nums text-(--color-primary-ink,var(--color-primary))';
+  }
+  return 'btn btn-sm btn-square btn-ghost size-9 tabular-nums';
 }
 
 /** First day of the month, as `YYYY-MM-DD`, that lies inside `min` and `max`. Undefined when the whole month is outside them. */
