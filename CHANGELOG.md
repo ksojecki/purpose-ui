@@ -1,5 +1,11 @@
 # @ksojecki/purpose-ui
 
+## 0.32.1
+
+### Patch Changes
+
+- 1aaa819: Disable `Calendar` month navigation buttons at `min`/`max` boundary months and keep `TimePicker` hour selection as a draft until a minute is chosen (discarding it on close).
+
 ## 0.32.0
 
 ### Minor Changes
