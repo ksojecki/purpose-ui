@@ -254,6 +254,26 @@ describe('MarkdownEditor', () => {
     expect(handleChange).not.toHaveBeenCalled();
   });
 
+  it('keeps the textarea mounted in Preview mode for form submission and undo history', () => {
+    const { container } = renderWithIcons(
+      <form>
+        <MarkdownEditor defaultValue="Draft note" label="Notes" name="notes" required />
+      </form>,
+    );
+
+    const textareaBefore = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Notes' });
+    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
+
+    expect(screen.queryByRole('textbox', { name: 'Notes' })).not.toBeInTheDocument();
+    const form = container.querySelector('form');
+    expect(form).not.toBeNull();
+    expect(new FormData(form as HTMLFormElement).get('notes')).toBe('Draft note');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Write' }));
+    const textareaAfter = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Notes' });
+    expect(textareaAfter).toBe(textareaBefore);
+  });
+
   it('renders cleanly during SSR', () => {
     const html = renderToStaticMarkup(
       <IconProvider icons={tablerIcons}>

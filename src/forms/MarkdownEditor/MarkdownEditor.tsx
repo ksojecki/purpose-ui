@@ -139,29 +139,29 @@ function EditorPanes({
 }: EditorPanesProps) {
   return (
     <div className={mode === 'split' ? 'grid grid-cols-1 md:grid-cols-2' : 'flex flex-col'}>
-      {mode !== 'preview' ? (
-        <textarea
-          aria-describedby={describedBy}
-          aria-invalid={hasError ? true : undefined}
-          aria-label={ariaLabel}
-          className={joinClassNames(
-            'w-full resize-y bg-transparent px-3 py-2.5 leading-relaxed text-base-content placeholder:text-base-content/50 focus:outline-none',
-            TEXT_SIZE_CLASS_NAMES[controlSize],
-            mode === 'split' ? 'border-b border-(--hairline) md:border-r md:border-b-0' : undefined,
-          )}
-          disabled={disabled}
-          id={controlId}
-          name={name}
-          onChange={onChange}
-          onKeyDown={onKeyDown}
-          placeholder={placeholder}
-          readOnly={readOnly}
-          ref={textareaRef}
-          required={required}
-          rows={rows}
-          value={currentValue}
-        />
-      ) : null}
+      <textarea
+        aria-describedby={describedBy}
+        aria-invalid={hasError ? true : undefined}
+        aria-label={ariaLabel}
+        className={joinClassNames(
+          'w-full resize-y bg-transparent px-3 py-2.5 leading-relaxed text-base-content placeholder:text-base-content/50 focus:outline-none',
+          TEXT_SIZE_CLASS_NAMES[controlSize],
+          mode === 'split' ? 'border-b border-(--hairline) md:border-r md:border-b-0' : undefined,
+          mode === 'preview' ? 'hidden' : undefined,
+        )}
+        disabled={disabled}
+        hidden={mode === 'preview'}
+        id={controlId}
+        name={name}
+        onChange={onChange}
+        onKeyDown={onKeyDown}
+        placeholder={placeholder}
+        readOnly={readOnly}
+        ref={textareaRef}
+        required={required}
+        rows={rows}
+        value={currentValue}
+      />
 
       {mode !== 'write' ? (
         <section aria-label={labels.previewRegion} className="min-h-36 overflow-x-auto px-3 py-2.5">
