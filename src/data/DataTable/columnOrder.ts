@@ -54,19 +54,6 @@ export function resolveOrderedColumns<T>(
   return ordered;
 }
 
-export function canMoveColumnByOffset<T>(
-  columns: ReadonlyArray<ResolvedColumn<T>>,
-  index: number,
-  offset: -1 | 1,
-): boolean {
-  const current = columns[index];
-  if (!current || !current.reorderable) {
-    return false;
-  }
-  const target = columns[index + offset];
-  return Boolean(target && target.reorderable);
-}
-
 export function reorderColumnsByIndex<T>(
   columns: ReadonlyArray<ResolvedColumn<T>>,
   fromIndex: number,

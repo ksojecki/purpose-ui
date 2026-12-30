@@ -129,7 +129,7 @@ describe('DataTable column reordering', () => {
     { key: 'balance', header: 'Balance', kind: 'number' },
   ];
 
-  it('disables reordering controls when onColumnOrderChange is omitted', () => {
+  it('disables reordering when onColumnOrderChange is omitted', () => {
     render(
       <DataTable
         aria-label="Accounts"
@@ -139,41 +139,16 @@ describe('DataTable column reordering', () => {
       />,
     );
 
-    expect(screen.queryByRole('button', { name: /Move / })).toBeNull();
+    expect(screen.queryAllByRole('button')).toEqual([]);
     for (const header of screen.getAllByRole('columnheader')) {
       expect(header).not.toHaveAttribute('draggable');
+      expect(header).not.toHaveAttribute('tabindex');
     }
   });
 
-  it('reorders columns via keyboard buttons, respects pinned columns, and announces moves', () => {
+  it('reorders columns via pointer drag-and-drop without move buttons and announces moves', () => {
     const onColumnOrderChange = vi.fn<(order: string[]) => void>();
     const { container } = render(
-      <DataTable
-        aria-label="Accounts"
-        columnOrder={['id', 'accountName', 'balance']}
-        columns={reorderColumns}
-        onColumnOrderChange={onColumnOrderChange}
-        rows={rows}
-      />,
-    );
-
-    const idHeader = screen.getByRole('columnheader', { name: 'ID' });
-    expect(idHeader).not.toHaveAttribute('draggable');
-    expect(within(idHeader).queryAllByRole('button')).toEqual([]);
-
-    expect(screen.getByRole('button', { name: 'Move Account left' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Move Account right' })).toBeEnabled();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Move Balance left' }));
-
-    expect(onColumnOrderChange).toHaveBeenCalledWith(['id', 'balance', 'accountName']);
-    const liveRegion = container.querySelector('[aria-live="polite"]');
-    expect(liveRegion?.textContent).toBe('Balance moved to position 2 of 3');
-  });
-
-  it('reorders columns via pointer drag-and-drop', () => {
-    const onColumnOrderChange = vi.fn<(order: string[]) => void>();
-    render(
       <DataTable
         aria-label="Accounts"
         columns={[
@@ -186,8 +161,10 @@ describe('DataTable column reordering', () => {
       />,
     );
 
-    const idHeader = screen.getByRole('columnheader', { name: /ID/ });
-    const balanceHeader = screen.getByRole('columnheader', { name: /Balance/ });
+    expect(screen.queryAllByRole('button')).toEqual([]);
+
+    const idHeader = screen.getByRole('columnheader', { name: 'ID' });
+    const balanceHeader = screen.getByRole('columnheader', { name: 'Balance' });
 
     const dataTransfer = {
       effectAllowed: 'move',
@@ -201,6 +178,38 @@ describe('DataTable column reordering', () => {
     fireEvent.dragEnd(balanceHeader);
 
     expect(onColumnOrderChange).toHaveBeenCalledWith(['balance', 'id', 'accountName']);
+    const liveRegion = container.querySelector('[aria-live="polite"]');
+    expect(liveRegion?.textContent).toBe('Balance moved to position 1 of 3');
+  });
+
+  it('reorders columns via arrow keys on focused headers and respects pinned columns', () => {
+    const onColumnOrderChange = vi.fn<(order: string[]) => void>();
+    const { container } = render(
+      <DataTable
+        aria-label="Accounts"
+        columnOrder={['id', 'accountName', 'balance']}
+        columns={reorderColumns}
+        onColumnOrderChange={onColumnOrderChange}
+        rows={rows}
+      />,
+    );
+
+    const idHeader = screen.getByRole('columnheader', { name: 'ID' });
+    const accountHeader = screen.getByRole('columnheader', { name: 'Account' });
+    const balanceHeader = screen.getByRole('columnheader', { name: 'Balance' });
+
+    expect(idHeader).not.toHaveAttribute('draggable');
+    expect(idHeader).not.toHaveAttribute('tabindex');
+    expect(accountHeader).toHaveAttribute('draggable', 'true');
+    expect(accountHeader).toHaveAttribute('tabindex', '0');
+
+    fireEvent.keyDown(accountHeader, { key: 'ArrowLeft' });
+    expect(onColumnOrderChange).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(balanceHeader, { key: 'ArrowLeft' });
+    expect(onColumnOrderChange).toHaveBeenCalledWith(['id', 'balance', 'accountName']);
+    const liveRegion = container.querySelector('[aria-live="polite"]');
+    expect(liveRegion?.textContent).toBe('Balance moved to position 2 of 3');
   });
 
   function ControlledReorderTable() {
@@ -216,14 +225,13 @@ describe('DataTable column reordering', () => {
     );
   }
 
-  it('keeps keyboard focus inside the header when moving a column to a boundary', () => {
+  it('keeps keyboard focus on the moved header when reordering to a boundary', () => {
     render(<ControlledReorderTable />);
 
-    const moveLeft = screen.getByRole('button', { name: 'Move Balance left' });
-    moveLeft.focus();
-    fireEvent.click(moveLeft);
+    const balanceHeader = screen.getByRole('columnheader', { name: 'Balance' });
+    balanceHeader.focus();
+    fireEvent.keyDown(balanceHeader, { key: 'ArrowLeft' });
 
-    expect(moveLeft).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Move Balance right' })).toHaveFocus();
+    expect(screen.getByRole('columnheader', { name: 'Balance' })).toHaveFocus();
   });
 });

@@ -7,10 +7,6 @@ export interface DataTableLabels {
   empty: string;
   /** Accessible name for a sortable column header button. Defaults to `(column) => \`Sort by \${column}\``. */
   sortBy: (column: string) => string;
-  /** Accessible name for moving a reorderable column left. Defaults to `(column) => \`Move \${column} left\``. */
-  moveColumnLeft: (column: string) => string;
-  /** Accessible name for moving a reorderable column right. Defaults to `(column) => \`Move \${column} right\``. */
-  moveColumnRight: (column: string) => string;
   /** Live-region announcement after a column moves. Defaults to `(column, position, total) => \`\${column} moved to position \${position} of \${total}\``. */
   columnMoved: (column: string, position: number, total: number) => string;
 }
@@ -20,8 +16,6 @@ export const DEFAULT_DATA_TABLE_LABELS: DataTableLabels = {
   collapseRow: 'Collapse row',
   empty: 'No data',
   sortBy: (column) => `Sort by ${column}`,
-  moveColumnLeft: (column) => `Move ${column} left`,
-  moveColumnRight: (column) => `Move ${column} right`,
   columnMoved: (column, position, total) => `${column} moved to position ${position} of ${total}`,
 };
 

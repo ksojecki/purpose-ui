@@ -1,7 +1,7 @@
-import { useEffect, useRef, type DragEvent, type ReactNode } from 'react';
+import type { DragEvent, KeyboardEvent, ReactNode } from 'react';
 import { Icon } from '../../internal/Icon';
 import { joinClassNames } from '../../internal/classNames';
-import { canMoveColumnByOffset, resolveDropEdge, type ResolvedColumn } from './columnOrder';
+import { resolveDropEdge, type ResolvedColumn } from './columnOrder';
 import { resolveHeaderNode, resolveHeaderText, type DataTableColumn } from './columns';
 import type { DataTableLabels } from './labels';
 import type { DataTableSort } from './sorting';
@@ -29,11 +29,19 @@ function dropEdgeClassName(dropEdge: 'left' | 'right' | null): string | undefine
   return undefined;
 }
 
-function buildDragProps(enabled: boolean, id: string, index: number, handlers: ReorderHandlers) {
+function buildReorderProps(
+  enabled: boolean,
+  id: string,
+  index: number,
+  headerText: string,
+  hasSortButton: boolean,
+  handlers: ReorderHandlers,
+) {
   if (!enabled) {
     return {};
   }
   return {
+    'aria-keyshortcuts': 'ArrowLeft ArrowRight',
     draggable: true,
     onDragEnd: handlers.handleDragEnd,
     onDragLeave: () => handlers.handleDragLeave(index),
@@ -51,69 +59,20 @@ function buildDragProps(enabled: boolean, id: string, index: number, handlers: R
       event.preventDefault();
       handlers.handleDrop(index);
     },
+    onKeyDown: (event: KeyboardEvent<HTMLTableCellElement>) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) {
+        return;
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        handlers.handleMoveByOffset(index, -1, headerText);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        handlers.handleMoveByOffset(index, 1, headerText);
+      }
+    },
+    tabIndex: hasSortButton ? undefined : 0,
   };
-}
-
-function ReorderButtons({
-  headerText,
-  index,
-  labels,
-  canMoveLeft,
-  canMoveRight,
-  onMoveByOffset,
-}: {
-  headerText: string;
-  index: number;
-  labels: DataTableLabels;
-  canMoveLeft: boolean;
-  canMoveRight: boolean;
-  onMoveByOffset: (index: number, offset: -1 | 1, headerText: string) => void;
-}) {
-  const leftButtonRef = useRef<HTMLButtonElement>(null);
-  const rightButtonRef = useRef<HTMLButtonElement>(null);
-  const lastMoveRef = useRef<-1 | 1 | null>(null);
-  const buttonClassName =
-    'inline-flex size-5 cursor-pointer items-center justify-center rounded-sm text-base-content/65 hover:bg-base-300/70 hover:text-base-content focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-30';
-
-  useEffect(() => {
-    if (lastMoveRef.current === -1 && !canMoveLeft) {
-      rightButtonRef.current?.focus();
-    } else if (lastMoveRef.current === 1 && !canMoveRight) {
-      leftButtonRef.current?.focus();
-    }
-    lastMoveRef.current = null;
-  }, [canMoveLeft, canMoveRight]);
-
-  return (
-    <span className="inline-flex items-center opacity-0 transition-opacity group-hover/th:opacity-100 group-focus-within/th:opacity-100">
-      <button
-        aria-label={labels.moveColumnLeft(headerText)}
-        className={buttonClassName}
-        disabled={!canMoveLeft}
-        onClick={() => {
-          lastMoveRef.current = -1;
-          onMoveByOffset(index, -1, headerText);
-        }}
-        ref={leftButtonRef}
-        type="button"
-      >
-        <Icon className="size-3.5" name="chevronLeft" />
-      </button>
-      <button
-        aria-label={labels.moveColumnRight(headerText)}
-        className={buttonClassName}
-        disabled={!canMoveRight}
-        onClick={() => {
-          lastMoveRef.current = 1;
-          onMoveByOffset(index, 1, headerText);
-        }}
-        ref={rightButtonRef}
-        type="button"
-      >
-        <Icon className="size-3.5" name="chevronRight" />
-      </button>
-    </span>
-  );
 }
 
 function renderHeaderLabel<T>({
@@ -165,8 +124,6 @@ function HeaderCell<T>({
   onSortActivate,
   labels,
   reorderingEnabled,
-  canMoveLeft,
-  canMoveRight,
   reordering,
 }: {
   entry: ResolvedColumn<T>;
@@ -176,8 +133,6 @@ function HeaderCell<T>({
   onSortActivate?: (id: string) => void;
   labels: DataTableLabels;
   reorderingEnabled: boolean;
-  canMoveLeft: boolean;
-  canMoveRight: boolean;
   reordering: ReorderHandlers;
 }) {
   const { column, id, reorderable } = entry;
@@ -185,6 +140,7 @@ function HeaderCell<T>({
   const headerNode = resolveHeaderNode(column, getHeader);
   const headerText = resolveHeaderText(column, headerNode, id);
   const showReorderControls = reorderingEnabled && reorderable;
+  const hasSortButton = Boolean(column.sortable && onSortActivate);
   const dropEdge = resolveDropEdge(
     reordering.draggedIndex,
     reordering.dropTargetIndex,
@@ -203,36 +159,19 @@ function HeaderCell<T>({
 
   return (
     <th
-      {...buildDragProps(showReorderControls, id, index, reordering)}
+      {...buildReorderProps(showReorderControls, id, index, headerText, hasSortButton, reordering)}
       aria-sort={direction}
       className={joinClassNames(
         column.kind === 'number' ? 'text-right' : undefined,
-        showReorderControls ? 'group/th cursor-grab select-none active:cursor-grabbing' : undefined,
+        showReorderControls
+          ? 'cursor-grab select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary active:cursor-grabbing'
+          : undefined,
         reordering.draggedIndex === index ? 'opacity-50' : undefined,
         dropEdgeClassName(dropEdge),
         column.className,
       )}
     >
-      {showReorderControls ? (
-        <div
-          className={joinClassNames(
-            'inline-flex items-center gap-1',
-            column.kind === 'number' ? 'justify-end' : undefined,
-          )}
-        >
-          {mainContent}
-          <ReorderButtons
-            canMoveLeft={canMoveLeft}
-            canMoveRight={canMoveRight}
-            headerText={headerText}
-            index={index}
-            labels={labels}
-            onMoveByOffset={reordering.handleMoveByOffset}
-          />
-        </div>
-      ) : (
-        mainContent
-      )}
+      {mainContent}
     </th>
   );
 }
@@ -263,8 +202,6 @@ export function DataTableHead<T>({
       <tr aria-rowindex={isVerticalScroll ? 1 : undefined}>
         {orderedColumns.map((entry, index) => (
           <HeaderCell
-            canMoveLeft={canMoveColumnByOffset(orderedColumns, index, -1)}
-            canMoveRight={canMoveColumnByOffset(orderedColumns, index, 1)}
             entry={entry}
             getHeader={getHeader}
             index={index}

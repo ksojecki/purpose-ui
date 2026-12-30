@@ -307,7 +307,7 @@ When `columns` is omitted, `DataTable` SHALL collect keys across all rows in fir
 
 ### Requirement: DataTable translates headers, labels, and locale formats through props
 
-`DataTable` SHALL resolve each column header from `column.header`, then `getHeader(column)`, then the humanised `column.key`. Built-in strings SHALL read from `labels` with English defaults (`empty`, `sortBy`, `moveColumnLeft`, `moveColumnRight`, `columnMoved`). Inferred formatting and client-side sorting SHALL use `locale`, falling back to the nearest ancestor `lang` attribute.
+`DataTable` SHALL resolve each column header from `column.header`, then `getHeader(column)`, then the humanised `column.key`. Built-in strings SHALL read from `labels` with English defaults (`empty`, `sortBy`, `columnMoved`). Inferred formatting and client-side sorting SHALL use `locale`, falling back to the nearest ancestor `lang` attribute.
 
 #### Scenario: Translated headers and labels
 
@@ -335,15 +335,15 @@ When `scroll="vertical"` is set, `DataTable` SHALL cap wrapper height (`maxHeigh
 
 ### Requirement: DataTable reorders columns with pointer and keyboard
 
-When `onColumnOrderChange` is set, `DataTable` SHALL order columns by `columnOrder`, support pointer drag-and-drop and keyboard move-left/move-right buttons on reorderable headers, and announce moves in a polite live region via `labels.columnMoved`. Columns with `reorderable: false` SHALL stay pinned. Without `onColumnOrderChange`, reordering SHALL be inactive.
+When `onColumnOrderChange` is set, `DataTable` SHALL order columns by `columnOrder`, support pointer drag-and-drop and `ArrowLeft`/`ArrowRight` keyboard reordering on focused reorderable headers, and announce moves in a polite live region via `labels.columnMoved`. Columns with `reorderable: false` SHALL stay pinned. Without `onColumnOrderChange`, reordering SHALL be inactive.
 
 #### Scenario: Keyboard column reorder and live announcement
 
 - **WHEN** `onColumnOrderChange` is set with columns `['name', 'price', 'stock']`
-- **AND** a keyboard user activates the "Move Price left" button
+- **AND** a keyboard user focuses the `Price` header and presses `ArrowLeft`
 - **THEN** `onColumnOrderChange` receives `['price', 'name', 'stock']` and the polite live region announces `"Price moved to position 1 of 3"`
 
 #### Scenario: Pinned column cannot move
 
 - **WHEN** `onColumnOrderChange` is set and the first column has `reorderable: false`
-- **THEN** the pinned column renders no move buttons, is not draggable, and adjacent columns cannot move across it
+- **THEN** the pinned column is not draggable or focusable for reordering, and adjacent columns cannot move across it
