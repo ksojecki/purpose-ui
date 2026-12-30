@@ -70,6 +70,7 @@ function TreeBodyRows<T extends object>({
                   key={entry.id}
                   className={joinClassNames(
                     entry.column.kind === 'number' ? NUMBER_CELL : undefined,
+                    virtualised ? 'whitespace-nowrap' : undefined,
                     entry.column.className,
                   )}
                 >
@@ -130,6 +131,7 @@ function FlatBodyRows<T extends object>({
                 key={entry.id}
                 className={joinClassNames(
                   entry.column.kind === 'number' ? NUMBER_CELL : undefined,
+                  virtualised ? 'whitespace-nowrap' : undefined,
                   entry.column.className,
                 )}
               >

@@ -56,7 +56,7 @@ describe('DataTable scrolling and virtualisation', () => {
     expect(initialRows.length).toBeLessThan(30);
     expect(initialRows[0]).toHaveAttribute('aria-rowindex', '1');
     expect(initialRows[1]).toHaveAttribute('aria-rowindex', '2');
-    expect(screen.getByText('Row 1')).toBeInTheDocument();
+    expect(screen.getByText('Row 1')).toHaveClass('whitespace-nowrap');
     expect(screen.queryByText('Row 50000')).toBeNull();
 
     Object.defineProperty(region, 'scrollTop', { value: 36 * 50_000, configurable: true });
