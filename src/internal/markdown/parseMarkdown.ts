@@ -1,5 +1,6 @@
 import { parseInline } from './parseInline';
-import type { BlockNode, InlineNode, ListItemNode, TableAlign } from './types';
+import { consumeTable, isTableStart } from './parseTable';
+import type { BlockNode, ListItemNode } from './types';
 
 const HEADING_PATTERN = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
 const FENCE_PATTERN = /^(`{3,}|~{3,})\s*([^\s`~]*)\s*$/;
@@ -7,7 +8,6 @@ const RULE_PATTERN = /^(?:-\s*){3,}$|^(?:\*\s*){3,}$|^(?:_\s*){3,}$/;
 const UNORDERED_ITEM_PATTERN = /^[-*+]\s+(.*)$/;
 const ORDERED_ITEM_PATTERN = /^(\d+)\.\s+(.*)$/;
 const TASK_PREFIX_PATTERN = /^\[( |x|X)\]\s+(.*)$/;
-const TABLE_SEPARATOR_PATTERN = /^\|?(?:\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?$/;
 
 interface BlockResult {
   block: BlockNode;
@@ -130,62 +130,6 @@ function consumeBlockquote(lines: string[], startIndex: number): BlockResult {
 
   return {
     block: { type: 'blockquote', blocks: parseBlocks(innerLines) },
-    nextIndex: cursor,
-  };
-}
-
-function isTableStart(lines: string[], lineIndex: number): boolean {
-  if (lineIndex + 1 >= lines.length) {
-    return false;
-  }
-  const headerLine = (lines[lineIndex] ?? '').trim();
-  const separatorLine = (lines[lineIndex + 1] ?? '').trim();
-  return headerLine.includes('|') && TABLE_SEPARATOR_PATTERN.test(separatorLine);
-}
-
-function splitTableRow(line: string): string[] {
-  const trimmed = line.trim();
-  const withoutOuterPipes = trimmed.replace(/^\|/, '').replace(/\|$/, '');
-  return withoutOuterPipes.split('|').map((cell) => cell.trim());
-}
-
-function parseAlignment(cell: string): TableAlign {
-  const startsWithColon = cell.startsWith(':');
-  const endsWithColon = cell.endsWith(':');
-  if (startsWithColon && endsWithColon) {
-    return 'center';
-  }
-  if (endsWithColon) {
-    return 'right';
-  }
-  if (startsWithColon) {
-    return 'left';
-  }
-  return null;
-}
-
-function consumeTable(lines: string[], startIndex: number): BlockResult {
-  const headerCells = splitTableRow(lines[startIndex] ?? '');
-  const separatorCells = splitTableRow(lines[startIndex + 1] ?? '');
-  const alignments = headerCells.map((_, columnIndex) =>
-    parseAlignment(separatorCells[columnIndex] ?? ''),
-  );
-  const headers = headerCells.map((cell) => parseInline(cell));
-  const rows: InlineNode[][][] = [];
-  let cursor = startIndex + 2;
-
-  while (cursor < lines.length) {
-    const current = (lines[cursor] ?? '').trim();
-    if (current.length === 0 || !current.includes('|')) {
-      break;
-    }
-    const rawCells = splitTableRow(current);
-    rows.push(headerCells.map((_, columnIndex) => parseInline(rawCells[columnIndex] ?? '')));
-    cursor += 1;
-  }
-
-  return {
-    block: { type: 'table', alignments, headers, rows },
     nextIndex: cursor,
   };
 }

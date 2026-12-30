@@ -119,6 +119,14 @@ describe('Markdown', () => {
     expect(topItems?.[0]?.querySelector('ol li')?.textContent).toBe('Child ordered');
   });
 
+  it('preserves escaped pipes inside Markdown table cells', () => {
+    const source = ['| Expression | Result |', '| --- | --- |', '| a \\| b | ok |'].join('\n');
+    render(<Markdown>{source}</Markdown>);
+
+    expect(screen.getByRole('cell', { name: 'a | b' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'ok' })).toBeInTheDocument();
+  });
+
   it('renders cleanly during SSR', () => {
     const html = renderToStaticMarkup(<Markdown>{'## Server\n\nHello **SSR**.'}</Markdown>);
     expect(html).toContain('<h2>Server</h2>');
