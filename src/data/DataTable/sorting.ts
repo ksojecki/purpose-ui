@@ -114,7 +114,7 @@ function resolveActiveSort(
   if (isControlledSort) {
     return sort;
   }
-  return isClientSort ? internalSort : undefined;
+  return isClientSort ? internalSort : sort;
 }
 
 export function useDataTableSorting<T extends object>({

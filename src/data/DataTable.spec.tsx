@@ -251,20 +251,26 @@ describe('DataTable', () => {
       expect(screen.getByRole('button', { name: 'Sort by Balance' })).toBeTruthy();
     });
 
-    it('keeps plain headers without onSortChange, defaultSort, or sortMode="client"', () => {
-      render(<DataTable aria-label="Accounts" columns={columns} rows={rows} />);
+    it('keeps plain headers while preserving read-only aria-sort when sort is passed alone', () => {
+      render(
+        <DataTable
+          aria-label="Accounts"
+          columns={columns}
+          rows={rows}
+          sort={{ column: 'balance', direction: 'descending' }}
+        />,
+      );
 
       expect(screen.queryAllByRole('button')).toEqual([]);
+      expect(screen.getByRole('columnheader', { name: 'Balance' })).toHaveAttribute(
+        'aria-sort',
+        'descending',
+      );
     });
 
     it('sorts rows client-side with sortMode="client" and keeps empty values last', () => {
-      interface Item {
-        id: number;
-        name: string;
-        price: number | null;
-      }
-      const items: Item[] = [
-        { id: 1, name: 'Gamma', price: null },
+      const items = [
+        { id: 1, name: 'Gamma', price: null as number | null },
         { id: 2, name: 'Alpha', price: 300 },
         { id: 3, name: 'Beta', price: 25 },
       ];
@@ -298,12 +304,7 @@ describe('DataTable', () => {
     });
 
     it('supports defaultSort, sortValue, and custom compare in uncontrolled mode', () => {
-      interface Order {
-        id: number;
-        label: string;
-        priority: number;
-      }
-      const orders: Order[] = [
+      const orders = [
         { id: 1, label: 'Low', priority: 3 },
         { id: 2, label: 'High', priority: 1 },
         { id: 3, label: 'Medium', priority: 2 },
