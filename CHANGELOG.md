@@ -1,5 +1,12 @@
 # @ksojecki/purpose-ui
 
+## 0.32.0
+
+### Minor Changes
+
+- a59ec26: Add `MarkdownEditor` to `@ksojecki/purpose-ui/forms` and `Markdown` to `@ksojecki/purpose-ui/typography`, along with formatting icons in `IconName` and `tablerIcons`.
+- 604ce3e: Extend `DataTable` with multi-row column inference, header and label translation hooks (`getHeader`, `labels`, `locale`), vertical scrolling with sticky headers and fixed-height row virtualisation (`scroll="vertical"`, `maxHeight`), controlled column reordering (`columnOrder`, `onColumnOrderChange`, `reorderable: false`), and optional uncontrolled client-side sorting (`sortMode="client"`, `defaultSort`, `compare`, `sortValue`).
+
 ## 0.31.0
 
 ### Minor Changes
