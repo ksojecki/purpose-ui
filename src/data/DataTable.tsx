@@ -186,7 +186,8 @@ function useDataTableState<T extends object>(props: DataTableProps<T>) {
     (element: HTMLDivElement | null) => {
       scrollContainerRef(element);
       if (element && props.locale === undefined) {
-        setAncestorLang(element.closest('[lang]')?.getAttribute('lang') ?? undefined);
+        const lang = element.closest('[lang]')?.getAttribute('lang')?.trim();
+        setAncestorLang(lang || undefined);
       }
     },
     [scrollContainerRef, props.locale],

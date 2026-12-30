@@ -164,6 +164,17 @@ describe('DataTable', () => {
       expect(screen.getByText(expectedNumber)).toBeInTheDocument();
       expect(screen.getByText(expectedDate)).toBeInTheDocument();
     });
+
+    it('ignores an empty ancestor lang attribute instead of throwing', () => {
+      const sampleDate = new Date(2026, 2, 15);
+      render(
+        <div lang="">
+          <DataTable aria-label="Unknown language" rows={[{ amount: 42, when: sampleDate }]} />
+        </div>,
+      );
+
+      expect(screen.getByRole('table', { name: 'Unknown language' })).toBeInTheDocument();
+    });
   });
 
   describe('sorting', () => {
