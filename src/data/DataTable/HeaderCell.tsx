@@ -1,4 +1,4 @@
-import type { DragEvent, ReactNode } from 'react';
+import { useEffect, useRef, type DragEvent, type ReactNode } from 'react';
 import { Icon } from '../../internal/Icon';
 import { joinClassNames } from '../../internal/classNames';
 import { canMoveColumnByOffset, resolveDropEdge, type ResolvedColumn } from './columnOrder';
@@ -69,8 +69,20 @@ function ReorderButtons({
   canMoveRight: boolean;
   onMoveByOffset: (index: number, offset: -1 | 1, headerText: string) => void;
 }) {
+  const leftButtonRef = useRef<HTMLButtonElement>(null);
+  const rightButtonRef = useRef<HTMLButtonElement>(null);
+  const lastMoveRef = useRef<-1 | 1 | null>(null);
   const buttonClassName =
     'inline-flex size-5 cursor-pointer items-center justify-center rounded-sm text-base-content/65 hover:bg-base-300/70 hover:text-base-content focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-30';
+
+  useEffect(() => {
+    if (lastMoveRef.current === -1 && !canMoveLeft) {
+      rightButtonRef.current?.focus();
+    } else if (lastMoveRef.current === 1 && !canMoveRight) {
+      leftButtonRef.current?.focus();
+    }
+    lastMoveRef.current = null;
+  }, [canMoveLeft, canMoveRight]);
 
   return (
     <span className="inline-flex items-center opacity-0 transition-opacity group-hover/th:opacity-100 group-focus-within/th:opacity-100">
@@ -78,7 +90,11 @@ function ReorderButtons({
         aria-label={labels.moveColumnLeft(headerText)}
         className={buttonClassName}
         disabled={!canMoveLeft}
-        onClick={() => onMoveByOffset(index, -1, headerText)}
+        onClick={() => {
+          lastMoveRef.current = -1;
+          onMoveByOffset(index, -1, headerText);
+        }}
+        ref={leftButtonRef}
         type="button"
       >
         <Icon className="size-3.5" name="chevronLeft" />
@@ -87,7 +103,11 @@ function ReorderButtons({
         aria-label={labels.moveColumnRight(headerText)}
         className={buttonClassName}
         disabled={!canMoveRight}
-        onClick={() => onMoveByOffset(index, 1, headerText)}
+        onClick={() => {
+          lastMoveRef.current = 1;
+          onMoveByOffset(index, 1, headerText);
+        }}
+        ref={rightButtonRef}
         type="button"
       >
         <Icon className="size-3.5" name="chevronRight" />

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { useState } from 'react';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { render } from '../../internal/renderWithIcons';
 import { DataTable, type DataTableColumn } from '../DataTable';
@@ -200,5 +201,29 @@ describe('DataTable column reordering', () => {
     fireEvent.dragEnd(balanceHeader);
 
     expect(onColumnOrderChange).toHaveBeenCalledWith(['balance', 'id', 'accountName']);
+  });
+
+  function ControlledReorderTable() {
+    const [order, setOrder] = useState(['id', 'accountName', 'balance']);
+    return (
+      <DataTable
+        aria-label="Accounts"
+        columnOrder={order}
+        columns={reorderColumns}
+        onColumnOrderChange={setOrder}
+        rows={rows}
+      />
+    );
+  }
+
+  it('keeps keyboard focus inside the header when moving a column to a boundary', () => {
+    render(<ControlledReorderTable />);
+
+    const moveLeft = screen.getByRole('button', { name: 'Move Balance left' });
+    moveLeft.focus();
+    fireEvent.click(moveLeft);
+
+    expect(moveLeft).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Move Balance right' })).toHaveFocus();
   });
 });
