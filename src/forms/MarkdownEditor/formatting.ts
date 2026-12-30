@@ -131,8 +131,9 @@ function prefixLines(
   buildPrefix: (lineIndex: number) => string,
   placeholder: string,
 ): FormatEdit {
-  const lineStart = value.lastIndexOf('\n', Math.max(0, start - 1)) + 1;
-  const lineEndIndex = value.indexOf('\n', end);
+  const lineStart = start === 0 ? 0 : value.lastIndexOf('\n', start - 1) + 1;
+  const effectiveEnd = end > start && value[end - 1] === '\n' ? end - 1 : end;
+  const lineEndIndex = value.indexOf('\n', effectiveEnd);
   const lineEnd = lineEndIndex === -1 ? value.length : lineEndIndex;
   const block = value.slice(lineStart, lineEnd);
 

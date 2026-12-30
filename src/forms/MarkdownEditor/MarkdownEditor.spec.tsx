@@ -286,6 +286,21 @@ describe('MarkdownEditor', () => {
     expect(textarea.value).toBe('line one\nline **two**');
   });
 
+  it('respects line boundaries when selection ends at a newline or starts on a blank first line', () => {
+    renderWithIcons(<MarkdownEditor defaultValue={'first\nsecond'} label="Notes" />);
+
+    const textarea = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Notes' });
+    textarea.focus();
+    textarea.setSelectionRange(0, 6);
+    fireEvent.click(screen.getByRole('button', { name: 'Bullet list' }));
+    expect(textarea.value).toBe('- first\nsecond');
+
+    fireEvent.change(textarea, { target: { value: '\nsecond' } });
+    textarea.setSelectionRange(0, 0);
+    fireEvent.click(screen.getByRole('button', { name: 'Heading' }));
+    expect(textarea.value).toBe('## Heading\nsecond');
+  });
+
   it('renders cleanly during SSR', () => {
     const html = renderToStaticMarkup(
       <IconProvider icons={tablerIcons}>
