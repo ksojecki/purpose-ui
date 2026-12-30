@@ -107,6 +107,7 @@ describe('TimePicker', () => {
     expect(onChange).not.toHaveBeenCalled();
     expect(minuteButton('30').hasAttribute('disabled')).toBe(false);
     expect(minuteButton('35').hasAttribute('disabled')).toBe(true);
+    expect(minuteButton('45').getAttribute('aria-pressed')).toBe('false');
 
     fireEvent.click(hourButton('06'));
     expect(onChange).not.toHaveBeenCalled();

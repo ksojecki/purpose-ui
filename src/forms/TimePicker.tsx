@@ -257,7 +257,7 @@ export function TimePicker({
           onSelect={handleSelectMinute}
           open={open}
           options={state.minuteChoices}
-          selectedValue={state.parsedValue?.minute}
+          selectedValue={state.selectedMinute}
         />
       </div>
     </Dropdown>

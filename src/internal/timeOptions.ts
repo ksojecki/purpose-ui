@@ -50,6 +50,20 @@ export function isWithinRange(
   return total >= minTotal && total <= maxTotal;
 }
 
+function resolveSelectedMinute(
+  parsedValue: TimeParts | undefined,
+  activeHour: number,
+  minTotal: number,
+  maxTotal: number,
+): number | undefined {
+  if (!parsedValue) {
+    return undefined;
+  }
+  return isWithinRange(activeHour, parsedValue.minute, minTotal, maxTotal)
+    ? parsedValue.minute
+    : undefined;
+}
+
 export function deriveTimeState(
   value: string,
   min: string,
@@ -78,6 +92,8 @@ export function deriveTimeState(
     disabled: !isWithinRange(activeHour, minute, minTotal, maxTotal),
   }));
 
+  const selectedMinute = resolveSelectedMinute(parsedValue, activeHour, minTotal, maxTotal);
+
   const triggerText = parsedValue ? formatTime(parsedValue.hour, parsedValue.minute) : '—';
 
   return {
@@ -88,6 +104,7 @@ export function deriveTimeState(
     hourChoices,
     minuteChoices,
     selectedHour,
+    selectedMinute,
     activeHour,
     triggerText,
   };
