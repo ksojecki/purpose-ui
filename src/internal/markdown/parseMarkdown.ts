@@ -212,25 +212,76 @@ function parseListItem(trimmed: string, ordered: boolean): ListItemNode | null {
   return taskItem ?? { children: parseInline(itemText) };
 }
 
+function measureIndent(line: string): number {
+  let width = 0;
+  for (const character of line) {
+    if (character === ' ') {
+      width += 1;
+    } else if (character === '\t') {
+      width += 2;
+    } else {
+      break;
+    }
+  }
+  return width;
+}
+
+function isListLine(trimmed: string): boolean {
+  return UNORDERED_ITEM_PATTERN.test(trimmed) || ORDERED_ITEM_PATTERN.test(trimmed);
+}
+
+function attachNestedList(lines: string[], cursor: number, items: ListItemNode[]): number | null {
+  const parent = items[items.length - 1];
+  const trimmed = (lines[cursor] ?? '').trim();
+  if (parent === undefined || !isListLine(trimmed)) {
+    return null;
+  }
+  const nested = consumeList(lines, cursor);
+  if (nested.block.type === 'list') {
+    parent.nestedLists = [...(parent.nestedLists ?? []), nested.block];
+  }
+  return nested.nextIndex;
+}
+
+function consumeListStep(
+  lines: string[],
+  cursor: number,
+  baseIndent: number,
+  ordered: boolean,
+  items: ListItemNode[],
+): number | null {
+  const rawLine = lines[cursor] ?? '';
+  const trimmed = rawLine.trim();
+  const indent = measureIndent(rawLine);
+  if (trimmed.length === 0 || indent < baseIndent) {
+    return null;
+  }
+  if (indent > baseIndent) {
+    return attachNestedList(lines, cursor, items);
+  }
+  const item = parseListItem(trimmed, ordered);
+  if (item === null) {
+    return null;
+  }
+  items.push(item);
+  return cursor + 1;
+}
+
 function consumeList(lines: string[], startIndex: number): BlockResult {
-  const firstTrimmed = (lines[startIndex] ?? '').trim();
-  const orderedMatch = ORDERED_ITEM_PATTERN.exec(firstTrimmed);
+  const firstLine = lines[startIndex] ?? '';
+  const baseIndent = measureIndent(firstLine);
+  const orderedMatch = ORDERED_ITEM_PATTERN.exec(firstLine.trim());
   const ordered = orderedMatch !== null;
   const start = ordered ? Number.parseInt(orderedMatch[1] ?? '1', 10) : 1;
   const items: ListItemNode[] = [];
   let cursor = startIndex;
 
   while (cursor < lines.length) {
-    const trimmed = (lines[cursor] ?? '').trim();
-    if (trimmed.length === 0) {
+    const nextCursor = consumeListStep(lines, cursor, baseIndent, ordered, items);
+    if (nextCursor === null) {
       break;
     }
-    const item = parseListItem(trimmed, ordered);
-    if (item === null) {
-      break;
-    }
-    items.push(item);
-    cursor += 1;
+    cursor = nextCursor;
   }
 
   return {

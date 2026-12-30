@@ -107,6 +107,18 @@ describe('Markdown', () => {
     expect(emphasis?.querySelector('br')).not.toBeNull();
   });
 
+  it('renders nested unordered and ordered lists inside their parent items', () => {
+    const source = ['- Parent', '  - Child bullet', '  1. Child ordered', '- Sibling'].join('\n');
+    const { container } = render(<Markdown>{source}</Markdown>);
+
+    const topList = container.querySelector('ul');
+    expect(topList).not.toBeNull();
+    const topItems = topList?.querySelectorAll(':scope > li');
+    expect(topItems).toHaveLength(2);
+    expect(topItems?.[0]?.querySelector('ul li')?.textContent).toBe('Child bullet');
+    expect(topItems?.[0]?.querySelector('ol li')?.textContent).toBe('Child ordered');
+  });
+
   it('renders cleanly during SSR', () => {
     const html = renderToStaticMarkup(<Markdown>{'## Server\n\nHello **SSR**.'}</Markdown>);
     expect(html).toContain('<h2>Server</h2>');

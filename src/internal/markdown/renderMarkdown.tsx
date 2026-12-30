@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { parseMarkdown } from './parseMarkdown';
-import type { BlockNode, InlineNode, TableAlign } from './types';
+import type { BlockNode, InlineNode, ListItemNode, TableAlign } from './types';
 
 const SAFE_PROTOCOL_PATTERN = /^(?:https?:|mailto:)/i;
 const SAFE_RELATIVE_PATTERN = /^(?:#|\/(?!\/)|\.\/|\.\.\/)/;
@@ -89,28 +89,39 @@ function renderHeading(
 function renderList(
   ordered: boolean,
   start: number,
-  items: { children: InlineNode[]; checked?: boolean }[],
+  items: ListItemNode[],
   key: string,
 ): ReactNode {
   const renderedItems = items.map((item, index) => {
     const itemKey = `${key}-item-${index}`;
+    const nested = item.nestedLists?.map((sublist, subIndex) =>
+      renderList(sublist.ordered, sublist.start, sublist.items, `${itemKey}-sub-${subIndex}`),
+    );
     if (item.checked !== undefined) {
       return (
-        <li className="list-none -ml-6 flex items-baseline gap-2" key={itemKey}>
-          <input
-            aria-hidden="true"
-            checked={item.checked}
-            className="checkbox checkbox-xs pointer-events-none translate-y-0.5"
-            disabled
-            readOnly
-            tabIndex={-1}
-            type="checkbox"
-          />
-          <span>{renderInline(item.children, itemKey)}</span>
+        <li className="list-none -ml-6" key={itemKey}>
+          <div className="flex items-baseline gap-2">
+            <input
+              aria-hidden="true"
+              checked={item.checked}
+              className="checkbox checkbox-xs pointer-events-none translate-y-0.5"
+              disabled
+              readOnly
+              tabIndex={-1}
+              type="checkbox"
+            />
+            <span>{renderInline(item.children, itemKey)}</span>
+          </div>
+          {nested}
         </li>
       );
     }
-    return <li key={itemKey}>{renderInline(item.children, itemKey)}</li>;
+    return (
+      <li key={itemKey}>
+        {renderInline(item.children, itemKey)}
+        {nested}
+      </li>
+    );
   });
 
   if (ordered) {

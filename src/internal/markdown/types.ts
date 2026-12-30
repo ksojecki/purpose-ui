@@ -9,9 +9,17 @@ export type InlineNode =
 
 export type TableAlign = 'left' | 'center' | 'right' | null;
 
+export interface ListBlockNode {
+  type: 'list';
+  ordered: boolean;
+  start: number;
+  items: ListItemNode[];
+}
+
 export interface ListItemNode {
   children: InlineNode[];
   checked?: boolean;
+  nestedLists?: ListBlockNode[];
 }
 
 export type BlockNode =
@@ -19,7 +27,7 @@ export type BlockNode =
   | { type: 'paragraph'; children: InlineNode[] }
   | { type: 'codeBlock'; language: string; code: string }
   | { type: 'blockquote'; blocks: BlockNode[] }
-  | { type: 'list'; ordered: boolean; start: number; items: ListItemNode[] }
+  | ListBlockNode
   | { type: 'rule' }
   | {
       type: 'table';
