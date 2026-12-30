@@ -126,6 +126,11 @@ export function useVirtualRowWindow({
     [enabled, viewportHeight, totalRows, rowHeight],
   );
 
+  const scrollContainerRef = useCallback((element: HTMLDivElement | null) => {
+    setScrollElement(element);
+    setScrollTop(element ? element.scrollTop : 0);
+  }, []);
+
   if (!enabled) {
     return {
       window: {
@@ -135,7 +140,7 @@ export function useVirtualRowWindow({
         bottomSpacerHeight: 0,
         rowHeight,
       },
-      scrollContainerRef: setScrollElement,
+      scrollContainerRef,
       onScroll,
     };
   }
@@ -150,7 +155,7 @@ export function useVirtualRowWindow({
       bottomSpacerHeight: Math.max(0, (totalRows - endIndex) * rowHeight),
       rowHeight,
     },
-    scrollContainerRef: setScrollElement,
+    scrollContainerRef,
     onScroll,
   };
 }
