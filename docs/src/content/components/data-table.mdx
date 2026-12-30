@@ -5,7 +5,9 @@ group: data
 components: [DataTable]
 ---
 
-Each column reads a `key` from the row. `kind: 'number'` right-aligns it with tabular figures, `format` formats the value and `render` renders the whole cell. Without `columns` there is one column per property of the first row, with humanised headers.
+Each column reads a `key` from the row. `kind: 'number'` right-aligns it with tabular figures, `format` formats the value and `render` renders the whole cell. Without `columns`, `DataTable` scans every row in first-seen key order, right-aligns keys whose non-empty values are all numbers, skips nested objects and arrays, and formats numbers and `Date` values with `Intl` using `locale` (falling back to the nearest `lang` attribute).
+
+Use `getHeader` to map column definitions without an explicit `header` to translated text, and `labels` to override built-in empty, sort, reorder and tree strings.
 
 In [Tactile](../../theming/#theme-styles), the scrolling wrapper frames the table with a shallow shadow.
 
@@ -13,17 +15,31 @@ In [Tactile](../../theming/#theme-styles), the scrolling wrapper frames the tabl
 
 <Example name="data-table/basic" />
 
-## Inferred columns and empty state
+## Inferred columns, locale and empty state
 
 <Example name="data-table/inferred" />
 
-## Sorting and pages
+## Controlled sorting and pages
 
 Mark columns `sortable` and pass `sort` and `onSortChange`. A sortable header becomes a button, and the sorted column's header gets `aria-sort`, so screen readers announce the order. Clicking a column that is not sorted sorts it ascending; clicking the sorted column reverses it.
 
-`DataTable` does not reorder `rows`: sort them yourself, in memory or on the server. For long lists, show one page of rows and put [Pagination](../pagination/) under the table. Go back to page 1 when the sort changes.
+When `onSortChange` is set, `DataTable` does not reorder `rows`: sort them yourself, in memory or on the server. For paged lists, show one page of rows and put [Pagination](../pagination/) under the table. Go back to page 1 when the sort changes.
 
 <Example name="data-table/sorting" />
+
+## Vertical scroll, virtualisation and client sorting
+
+Pass `scroll="vertical"` and optional `maxHeight` (default `24rem`) to cap the table height, pin the header and render only the visible row window plus a small overscan buffer. `DataTable` sets `aria-rowcount` on the table and `aria-rowindex` on each rendered row so assistive technology keeps the full row count.
+
+Pass `sortMode="client"` or `defaultSort` without `onSortChange` to sort rows in memory before virtualisation. Numeric columns sort numerically, `Date` columns sort chronologically, text columns use `Intl.Collator` with the resolved `locale`, and empty values always stay last. Provide `sortValue` or `compare` on a column when the sort order needs custom logic.
+
+<Example name="data-table/virtualised" />
+
+## Column reordering
+
+Pass `columnOrder` and `onColumnOrderChange` to enable column reordering. Users can drag column headers to a new position, or focus a header and press `ArrowLeft` or `ArrowRight`, and each move is announced in a polite live region. Set `reorderable: false` on a column to pin it in place.
+
+<Example name="data-table/reordering" />
 
 ## Tree rows
 
@@ -39,13 +55,16 @@ Use `defaultExpanded` (`'none'`, `'all'`, or a `Set` of row keys) for uncontroll
 interface DataTableColumn<T> {
   key?: keyof T & string; // property read from each row
   id?: string; // identifies a column without key
-  header?: ReactNode; // defaults to the humanised key
+  header?: ReactNode; // wins over getHeader and the humanised key
   kind?: 'text' | 'number';
   format?: (value: T[keyof T], row: T) => ReactNode;
   render?: (row: T) => ReactNode; // wins over format
   className?: string;
   srOnlyHeader?: boolean; // for action columns
   hidden?: boolean;
-  sortable?: boolean; // header becomes a sort button when onSortChange is set
+  sortable?: boolean; // header becomes a sort button when controlled or client sorting is enabled
+  compare?: (first: T, second: T) => number; // custom comparator for client sorting
+  sortValue?: (row: T) => string | number | Date | null | undefined; // custom sort key for client sorting
+  reorderable?: boolean; // set false to pin a column when reordering is enabled
 }
 ```

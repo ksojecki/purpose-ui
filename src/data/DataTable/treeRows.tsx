@@ -1,20 +1,9 @@
 import { useState, type Key, type ReactNode } from 'react';
 import { Icon } from '../../internal/Icon';
 import { joinClassNames } from '../../internal/classNames';
-
-export interface DataTableLabels {
-  /** Accessible name for a row's expand button. Defaults to `"Expand row"`. */
-  expandRow: string;
-  /** Accessible name for a row's collapse button. Defaults to `"Collapse row"`. */
-  collapseRow: string;
-}
+import type { DataTableLabels } from './labels';
 
 export type DataTableDefaultExpanded = 'none' | 'all' | ReadonlySet<Key>;
-
-export const DEFAULT_DATA_TABLE_LABELS: DataTableLabels = {
-  expandRow: 'Expand row',
-  collapseRow: 'Collapse row',
-};
 
 export interface FlattenedTreeRow<T> {
   row: T;
@@ -194,13 +183,6 @@ function renderToggleSlot<T extends object>({
   }
 
   return null;
-}
-
-export function resolveDataTableLabels(labels?: Partial<DataTableLabels>): DataTableLabels {
-  return {
-    expandRow: labels?.expandRow ?? DEFAULT_DATA_TABLE_LABELS.expandRow,
-    collapseRow: labels?.collapseRow ?? DEFAULT_DATA_TABLE_LABELS.collapseRow,
-  };
 }
 
 export function useTreeExpansion<T extends object>({

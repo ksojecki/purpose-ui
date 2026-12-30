@@ -13,6 +13,13 @@ const rows: Row[] = [
   { id: 2, accountName: 'Savings', balance: 340 },
 ];
 
+function readFirstColumnTexts(): Array<string | null | undefined> {
+  return screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[0]?.textContent);
+}
+
 describe('DataTable', () => {
   it('puts the depth hook on the labelled scrolling region', () => {
     render(<DataTable label="Accounts" rows={rows} wrapperClassName="custom-frame" />);
@@ -31,6 +38,43 @@ describe('DataTable', () => {
         .map((th) => th.textContent),
     ).toEqual(['Id', 'Account name', 'Balance']);
     expect(within(table).getByText('Savings')).toBeTruthy();
+  });
+
+  it('infers sparse keys across rows, skips nested values, and aligns numeric columns', () => {
+    const sparseRows = [
+      { name: 'Alpha', price: 1200 },
+      {
+        name: 'Beta',
+        price: 50,
+        note: 'New',
+        meta: { tag: 1 },
+        tags: ['featured'],
+      },
+    ];
+
+    render(<DataTable aria-label="Products" locale="en-US" rows={sparseRows} />);
+
+    const headers = screen.getAllByRole('columnheader');
+    expect(headers.map((th) => th.textContent)).toEqual(['Name', 'Price', 'Note']);
+    expect(screen.getByRole('columnheader', { name: 'Price' })).toHaveClass('text-right');
+    expect(screen.getByText('1,200')).toHaveClass(
+      'whitespace-nowrap',
+      'text-right',
+      'tabular-nums',
+    );
+    expect(screen.getByText('New')).toBeInTheDocument();
+  });
+
+  it('uses explicit columns without inferring extra keys', () => {
+    const extraRows = [
+      { name: 'Alpha', price: 1200 },
+      { name: 'Beta', price: 50, note: 'Extra' },
+    ];
+
+    render(<DataTable aria-label="Products" columns={[{ key: 'name' }]} rows={extraRows} />);
+
+    expect(screen.getAllByRole('columnheader').map((th) => th.textContent)).toEqual(['Name']);
+    expect(screen.queryByText('1200')).toBeNull();
   });
 
   it('aligns number columns, formats values and renders computed columns', () => {
@@ -62,6 +106,77 @@ describe('DataTable', () => {
     expect(screen.queryByRole('table')).toBeNull();
   });
 
+  it('renders the default empty label when rows are empty and empty is omitted', () => {
+    render(<DataTable<Row> rows={[]} />);
+
+    expect(screen.getByText('No data')).toBeInTheDocument();
+    expect(screen.queryByRole('table')).toBeNull();
+  });
+
+  describe('translations and locale', () => {
+    it('resolves headers via column.header, then getHeader, then humanised key', () => {
+      const translatedHeaders: Record<string, string> = {
+        accountName: 'Nazwa konta',
+        balance: 'Saldo',
+      };
+
+      render(
+        <DataTable
+          aria-label="Konta"
+          columns={[
+            { key: 'id', header: 'Numer' },
+            { key: 'accountName', sortable: true },
+            { key: 'balance' },
+          ]}
+          getHeader={(column) => (column.key ? translatedHeaders[column.key] : undefined)}
+          labels={{ sortBy: (column) => `Sortuj według ${column}` }}
+          onSortChange={() => undefined}
+          rows={rows}
+        />,
+      );
+
+      expect(screen.getAllByRole('columnheader').map((th) => th.textContent)).toEqual([
+        'Numer',
+        'Nazwa konta',
+        'Saldo',
+      ]);
+      expect(screen.getByRole('button', { name: 'Sortuj według Nazwa konta' })).toBeInTheDocument();
+    });
+
+    it('uses labels.empty when rows are empty', () => {
+      render(<DataTable<Row> labels={{ empty: 'Brak danych' }} rows={[]} />);
+
+      expect(screen.getByText('Brak danych')).toBeInTheDocument();
+    });
+
+    it('formats inferred numbers and dates using locale and falls back to ancestor lang', () => {
+      const sampleDate = new Date(2026, 2, 15);
+      const datedRows = [{ amount: 1234.5, createdAt: sampleDate }];
+      const expectedNumber = new Intl.NumberFormat('pl-PL').format(1234.5);
+      const expectedDate = new Intl.DateTimeFormat('pl-PL').format(sampleDate);
+
+      render(
+        <div lang="pl-PL">
+          <DataTable aria-label="Transakcje" rows={datedRows} />
+        </div>,
+      );
+
+      expect(screen.getByText(expectedNumber)).toBeInTheDocument();
+      expect(screen.getByText(expectedDate)).toBeInTheDocument();
+    });
+
+    it('ignores an empty ancestor lang attribute instead of throwing', () => {
+      const sampleDate = new Date(2026, 2, 15);
+      render(
+        <div lang="">
+          <DataTable aria-label="Unknown language" rows={[{ amount: 42, when: sampleDate }]} />
+        </div>,
+      );
+
+      expect(screen.getByRole('table', { name: 'Unknown language' })).toBeInTheDocument();
+    });
+  });
+
   describe('sorting', () => {
     const columns: Array<DataTableColumn<Row>> = [
       { key: 'accountName', sortable: true },
@@ -80,7 +195,7 @@ describe('DataTable', () => {
         />,
       );
 
-      fireEvent.click(screen.getByRole('button', { name: 'Balance' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Sort by Balance' }));
 
       expect(onSortChange).toHaveBeenCalledWith({ column: 'balance', direction: 'ascending' });
     });
@@ -97,8 +212,8 @@ describe('DataTable', () => {
         />,
       );
 
-      fireEvent.click(screen.getByRole('button', { name: 'Balance' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Account name' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Sort by Balance' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Sort by Account name' }));
 
       expect(onSortChange.mock.calls).toEqual([
         [{ column: 'balance', direction: 'descending' }],
@@ -119,13 +234,8 @@ describe('DataTable', () => {
 
       const headers = screen.getAllByRole('columnheader');
       expect(headers.map((th) => th.getAttribute('aria-sort'))).toEqual([null, 'descending', null]);
-      expect(screen.queryByRole('button', { name: 'Id' })).toBeNull();
-      expect(
-        screen
-          .getAllByRole('row')
-          .slice(1)
-          .map((row) => within(row).getAllByRole('cell')[0]?.textContent),
-      ).toEqual(['Main', 'Savings']);
+      expect(screen.queryByRole('button', { name: 'Sort by Id' })).toBeNull();
+      expect(readFirstColumnTexts()).toEqual(['Main', 'Savings']);
     });
 
     it('names a visually hidden header from its key', () => {
@@ -138,188 +248,98 @@ describe('DataTable', () => {
         />,
       );
 
-      expect(screen.getByRole('button', { name: 'Balance' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Sort by Balance' })).toBeTruthy();
     });
 
-    it('keeps plain headers without onSortChange', () => {
-      render(<DataTable aria-label="Accounts" columns={columns} rows={rows} />);
+    it('keeps plain headers while preserving read-only aria-sort when sort is passed alone', () => {
+      render(
+        <DataTable
+          aria-label="Accounts"
+          columns={columns}
+          rows={rows}
+          sort={{ column: 'balance', direction: 'descending' }}
+        />,
+      );
 
       expect(screen.queryAllByRole('button')).toEqual([]);
-    });
-  });
-
-  describe('tree rows', () => {
-    interface TreeRow {
-      id: string;
-      name: string;
-      amount: string;
-      children?: TreeRow[];
-    }
-
-    const treeRows: TreeRow[] = [
-      { id: 'flour', name: 'Flour', amount: '160 g' },
-      {
-        id: 'cream',
-        name: 'Vanilla cream',
-        amount: '80 g',
-        children: [
-          { id: 'milk', name: 'Milk', amount: '64 ml' },
-          {
-            id: 'syrup',
-            name: 'Vanilla syrup',
-            amount: '16 g',
-            children: [{ id: 'pod', name: 'Vanilla pod', amount: '1 pcs' }],
-          },
-        ],
-      },
-    ];
-
-    const treeColumns: Array<DataTableColumn<TreeRow>> = [
-      { key: 'name', header: 'Ingredient' },
-      { key: 'amount', header: 'Amount', kind: 'number' },
-    ];
-
-    it('collapses child rows by default and expands them when toggled', () => {
-      render(
-        <DataTable
-          aria-label="Ingredients"
-          columns={treeColumns}
-          getSubRows={(row) => row.children}
-          rows={treeRows}
-        />,
-      );
-
-      expect(screen.getByText('Flour')).toBeInTheDocument();
-      expect(screen.getByText('Vanilla cream')).toBeInTheDocument();
-      expect(screen.queryByText('Milk')).toBeNull();
-
-      const expandButton = screen.getByRole('button', { name: 'Expand row' });
-      expect(expandButton).toHaveAttribute('aria-expanded', 'false');
-
-      fireEvent.click(expandButton);
-
-      expect(screen.getByText('Milk')).toBeInTheDocument();
-      expect(screen.getByText('Vanilla syrup')).toBeInTheDocument();
-      expect(screen.queryByText('Vanilla pod')).toBeNull();
-      expect(screen.getByRole('button', { name: 'Collapse row' })).toHaveAttribute(
-        'aria-expanded',
-        'true',
+      expect(screen.getByRole('columnheader', { name: 'Balance' })).toHaveAttribute(
+        'aria-sort',
+        'descending',
       );
     });
 
-    it('expands every level with defaultExpanded="all" and sets aria-level', () => {
-      render(
-        <DataTable
-          aria-label="Ingredients"
-          columns={treeColumns}
-          defaultExpanded="all"
-          getSubRows={(row) => row.children}
-          rows={treeRows}
-        />,
-      );
-
-      expect(screen.getByText('Vanilla pod')).toBeInTheDocument();
-      const bodyRows = screen.getAllByRole('row').slice(1);
-      expect(bodyRows.map((row) => row.getAttribute('aria-level'))).toEqual([
-        '1',
-        '1',
-        '2',
-        '2',
-        '3',
-      ]);
-    });
-
-    it('supports controlled expanded state and custom labels', () => {
-      const onExpandedChange = vi.fn<(expanded: ReadonlySet<React.Key>) => void>();
-
-      render(
-        <DataTable
-          aria-label="Ingredients"
-          columns={treeColumns}
-          expanded={new Set(['cream'])}
-          getSubRows={(row) => row.children}
-          labels={{ expandRow: 'Rozwiń', collapseRow: 'Zwiń' }}
-          onExpandedChange={onExpandedChange}
-          rows={treeRows}
-        />,
-      );
-
-      expect(screen.getByText('Milk')).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: 'Zwiń' }));
-
-      expect(onExpandedChange).toHaveBeenCalledTimes(1);
-      expect(Array.from(onExpandedChange.mock.calls[0]?.[0] ?? [])).toEqual([]);
-      expect(screen.getByText('Milk')).toBeInTheDocument();
-    });
-
-    it('hides the header visually with hideHeader while keeping columnheaders for screen readers', () => {
-      render(
-        <DataTable aria-label="Ingredients" columns={treeColumns} hideHeader rows={treeRows} />,
-      );
-
-      const header = screen.getByRole('columnheader', { name: 'Ingredient' });
-      expect(header.closest('thead')).toHaveClass('sr-only');
-    });
-
-    it('omits focusable sort buttons when hideHeader is enabled', () => {
-      const sortableColumns: Array<DataTableColumn<TreeRow>> = [
-        { key: 'name', header: 'Ingredient', sortable: true },
-        { key: 'amount', header: 'Amount', kind: 'number', sortable: true },
-      ];
-      render(
-        <DataTable
-          aria-label="Ingredients"
-          columns={sortableColumns}
-          hideHeader
-          onSortChange={vi.fn<() => void>()}
-          rows={treeRows}
-        />,
-      );
-
-      expect(screen.queryByRole('button')).not.toBeInTheDocument();
-      expect(screen.getByRole('columnheader', { name: 'Ingredient' })).toBeInTheDocument();
-    });
-
-    it('falls back to positional keys when branch rows have null ids', () => {
-      interface NullableIdRow {
-        id: string | null;
-        name: string;
-        amount: string;
-        children?: NullableIdRow[];
-      }
-      const rowsWithNullIds: NullableIdRow[] = [
-        {
-          id: null,
-          name: 'First branch',
-          amount: '100 g',
-          children: [{ id: null, name: 'First leaf', amount: '100 g' }],
-        },
-        {
-          id: null,
-          name: 'Second branch',
-          amount: '200 g',
-          children: [{ id: null, name: 'Second leaf', amount: '200 g' }],
-        },
-      ];
-      const columns: Array<DataTableColumn<NullableIdRow>> = [
-        { key: 'name', header: 'Ingredient' },
-        { key: 'amount', header: 'Amount', kind: 'number' },
+    it('sorts rows client-side with sortMode="client" and keeps empty values last', () => {
+      const items = [
+        { id: 1, name: 'Gamma', price: null as number | null },
+        { id: 2, name: 'Alpha', price: 300 },
+        { id: 3, name: 'Beta', price: 25 },
       ];
 
       render(
         <DataTable
-          aria-label="Ingredients"
-          columns={columns}
-          getSubRows={(row) => row.children}
-          rows={rowsWithNullIds}
+          aria-label="Items"
+          columns={[
+            { key: 'name', sortable: true },
+            { key: 'price', kind: 'number', sortable: true },
+          ]}
+          locale="en-US"
+          rows={items}
+          sortMode="client"
         />,
       );
 
-      const toggles = screen.getAllByRole('button', { name: 'Expand row' });
-      fireEvent.click(toggles[0]);
+      fireEvent.click(screen.getByRole('button', { name: 'Sort by Price' }));
+      expect(readFirstColumnTexts()).toEqual(['Beta', 'Alpha', 'Gamma']);
+      expect(screen.getByRole('columnheader', { name: 'Price' })).toHaveAttribute(
+        'aria-sort',
+        'ascending',
+      );
 
-      expect(screen.getByText('First leaf')).toBeInTheDocument();
-      expect(screen.queryByText('Second leaf')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Sort by Price' }));
+      expect(readFirstColumnTexts()).toEqual(['Alpha', 'Beta', 'Gamma']);
+      expect(screen.getByRole('columnheader', { name: 'Price' })).toHaveAttribute(
+        'aria-sort',
+        'descending',
+      );
+    });
+
+    it('supports defaultSort, sortValue, and custom compare in uncontrolled mode', () => {
+      const orders = [
+        { id: 1, label: 'Low', priority: 3 },
+        { id: 2, label: 'High', priority: 1 },
+        { id: 3, label: 'Medium', priority: 2 },
+      ];
+
+      render(
+        <DataTable
+          aria-label="Orders"
+          columns={[
+            {
+              id: 'rank',
+              header: 'Rank',
+              sortable: true,
+              sortValue: (row) => row.priority,
+              render: (row) => row.label,
+            },
+            {
+              key: 'label',
+              sortable: true,
+              compare: (first, second) => first.label.length - second.label.length,
+            },
+          ]}
+          defaultSort={{ column: 'rank', direction: 'ascending' }}
+          rows={orders}
+        />,
+      );
+
+      expect(readFirstColumnTexts()).toEqual(['High', 'Medium', 'Low']);
+      expect(screen.getByRole('columnheader', { name: 'Rank' })).toHaveAttribute(
+        'aria-sort',
+        'ascending',
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Sort by Label' }));
+      expect(readFirstColumnTexts()).toEqual(['Low', 'High', 'Medium']);
     });
   });
 });

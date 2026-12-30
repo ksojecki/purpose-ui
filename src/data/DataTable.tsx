@@ -1,63 +1,86 @@
-import type { Key, ReactNode } from 'react';
-import { Icon } from '../internal/Icon';
-import { joinClassNames } from '../internal/classNames';
 import {
-  TreeCell,
-  resolveDataTableLabels,
-  useTreeExpansion,
-  type DataTableDefaultExpanded,
-  type DataTableLabels,
-  type FlattenedTreeRow,
-} from './DataTable/treeRows';
-import { Table, type TableProps } from './Table';
+  useCallback,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type Key,
+  type ReactNode,
+} from 'react';
+import { joinClassNames } from '../internal/classNames';
+import { DataTableBody } from './DataTable/BodyRows';
+import { DataTableHead } from './DataTable/HeaderCell';
+import { resolveOrderedColumns, useColumnReordering } from './DataTable/columnOrder';
+import { inferColumns, type DataTableColumn } from './DataTable/columns';
+import { resolveDataTableLabels, type DataTableLabels } from './DataTable/labels';
+import {
+  useDataTableSorting,
+  type DataTableSort,
+  type DataTableSortDirection,
+  type DataTableSortMode,
+} from './DataTable/sorting';
+import { useTreeExpansion, type DataTableDefaultExpanded } from './DataTable/treeRows';
+import { useVirtualRowWindow } from './DataTable/virtualRows';
+import type { TableProps } from './Table';
+import { TableShell } from './tableShell';
 
-export type { DataTableDefaultExpanded, DataTableLabels };
+export type {
+  DataTableColumn,
+  DataTableDefaultExpanded,
+  DataTableLabels,
+  DataTableSort,
+  DataTableSortDirection,
+  DataTableSortMode,
+};
 
-export interface DataTableColumn<T> {
-  /** Property read from each row. Omit it for computed columns and give `id` and `render` instead. */
-  key?: keyof T & string;
-  /** Identifies a column without `key`. */
-  id?: string;
-  /** Header content. Defaults to the humanised `key`. */
-  header?: ReactNode;
-  /** `number` right-aligns the column with tabular, non-wrapping figures. */
-  kind?: 'text' | 'number';
-  /** Formats the raw property value. */
-  format?: (value: T[keyof T], row: T) => ReactNode;
-  /** Renders the whole cell content from the row; wins over `format`. */
-  render?: (row: T) => ReactNode;
-  className?: string;
-  /** Hides the header visually but keeps it for screen readers, for action columns. */
-  srOnlyHeader?: boolean;
-  hidden?: boolean;
-  /** Makes the header a sort button when the table has `onSortChange`. */
-  sortable?: boolean;
-}
-
-export type DataTableSortDirection = 'ascending' | 'descending';
-
-export interface DataTableSort {
-  /** The column's `id`, or its `key` when it has no `id`. */
-  column: string;
-  direction: DataTableSortDirection;
-}
+export type DataTableScrollMode = 'none' | 'vertical';
 
 export interface DataTableProps<T extends object> extends Omit<TableProps, 'children'> {
   rows: readonly T[];
-  /** One column per property of the first row when omitted. */
+  /** Explicit column definitions. When omitted, columns are inferred across all rows. */
   columns?: ReadonlyArray<DataTableColumn<T>>;
+  /** Maps columns without an explicit `header` to translated header content. */
+  getHeader?: (column: DataTableColumn<T>) => ReactNode;
+  /**
+   * BCP 47 locale for inferred number/date formatting and client-side string sorting.
+   * Falls back to the nearest ancestor `lang` attribute, then the runtime locale.
+   */
+  locale?: string;
   /**
    * Defaults to `row.id`, then the row index.
    *
    * @default (row, index) => row.id ?? index
    */
   getRowKey?: (row: T, index: number) => Key;
-  /** Rendered instead of the table when there are no rows. */
+  /** Rendered instead of the table when there are no rows. Defaults to `labels.empty`. */
   empty?: ReactNode;
-  /** The sorted column. `DataTable` does not reorder `rows`; pass them in this order. */
+  /** The sorted column in controlled mode. `DataTable` does not reorder `rows` when `onSortChange` is set. */
   sort?: DataTableSort;
-  /** Called with the new sort when a `sortable` header is activated. */
+  /** Called with the new sort when a `sortable` header is activated (controlled sorting). */
   onSortChange?: (sort: DataTableSort) => void;
+  /**
+   * Enables uncontrolled client-side sorting when set to `'client'` without `onSortChange`.
+   *
+   * @default 'controlled'
+   */
+  sortMode?: DataTableSortMode;
+  /** Initial sort state for uncontrolled client-side sorting when `onSortChange` is omitted. */
+  defaultSort?: DataTableSort;
+  /**
+   * Vertical scrolling mode. `'vertical'` caps wrapper height, pins the header, and virtualises body rows.
+   *
+   * @default 'none'
+   */
+  scroll?: DataTableScrollMode;
+  /**
+   * Maximum height of the scrolling wrapper when `scroll="vertical"`.
+   *
+   * @default '24rem'
+   */
+  maxHeight?: number | string;
+  /** Controlled order of visible column ids. Unlisted columns stay after listed ones. */
+  columnOrder?: readonly string[];
+  /** Called with the next column id order when a column is moved. Without it, reordering is disabled. */
+  onColumnOrderChange?: (order: string[]) => void;
   /** Returns child rows for a tree table. Omit for flat tables. */
   getSubRows?: (row: T) => readonly T[] | undefined;
   /** Controlled set of expanded row keys when `getSubRows` is set. */
@@ -76,182 +99,122 @@ export interface DataTableProps<T extends object> extends Omit<TableProps, 'chil
    * @default false
    */
   hideHeader?: boolean;
-  /** Overrides built-in accessible labels (such as tree expand and collapse buttons). */
+  /** Overrides built-in accessible and visible labels. */
   labels?: Partial<DataTableLabels>;
 }
 
-const NUMBER_CELL = 'whitespace-nowrap text-right tabular-nums';
-
-const humanise = (key: string) =>
-  key
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .replace(/[_-]+/g, ' ')
-    .toLowerCase()
-    .replace(/^./, (first) => first.toUpperCase());
-
-const columnId = <T,>(column: DataTableColumn<T>, index: number) =>
-  column.id ?? column.key ?? String(index);
-
-function inferColumns<T extends object>(rows: readonly T[]): Array<DataTableColumn<T>> {
-  return rows[0] ? (Object.keys(rows[0]) as Array<keyof T & string>).map((key) => ({ key })) : [];
-}
-
-function headerContent<T>(column: DataTableColumn<T>): ReactNode {
-  const header = column.header ?? (column.key ? humanise(column.key) : null);
-  return column.srOnlyHeader ? <span className="sr-only">{header}</span> : header;
-}
-
-const nextSort = (id: string, sort?: DataTableSort): DataTableSort => ({
-  column: id,
-  direction: sort?.column === id && sort.direction === 'ascending' ? 'descending' : 'ascending',
-});
-
-const SORT_ICONS = { ascending: 'arrowUp', descending: 'arrowDown' } as const;
-
-interface HeaderCellProps<T> {
-  column: DataTableColumn<T>;
-  id: string;
-  sort?: DataTableSort;
-  onSortChange?: (sort: DataTableSort) => void;
-}
-
-function HeaderCell<T>({ column, id, sort, onSortChange }: HeaderCellProps<T>) {
-  const direction = sort?.column === id ? sort.direction : undefined;
-  const content = headerContent(column);
-  const sortIcon = direction ? SORT_ICONS[direction] : 'sort';
-  return (
-    <th
-      aria-sort={direction}
-      className={joinClassNames(
-        column.kind === 'number' ? 'text-right' : undefined,
-        column.className,
-      )}
-    >
-      {column.sortable && onSortChange ? (
-        <button
-          className="inline-flex cursor-pointer items-center gap-1 rounded-sm font-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          onClick={() => onSortChange(nextSort(id, sort))}
-          type="button"
-        >
-          {content}
-          <Icon className={direction ? undefined : 'opacity-50'} name={sortIcon} />
-        </button>
-      ) : (
-        content
-      )}
-    </th>
-  );
-}
-
-function cellContent<T extends object>(column: DataTableColumn<T>, row: T): ReactNode {
-  if (column.render) {
-    return column.render(row);
+function resolveMaxHeightStyle(
+  isVerticalScroll: boolean,
+  maxHeight: number | string,
+): CSSProperties | undefined {
+  if (!isVerticalScroll) {
+    return undefined;
   }
-  if (!column.key) {
-    return null;
+  return { maxHeight: typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight };
+}
+
+function renderEmptyState(empty: ReactNode | undefined, fallbackLabel: string): ReactNode {
+  if (empty !== undefined) {
+    return <>{empty}</>;
   }
-  const value = row[column.key];
-  if (column.format) {
-    return column.format(value, row);
-  }
-  return value === null || value === undefined ? '' : String(value);
+  return <p className="py-6 text-center text-sm text-base-content/60">{fallbackLabel}</p>;
 }
 
-function defaultRowKey<T extends object>(row: T, index: number): Key {
-  const rowWithId = row as { id?: Key };
-  return rowWithId.id ?? index;
+function resolveDataTableDefaults<T extends object>(props: DataTableProps<T>) {
+  return {
+    tableSize: props.tableSize ?? 'sm',
+    zebra: props.zebra ?? false,
+    maxHeight: props.maxHeight ?? '24rem',
+    sortMode: props.sortMode ?? 'controlled',
+    defaultExpanded: props.defaultExpanded ?? 'none',
+    hideHeader: props.hideHeader ?? false,
+    isVerticalScroll: props.scroll === 'vertical',
+  };
 }
 
-function TreeBodyRows<T extends object>({
-  treeRows,
-  visible,
-  labels,
-  onToggle,
-}: {
-  treeRows: ReadonlyArray<FlattenedTreeRow<T>>;
-  visible: ReadonlyArray<DataTableColumn<T>>;
-  labels: DataTableLabels;
-  onToggle: (key: Key) => void;
-}) {
-  const hasRootBranches = treeRows.some((item) => item.depth === 0 && item.hasChildren);
+function useDataTableState<T extends object>(props: DataTableProps<T>) {
+  const defaults = resolveDataTableDefaults(props);
+  const [ancestorLang, setAncestorLang] = useState<string>();
+  const resolvedLocale = props.locale ?? ancestorLang;
+  const resolvedLabels = useMemo(() => resolveDataTableLabels(props.labels), [props.labels]);
 
-  return (
-    <>
-      {treeRows.map((item) => {
-        const rowClassName = joinClassNames(
-          item.hasChildren && item.isExpanded ? 'bg-primary/[0.06]' : undefined,
-          item.depth > 0 ? 'text-base-content/80' : undefined,
-        );
+  const orderedColumns = useMemo(() => {
+    const baseColumns = props.columns ?? inferColumns(props.rows, resolvedLocale);
+    return resolveOrderedColumns(baseColumns, props.columnOrder);
+  }, [props.columns, props.rows, resolvedLocale, props.columnOrder]);
 
-        return (
-          <tr
-            aria-level={item.depth + 1}
-            className={rowClassName}
-            data-depth={item.depth}
-            key={item.key}
-          >
-            {visible.map((column, index) => {
-              const content = cellContent(column, item.row);
-              return (
-                <td
-                  key={columnId(column, index)}
-                  className={joinClassNames(
-                    column.kind === 'number' ? NUMBER_CELL : undefined,
-                    column.className,
-                  )}
-                >
-                  {index === 0 ? (
-                    <TreeCell
-                      hasRootBranches={hasRootBranches}
-                      item={item}
-                      labels={labels}
-                      onToggle={onToggle}
-                    >
-                      {content}
-                    </TreeCell>
-                  ) : (
-                    content
-                  )}
-                </td>
-              );
-            })}
-          </tr>
-        );
-      })}
-    </>
+  const sorting = useDataTableSorting({
+    rows: props.rows,
+    orderedColumns,
+    sort: props.sort,
+    onSortChange: props.onSortChange,
+    sortMode: defaults.sortMode,
+    defaultSort: props.defaultSort,
+    getSubRows: props.getSubRows,
+    locale: resolvedLocale,
+  });
+
+  const { treeRows, toggleRow } = useTreeExpansion({
+    rows: sorting.sortedRows,
+    getSubRows: sorting.sortedGetSubRows,
+    getRowKey: props.getRowKey,
+    expanded: props.expanded,
+    onExpandedChange: props.onExpandedChange,
+    defaultExpanded: defaults.defaultExpanded,
+  });
+
+  const totalRows = treeRows ? treeRows.length : sorting.sortedRows.length;
+  const {
+    window: virtualWindow,
+    scrollContainerRef,
+    onScroll,
+  } = useVirtualRowWindow({
+    enabled: defaults.isVerticalScroll,
+    totalRows,
+    tableSize: defaults.tableSize,
+    maxHeight: defaults.maxHeight,
+  });
+
+  const reordering = useColumnReordering({
+    orderedColumns,
+    getHeader: props.getHeader,
+    labels: resolvedLabels,
+    onColumnOrderChange: props.onColumnOrderChange,
+  });
+
+  const handleWrapperRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      scrollContainerRef(element);
+      if (element && props.locale === undefined) {
+        const lang = element.closest('[lang]')?.getAttribute('lang')?.trim();
+        setAncestorLang(lang || undefined);
+      }
+    },
+    [scrollContainerRef, props.locale],
   );
-}
 
-function FlatBodyRows<T extends object>({
-  rows,
-  visible,
-  getRowKey,
-}: {
-  rows: readonly T[];
-  visible: ReadonlyArray<DataTableColumn<T>>;
-  getRowKey?: (row: T, index: number) => Key;
-}) {
-  const resolveKey = getRowKey ?? defaultRowKey;
+  const reorderingEnabled = !defaults.hideHeader && props.onColumnOrderChange !== undefined;
+  const onSortActivate =
+    !defaults.hideHeader && sorting.canSort ? sorting.handleSortActivate : undefined;
 
-  return (
-    <>
-      {rows.map((row, rowIndex) => (
-        <tr key={resolveKey(row, rowIndex)}>
-          {visible.map((column, index) => (
-            <td
-              key={columnId(column, index)}
-              className={joinClassNames(
-                column.kind === 'number' ? NUMBER_CELL : undefined,
-                column.className,
-              )}
-            >
-              {cellContent(column, row)}
-            </td>
-          ))}
-        </tr>
-      ))}
-    </>
-  );
+  return {
+    tableSize: defaults.tableSize,
+    zebra: defaults.zebra,
+    isVerticalScroll: defaults.isVerticalScroll,
+    resolvedLabels,
+    orderedColumns,
+    sorting,
+    treeRows,
+    toggleRow,
+    virtualWindow,
+    reordering,
+    handleWrapperRef,
+    reorderingEnabled,
+    onSortActivate,
+    ariaRowCount: defaults.isVerticalScroll ? totalRows + 1 : undefined,
+    onWrapperScroll: defaults.isVerticalScroll ? onScroll : undefined,
+    wrapperStyle: resolveMaxHeightStyle(defaults.isVerticalScroll, defaults.maxHeight),
+  };
 }
 
 /**
@@ -261,82 +224,97 @@ function FlatBodyRows<T extends object>({
  * ```tsx
  * <DataTable
  *   columns={[
- *     { key: 'name' },
- *     { key: 'quantity', kind: 'number' },
+ *     { key: 'name', sortable: true },
+ *     { key: 'quantity', kind: 'number', sortable: true },
  *     { id: 'status', header: 'Status', render: (row) => <Badge purpose="success">{row.status}</Badge> },
  *   ]}
  *   empty="No items."
  *   label="Items"
  *   rows={items}
+ *   sortMode="client"
  * />
  * ```
  *
- * Sorting is controlled: mark columns `sortable`, pass `sort` and `onSortChange`, and order
- * `rows` yourself. Pass `getSubRows` for expandable tree rows.
+ * Supports multi-row column inference, prop-based header and label translations, vertical scrolling
+ * with fixed-height row virtualisation, controlled column reordering, controlled or uncontrolled
+ * sorting, and expandable tree rows via `getSubRows`.
  *
- * @intent data table, sortable table, tree table, rows and columns
+ * @intent data table, sortable table, virtualised table, tree table, rows and columns
  */
-export function DataTable<T extends object>({
-  rows,
-  columns,
-  getRowKey,
-  empty,
-  sort,
-  onSortChange,
-  getSubRows,
-  expanded,
-  onExpandedChange,
-  defaultExpanded = 'none',
-  hideHeader = false,
-  labels,
-  ...tableProps
-}: DataTableProps<T>) {
-  const { treeRows, toggleRow } = useTreeExpansion({
+export function DataTable<T extends object>(props: DataTableProps<T>) {
+  const {
     rows,
-    getSubRows,
+    columns: _columns,
+    getHeader,
+    locale: _locale,
     getRowKey,
-    expanded,
-    onExpandedChange,
-    defaultExpanded,
-  });
+    empty,
+    sort: _sort,
+    onSortChange: _onSortChange,
+    sortMode: _sortMode = 'controlled',
+    defaultSort: _defaultSort,
+    scroll: _scroll = 'none',
+    maxHeight: _maxHeight = '24rem',
+    columnOrder: _columnOrder,
+    onColumnOrderChange: _onColumnOrderChange,
+    getSubRows: _getSubRows,
+    expanded: _expanded,
+    onExpandedChange: _onExpandedChange,
+    defaultExpanded: _defaultExpanded = 'none',
+    hideHeader = false,
+    labels: _labels,
+    tableSize: _tableSize,
+    zebra: _zebra,
+    wrapperClassName,
+    ...tableProps
+  } = props;
+  const state = useDataTableState(props);
 
-  if (rows.length === 0 && empty !== undefined) {
-    return <>{empty}</>;
+  if (rows.length === 0) {
+    return renderEmptyState(empty, state.resolvedLabels.empty);
   }
 
-  const visible = (columns ?? inferColumns(rows)).filter((column) => !column.hidden);
-  const resolvedLabels = resolveDataTableLabels(labels);
-
   return (
-    <Table
-      {...tableProps}
-      wrapperClassName={joinClassNames('data-table-frame', tableProps.wrapperClassName)}
-    >
-      <thead className={hideHeader ? 'sr-only' : undefined}>
-        <tr>
-          {visible.map((column, index) => (
-            <HeaderCell
-              key={columnId(column, index)}
-              column={column}
-              id={columnId(column, index)}
-              onSortChange={hideHeader ? undefined : onSortChange}
-              sort={sort}
-            />
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {treeRows ? (
-          <TreeBodyRows
-            labels={resolvedLabels}
-            onToggle={toggleRow}
-            treeRows={treeRows}
-            visible={visible}
-          />
-        ) : (
-          <FlatBodyRows getRowKey={getRowKey} rows={rows} visible={visible} />
-        )}
-      </tbody>
-    </Table>
+    <>
+      <TableShell
+        {...tableProps}
+        aria-rowcount={state.ariaRowCount}
+        onWrapperScroll={state.onWrapperScroll}
+        stickyHeader={state.isVerticalScroll}
+        tableSize={state.tableSize}
+        wrapperClassName={joinClassNames('data-table-frame', wrapperClassName)}
+        wrapperRef={state.handleWrapperRef}
+        wrapperStyle={state.wrapperStyle}
+        zebra={state.zebra}
+      >
+        <DataTableHead
+          getHeader={getHeader}
+          hideHeader={hideHeader}
+          isVerticalScroll={state.isVerticalScroll}
+          labels={state.resolvedLabels}
+          onSortActivate={state.onSortActivate}
+          orderedColumns={state.orderedColumns}
+          reordering={state.reordering}
+          reorderingEnabled={state.reorderingEnabled}
+          sort={state.sorting.activeSort}
+        />
+        <DataTableBody
+          getRowKey={getRowKey}
+          labels={state.resolvedLabels}
+          onToggle={state.toggleRow}
+          rows={state.sorting.sortedRows}
+          treeRows={state.treeRows}
+          virtualised={state.isVerticalScroll}
+          virtualWindow={state.virtualWindow}
+          visible={state.orderedColumns}
+          zebra={state.zebra}
+        />
+      </TableShell>
+      {state.reorderingEnabled ? (
+        <div aria-atomic="true" aria-live="polite" className="sr-only">
+          {state.reordering.liveAnnouncement}
+        </div>
+      ) : null}
+    </>
   );
 }
