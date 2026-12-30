@@ -89,6 +89,9 @@ function matchEscapedChar(
 
 function matchInlineToken(text: string, index: number): InlineMatch | null {
   const current = text[index] ?? '';
+  if (current === '\n') {
+    return { node: { type: 'break' }, nextIndex: index + 1 };
+  }
   if (current === '`') {
     return matchInlineCode(text, index);
   }

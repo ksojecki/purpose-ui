@@ -96,6 +96,17 @@ describe('Markdown', () => {
     );
   });
 
+  it('renders multiline emphasis across soft and hard line breaks', () => {
+    const { container } = render(
+      <Markdown>{'**bold\nacross lines** and *italic  \nwith break*'}</Markdown>,
+    );
+
+    expect(container.querySelector('strong')?.textContent).toBe('bold across lines');
+    const emphasis = container.querySelector('em');
+    expect(emphasis?.textContent).toBe('italicwith break');
+    expect(emphasis?.querySelector('br')).not.toBeNull();
+  });
+
   it('renders cleanly during SSR', () => {
     const html = renderToStaticMarkup(<Markdown>{'## Server\n\nHello **SSR**.'}</Markdown>);
     expect(html).toContain('<h2>Server</h2>');

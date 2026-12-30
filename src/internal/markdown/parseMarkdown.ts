@@ -1,4 +1,4 @@
-import { mergeAdjacentText, parseInline } from './parseInline';
+import { parseInline } from './parseInline';
 import type { BlockNode, InlineNode, ListItemNode, TableAlign } from './types';
 
 const HEADING_PATTERN = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
@@ -255,6 +255,21 @@ function isBlockStarter(lines: string[], lineIndex: number): boolean {
   );
 }
 
+function joinParagraphLines(paragraphLines: string[]): string {
+  return paragraphLines
+    .map((line, index) => {
+      const hasTrailingSpaces = / {2,}$/.test(line);
+      const hasTrailingSlash = line.endsWith('\\');
+      const isLast = index === paragraphLines.length - 1;
+      const cleaned = hasTrailingSlash ? line.slice(0, -1).trim() : line.trim();
+      if (isLast) {
+        return cleaned;
+      }
+      return `${cleaned}${hasTrailingSpaces || hasTrailingSlash ? '\n' : ' '}`;
+    })
+    .join('');
+}
+
 function consumeParagraph(lines: string[], startIndex: number): BlockResult {
   const paragraphLines: string[] = [];
   let cursor = startIndex;
@@ -267,24 +282,8 @@ function consumeParagraph(lines: string[], startIndex: number): BlockResult {
     cursor += 1;
   }
 
-  const children: InlineNode[] = [];
-  paragraphLines.forEach((line, index) => {
-    const hasTrailingSpaces = / {2,}$/.test(line);
-    const hasTrailingSlash = line.endsWith('\\');
-    const isLast = index === paragraphLines.length - 1;
-    const cleaned = hasTrailingSlash ? line.slice(0, -1).trim() : line.trim();
-
-    children.push(...parseInline(cleaned));
-
-    if (!isLast) {
-      children.push(
-        hasTrailingSpaces || hasTrailingSlash ? { type: 'break' } : { type: 'text', value: ' ' },
-      );
-    }
-  });
-
   return {
-    block: { type: 'paragraph', children: mergeAdjacentText(children) },
+    block: { type: 'paragraph', children: parseInline(joinParagraphLines(paragraphLines)) },
     nextIndex: cursor,
   };
 }
