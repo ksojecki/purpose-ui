@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { formatIsoDate, formatIsoMonth, type DateParts } from '../internal/isoDate';
 import {
   clampToRange,
+  dayCellClassName,
   dayLabelFormat,
   deriveCalendarMonth,
   firstEnabledDay,
@@ -63,6 +64,7 @@ interface MonthHeaderProps {
   previousDisabled: boolean;
   nextDisabled: boolean;
   onStep: (amount: number) => void;
+  onFocusFallback: () => void;
 }
 
 function MonthHeader({
@@ -74,14 +76,45 @@ function MonthHeader({
   previousDisabled,
   nextDisabled,
   onStep,
+  onFocusFallback,
 }: MonthHeaderProps) {
+  const previousRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const activatedButton = useRef<'previous' | 'next' | null>(null);
+
+  useEffect(() => {
+    const active = activatedButton.current;
+    if (active === null) {
+      return;
+    }
+    const disabledNow = active === 'previous' ? previousDisabled : nextDisabled;
+    if (!disabledNow) {
+      return;
+    }
+    activatedButton.current = null;
+    const siblingDisabled = active === 'previous' ? nextDisabled : previousDisabled;
+    const sibling = active === 'previous' ? nextRef.current : previousRef.current;
+    if (!siblingDisabled && sibling) {
+      sibling.focus();
+    } else {
+      onFocusFallback();
+    }
+  }, [previousDisabled, nextDisabled, onFocusFallback]);
+
+  const stepFrom = (direction: 'previous' | 'next') => {
+    const button = direction === 'previous' ? previousRef.current : nextRef.current;
+    activatedButton.current = document.activeElement === button ? direction : null;
+    onStep(direction === 'previous' ? -1 : 1);
+  };
+
   return (
     <div className="flex items-center justify-between gap-2">
       <button
         aria-label={previousLabel}
         className="btn btn-ghost btn-sm btn-square"
         disabled={previousDisabled}
-        onClick={() => onStep(-1)}
+        onClick={() => stepFrom('previous')}
+        ref={previousRef}
         type="button"
       >
         <Icon className="rtl:-scale-x-100" name="chevronLeft" />
@@ -93,7 +126,8 @@ function MonthHeader({
         aria-label={nextLabel}
         className="btn btn-ghost btn-sm btn-square"
         disabled={nextDisabled}
-        onClick={() => onStep(1)}
+        onClick={() => stepFrom('next')}
+        ref={nextRef}
         type="button"
       >
         <Icon className="rtl:-scale-x-100" name="chevronRight" />
@@ -172,16 +206,6 @@ interface DayCellProps {
   onSelect: (iso: string) => void;
   onFocusDay: (iso: string) => void;
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>, day: DateParts) => void;
-}
-
-function dayCellClassName(selected: boolean, isToday: boolean): string {
-  if (selected) {
-    return 'btn btn-sm btn-square purpose-picker-selected size-9 tabular-nums';
-  }
-  if (isToday) {
-    return 'btn btn-sm btn-square btn-ghost size-9 font-semibold tabular-nums text-(--color-primary-ink,var(--color-primary))';
-  }
-  return 'btn btn-sm btn-square btn-ghost size-9 tabular-nums';
 }
 
 function DayCell({
@@ -276,6 +300,10 @@ export function Calendar({
     }
   };
 
+  const focusGrid = () => {
+    gridRef.current?.querySelector<HTMLButtonElement>('button[tabindex="0"]')?.focus();
+  };
+
   return (
     <div className="inline-flex flex-col gap-2">
       <MonthHeader
@@ -284,6 +312,7 @@ export function Calendar({
         locale={locale}
         nextDisabled={calendar.nextDisabled}
         nextLabel={nextLabel}
+        onFocusFallback={focusGrid}
         onStep={handleStep}
         previousDisabled={calendar.previousDisabled}
         previousLabel={previousLabel}

@@ -199,6 +199,16 @@ export function isOutsideRange(iso: string, min?: string, max?: string): boolean
   return max !== undefined && max !== '' && iso > max;
 }
 
+export function dayCellClassName(selected: boolean, isToday: boolean): string {
+  if (selected) {
+    return 'btn btn-sm btn-square purpose-picker-selected size-9 tabular-nums';
+  }
+  if (isToday) {
+    return 'btn btn-sm btn-square btn-ghost size-9 font-semibold tabular-nums text-(--color-primary-ink,var(--color-primary))';
+  }
+  return 'btn btn-sm btn-square btn-ghost size-9 tabular-nums';
+}
+
 /** First day of the month, as `YYYY-MM-DD`, that lies inside `min` and `max`. Undefined when the whole month is outside them. */
 export function firstEnabledDay(
   year: number,

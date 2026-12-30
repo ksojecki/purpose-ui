@@ -319,6 +319,22 @@ describe('Calendar', () => {
     expect(onMonthChange).toHaveBeenCalledTimes(1);
   });
 
+  it('moves keyboard focus to the other month button when reaching a boundary month', () => {
+    render(<Harness initialMonth="2026-03" max="2026-04-15" min="2026-03-10" />);
+
+    const previous = screen.getByRole('button', { name: 'Previous month' });
+    const next = screen.getByRole('button', { name: 'Next month' });
+
+    act(() => next.focus());
+    fireEvent.click(next);
+    expect(next.hasAttribute('disabled')).toBe(true);
+    expect(document.activeElement).toBe(previous);
+
+    fireEvent.click(previous);
+    expect(previous.hasAttribute('disabled')).toBe(true);
+    expect(document.activeElement).toBe(next);
+  });
+
   it('draws the month arrows from the icon set and keeps the button names', () => {
     render(
       <IconProvider
