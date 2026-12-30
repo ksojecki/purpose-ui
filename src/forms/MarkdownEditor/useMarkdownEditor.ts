@@ -77,16 +77,22 @@ export function useMarkdownEditor({
       return;
     }
     const textarea = textareaRef.current;
-    const edit = applyMarkdownFormat(
-      currentValue,
-      textarea?.selectionStart ?? currentValue.length,
-      textarea?.selectionEnd ?? currentValue.length,
-      action,
-    );
     if (textarea === null) {
+      const edit = applyMarkdownFormat(
+        currentValue,
+        currentValue.length,
+        currentValue.length,
+        action,
+      );
       commitValue(edit.nextValue);
       return;
     }
+    const edit = applyMarkdownFormat(
+      textarea.value,
+      textarea.selectionStart,
+      textarea.selectionEnd,
+      action,
+    );
     changeEmittedRef.current = false;
     const appliedWithCommand = applyEditToTextarea(textarea, edit);
     if (!appliedWithCommand || !changeEmittedRef.current) {

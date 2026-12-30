@@ -274,6 +274,18 @@ describe('MarkdownEditor', () => {
     expect(textareaAfter).toBe(textareaBefore);
   });
 
+  it('aligns formatting offsets when initial value contains CRLF line endings', () => {
+    renderWithIcons(<MarkdownEditor defaultValue={'line one\r\nline two'} label="Notes" />);
+
+    const textarea = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Notes' });
+    textarea.focus();
+    const twoStart = textarea.value.indexOf('two');
+    textarea.setSelectionRange(twoStart, twoStart + 3);
+    fireEvent.click(screen.getByRole('button', { name: 'Bold' }));
+
+    expect(textarea.value).toBe('line one\nline **two**');
+  });
+
   it('renders cleanly during SSR', () => {
     const html = renderToStaticMarkup(
       <IconProvider icons={tablerIcons}>
