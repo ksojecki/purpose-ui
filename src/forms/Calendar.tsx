@@ -87,11 +87,11 @@ function MonthHeader({
     if (active === null) {
       return;
     }
+    activatedButton.current = null;
     const disabledNow = active === 'previous' ? previousDisabled : nextDisabled;
     if (!disabledNow) {
       return;
     }
-    activatedButton.current = null;
     const siblingDisabled = active === 'previous' ? nextDisabled : previousDisabled;
     const sibling = active === 'previous' ? nextRef.current : previousRef.current;
     if (!siblingDisabled && sibling) {
@@ -99,7 +99,7 @@ function MonthHeader({
     } else {
       onFocusFallback();
     }
-  }, [previousDisabled, nextDisabled, onFocusFallback]);
+  });
 
   const stepFrom = (direction: 'previous' | 'next') => {
     const button = direction === 'previous' ? previousRef.current : nextRef.current;
